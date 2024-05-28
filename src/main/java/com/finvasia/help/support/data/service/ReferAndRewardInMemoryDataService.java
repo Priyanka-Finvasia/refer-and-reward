@@ -30,7 +30,7 @@ public class ReferAndRewardInMemoryDataService {
 
     public void readDataFromS3() {
         loggerUtils.printLogStatement(LogLevelEnum.INFO,
-            "Start reading category/subcategories/questions from S3");
+            "Start reading from S3");
 
     }
 

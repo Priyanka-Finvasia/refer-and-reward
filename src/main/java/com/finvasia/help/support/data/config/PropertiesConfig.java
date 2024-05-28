@@ -25,12 +25,8 @@ public class PropertiesConfig {
     private String s3BucketName;
     private String userAuthDynamoTableName;
     private boolean isUserStageCheckBypassEnable;
-    private String categoryMappingFilePath;
-    private String subCategoryMappingFilePath;
-    private String questionAnswerMappingFilePath;
 
     public PropertiesConfig(AwsSecretManagerUtil awsSecretManagerUtil,
-
         @Value("${fv.timestamp.buffer.count}") int fvTimestampBuffer,
         @Value("${hash.digest.secret.key}") String hashDigestSecretKey,
         @Value("${auth.token.secret.key}") String authTokenSecretKey,
@@ -40,11 +36,7 @@ public class PropertiesConfig {
         @Value("${api.key}") String apiKey,
         @Value("${api.secret}") String apiSecret,
         @Value("${s3.bucket.name}") String s3BucketName,
-        @Value("${user.auth.dynamo.table.name}") String userAuthDynamoTableName,
-        @Value("${user.stage.check.bypass.enable}") boolean isUserStageCheckBypassEnable,
-        @Value("${category.mapping.file.path}") String categoryMappingFilePath,
-        @Value("${sub.category.mapping.file.path}") String subCategoryMappingFilePath,
-        @Value("${question.answer.mapping.file.path}") String questionAnswerMappingFilePath
+        @Value("${user.auth.dynamo.table.name}") String userAuthDynamoTableName
     ) {
 
         super();
@@ -65,9 +57,6 @@ public class PropertiesConfig {
         this.s3BucketName = s3BucketName;
         this.userAuthDynamoTableName = userAuthDynamoTableName;
         this.isUserStageCheckBypassEnable = isUserStageCheckBypassEnable;
-        this.categoryMappingFilePath = categoryMappingFilePath;
-        this.subCategoryMappingFilePath = subCategoryMappingFilePath;
-        this.questionAnswerMappingFilePath = questionAnswerMappingFilePath;
         this.hashDigestSecretKey = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(
             propertiesMap,
             hashDigestSecretKey);
