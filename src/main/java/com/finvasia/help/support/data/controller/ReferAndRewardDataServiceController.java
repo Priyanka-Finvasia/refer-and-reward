@@ -2,7 +2,7 @@ package com.finvasia.help.support.data.controller;
 
 import com.finvasia.common.controller.GenericController;
 import com.finvasia.help.support.data.constants.Constants.ReferAndRewardDataServiceApi;
-import com.finvasia.help.support.data.service.ReferAndRewardInMemoryDataService;
+import com.finvasia.help.support.data.service.ReferAndRewardDataService;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -12,12 +12,13 @@ import org.springframework.web.bind.annotation.RestController;
 @Validated
 public class ReferAndRewardDataServiceController extends GenericController {
 
-    private ReferAndRewardInMemoryDataService referAndRewardInMemoryDataService;
+    private ReferAndRewardDataService referAndRewardDataService;
 
     public ReferAndRewardDataServiceController(
-        ReferAndRewardInMemoryDataService referAndRewardInMemoryDataService) {
+        ReferAndRewardDataService referAndRewardDataService) {
         super();
-        this.referAndRewardInMemoryDataService = referAndRewardInMemoryDataService;
+        this.referAndRewardDataService = referAndRewardDataService;
     }
+
 
 }

@@ -6,7 +6,6 @@ import com.finvasia.common.utils.InterceptorUtils;
 import com.finvasia.help.support.data.config.PropertiesConfig;
 import com.finvasia.help.support.data.constants.Constants;
 import com.finvasia.help.support.data.constants.Constants.MockApiUrlMapping;
-import com.finvasia.help.support.data.constants.Constants.RefreshApi;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;

@@ -4,7 +4,7 @@ import com.finvasia.common.dto.ResponseBO;
 import com.finvasia.help.support.data.constants.Constants;
 import com.finvasia.help.support.data.constants.Constants.ResponseMessageConstants;
 import com.finvasia.help.support.data.dto.StringMessageResponse;
-import com.finvasia.help.support.data.service.ReferAndRewardInMemoryDataService;
+import com.finvasia.help.support.data.service.ReferAndRewardDataService;
 import com.finvasia.common.controller.GenericController;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.ResponseEntity;
@@ -18,16 +18,16 @@ import org.springframework.web.bind.annotation.RestController;
 @Validated
 public class RefreshController extends GenericController {
 
-	private final ReferAndRewardInMemoryDataService referAndRewardInMemoryDataService;
+	private final ReferAndRewardDataService referAndRewardDataService;
 
-	public RefreshController(ReferAndRewardInMemoryDataService referAndRewardInMemoryDataService) {
+	public RefreshController(ReferAndRewardDataService referAndRewardDataService) {
 		super();
-		this.referAndRewardInMemoryDataService = referAndRewardInMemoryDataService;
+		this.referAndRewardDataService = referAndRewardDataService;
 	}
 
 	@GetMapping(Constants.RefreshApi.REFRESH)
 	public ResponseEntity<ResponseBO<Object>> refresh(HttpServletRequest httpServletRequest) {
-		referAndRewardInMemoryDataService.readDataFromS3();
+		referAndRewardDataService.readDataFromS3();
 		StringMessageResponse stringMessageResponse = StringMessageResponse.builder().message(ResponseMessageConstants.REFRESH_SUCCESS).build();
 		return sendResponse(stringMessageResponse, Constants.ResponseMessageConstants.RESPONSE_SUCCESS,
 				httpServletRequest);

@@ -1,6 +1,6 @@
 package com.finvasia.help.support.data;
 
-import com.finvasia.help.support.data.service.ReferAndRewardInMemoryDataService;
+import com.finvasia.help.support.data.service.ReferAndRewardDataService;
 import io.swagger.v3.oas.annotations.OpenAPIDefinition;
 import io.swagger.v3.oas.annotations.info.Info;
 import io.swagger.v3.oas.annotations.servers.Server;
@@ -17,12 +17,12 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 @EnableScheduling
 public class ReferAndRewardDataServiceApplication implements CommandLineRunner {
 
-    private ReferAndRewardInMemoryDataService referAndRewardInMemoryDataService;
+    private ReferAndRewardDataService referAndRewardDataService;
 
     public ReferAndRewardDataServiceApplication(
-        ReferAndRewardInMemoryDataService referAndRewardInMemoryDataService) {
+        ReferAndRewardDataService referAndRewardDataService) {
         super();
-        this.referAndRewardInMemoryDataService = referAndRewardInMemoryDataService;
+        this.referAndRewardDataService = referAndRewardDataService;
     }
 
     public static void main(String[] args) {
@@ -31,7 +31,7 @@ public class ReferAndRewardDataServiceApplication implements CommandLineRunner {
 
     @Override
     public void run(String... args) throws Exception {
-        referAndRewardInMemoryDataService.readDataFromS3();
+        referAndRewardDataService.readDataFromS3();
     }
 
 }

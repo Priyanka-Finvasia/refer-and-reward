@@ -36,7 +36,6 @@ public class WebConfiguration implements WebMvcConfigurer {
 		registry.addInterceptor(commonInterceptor).order(0).excludePathPatterns(getSwaggerApiPaths(new ArrayList<>()));
 		registry.addInterceptor(applicationInterceptor).excludePathPatterns(RefreshApi.API_PREFIX + RefreshApi.REFRESH).order(1);
 		registry.addInterceptor(refreshDataInterceptor).excludePathPatterns(getApplicationExcludedApiPaths()).order(2);
-			//.excludePathPatterns(getApplicationExcludedApiPaths()).addPathPatterns(RefreshApi.API_PREFIX + RefreshApi.REFRESH).order(2);
 	}
 
 	private List<String> getSwaggerApiPaths(List<String> apiPaths) {
