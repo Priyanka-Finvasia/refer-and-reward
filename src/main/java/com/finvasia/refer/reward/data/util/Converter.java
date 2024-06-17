@@ -6,12 +6,11 @@ import com.finvasia.common.enums.LogLevelEnum;
 import com.finvasia.common.exceptions.GenericException;
 import com.finvasia.common.logging.LoggerUtils;
 import com.finvasia.refer.reward.data.enums.ReferAndRewardDataServiceErrorMessageCodeEnum;
-import com.opencsv.bean.CsvToBeanBuilder;
-import java.io.ByteArrayOutputStream;
-import java.io.InputStream;
-import java.io.Reader;
-import java.util.Base64;
-import java.util.List;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.Date;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -23,24 +22,6 @@ public class Converter {
     public Converter(ObjectMapper objectMapper, LoggerUtils loggerUtils) {
         this.objectMapper = objectMapper;
         this.loggerUtils = loggerUtils;
-    }
-
-    public String inputStreamReaderToString(InputStream inputStream) {
-        try {
-            ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
-            byte[] buffer = new byte[1024];
-            int length;
-            while ((length = inputStream.read(buffer)) != -1) {
-                outputStream.write(buffer, 0, length);
-            }
-            byte[] imageData = outputStream.toByteArray();
-            inputStream.close();
-            outputStream.close();
-            return Base64.getEncoder().encodeToString(imageData);
-        } catch (Exception e) {
-
-        }
-        return null;
     }
 
     public <T> T convertJsonToObject(String content, Class<T> type) {
@@ -55,12 +36,38 @@ public class Converter {
         }
     }
 
-    public <T> List<T> readCsv(Reader reader, Class<T> tClass) {
-        return new CsvToBeanBuilder<T>(reader)
-            .withType(tClass)
-            .withIgnoreLeadingWhiteSpace(true)
-            .build()
-            .parse();
+    public Date convertRewardReferDate(String dateString) {
+        SimpleDateFormat formatter = new SimpleDateFormat("ddMMMyyyy");
+        Date date = null;
+        try {
+            date = formatter.parse(dateString);
+            return date;
+        } catch (ParseException e) {
+            loggerUtils.printLogStatement(LogLevelEnum.ERROR,
+                "ERROR: unable to parse date format as Date");
+        }
+        return date;
     }
+
+    public String convertJsonToObject(Object content) {
+        try {
+            return objectMapper.writeValueAsString(content);
+        } catch (JsonProcessingException exception) {
+            throw new GenericException(
+                ReferAndRewardDataServiceErrorMessageCodeEnum.JSON_PARSING_EXCEPTION);
+        }
+    }
+
+    public String currentDate() {
+        // Get the current date and time
+        LocalDateTime currentDateTime = LocalDateTime.now();
+
+        // Define the desired date format
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("ddMMMyyyy");
+
+        // Format the current date and time
+        return currentDateTime.format(formatter);
+    }
+
 
 }

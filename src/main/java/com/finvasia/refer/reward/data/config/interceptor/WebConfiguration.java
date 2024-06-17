@@ -18,7 +18,6 @@ public class WebConfiguration implements WebMvcConfigurer {
 	private CommonInterceptor commonInterceptor;
 	private ApplicationInterceptor applicationInterceptor;
 	private PropertiesConfig propertiesConfig;
-
 	private RefreshDataInterceptor refreshDataInterceptor;
 
 	public WebConfiguration(CommonInterceptor commonInterceptor, PropertiesConfig propertiesConfig,

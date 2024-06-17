@@ -24,7 +24,33 @@ public class PropertiesConfig {
     private String userAllowedStatuses;
     private String s3BucketName;
     private String userAuthDynamoTableName;
+
+    private String grantType;
+
+    private String clientId;
+
+    private String clientSecret;
+
+    private String scope;
+
+    private String referAndRewardAuthTokenApiUrl;
+
+    private String referAndRewardProcessCustomerApiUrl;
+
+    private String referAndRewardProcessTransactionApiUrl;
+
+    private String referAndRewardProcessEventApiUrl;
+
     private boolean isUserStageCheckBypassEnable;
+
+    private String encryptionDecryptionSecretKey;
+
+    private String encryptionDecryptionSecretKeyIv;
+
+    private String dbUrl;
+    private String dbUsername;
+    private String dbPassword;
+
 
     public PropertiesConfig(AwsSecretManagerUtil awsSecretManagerUtil,
         @Value("${fv.timestamp.buffer.count}") int fvTimestampBuffer,
@@ -36,7 +62,21 @@ public class PropertiesConfig {
         @Value("${api.key}") String apiKey,
         @Value("${api.secret}") String apiSecret,
         @Value("${s3.bucket.name}") String s3BucketName,
-        @Value("${user.auth.dynamo.table.name}") String userAuthDynamoTableName
+        @Value("${user.auth.dynamo.table.name}") String userAuthDynamoTableName,
+        @Value("${grant.type}") String grantType,
+        @Value("${client.id}") String clientId,
+        @Value("${client.secret}") String clientSecret,
+        @Value("${scope}") String scope,
+        @Value("${db.url}") String dbUrl,
+        @Value("${db.username}") String dbUsername,
+        @Value("${db.password}") String dbPassword,
+        @Value("${refer.and.reward.auth.token.api.url}") String referAndRewardAuthTokenApiUrl,
+        @Value("${refer.and.reward.process.customer.api.url}") String referAndRewardProcessCustomerApiUrl,
+        @Value("${refer.and.reward.process.transaction.api.url}") String referAndRewardProcessTransactionApiUrl,
+        @Value("${refer.and.reward.process.event.api.url}") String referAndRewardProcessEventApiUrl,
+        @Value("${user.stage.check.bypass.enable}") boolean isUserStageCheckBypassEnable,
+        @Value("${encryption.decryption.secret.key}") String encryptionDecryptionSecretKey,
+        @Value("${encryption.decryption.secret.iv}") String encryptionDecryptionSecretKeyIv
     ) {
 
         super();
@@ -49,14 +89,21 @@ public class PropertiesConfig {
          */
         Map<String, String> propertiesMap = awsSecretManagerUtil.getSecretsByEnvironment(
             springActiveProfile);
-
+        this.dbUrl = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(propertiesMap, dbUrl);
+        this.dbUsername = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(propertiesMap,
+            dbUsername);
+        this.dbPassword = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(propertiesMap,
+            dbPassword);
         this.fvTimestampBuffer = fvTimestampBuffer;
         this.contextPath = contextPath;
         this.springActiveProfile = springActiveProfile;
         this.userAllowedStatuses = userAllowedStatuses;
         this.s3BucketName = s3BucketName;
         this.userAuthDynamoTableName = userAuthDynamoTableName;
-        this.isUserStageCheckBypassEnable = isUserStageCheckBypassEnable;
+        this.referAndRewardAuthTokenApiUrl = referAndRewardAuthTokenApiUrl;
+        this.referAndRewardProcessCustomerApiUrl = referAndRewardProcessCustomerApiUrl;
+        this.referAndRewardProcessTransactionApiUrl = referAndRewardProcessTransactionApiUrl;
+        this.referAndRewardProcessEventApiUrl = referAndRewardProcessEventApiUrl;
         this.hashDigestSecretKey = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(
             propertiesMap,
             hashDigestSecretKey);
@@ -66,5 +113,21 @@ public class PropertiesConfig {
         this.apiKey = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(propertiesMap, apiKey);
         this.apiSecret = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(propertiesMap,
             apiSecret);
+        this.grantType = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(propertiesMap,
+            grantType);
+        this.clientId = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(propertiesMap,
+            clientId);
+        this.clientSecret = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(propertiesMap,
+            clientSecret);
+        this.scope = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(propertiesMap,
+            scope);
+        this.isUserStageCheckBypassEnable = isUserStageCheckBypassEnable;
+        this.encryptionDecryptionSecretKeyIv = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(
+            propertiesMap,
+            encryptionDecryptionSecretKeyIv);
+        this.encryptionDecryptionSecretKey =  awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(
+            propertiesMap,
+            encryptionDecryptionSecretKey);
+
     }
 }

@@ -8,11 +8,35 @@ public interface Constants {
         }
 
         public static final String API_PREFIX = "/api";
+
+        public static final String API_PROCESS_CUSTOMER = "/process-customer";
+
+        public static final String API_PROCESS_TRANSACTION = "/process-transaction";
+
+        public static final String API_PROCESS_EVENT = "/process-event";
+    }
+
+    public final class StringConstants {
+
+        private StringConstants() {
+        }
+
+        public static final String UPDATED_BY = "System";
+
+        public static final String CUSTOMER_REGISTER = "Customer Register";
+
+        public static final String TRANSACTION_PROCESS = "Transaction Process";
+
+        public static final String EVENT_PROCESS = "Event Process";
     }
 
     interface RegexpPattern {
 
         public static final String NUMERIC_ONLY = "^[0-9]+$";
+
+        public static final String MOBILE_PATTERN = "^\\d{10}$";
+
+        public static final String ALPHA_PATTERN = "^[a-zA-Z0-9 ,.]{1,120}$";
     }
 
     public final class MockApiUrlMapping {
@@ -30,7 +54,7 @@ public interface Constants {
         }
 
         public static final String RESPONSE_SUCCESS = "Success";
-        public static final String REFRESH_SUCCESS = "Refresh Successfully";
+        public static final String PROCESS_START_SUCCESS = "Request Accepted Successfully";
 
 
     }
