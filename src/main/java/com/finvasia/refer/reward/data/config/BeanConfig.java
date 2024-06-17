@@ -13,14 +13,12 @@ public class BeanConfig {
 
     private final PropertiesConfig propertiesConfig;
     private final RestUtils restUtils;
-    private final Gson defaultGson;
 
     public BeanConfig(PropertiesConfig propertiesConfig,
         RestUtils restUtils, Gson defaultGson) {
         super();
         this.propertiesConfig = propertiesConfig;
         this.restUtils = restUtils;
-        this.defaultGson = defaultGson;
     }
 
     @Bean
