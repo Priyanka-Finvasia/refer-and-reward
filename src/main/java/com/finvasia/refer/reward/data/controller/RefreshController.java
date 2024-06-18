@@ -25,13 +25,5 @@ public class RefreshController extends GenericController {
 		this.referAndRewardDataService = referAndRewardDataService;
 	}
 
-	@GetMapping(Constants.RefreshApi.REFRESH)
-	public ResponseEntity<ResponseBO<Object>> refresh(HttpServletRequest httpServletRequest) {
-		referAndRewardDataService.readDataFromS3();
-		StringMessageResponse stringMessageResponse = StringMessageResponse.builder().message(
-            ResponseMessageConstants.REFRESH_SUCCESS).build();
-		return sendResponse(stringMessageResponse, Constants.ResponseMessageConstants.RESPONSE_SUCCESS,
-				httpServletRequest);
-	}
 
 }

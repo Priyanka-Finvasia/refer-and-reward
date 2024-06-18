@@ -6,8 +6,13 @@ import com.finvasia.common.enums.ErrorMessageCodeEnumInterface;
 public enum ReferAndRewardDataServiceErrorMessageCodeEnum implements ErrorMessageCodeEnumInterface {
 
     JSON_PARSING_EXCEPTION("JSON Parsing exception", 90150006),
-    CATEGORY_NUMERIC_VALUE_ALLOWED("category must be numeric and cannot be blank",90150009),
-    QUERY_NUMERIC_VALUE_ALLOWED("Query value must be greater than 2 characters anf cannot be blank",90150009),
+
+    INTERNAL_SERVICE_ERROR("Internal service is currently down, please try after some time",
+        90150007),
+    NO_DATA_FOUND("No Data Found", 90150008),
+    ALREADY_PROCESSED_CUSTOMER("Customer Register is already completed", 90150008),
+    ALREADY_PROCESSED_TRANSACTION("Transaction process is already completed", 90150008),
+    ALREADY_PROCESSED_EVENT("Event process is already completed", 90150008),
     UNAUTHORIZED_USER("Unauthorized User", 90150009);
     private final String message;
     private final int code;

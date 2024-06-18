@@ -6,6 +6,7 @@ import com.finvasia.common.utils.InterceptorUtils;
 import com.finvasia.refer.reward.data.config.PropertiesConfig;
 import com.finvasia.refer.reward.data.constants.Constants;
 import com.finvasia.refer.reward.data.constants.Constants.MockApiUrlMapping;
+import com.finvasia.refer.reward.data.constants.Constants.ReferAndRewardDataServiceApi;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
@@ -52,10 +53,13 @@ public class CommonInterceptor implements HandlerInterceptor {
 
         String requestURI = request.getRequestURI();
         requestURI = requestURI.replace(
-            propertiesConfig.getContextPath() + Constants.RefreshApi.API_PREFIX, "");
+            propertiesConfig.getContextPath() + ReferAndRewardDataServiceApi.API_PREFIX, "");
+
+        loggerUtils.printLogStatement(LogLevelEnum.INFO,"Request Uri : {}", requestURI);
+
         List<Field> fields = new ArrayList<>();
-        fields.addAll(Arrays.asList(MockApiUrlMapping.class.getFields()));
-        fields.addAll(Arrays.asList(Constants.RefreshApi.class.getFields()));
+        fields.addAll(Arrays.asList(Constants.ReferAndRewardDataServiceApi.class.getFields()));
+
         InterceptorUtils.validateField(fields, requestURI);
 
     }
