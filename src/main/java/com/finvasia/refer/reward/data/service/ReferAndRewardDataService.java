@@ -168,7 +168,7 @@ public class ReferAndRewardDataService {
         referAndReward.setMobileNumber(mobileNumber);
         referAndReward.setEventType(eventType);
         referAndReward.setRequestId(payload.getRequestId());
-        if (payload.getRewards().isEmpty()) {
+        if (!payload.getRewards().isEmpty()) {
             Reward reward = payload.getRewards().get(0);
             referAndReward.setDenomination(reward.getDenomination());
             referAndReward.setAccrualDate(
