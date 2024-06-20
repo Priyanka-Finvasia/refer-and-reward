@@ -7,6 +7,7 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.ComponentScan;
+import org.springframework.retry.annotation.EnableRetry;
 import org.springframework.scheduling.annotation.EnableAsync;
 import org.springframework.scheduling.annotation.EnableScheduling;
 
@@ -17,6 +18,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 @OpenAPIDefinition(servers = {
     @Server(url = "/refer-and-reward")}, info = @Info(title = "Refer And Reward Support Data Service APIs", description = "Refer And Reward Data Service APIs Information"))
 @EnableScheduling
+@EnableRetry
 public class ReferAndRewardDataServiceApplication {
 
     public static void main(String[] args) {

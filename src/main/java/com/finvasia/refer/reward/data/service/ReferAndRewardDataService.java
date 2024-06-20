@@ -33,7 +33,11 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.retry.annotation.Backoff;
+import org.springframework.retry.annotation.Retryable;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.HttpServerErrorException;
 
 @Service
 public class ReferAndRewardDataService {
@@ -59,7 +63,8 @@ public class ReferAndRewardDataService {
         this.referAndRewardRepository = referAndRewardRepository;
     }
 
-
+    @Retryable(retryFor = { HttpClientErrorException.class,
+        HttpServerErrorException.class }, maxAttempts = 3, backoff = @Backoff(delay = 500))
     public void processCustomerRequest(
         CustomerReferAndRewardRequest customerReferAndRewardRequest) {
 
@@ -92,6 +97,8 @@ public class ReferAndRewardDataService {
         }
     }
 
+    @Retryable(retryFor = { HttpClientErrorException.class,
+        HttpServerErrorException.class }, maxAttempts = 3, backoff = @Backoff(delay = 500))
     public void processTransactionRequest(CustomerTransactionRequest customerTransactionRequest) {
 
         String eventType = customerTransactionRequest.getEventType();
@@ -123,6 +130,8 @@ public class ReferAndRewardDataService {
         }
     }
 
+    @Retryable(retryFor = { HttpClientErrorException.class,
+        HttpServerErrorException.class }, maxAttempts = 3, backoff = @Backoff(delay = 500))
     public void processEventRequest(CustomerEventRequest customerEventRequest) {
 
         String eventType = customerEventRequest.getEventType();
