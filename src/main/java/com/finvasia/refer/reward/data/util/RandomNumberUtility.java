@@ -17,7 +17,7 @@ public class RandomNumberUtility {
      *
      * @return the generated random string
      */
-    public static String getRandomNumberGenerate() {
+    public String getRandomNumberGenerate() {
         StringBuilder sb = new StringBuilder(length);
 
         for (int i = 0; i < length; i++) {
