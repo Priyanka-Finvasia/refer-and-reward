@@ -54,15 +54,12 @@ import software.amazon.awssdk.services.secretsmanager.SecretsManagerClient;
 @SpringBootTest
 @ImportAutoConfiguration(RefreshAutoConfiguration.class)
 @ContextConfiguration(classes = {PropertiesConfig.class, ObjectMapper.class,
-    AwsSecretManagerUtil.class,
-    SecretsManagerClient.class})
+    AwsSecretManagerUtil.class, SecretsManagerClient.class})
 @TestPropertySource(properties = {"nb.logging.level=DEBUG",
     "refer.and.reward.auth.token.api.url=localhost:9001/api/",
     "refer.and.reward.process.customer.api.url=localhost:9001/api/",
     "refer.and.reward.process.transaction.api.url=localhost:9001/api/",
-    "refer.and.reward.process.event.api.url=localhost:9001/api/",
-    "fv.timestamp.buffer.count=6000"
-})
+    "refer.and.reward.process.event.api.url=localhost:9001/api/", "fv.timestamp.buffer.count=6000"})
 public class ReferAndRewardTestDataService {
 
     @MockBean
@@ -73,14 +70,8 @@ public class ReferAndRewardTestDataService {
     private AuthUserService authUserService;
     @Mock
     private RestUtils restUtils;
-
     @Mock
     private LogLevelEnum logLevelEnum;
-    //@Mock
-    private ObjectMapper objectMapper;
-
-    private LoggerUtils loggerUtils;
-    private Converter converter;
     @Mock
     private RandomNumberUtility randomNumberUtility;
     @Mock
@@ -91,12 +82,12 @@ public class ReferAndRewardTestDataService {
     @InjectMocks
     private ReferAndRewardDataService referAndRewardDataService;
     private ReferAndRewardMockResponse referAndRewardMockResponse;
-
     private ReferAndRewardRequestMock referAndRewardRequestMock;
-
     private MockReferAndRewardEntity mockReferAndRewardEntity;
-
     private Gson gson;
+    private ObjectMapper objectMapper;
+    private LoggerUtils loggerUtils;
+    private Converter converter;
 
     @BeforeEach
     void init() {
@@ -147,8 +138,7 @@ public class ReferAndRewardTestDataService {
         apiHeaders.setContentType(MediaType.TEXT_PLAIN);
         apiHeaders.set("clientId", propertiesConfig.getClientId());
 
-        String requestBody = encryptDecryptUtil.encryption(
-            converter.convertJsonToObject(
+        String requestBody = encryptDecryptUtil.encryption(converter.convertJsonToObject(
                 Collections.singletonMap("apiBody", customerProfileRequest)),
             propertiesConfig.getEncryptionDecryptionSecretKeyIv(),
             propertiesConfig.getEncryptionDecryptionSecretKey());
@@ -158,14 +148,13 @@ public class ReferAndRewardTestDataService {
             propertiesConfig.getEncryptionDecryptionSecretKey());
 
         HttpEntity httpEntity = new HttpEntity<>(requestBody, apiHeaders);
-        String apiUrl = propertiesConfig.getReferAndRewardAuthTokenApiUrl();
-        ResponseEntity<String> responseEntity = ResponseEntity.ok()
-            .body(responseBody);
+        String apiUrl = propertiesConfig.getReferAndRewardProcessCustomerApiUrl();
+        ResponseEntity<String> responseEntity = ResponseEntity.ok().body(responseBody);
 
         when(restUtils.callRestApiGetResponseEntity(httpMethod, apiUrl, httpEntity.getHeaders(),
             httpEntity.getBody(),
-            ReferAndRewardDataServiceErrorMessageCodeEnum.INTERNAL_SERVICE_ERROR)
-        ).thenReturn(responseEntity);
+            ReferAndRewardDataServiceErrorMessageCodeEnum.INTERNAL_SERVICE_ERROR)).thenReturn(
+            responseEntity);
 
         referAndRewardDataService.processCustomerRequest(customerReferAndRewardRequest);
     }
@@ -198,14 +187,13 @@ public class ReferAndRewardTestDataService {
             propertiesConfig.getEncryptionDecryptionSecretKey());
 
         HttpEntity httpEntity = new HttpEntity<>(requestBody, apiHeaders);
-        String apiUrl = propertiesConfig.getReferAndRewardAuthTokenApiUrl();
-        ResponseEntity<String> responseEntity = ResponseEntity.ok()
-            .body(responseBody);
+        String apiUrl = propertiesConfig.getReferAndRewardProcessTransactionApiUrl();
+        ResponseEntity<String> responseEntity = ResponseEntity.ok().body(responseBody);
 
         when(restUtils.callRestApiGetResponseEntity(httpMethod, apiUrl, httpEntity.getHeaders(),
             httpEntity.getBody(),
-            ReferAndRewardDataServiceErrorMessageCodeEnum.INTERNAL_SERVICE_ERROR)
-        ).thenReturn(responseEntity);
+            ReferAndRewardDataServiceErrorMessageCodeEnum.INTERNAL_SERVICE_ERROR)).thenReturn(
+            responseEntity);
         referAndRewardDataService.processTransactionRequest(customerTransactionRequest);
     }
 
@@ -239,20 +227,18 @@ public class ReferAndRewardTestDataService {
 
         HttpEntity httpEntity = new HttpEntity<>(requestBody, apiHeaders);
         String apiUrl = propertiesConfig.getReferAndRewardAuthTokenApiUrl();
-        ResponseEntity<String> responseEntity = ResponseEntity.ok()
-            .body(responseBody);
+        ResponseEntity<String> responseEntity = ResponseEntity.ok().body(responseBody);
 
         when(restUtils.callRestApiGetResponseEntity(httpMethod, apiUrl, httpEntity.getHeaders(),
             httpEntity.getBody(),
-            ReferAndRewardDataServiceErrorMessageCodeEnum.INTERNAL_SERVICE_ERROR)
-        ).thenReturn(responseEntity);
+            ReferAndRewardDataServiceErrorMessageCodeEnum.INTERNAL_SERVICE_ERROR)).thenReturn(
+            responseEntity);
         referAndRewardDataService.processEventRequest(customerEventRequest);
     }
 
     private void setMockReferAndRewardEntityAsEmpty() {
         when(referAndRewardRepository.findByEventTypeAndMobileNumber(anyString(),
-            anyString())).thenReturn(
-            mockReferAndRewardEntity.getReferAndRewardWithData());
+            anyString())).thenReturn(mockReferAndRewardEntity.getReferAndRewardWithData());
         // Stubbing generateHexKey() method to always return the same value
         when(randomNumberUtility.getRandomNumberGenerate()).thenReturn("3ea3238616987186");
 
@@ -262,8 +248,7 @@ public class ReferAndRewardTestDataService {
 
     private void setMockReferAndRewardEntityAsData() {
         when(referAndRewardRepository.findByEventTypeAndMobileNumber(anyString(),
-            anyString())).thenReturn(
-            mockReferAndRewardEntity.getReferAndRewardWithData());
+            anyString())).thenReturn(mockReferAndRewardEntity.getReferAndRewardWithData());
     }
 
     private void authToken() throws JsonProcessingException {
@@ -273,13 +258,13 @@ public class ReferAndRewardTestDataService {
         AuthTokenRequest authTokenRequest = referAndRewardRequestMock.getAuthTokenRequest();
         HttpEntity httpEntity = new HttpEntity<>(gson.toJson(authTokenRequest), apiHeaders);
         String apiUrl = propertiesConfig.getReferAndRewardAuthTokenApiUrl();
-        ResponseEntity<String> responseEntity = ResponseEntity.ok()
-            .body(new ObjectMapper().writeValueAsString(
+        ResponseEntity<String> responseEntity = ResponseEntity.ok().body(
+            new ObjectMapper().writeValueAsString(
                 referAndRewardMockResponse.getAuthTokenResponse()));
         when(restUtils.callRestApiGetResponseEntity(httpMethod, apiUrl, httpEntity.getHeaders(),
             httpEntity.getBody(),
-            ReferAndRewardDataServiceErrorMessageCodeEnum.INTERNAL_SERVICE_ERROR)
-        ).thenReturn(responseEntity);
+            ReferAndRewardDataServiceErrorMessageCodeEnum.INTERNAL_SERVICE_ERROR)).thenReturn(
+            responseEntity);
     }
 
 }

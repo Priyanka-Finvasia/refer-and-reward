@@ -32,7 +32,7 @@ public class ReferAndRewardRequestMock {
         customerTransactionRequest.setMobileNumber("98765*****");
         customerTransactionRequest.setTransactionType("BBPS_Payment");
         customerTransactionRequest.setTransactionSubType("Bill_Payment");
-        customerTransactionRequest.setTransactionId("BBPS");
+        customerTransactionRequest.setTransactionId("324hqs***");
         customerTransactionRequest.setEventType("BBPS");
         customerTransactionRequest.setTransactionAmount(100);
         return customerTransactionRequest;
@@ -67,7 +67,9 @@ public class ReferAndRewardRequestMock {
         transactionRequest.setTransactionAmount(100);
         transactionRequest.setTransactionType("BBPS_Payment");
         transactionRequest.setUniqueCustomerId("98765*****");
-
+        transactionRequest.setRequestId("3ea3238616987186");
+        transactionRequest.setTransactionId("324hqs***");
+        transactionRequest.setProduct("Bill_Payment");
         return transactionRequest;
     }
 
