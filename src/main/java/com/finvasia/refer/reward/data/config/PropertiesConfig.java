@@ -51,6 +51,7 @@ public class PropertiesConfig {
     private String dbUsername;
     private String dbPassword;
 
+    private String ssoTokenApiUrl;
 
     public PropertiesConfig(AwsSecretManagerUtil awsSecretManagerUtil,
         @Value("${fv.timestamp.buffer.count}") int fvTimestampBuffer,
@@ -76,7 +77,8 @@ public class PropertiesConfig {
         @Value("${refer.and.reward.process.event.api.url}") String referAndRewardProcessEventApiUrl,
         @Value("${user.stage.check.bypass.enable}") boolean isUserStageCheckBypassEnable,
         @Value("${encryption.decryption.secret.key}") String encryptionDecryptionSecretKey,
-        @Value("${encryption.decryption.secret.iv}") String encryptionDecryptionSecretKeyIv
+        @Value("${encryption.decryption.secret.iv}") String encryptionDecryptionSecretKeyIv,
+         @Value("${sso.token.api.url}") String ssoTokenApiUrl
     ) {
 
         super();
@@ -104,6 +106,7 @@ public class PropertiesConfig {
         this.referAndRewardProcessCustomerApiUrl = referAndRewardProcessCustomerApiUrl;
         this.referAndRewardProcessTransactionApiUrl = referAndRewardProcessTransactionApiUrl;
         this.referAndRewardProcessEventApiUrl = referAndRewardProcessEventApiUrl;
+        this.ssoTokenApiUrl = ssoTokenApiUrl;
         this.hashDigestSecretKey = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(
             propertiesMap,
             hashDigestSecretKey);
