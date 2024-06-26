@@ -16,6 +16,14 @@ public interface Constants {
         public static final String API_PROCESS_EVENT = "/process-event";
     }
 
+    public final class AuthenticationServiceApi {
+
+        private AuthenticationServiceApi() {
+        }
+        public static final String API_PREFIX = "/api";
+        public static final String GET_AUTH_TOKEN = "/get-auth-token";
+    }
+
     public final class StringConstants {
 
         private StringConstants() {
@@ -57,16 +65,6 @@ public interface Constants {
         public static final String PROCESS_START_SUCCESS = "Request Accepted Successfully";
 
 
-    }
-
-
-    public final class RefreshApi {
-
-        private RefreshApi() {
-        }
-
-        public static final String API_PREFIX = "/api";
-        public static final String REFRESH = "/refresh";
     }
 
 
