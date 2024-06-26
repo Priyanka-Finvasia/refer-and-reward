@@ -296,7 +296,6 @@ public class ReferAndRewardDataService {
     private HttpEntity<String> prepareHttpEntityForAPI(Object requestBody,
         boolean authTokenHeaderSkip, boolean encryptedBody) {
         // Convert the request body object to a plain string
-
         String finalRequestBody = gson.toJson(requestBody);
         // Create HttpHeaders for the API request
         HttpHeaders apiHeaders = new HttpHeaders();

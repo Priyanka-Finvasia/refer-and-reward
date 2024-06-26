@@ -1,6 +1,7 @@
 package com.finvasia.refer.reward.data.mockObjects;
 
 import com.finvasia.refer.reward.data.dto.AuthTokenRequest;
+import com.finvasia.refer.reward.data.dto.AuthTokenResponse;
 import com.finvasia.refer.reward.data.dto.CustomerEventRequest;
 import com.finvasia.refer.reward.data.dto.CustomerReferAndRewardRequest;
 import com.finvasia.refer.reward.data.dto.CustomerTransactionRequest;
@@ -41,6 +42,13 @@ public class ReferAndRewardRequestMock {
             .clientId("123***")
             .clientSecret("123***")
             .grantType("123***").scope("123***").build();
+    }
+
+    public AuthTokenResponse getAuthTokenReponse() {
+        return AuthTokenResponse.builder()
+            .tokenType("bearer")
+            .expiresIn("1400")
+            .accessToken("rKkf518NxaJAVQQbuIsKglpZo0B0N6v").build();
     }
 
 }
