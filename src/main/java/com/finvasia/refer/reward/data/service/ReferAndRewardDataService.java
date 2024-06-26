@@ -216,7 +216,7 @@ public class ReferAndRewardDataService {
         String decryptedResponse = encryptDecryptUtil.decryption(bodyValue,
             propertiesConfig.getEncryptionDecryptionSecretKeyIv(),
             propertiesConfig.getEncryptionDecryptionSecretKey());
-        loggerUtils.printLogStatement(LogLevelEnum.DEBUG, "Decrypted Response: {}",
+        loggerUtils.printLogStatement(LogLevelEnum.INFO, "Decrypted Response: {}",
             decryptedResponse);
         return decryptedResponse;
     }

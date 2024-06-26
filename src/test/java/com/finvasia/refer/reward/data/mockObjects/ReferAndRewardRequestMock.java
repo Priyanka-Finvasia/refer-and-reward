@@ -3,6 +3,7 @@ package com.finvasia.refer.reward.data.mockObjects;
 import com.finvasia.refer.reward.data.dto.AuthTokenRequest;
 import com.finvasia.refer.reward.data.dto.AuthTokenResponse;
 import com.finvasia.refer.reward.data.dto.CustomerEventRequest;
+import com.finvasia.refer.reward.data.dto.CustomerProfileRequest;
 import com.finvasia.refer.reward.data.dto.CustomerReferAndRewardRequest;
 import com.finvasia.refer.reward.data.dto.CustomerTransactionRequest;
 
@@ -14,6 +15,15 @@ public class ReferAndRewardRequestMock {
         customerReferAndRewardRequest.setMobileNumber("98765*****");
         customerReferAndRewardRequest.setEventType("Onboarding");
         return customerReferAndRewardRequest;
+    }
+
+    public CustomerProfileRequest getCustomerProfileRequest() {
+        CustomerProfileRequest customerProfileRequest = new CustomerProfileRequest();
+        customerProfileRequest.setCustomerName("Dummy");
+        customerProfileRequest.setMobileNumber("98765*****");
+        customerProfileRequest.setUniqueCustomerId("98765*****");
+        customerProfileRequest.setRequestId("3ea3238616987186");
+        return customerProfileRequest;
     }
 
     public CustomerTransactionRequest getCustomerTransactionRequest() {

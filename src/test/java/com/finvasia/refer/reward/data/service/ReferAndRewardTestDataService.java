@@ -14,6 +14,7 @@ import com.finvasia.nbdb.repository.ReferAndRewardRepository;
 import com.finvasia.refer.reward.data.config.PropertiesConfig;
 import com.finvasia.refer.reward.data.dto.AuthTokenRequest;
 import com.finvasia.refer.reward.data.dto.CommonReferAndRewardResponse;
+import com.finvasia.refer.reward.data.dto.CustomerProfileRequest;
 import com.finvasia.refer.reward.data.dto.CustomerReferAndRewardRequest;
 import com.finvasia.refer.reward.data.enums.ReferAndRewardDataServiceErrorMessageCodeEnum;
 import com.finvasia.refer.reward.data.mockObjects.MockReferAndRewardEntity;
@@ -24,13 +25,12 @@ import com.finvasia.refer.reward.data.util.EncryptDecryptUtil;
 import com.finvasia.refer.reward.data.util.RandomNumberUtility;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import java.util.Collections;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.ArgumentMatchers;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
@@ -53,7 +53,7 @@ import software.amazon.awssdk.services.secretsmanager.SecretsManagerClient;
 @ContextConfiguration(classes = {PropertiesConfig.class, ObjectMapper.class,
     AwsSecretManagerUtil.class,
     SecretsManagerClient.class})
-@TestPropertySource(properties = {"nb.logging.level=INFO",
+@TestPropertySource(properties = {"nb.logging.level=DEBUG",
     "refer.and.reward.auth.token.api.url=localhost:9001/api/",
     "refer.and.reward.process.customer.api.url=localhost:9001/api/",
     "refer.and.reward.process.transaction.api.url=localhost:9001/api/",
@@ -130,10 +130,12 @@ public class ReferAndRewardTestDataService {
 
         CustomerReferAndRewardRequest customerReferAndRewardRequest = referAndRewardRequestMock.getCustomerReferAndRewardRequest();
         CommonReferAndRewardResponse commonReferAndRewardResponse = referAndRewardMockResponse.getCommonReferAndRewardResponseForCustomerProcess();
-
+        CustomerProfileRequest customerProfileRequest = referAndRewardRequestMock.getCustomerProfileRequest();
         setMockReferAndRewardEntityAsEmpty();
 
         authToken();
+
+        customerProfileRequest.setRegistrationDate(converter.currentDate());
 
         HttpMethod httpMethod = HttpMethod.POST;
         HttpHeaders apiHeaders = new HttpHeaders();
@@ -141,16 +143,21 @@ public class ReferAndRewardTestDataService {
             referAndRewardMockResponse.getAuthTokenResponse().getAccessToken());
         apiHeaders.setContentType(MediaType.TEXT_PLAIN);
         apiHeaders.set("clientId", propertiesConfig.getClientId());
-        String requestBody = encryptDecryptUtil.encryption(
-            String.valueOf(customerReferAndRewardRequest), propertiesConfig.getEncryptionDecryptionSecretKeyIv(), propertiesConfig.getEncryptionDecryptionSecretKey());
 
+        String requestBody = encryptDecryptUtil.encryption(
+            converter.convertJsonToObject(Collections.singletonMap("apiBody", customerProfileRequest)),
+            propertiesConfig.getEncryptionDecryptionSecretKeyIv(),
+            propertiesConfig.getEncryptionDecryptionSecretKey());
+        //when(encryptDecryptUtil.encryption(anyString(),anyString(),anyString())).thenReturn(requestBody);
+        String responseBody = encryptDecryptUtil.encryption(
+            gson.toJson(commonReferAndRewardResponse),
+            propertiesConfig.getEncryptionDecryptionSecretKeyIv(),
+            propertiesConfig.getEncryptionDecryptionSecretKey());
 
         HttpEntity httpEntity = new HttpEntity<>(requestBody, apiHeaders);
         String apiUrl = propertiesConfig.getReferAndRewardAuthTokenApiUrl();
         ResponseEntity<String> responseEntity = ResponseEntity.ok()
-            .body(encryptDecryptUtil.encryption(gson.toJson(commonReferAndRewardResponse),
-                propertiesConfig.getEncryptionDecryptionSecretKeyIv(),
-                propertiesConfig.getEncryptionDecryptionSecretKey()));
+            .body(responseBody);
 
         when(restUtils.callRestApiGetResponseEntity(httpMethod, apiUrl, httpEntity.getHeaders(),
             httpEntity.getBody(),
