@@ -1,7 +1,9 @@
 package com.finvasia.refer.reward.data.util;
 
 import java.security.SecureRandom;
+import org.springframework.stereotype.Component;
 
+@Component
 public class RandomNumberUtility {
 
     // Define the characters to be used in the random string

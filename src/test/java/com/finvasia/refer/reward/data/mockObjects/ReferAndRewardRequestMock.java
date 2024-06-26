@@ -6,6 +6,7 @@ import com.finvasia.refer.reward.data.dto.CustomerEventRequest;
 import com.finvasia.refer.reward.data.dto.CustomerProfileRequest;
 import com.finvasia.refer.reward.data.dto.CustomerReferAndRewardRequest;
 import com.finvasia.refer.reward.data.dto.CustomerTransactionRequest;
+import com.finvasia.refer.reward.data.dto.TransactionRequest;
 
 public class ReferAndRewardRequestMock {
 
@@ -32,8 +33,8 @@ public class ReferAndRewardRequestMock {
         customerTransactionRequest.setTransactionType("BBPS_Payment");
         customerTransactionRequest.setTransactionSubType("Bill_Payment");
         customerTransactionRequest.setTransactionId("BBPS");
-        customerTransactionRequest.setTransactionId("nkh****");
         customerTransactionRequest.setEventType("BBPS");
+        customerTransactionRequest.setTransactionAmount(100);
         return customerTransactionRequest;
     }
 
@@ -59,6 +60,15 @@ public class ReferAndRewardRequestMock {
             .tokenType("bearer")
             .expiresIn("1400")
             .accessToken("rKkf518NxaJAVQQbuIsKglpZo0B0N6v").build();
+    }
+
+    public TransactionRequest getTransactionRequest() {
+        TransactionRequest transactionRequest = new TransactionRequest();
+        transactionRequest.setTransactionAmount(100);
+        transactionRequest.setTransactionType("BBPS_Payment");
+        transactionRequest.setUniqueCustomerId("98765*****");
+
+        return transactionRequest;
     }
 
 }
