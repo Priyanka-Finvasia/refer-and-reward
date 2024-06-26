@@ -7,6 +7,7 @@ import com.finvasia.refer.reward.data.dto.CustomerProfileRequest;
 import com.finvasia.refer.reward.data.dto.CustomerReferAndRewardRequest;
 import com.finvasia.refer.reward.data.dto.CustomerTransactionRequest;
 import com.finvasia.refer.reward.data.dto.TransactionRequest;
+import com.finvasia.refer.reward.data.model.EventRequest;
 
 public class ReferAndRewardRequestMock {
 
@@ -46,6 +47,16 @@ public class ReferAndRewardRequestMock {
         customerEventRequest.setActivityId("23423****");
         customerEventRequest.setFipId("131***");
         return customerEventRequest;
+    }
+
+    public EventRequest getEventrequest(){
+        EventRequest  eventRequest= new EventRequest();
+        eventRequest.setTypeOfEvent("SA_Aggregator");
+        eventRequest.setUniqueCustomerId("98765*****");
+        eventRequest.setActivityId("23423****");
+        eventRequest.setRequestId("3ea3238616987186");
+        eventRequest.setSubTypeOfActivity("SA");
+        return eventRequest;
     }
 
     public AuthTokenRequest getAuthTokenRequest() {

@@ -23,6 +23,7 @@ import com.finvasia.refer.reward.data.enums.ReferAndRewardDataServiceErrorMessag
 import com.finvasia.refer.reward.data.mockObjects.MockReferAndRewardEntity;
 import com.finvasia.refer.reward.data.mockObjects.ReferAndRewardMockResponse;
 import com.finvasia.refer.reward.data.mockObjects.ReferAndRewardRequestMock;
+import com.finvasia.refer.reward.data.model.EventRequest;
 import com.finvasia.refer.reward.data.util.Converter;
 import com.finvasia.refer.reward.data.util.EncryptDecryptUtil;
 import com.finvasia.refer.reward.data.util.RandomNumberUtility;
@@ -201,12 +202,12 @@ public class ReferAndRewardTestDataService {
     void processEventRequest() throws JsonProcessingException {
         CustomerEventRequest customerEventRequest = referAndRewardRequestMock.getCustomerEventRequest();
         CommonReferAndRewardResponse commonReferAndRewardResponse = referAndRewardMockResponse.getCommonReferAndRewardResponseForCustomerProcess();
-        TransactionRequest transactionRequest = referAndRewardRequestMock.getTransactionRequest();
+        EventRequest eventRequest = referAndRewardRequestMock.getEventrequest();
         setMockReferAndRewardEntityAsEmpty();
 
         authToken();
 
-        transactionRequest.setTransactionDate(converter.currentDate());
+        eventRequest.setActivityDate(converter.currentDate());
 
         HttpMethod httpMethod = HttpMethod.POST;
         HttpHeaders apiHeaders = new HttpHeaders();
@@ -216,7 +217,7 @@ public class ReferAndRewardTestDataService {
         apiHeaders.set("clientId", propertiesConfig.getClientId());
 
         String requestBody = encryptDecryptUtil.encryption(
-            converter.convertJsonToObject(Collections.singletonMap("apiBody", transactionRequest)),
+            converter.convertJsonToObject(Collections.singletonMap("apiBody", eventRequest)),
             propertiesConfig.getEncryptionDecryptionSecretKeyIv(),
             propertiesConfig.getEncryptionDecryptionSecretKey());
         //when(encryptDecryptUtil.encryption(anyString(),anyString(),anyString())).thenReturn(requestBody);
@@ -226,7 +227,7 @@ public class ReferAndRewardTestDataService {
             propertiesConfig.getEncryptionDecryptionSecretKey());
 
         HttpEntity httpEntity = new HttpEntity<>(requestBody, apiHeaders);
-        String apiUrl = propertiesConfig.getReferAndRewardAuthTokenApiUrl();
+        String apiUrl = propertiesConfig.getReferAndRewardProcessEventApiUrl();
         ResponseEntity<String> responseEntity = ResponseEntity.ok().body(responseBody);
 
         when(restUtils.callRestApiGetResponseEntity(httpMethod, apiUrl, httpEntity.getHeaders(),
