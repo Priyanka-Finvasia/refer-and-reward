@@ -49,7 +49,6 @@ public class ReferAndRewardDataService {
     private final RestUtils restUtils;
     private final EncryptDecryptUtil encryptDecryptUtil;
     private final ReferAndRewardRepository referAndRewardRepository;
-
     private final RandomNumberUtility randomNumberUtility;
 
     public ReferAndRewardDataService(LoggerUtils loggerUtils, PropertiesConfig propertiesConfig,

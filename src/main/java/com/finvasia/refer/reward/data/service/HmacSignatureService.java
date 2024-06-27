@@ -6,7 +6,6 @@ import com.finvasia.refer.reward.data.config.PropertiesConfig;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
-import java.security.SecureRandom;
 import java.time.Instant;
 import java.util.Base64;
 import javax.crypto.Mac;
@@ -17,10 +16,8 @@ import org.springframework.stereotype.Service;
 public class HmacSignatureService {
 
     private final PropertiesConfig propertiesConfig;
-
     private final LoggerUtils loggerUtils;
-    private static final SecureRandom secureRandom = new SecureRandom(); // SecureRandom is preferred over Random
-    private static final Base64.Encoder base64Encoder = Base64.getUrlEncoder(); // base64 encoding without padding
+    private static final Base64.Encoder base64Encoder = Base64.getUrlEncoder();
 
     public HmacSignatureService(PropertiesConfig propertiesConfig, LoggerUtils loggerUtils) {
         this.propertiesConfig = propertiesConfig;
@@ -28,37 +25,38 @@ public class HmacSignatureService {
     }
 
     public String createHmacRequestSignatureGeneration(String body, String requestUri,
-        String clientId, String httpMethod) {
+        String clientId, String httpMethod, String nonce) {
         try {
-            // Step 1: Calculate request timestamp
-            long timestamp = Instant.now().getEpochSecond();
+            // Get the current time as an Instant
+            Instant now = Instant.now();
+            // Convert the Instant to epoch milliseconds
+            long timestamp = now.toEpochMilli();
 
             // Step 2: Hash request payload
-            String hashBody = hashRequestPayload(body);
-            loggerUtils.printLogStatement(LogLevelEnum.INFO, "Hashed payload: {0}", hashBody);
+            String hashBody = body.isEmpty() ? "" : hashRequestPayload(body);
+            loggerUtils.printLogStatement(LogLevelEnum.INFO, "Hashed payload: {}", hashBody);
 
             // Step 3: Encode Request URI
             String encodedUri = URLEncoder.encode(requestUri, StandardCharsets.UTF_8.toString())
                 .toLowerCase();
-            loggerUtils.printLogStatement(LogLevelEnum.INFO, "Encoded URI: {0}", encodedUri);
+            loggerUtils.printLogStatement(LogLevelEnum.INFO, "Encoded URI: {}", encodedUri);
 
             // Step 4: Build raw HMAC string
-            String rawHmacString = String.join("|", clientId, httpMethod, encodedUri, NONCE,
+            String rawHmacString = String.join("|", clientId, httpMethod, encodedUri, nonce,
                 String.valueOf(timestamp), hashBody);
-            loggerUtils.printLogStatement(LogLevelEnum.INFO, "Raw HMAC string: {0}", rawHmacString);
+            loggerUtils.printLogStatement(LogLevelEnum.INFO, "Raw HMAC string: {}", rawHmacString);
 
             // Step 5: Generate HMAC-SHA256 signature
             String signature = generateHMACSHA256Signature(rawHmacString,
                 propertiesConfig.getClientSecret());
-            loggerUtils.printLogStatement(LogLevelEnum.INFO, "Generated signature: {0}", signature);
+            loggerUtils.printLogStatement(LogLevelEnum.INFO, "Generated signature: {}", signature);
 
             // Step 6: Prepare sign_auth value
             String signAuthHeader = String.join(":", propertiesConfig.getClientSecret(), signature,
-                null, String.valueOf(timestamp));
+                nonce, String.valueOf(timestamp));
             loggerUtils.printLogStatement(LogLevelEnum.INFO,
-                "Authorization header (sign_auth): {0}", signAuthHeader);
+                "Authorization header (sign_auth): {}", signAuthHeader);
 
-            // Here you would send the request with the Authorization header "sign_auth"
             return signAuthHeader;
         } catch (Exception e) {
             loggerUtils.printLogStatement(LogLevelEnum.ERROR,

@@ -3,7 +3,7 @@ package com.finvasia.refer.reward.data.config.interceptor;
 import com.finvasia.nbauth.model.UserData;
 import com.finvasia.nbauth.util.HeaderValidationUtility;
 import com.finvasia.refer.reward.data.config.PropertiesConfig;
-import com.finvasia.refer.reward.data.dto.UserProfile;
+import com.finvasia.refer.reward.data.model.UserProfile;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.util.Enumeration;

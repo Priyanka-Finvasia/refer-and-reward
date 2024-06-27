@@ -5,10 +5,12 @@ import com.finvasia.common.exceptions.ValidationException;
 import com.finvasia.common.logging.LoggerUtils;
 import com.finvasia.common.utils.RestUtils;
 import com.finvasia.refer.reward.data.config.PropertiesConfig;
+import com.finvasia.refer.reward.data.dto.SsoAuthenticationResponse;
 import com.finvasia.refer.reward.data.enums.ReferAndRewardDataServiceErrorMessageCodeEnum;
 import com.finvasia.refer.reward.data.model.UserProfile;
 import com.finvasia.refer.reward.data.util.Converter;
 import com.finvasia.refer.reward.data.util.EncryptDecryptUtil;
+import com.finvasia.refer.reward.data.util.RandomNumberUtility;
 import com.google.gson.Gson;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpEntity;
@@ -28,11 +30,12 @@ public class AuthenticationService {
     private final EncryptDecryptUtil encryptDecryptUtil;
     private UserProfile userProfile;
     private final HmacSignatureService hmacSignatureService;
+    private final RandomNumberUtility randomNumberUtility;
 
     public AuthenticationService(LoggerUtils loggerUtils, PropertiesConfig propertiesConfig,
         Converter converter, Gson gson, RestUtils restUtils,
         EncryptDecryptUtil encryptDecryptUtil, UserProfile userProfile,
-        HmacSignatureService hmacSignatureService) {
+        HmacSignatureService hmacSignatureService, RandomNumberUtility randomNumberUtility) {
         super();
         this.loggerUtils = loggerUtils;
         this.propertiesConfig = propertiesConfig;
@@ -42,35 +45,32 @@ public class AuthenticationService {
         this.encryptDecryptUtil = encryptDecryptUtil;
         this.userProfile = userProfile;
         this.hmacSignatureService = hmacSignatureService;
+        this.randomNumberUtility = randomNumberUtility;
     }
 
     public Object getAuthToken(HttpServletRequest httpServletRequest) {
-        String mobileNumber = userProfile.getMobileNumber();
+        String mobileNumber = "9478833696";/*userProfile.getMobileNumber()*/
 
-        /*SsoAuthenticationResponse ssoAuthenticationResponse = (SsoAuthenticationResponse) callIntegrationApi(
-            propertiesConfig.getReferAndRewardProcessEventApiUrl(), eventRequest,
-            SsoAuthenticationResponse.class, true, true);*/
+        String nonce = randomNumberUtility.getRandomNumberGenerate();
+        String requestUri = propertiesConfig.getSsoTokenApiUrl();
+        String signAuth = hmacSignatureService.createHmacRequestSignatureGeneration("",
+            requestUri, mobileNumber,
+            HttpMethod.POST.name(), nonce);
 
-        String nonce = ragetRandomNumberGenerate();
-        return null;
+        SsoAuthenticationResponse ssoAuthenticationResponse = (SsoAuthenticationResponse) callIntegrationApi(
+            requestUri, null, signAuth, SsoAuthenticationResponse.class);
+
+        if(ssoAuthenticationResponse != null){
+
+        }
+
+        return ssoAuthenticationResponse;
     }
 
-    /**
-     * Calls the integration API with the specified URL, request body, and handles authentication
-     * headers.
-     *
-     * @param apiUrl              The URL of the integration API.
-     * @param requestBody         The request body to send.
-     * @param responseClass       The expected response class type.
-     * @param authTokenHeaderSkip Flag indicating whether to skip authentication header.
-     * @param encryptedBody       Flag indicating whether the request body is encrypted.
-     * @return The deserialized response object.
-     * @throws ValidationException If there is an error or no data found in the response.
-     */
-    public Object callIntegrationApi(String apiUrl, Object requestBody, Class<?> responseClass,
-        boolean authTokenHeaderSkip, boolean encryptedBody) {
+    public Object callIntegrationApi(String apiUrl, Object requestBody,
+        String signAuth, Class<?> responseClass) {
         // Prepare HTTP entity with appropriate headers and body
-        HttpEntity<String> httpEntity = prepareHttpEntityForAPI();
+        HttpEntity<Object> httpEntity = prepareHttpEntityForAPI(requestBody, signAuth);
 
         // Log API call initiation
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "Calling integration API at: {}", apiUrl);
@@ -94,16 +94,6 @@ public class AuthenticationService {
                     ReferAndRewardDataServiceErrorMessageCodeEnum.NO_DATA_FOUND);
             }
 
-            // Decrypt and verify response if authentication header was skipped
-            if (authTokenHeaderSkip) {
-                String decryptedResponse = decryptAndVerifyResponse(responseBody);
-                if (decryptedResponse == null) {
-                    throw new ValidationException(
-                        ReferAndRewardDataServiceErrorMessageCodeEnum.NO_DATA_FOUND);
-                }
-                return converter.convertJsonToObject(decryptedResponse, responseClass);
-            }
-
             // Convert JSON response to specified response class
             return converter.convertJsonToObject(responseBody, responseClass);
         } else {
@@ -115,15 +105,14 @@ public class AuthenticationService {
         }
     }
 
-    private HttpEntity<String> prepareHttpEntityForAPI() {
-        // Convert the request body object to a plain string
+    private HttpEntity<Object> prepareHttpEntityForAPI(Object requestBody, String signAuth) {
 
         // Create HttpHeaders for the API request
         HttpHeaders apiHeaders = new HttpHeaders();
-        apiHeaders.set("client_id", userProfile.getMobileNumber());
-        apiHeaders.set("sign_auth", );
-
-        return new HttpEntity<>(null, apiHeaders);
+        apiHeaders.set("client_id", propertiesConfig.getClientId());
+        apiHeaders.set("sign_auth", signAuth);
+        apiHeaders.setContentLength(0);
+        return new HttpEntity<>(apiHeaders);
     }
 
 }

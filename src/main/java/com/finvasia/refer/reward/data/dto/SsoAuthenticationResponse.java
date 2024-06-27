@@ -19,7 +19,6 @@ public class SsoAuthenticationResponse {
     private String code;
     private String message;
     private String success;
-    @JsonProperty("data")
     private String data;
     @JsonProperty("access_token")
     private String accessToken;
