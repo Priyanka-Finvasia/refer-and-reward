@@ -24,33 +24,20 @@ public class PropertiesConfig {
     private String userAllowedStatuses;
     private String s3BucketName;
     private String userAuthDynamoTableName;
-
     private String grantType;
-
     private String clientId;
-
     private String clientSecret;
-
     private String scope;
-
     private String referAndRewardAuthTokenApiUrl;
-
     private String referAndRewardProcessCustomerApiUrl;
-
     private String referAndRewardProcessTransactionApiUrl;
-
     private String referAndRewardProcessEventApiUrl;
-
     private boolean isUserStageCheckBypassEnable;
-
     private String encryptionDecryptionSecretKey;
-
     private String encryptionDecryptionSecretKeyIv;
-
     private String dbUrl;
     private String dbUsername;
     private String dbPassword;
-
     private String ssoTokenApiUrl;
 
     public PropertiesConfig(AwsSecretManagerUtil awsSecretManagerUtil,
@@ -107,6 +94,7 @@ public class PropertiesConfig {
         this.referAndRewardProcessTransactionApiUrl = referAndRewardProcessTransactionApiUrl;
         this.referAndRewardProcessEventApiUrl = referAndRewardProcessEventApiUrl;
         this.ssoTokenApiUrl = ssoTokenApiUrl;
+        this.isUserStageCheckBypassEnable = isUserStageCheckBypassEnable;
         this.hashDigestSecretKey = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(
             propertiesMap,
             hashDigestSecretKey);
@@ -124,7 +112,6 @@ public class PropertiesConfig {
             clientSecret);
         this.scope = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(propertiesMap,
             scope);
-        this.isUserStageCheckBypassEnable = isUserStageCheckBypassEnable;
         this.encryptionDecryptionSecretKeyIv = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(
             propertiesMap,
             encryptionDecryptionSecretKeyIv);

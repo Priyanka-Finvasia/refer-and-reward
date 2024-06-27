@@ -5,18 +5,15 @@ import com.finvasia.common.exceptions.ValidationException;
 import com.finvasia.common.logging.LoggerUtils;
 import com.finvasia.common.utils.RestUtils;
 import com.finvasia.refer.reward.data.config.PropertiesConfig;
-import com.finvasia.refer.reward.data.dto.SsoAuthenticationResponse;
 import com.finvasia.refer.reward.data.enums.ReferAndRewardDataServiceErrorMessageCodeEnum;
 import com.finvasia.refer.reward.data.model.UserProfile;
 import com.finvasia.refer.reward.data.util.Converter;
 import com.finvasia.refer.reward.data.util.EncryptDecryptUtil;
 import com.google.gson.Gson;
 import jakarta.servlet.http.HttpServletRequest;
-import java.util.Collections;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
-import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
@@ -30,10 +27,12 @@ public class AuthenticationService {
     private final RestUtils restUtils;
     private final EncryptDecryptUtil encryptDecryptUtil;
     private UserProfile userProfile;
+    private final HmacSignatureService hmacSignatureService;
 
     public AuthenticationService(LoggerUtils loggerUtils, PropertiesConfig propertiesConfig,
         Converter converter, Gson gson, RestUtils restUtils,
-        EncryptDecryptUtil encryptDecryptUtil, UserProfile userProfile) {
+        EncryptDecryptUtil encryptDecryptUtil, UserProfile userProfile,
+        HmacSignatureService hmacSignatureService) {
         super();
         this.loggerUtils = loggerUtils;
         this.propertiesConfig = propertiesConfig;
@@ -42,6 +41,7 @@ public class AuthenticationService {
         this.restUtils = restUtils;
         this.encryptDecryptUtil = encryptDecryptUtil;
         this.userProfile = userProfile;
+        this.hmacSignatureService = hmacSignatureService;
     }
 
     public Object getAuthToken(HttpServletRequest httpServletRequest) {
@@ -51,6 +51,7 @@ public class AuthenticationService {
             propertiesConfig.getReferAndRewardProcessEventApiUrl(), eventRequest,
             SsoAuthenticationResponse.class, true, true);*/
 
+        String nonce = ragetRandomNumberGenerate();
         return null;
     }
 
