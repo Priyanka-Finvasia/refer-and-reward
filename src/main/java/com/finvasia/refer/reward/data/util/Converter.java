@@ -16,10 +16,11 @@ import org.springframework.stereotype.Component;
 @Component
 public class Converter {
 
-    private ObjectMapper objectMapper;
-    private LoggerUtils loggerUtils;
+    private final ObjectMapper objectMapper;
+    private final LoggerUtils loggerUtils;
 
     public Converter(ObjectMapper objectMapper, LoggerUtils loggerUtils) {
+        super();
         this.objectMapper = objectMapper;
         this.loggerUtils = loggerUtils;
     }
