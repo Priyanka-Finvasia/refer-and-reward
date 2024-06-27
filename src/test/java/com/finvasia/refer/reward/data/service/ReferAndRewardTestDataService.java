@@ -1,11 +1,14 @@
 package com.finvasia.refer.reward.data.service;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.finvasia.common.enums.LogLevelEnum;
+import com.finvasia.common.exceptions.GenericException;
 import com.finvasia.common.logging.LoggerUtils;
 import com.finvasia.common.utils.AwsSecretManagerUtil;
 import com.finvasia.common.utils.RestUtils;
@@ -240,16 +243,13 @@ public class ReferAndRewardTestDataService {
     private void setMockReferAndRewardEntityAsEmpty() {
         when(referAndRewardRepository.findByEventTypeAndMobileNumber(anyString(),
             anyString())).thenReturn(mockReferAndRewardEntity.getReferAndRewardWithData());
-        // Stubbing generateHexKey() method to always return the same value
         when(randomNumberUtility.getRandomNumberGenerate()).thenReturn("3ea3238616987186");
 
-        //when(propertiesConfig.getEncryptionDecryptionSecretKey()).thenReturn("cadf900a157437ed29f3aa930fdf****");
-        //when(propertiesConfig.getEncryptionDecryptionSecretKeyIv()).thenReturn("97ff4b405d44****");
     }
 
     private void setMockReferAndRewardEntityAsData() {
         when(referAndRewardRepository.findByEventTypeAndMobileNumber(anyString(),
-            anyString())).thenReturn(mockReferAndRewardEntity.getReferAndRewardWithData());
+            anyString())).thenReturn(mockReferAndRewardEntity.getReferAndReward());
     }
 
     private void authToken() throws JsonProcessingException {
@@ -266,6 +266,21 @@ public class ReferAndRewardTestDataService {
             httpEntity.getBody(),
             ReferAndRewardDataServiceErrorMessageCodeEnum.INTERNAL_SERVICE_ERROR)).thenReturn(
             responseEntity);
+    }
+
+
+    @Test
+    public void testReferAndRewardAlreadyProcessed() {
+
+        CustomerReferAndRewardRequest customerReferAndRewardRequest = new CustomerReferAndRewardRequest();
+        customerReferAndRewardRequest.setEventType("");
+        customerReferAndRewardRequest.setMobileNumber("");
+        setMockReferAndRewardEntityAsData();
+        GenericException thrown = assertThrows(GenericException.class, () -> {
+            referAndRewardDataService.processCustomerRequest(customerReferAndRewardRequest);
+        });
+
+        assertEquals(ReferAndRewardDataServiceErrorMessageCodeEnum.ALREADY_PROCESSED_CUSTOMER.getCode(), thrown.getErrorCode());
     }
 
 }
