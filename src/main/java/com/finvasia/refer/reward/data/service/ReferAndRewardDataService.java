@@ -33,7 +33,11 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.retry.annotation.Backoff;
+import org.springframework.retry.annotation.Retryable;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.HttpServerErrorException;
 
 @Service
 public class ReferAndRewardDataService {
@@ -46,9 +50,12 @@ public class ReferAndRewardDataService {
     private final EncryptDecryptUtil encryptDecryptUtil;
     private final ReferAndRewardRepository referAndRewardRepository;
 
+    private final RandomNumberUtility randomNumberUtility;
+
     public ReferAndRewardDataService(LoggerUtils loggerUtils, PropertiesConfig propertiesConfig,
         Converter converter, Gson gson, RestUtils restUtils, EncryptDecryptUtil encryptDecryptUtil,
-        ReferAndRewardRepository referAndRewardRepository) {
+        ReferAndRewardRepository referAndRewardRepository,
+        RandomNumberUtility randomNumberUtility) {
         super();
         this.loggerUtils = loggerUtils;
         this.propertiesConfig = propertiesConfig;
@@ -57,9 +64,11 @@ public class ReferAndRewardDataService {
         this.restUtils = restUtils;
         this.encryptDecryptUtil = encryptDecryptUtil;
         this.referAndRewardRepository = referAndRewardRepository;
+        this.randomNumberUtility = randomNumberUtility;
     }
 
-
+    @Retryable(retryFor = {HttpClientErrorException.class,
+        HttpServerErrorException.class}, maxAttempts = 3, backoff = @Backoff(delay = 500))
     public void processCustomerRequest(
         CustomerReferAndRewardRequest customerReferAndRewardRequest) {
 
@@ -72,7 +81,7 @@ public class ReferAndRewardDataService {
                 ReferAndRewardDataServiceErrorMessageCodeEnum.ALREADY_PROCESSED_CUSTOMER);
         }
         CustomerProfileRequest customerProfileRequest = new CustomerProfileRequest();
-        String requestedId = RandomNumberUtility.getRandomNumberGenerate();
+        String requestedId = randomNumberUtility.getRandomNumberGenerate();
         customerProfileRequest.setRequestId(requestedId);
         customerProfileRequest.setUniqueCustomerId(mobileNumber);
         customerProfileRequest.setRegistrationDate(converter.currentDate());
@@ -92,6 +101,8 @@ public class ReferAndRewardDataService {
         }
     }
 
+    @Retryable(retryFor = {HttpClientErrorException.class,
+        HttpServerErrorException.class}, maxAttempts = 3, backoff = @Backoff(delay = 500))
     public void processTransactionRequest(CustomerTransactionRequest customerTransactionRequest) {
 
         String eventType = customerTransactionRequest.getEventType();
@@ -103,7 +114,7 @@ public class ReferAndRewardDataService {
                 ReferAndRewardDataServiceErrorMessageCodeEnum.ALREADY_PROCESSED_TRANSACTION);
         }
         TransactionRequest transactionRequest = new TransactionRequest();
-        transactionRequest.setRequestId(RandomNumberUtility.getRandomNumberGenerate());
+        transactionRequest.setRequestId(randomNumberUtility.getRandomNumberGenerate());
         transactionRequest.setUniqueCustomerId(customerTransactionRequest.getMobileNumber());
         transactionRequest.setTransactionAmount(customerTransactionRequest.getTransactionAmount());
         transactionRequest.setTransactionDate(converter.currentDate());
@@ -123,6 +134,8 @@ public class ReferAndRewardDataService {
         }
     }
 
+    @Retryable(retryFor = {HttpClientErrorException.class,
+        HttpServerErrorException.class}, maxAttempts = 3, backoff = @Backoff(delay = 500))
     public void processEventRequest(CustomerEventRequest customerEventRequest) {
 
         String eventType = customerEventRequest.getEventType();
@@ -142,7 +155,7 @@ public class ReferAndRewardDataService {
         EventRequest eventRequest = new EventRequest();
         eventRequest.setTypeOfEvent(customerEventRequest.getEventType());
         eventRequest.setUniqueCustomerId(customerEventRequest.getMobileNumber());
-        eventRequest.setRequestId(RandomNumberUtility.getRandomNumberGenerate());
+        eventRequest.setRequestId(randomNumberUtility.getRandomNumberGenerate());
         eventRequest.setActivityDate(converter.currentDate());
         eventRequest.setActivityId(customerEventRequest.getActivityId());
         eventRequest.setSubTypeOfActivity("SA");
@@ -168,7 +181,7 @@ public class ReferAndRewardDataService {
         referAndReward.setMobileNumber(mobileNumber);
         referAndReward.setEventType(eventType);
         referAndReward.setRequestId(payload.getRequestId());
-        if (payload.getRewards().isEmpty()) {
+        if (!payload.getRewards().isEmpty()) {
             Reward reward = payload.getRewards().get(0);
             referAndReward.setDenomination(reward.getDenomination());
             referAndReward.setAccrualDate(
@@ -203,12 +216,12 @@ public class ReferAndRewardDataService {
         String decryptedResponse = encryptDecryptUtil.decryption(bodyValue,
             propertiesConfig.getEncryptionDecryptionSecretKeyIv(),
             propertiesConfig.getEncryptionDecryptionSecretKey());
-        loggerUtils.printLogStatement(LogLevelEnum.DEBUG, "Decrypted Response: {}",
+        loggerUtils.printLogStatement(LogLevelEnum.INFO, "Decrypted Response: {}",
             decryptedResponse);
         return decryptedResponse;
     }
 
-    private AuthTokenResponse getAuthTokenForReferAndReward() {
+    public AuthTokenResponse getAuthTokenForReferAndReward() {
         AuthTokenRequest authTokenRequest = AuthTokenRequest.builder()
             .clientId(propertiesConfig.getClientId())
             .clientSecret(propertiesConfig.getClientSecret())
@@ -283,12 +296,12 @@ public class ReferAndRewardDataService {
     private HttpEntity<String> prepareHttpEntityForAPI(Object requestBody,
         boolean authTokenHeaderSkip, boolean encryptedBody) {
         // Convert the request body object to a plain string
-
         String finalRequestBody = gson.toJson(requestBody);
         // Create HttpHeaders for the API request
         HttpHeaders apiHeaders = new HttpHeaders();
         if (authTokenHeaderSkip) {
-            apiHeaders.setBearerAuth(getAuthTokenForReferAndReward().getAccessToken());
+            AuthTokenResponse authTokenResponse = getAuthTokenForReferAndReward();
+            apiHeaders.setBearerAuth(authTokenResponse.getAccessToken());
             apiHeaders.setContentType(MediaType.TEXT_PLAIN);
             apiHeaders.set("clientId", propertiesConfig.getClientId());
         } else {
