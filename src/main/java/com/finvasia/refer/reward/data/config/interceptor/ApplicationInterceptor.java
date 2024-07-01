@@ -9,7 +9,6 @@ import com.finvasia.refer.reward.data.enums.ReferAndRewardDataServiceErrorMessag
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
-import java.util.Enumeration;
 import org.slf4j.MDC;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
@@ -17,12 +16,13 @@ import org.springframework.util.StringUtils;
 import org.springframework.web.servlet.HandlerInterceptor;
 import org.springframework.web.servlet.ModelAndView;
 
+import java.util.Enumeration;
+
 @Component
 public class ApplicationInterceptor implements HandlerInterceptor {
 
-    private PropertiesConfig propertiesConfig;
-
-    private LoggerUtils loggerUtils;
+    private final PropertiesConfig propertiesConfig;
+    private final LoggerUtils loggerUtils;
 
     public ApplicationInterceptor(PropertiesConfig propertiesConfig, LoggerUtils loggerUtils) {
         this.propertiesConfig = propertiesConfig;
@@ -31,11 +31,11 @@ public class ApplicationInterceptor implements HandlerInterceptor {
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response,
-        Object handler) throws Exception {
+                             Object handler) throws Exception {
 
         loggerUtils.printLogStatement(
-            LogLevelEnum.INFO, "[preHandle][" + request + "]" + "[" + request.getMethod() + "]"
-                + request.getRequestURI() + getParameters(request));
+                LogLevelEnum.INFO, "[preHandle][" + request + "]" + "[" + request.getMethod() + "]"
+                        + request.getRequestURI() + getParameters(request));
 
         HttpSession httpSession = request.getSession();
         String sessionId = httpSession.getId();
@@ -43,38 +43,38 @@ public class ApplicationInterceptor implements HandlerInterceptor {
 
         MDC.put(com.finvasia.common.constants.Constants.CommonConstants.MDC_SESSION_ID, sessionId);
         loggerUtils.printLogStatement(
-            LogLevelEnum.INFO, "Request started : {}", sessionId);
+                LogLevelEnum.INFO, "Request started : {}", sessionId);
 
         return validateHeadersForAPI(request, response);
 
     }
 
     private boolean validateHeadersForAPI(HttpServletRequest request,
-        HttpServletResponse response) {
+                                          HttpServletResponse response) {
 
         String apiKey = request.getHeader(ApiHeaders.API_KEY);
         String apiSecret = request.getHeader(ApiHeaders.API_SECRET);
 
         if (StringUtils.hasText(apiKey) && StringUtils.hasText(apiSecret)
-            && propertiesConfig.getApiKey().equals(apiKey) && propertiesConfig.getApiSecret()
-            .equals(apiSecret)) {
+                && propertiesConfig.getApiKey().equals(apiKey) && propertiesConfig.getApiSecret()
+                .equals(apiSecret)) {
 
             MDC.put(com.finvasia.common.constants.Constants.CommonConstants.MDC_USER_ID,
-                String.valueOf(request.getHeader(ApiHeaders.USER_ID)));
+                    String.valueOf(request.getHeader(ApiHeaders.USER_ID)));
 
             return true;
         } else {
             response.setStatus(HttpStatus.UNAUTHORIZED.value());
             throw new UnauthorizedException(
-                ReferAndRewardDataServiceErrorMessageCodeEnum.UNAUTHORIZED_USER);
+                    ReferAndRewardDataServiceErrorMessageCodeEnum.UNAUTHORIZED_USER);
         }
     }
 
     @Override
     public void postHandle(HttpServletRequest request, HttpServletResponse response, Object handler,
-        ModelAndView modelAndView) {
+                           ModelAndView modelAndView) {
         loggerUtils.printLogStatement(
-            LogLevelEnum.INFO, "[postHandle][" + request + "]");
+                LogLevelEnum.INFO, "[postHandle][" + request + "]");
     }
 
     private String getParameters(HttpServletRequest request) {
@@ -95,7 +95,7 @@ public class ApplicationInterceptor implements HandlerInterceptor {
                 }
             }
             String ipAddr = getRemoteAddr(request);
-            if (ipAddr != null && !ipAddr.equals("")) {
+            if (ipAddr != null && !ipAddr.isEmpty()) {
                 builder.append("&_psip=" + ipAddr);
             }
             return builder.toString();
@@ -105,9 +105,9 @@ public class ApplicationInterceptor implements HandlerInterceptor {
 
     private String getRemoteAddr(HttpServletRequest request) {
         String ipFromHeader = request.getHeader("X-FORWARDED-FOR");
-        if (ipFromHeader != null && ipFromHeader.length() > 0) {
+        if (ipFromHeader != null && !ipFromHeader.isEmpty()) {
             loggerUtils.printLogStatement(
-                LogLevelEnum.DEBUG, "ip from proxy - X-FORWARDED-FOR : " + ipFromHeader);
+                    LogLevelEnum.DEBUG, "ip from proxy - X-FORWARDED-FOR : " + ipFromHeader);
             return ipFromHeader;
         }
         return request.getRemoteAddr();

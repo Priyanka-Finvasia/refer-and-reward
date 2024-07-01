@@ -24,49 +24,48 @@ import org.springframework.web.bind.annotation.RestController;
 @Validated
 public class ReferAndRewardDataServiceController extends GenericController {
 
-    private AsyncService asyncService;
+    private final AsyncService asyncService;
 
     public ReferAndRewardDataServiceController(
-        AsyncService asyncService) {
-        super();
+            AsyncService asyncService) {
         this.asyncService = asyncService;
     }
 
     @PostMapping(ReferAndRewardDataServiceApi.API_PROCESS_CUSTOMER)
     public ResponseEntity<ResponseBO<Object>> processCustomer(
-        @Valid @NotNull @RequestBody CustomerReferAndRewardRequest customerReferAndRewardRequest,
-        HttpServletRequest httpServletRequest) {
+            @Valid @NotNull @RequestBody CustomerReferAndRewardRequest customerReferAndRewardRequest,
+            HttpServletRequest httpServletRequest) {
         asyncService.processCustomerAsync(
-            customerReferAndRewardRequest);
+                customerReferAndRewardRequest);
         return sendResponse(StringMessageResponse.builder()
-                .message(ResponseMessageConstants.PROCESS_START_SUCCESS)
-                .build()
-            , ResponseMessageConstants.RESPONSE_SUCCESS,
-            httpServletRequest);
+                        .message(ResponseMessageConstants.PROCESS_START_SUCCESS)
+                        .build()
+                , ResponseMessageConstants.RESPONSE_SUCCESS,
+                httpServletRequest);
     }
 
     @PostMapping(ReferAndRewardDataServiceApi.API_PROCESS_TRANSACTION)
     public ResponseEntity<ResponseBO<Object>> processTransaction(
-        @Valid @NotNull @RequestBody CustomerTransactionRequest customerTransactionRequest,
-        HttpServletRequest httpServletRequest) {
-       asyncService.processTransactionAsync(
-            customerTransactionRequest);
+            @Valid @NotNull @RequestBody CustomerTransactionRequest customerTransactionRequest,
+            HttpServletRequest httpServletRequest) {
+        asyncService.processTransactionAsync(
+                customerTransactionRequest);
         return sendResponse(StringMessageResponse.builder()
-                .message(ResponseMessageConstants.PROCESS_START_SUCCESS)
-                .build(), ResponseMessageConstants.RESPONSE_SUCCESS,
-            httpServletRequest);
+                        .message(ResponseMessageConstants.PROCESS_START_SUCCESS)
+                        .build(), ResponseMessageConstants.RESPONSE_SUCCESS,
+                httpServletRequest);
     }
 
     @PostMapping(ReferAndRewardDataServiceApi.API_PROCESS_EVENT)
     public ResponseEntity<ResponseBO<Object>> processEvent(
-        @Valid @NotNull @RequestBody CustomerEventRequest customerEventRequest,
-        HttpServletRequest httpServletRequest) {
+            @Valid @NotNull @RequestBody CustomerEventRequest customerEventRequest,
+            HttpServletRequest httpServletRequest) {
         asyncService.processEventAsync(
-            customerEventRequest);
+                customerEventRequest);
         return sendResponse(StringMessageResponse.builder()
-                .message(ResponseMessageConstants.PROCESS_START_SUCCESS)
-                .build(), ResponseMessageConstants.RESPONSE_SUCCESS,
-            httpServletRequest);
+                        .message(ResponseMessageConstants.PROCESS_START_SUCCESS)
+                        .build(), ResponseMessageConstants.RESPONSE_SUCCESS,
+                httpServletRequest);
     }
 
 }
