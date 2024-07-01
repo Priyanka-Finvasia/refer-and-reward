@@ -1,11 +1,12 @@
 package com.finvasia.refer.reward.data.config;
 
 import com.finvasia.common.utils.AwsSecretManagerUtil;
-import java.util.Map;
 import lombok.Getter;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cloud.context.config.annotation.RefreshScope;
 import org.springframework.context.annotation.Configuration;
+
+import java.util.Map;
 
 @Configuration
 @Getter
@@ -13,43 +14,31 @@ import org.springframework.context.annotation.Configuration;
 /* @formatter:off */
 public class PropertiesConfig {
 
-    public String apiKey;
-    public String apiSecret;
-    private AwsSecretManagerUtil awsSecretManagerUtil;
-    private int fvTimestampBuffer;
-    private String hashDigestSecretKey;
-    private String authTokenSecretKey;
-    private String contextPath;
-    private String springActiveProfile;
-    private String userAllowedStatuses;
-    private String s3BucketName;
-    private String userAuthDynamoTableName;
-
-    private String grantType;
-
-    private String clientId;
-
-    private String clientSecret;
-
-    private String scope;
-
-    private String referAndRewardAuthTokenApiUrl;
-
-    private String referAndRewardProcessCustomerApiUrl;
-
-    private String referAndRewardProcessTransactionApiUrl;
-
-    private String referAndRewardProcessEventApiUrl;
-
-    private boolean isUserStageCheckBypassEnable;
-
-    private String encryptionDecryptionSecretKey;
-
-    private String encryptionDecryptionSecretKeyIv;
-
-    private String dbUrl;
-    private String dbUsername;
-    private String dbPassword;
+    private final String apiKey;
+    private final String apiSecret;
+    private final AwsSecretManagerUtil awsSecretManagerUtil;
+    private final int fvTimestampBuffer;
+    private final String hashDigestSecretKey;
+    private final String authTokenSecretKey;
+    private final String contextPath;
+    private final String springActiveProfile;
+    private final String userAllowedStatuses;
+    private final String s3BucketName;
+    private final String userAuthDynamoTableName;
+    private final String grantType;
+    private final String clientId;
+    private final String clientSecret;
+    private final String scope;
+    private final String referAndRewardAuthTokenApiUrl;
+    private final String referAndRewardProcessCustomerApiUrl;
+    private final String referAndRewardProcessTransactionApiUrl;
+    private final String referAndRewardProcessEventApiUrl;
+    private final boolean isUserStageCheckBypassEnable;
+    private final String encryptionDecryptionSecretKey;
+    private final String encryptionDecryptionSecretKeyIv;
+    private final String dbUrl;
+    private final String dbUsername;
+    private final String dbPassword;
 
 
     public PropertiesConfig(AwsSecretManagerUtil awsSecretManagerUtil,
