@@ -1,24 +1,21 @@
 package com.finvasia.refer.reward.data.config;
 
-import com.finvasia.common.utils.RestUtils;
 import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 import javax.sql.DataSource;
 import org.springframework.boot.jdbc.DataSourceBuilder;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import com.google.gson.GsonBuilder;
+import org.springframework.web.client.RestTemplate;
 
 @Configuration
 public class BeanConfig {
 
-    private final PropertiesConfig propertiesConfig;
-    private final RestUtils restUtils;
+    private PropertiesConfig propertiesConfig;
 
-    public BeanConfig(PropertiesConfig propertiesConfig,
-        RestUtils restUtils, Gson defaultGson) {
+    public BeanConfig(PropertiesConfig propertiesConfig) {
         super();
         this.propertiesConfig = propertiesConfig;
-        this.restUtils = restUtils;
     }
 
     @Bean
@@ -31,8 +28,13 @@ public class BeanConfig {
     }
 
     @Bean
-    Gson getGson(){
-      return new GsonBuilder().serializeNulls().create();
+    Gson getGson() {
+        return new GsonBuilder().serializeNulls().create();
+    }
+
+    @Bean
+    public RestTemplate restTemplate() {
+        return new RestTemplate();
     }
 
 }

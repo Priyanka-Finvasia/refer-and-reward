@@ -27,7 +27,6 @@ public class AuthenticationController extends GenericController {
         this.authenticationService = authenticationService;
     }
 
-
     @GetMapping(AuthenticationServiceApi.GET_AUTH_TOKEN)
     public ResponseEntity<ResponseBO<Object>> getAuthToken(
         HttpServletRequest httpServletRequest) {

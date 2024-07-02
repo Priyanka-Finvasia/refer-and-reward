@@ -14,14 +14,14 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public class SsoAuthenticationResponse {
+public class AccessTokenResponse {
 
-    private String code;
-    private String message;
-    private String success;
-    private String data;
-    @JsonProperty("access_token")
-    private String accessToken;
+    @JsonProperty("sso_token")
+    private String ssoToken;
+
+    @JsonProperty("sso_url")
+    private String ssoUrl;
+
     @JsonProperty("expires_in")
     private String expiresIn;
 

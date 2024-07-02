@@ -36,11 +36,19 @@ public interface Constants {
         public static final String TRANSACTION_PROCESS = "Transaction Process";
 
         public static final String EVENT_PROCESS = "Event Process";
+
+        public static final String HTTP_METHOD = "POST";
+
+        public static final String PAYLOAD = "";
+
+        public static final String HTTP_SUCCESS = "200";
+
+        public static final String SIGN_AUTH = "sign_auth";
+        public static final String HMAC_SHA_256 = "HmacSHA256";
+        public static final String SHA_256 = "SHA-256";
     }
 
     interface RegexpPattern {
-
-        public static final String NUMERIC_ONLY = "^[0-9]+$";
 
         public static final String MOBILE_PATTERN = "^\\d{10}$";
 
