@@ -16,23 +16,34 @@ public interface Constants {
         public static final String API_PROCESS_EVENT = "/process-event";
     }
 
+    public final class AuthenticationServiceApi {
+
+        private AuthenticationServiceApi() {
+        }
+        public static final String API_PREFIX = "/api";
+        public static final String GET_AUTH_TOKEN = "/get-auth-token";
+    }
+
     public final class StringConstants {
 
         private StringConstants() {
         }
-
         public static final String UPDATED_BY = "System";
-
         public static final String CUSTOMER_REGISTER = "Customer Register";
-
         public static final String TRANSACTION_PROCESS = "Transaction Process";
-
         public static final String EVENT_PROCESS = "Event Process";
+        public static final String HTTP_METHOD = "POST";
+        public static final String PAYLOAD = "";
+        public static final String HTTP_SUCCESS = "200";
+        public static final String SIGN_AUTH = "sign_auth";
+        public static final String HMAC_SHA_256 = "HmacSHA256";
+        public static final String SHA_256 = "SHA-256";
+        public static final String AES_GCM_NO_PADDING = "AES/GCM/NoPadding";
+
+        public static final String AES = "AES";
     }
 
     interface RegexpPattern {
-
-        public static final String NUMERIC_ONLY = "^[0-9]+$";
 
         public static final String MOBILE_PATTERN = "^\\d{10}$";
 
@@ -57,16 +68,6 @@ public interface Constants {
         public static final String PROCESS_START_SUCCESS = "Request Accepted Successfully";
 
 
-    }
-
-
-    public final class RefreshApi {
-
-        private RefreshApi() {
-        }
-
-        public static final String API_PREFIX = "/api";
-        public static final String REFRESH = "/refresh";
     }
 
 

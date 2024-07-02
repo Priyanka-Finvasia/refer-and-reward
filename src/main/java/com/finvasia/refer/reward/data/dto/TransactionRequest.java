@@ -18,13 +18,11 @@ public class TransactionRequest extends CommonRequestParameter {
     private String transactionType;
     @JsonProperty("transactionId")
     private String transactionId;
-    @JsonProperty("product")
     private String product;
     @JsonProperty("accountNumber")
     private String accountNumber;
     @JsonProperty("transactionDate")
     private String transactionDate;
-    @JsonProperty("source")
     private String source;
     @JsonProperty("merchantCategoryCode")
     private String merchantCategoryCode;

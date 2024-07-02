@@ -39,7 +39,12 @@ public class PropertiesConfig {
     private final String dbUrl;
     private final String dbUsername;
     private final String dbPassword;
-
+    private final String ssoAccessTokenApiUrl;
+    private final String ssoTokenClientId;
+    private final String ssoTokenClientSecret;
+    private final String ssoTokenClientKey;
+    private final String ssoResponseEncryptionKey;
+    private final String ssoAuthTokenApiUrl;
 
     public PropertiesConfig(AwsSecretManagerUtil awsSecretManagerUtil,
         @Value("${fv.timestamp.buffer.count}") int fvTimestampBuffer,
@@ -65,7 +70,13 @@ public class PropertiesConfig {
         @Value("${refer.and.reward.process.event.api.url}") String referAndRewardProcessEventApiUrl,
         @Value("${user.stage.check.bypass.enable}") boolean isUserStageCheckBypassEnable,
         @Value("${encryption.decryption.secret.key}") String encryptionDecryptionSecretKey,
-        @Value("${encryption.decryption.secret.iv}") String encryptionDecryptionSecretKeyIv
+        @Value("${encryption.decryption.secret.iv}") String encryptionDecryptionSecretKeyIv,
+        @Value("${sso.access.token.api.url}") String ssoAccessTokenApiUrl,
+        @Value("${sso.token.client.id}") String ssoTokenClientId,
+        @Value("${sso.token.client.secret}") String ssoTokenClientSecret,
+        @Value("${sso.token.client.key}") String ssoTokenClientKey,
+        @Value("${sso.response.encryption.key}") String ssoResponseEncryptionKey,
+        @Value("${sso.auth.token.api.url}") String ssoAuthTokenApiUrl
     ) {
 
         super();
@@ -93,6 +104,17 @@ public class PropertiesConfig {
         this.referAndRewardProcessCustomerApiUrl = referAndRewardProcessCustomerApiUrl;
         this.referAndRewardProcessTransactionApiUrl = referAndRewardProcessTransactionApiUrl;
         this.referAndRewardProcessEventApiUrl = referAndRewardProcessEventApiUrl;
+        this.ssoAccessTokenApiUrl = ssoAccessTokenApiUrl;
+        this.isUserStageCheckBypassEnable = isUserStageCheckBypassEnable;
+        this.ssoTokenClientId = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(propertiesMap,
+            ssoTokenClientId);
+        this.ssoTokenClientSecret = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(propertiesMap,
+            ssoTokenClientSecret);
+        this.ssoTokenClientKey = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(propertiesMap,
+            ssoTokenClientKey);
+        this.ssoResponseEncryptionKey = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(propertiesMap,
+            ssoResponseEncryptionKey);
+        this.ssoAuthTokenApiUrl = ssoAuthTokenApiUrl;
         this.hashDigestSecretKey = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(
             propertiesMap,
             hashDigestSecretKey);
@@ -110,11 +132,10 @@ public class PropertiesConfig {
             clientSecret);
         this.scope = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(propertiesMap,
             scope);
-        this.isUserStageCheckBypassEnable = isUserStageCheckBypassEnable;
         this.encryptionDecryptionSecretKeyIv = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(
             propertiesMap,
             encryptionDecryptionSecretKeyIv);
-        this.encryptionDecryptionSecretKey =  awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(
+        this.encryptionDecryptionSecretKey = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(
             propertiesMap,
             encryptionDecryptionSecretKey);
 
