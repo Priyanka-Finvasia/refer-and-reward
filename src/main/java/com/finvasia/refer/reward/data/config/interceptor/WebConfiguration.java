@@ -15,26 +15,26 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 public class WebConfiguration implements WebMvcConfigurer {
 
     private CommonInterceptor commonInterceptor;
-    private ApplicationInterceptor applicationInterceptor;
+    private ApplicationInterceptor1 applicationInterceptor1;
     private PropertiesConfig propertiesConfig;
-    private AuthenticationInterceptor authenticationInterceptor;
+    private ApplicationInterceptor applicationInterceptor;
 
     public WebConfiguration(CommonInterceptor commonInterceptor, PropertiesConfig propertiesConfig,
-        ApplicationInterceptor applicationInterceptor,
-        AuthenticationInterceptor authenticationInterceptor) {
+        ApplicationInterceptor1 applicationInterceptor1,
+        ApplicationInterceptor applicationInterceptor) {
 
         super();
         this.commonInterceptor = commonInterceptor;
         this.propertiesConfig = propertiesConfig;
+        this.applicationInterceptor1 = applicationInterceptor1;
         this.applicationInterceptor = applicationInterceptor;
-        this.authenticationInterceptor = authenticationInterceptor;
     }
 
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(commonInterceptor).order(0)
             .excludePathPatterns(getSwaggerApiPaths(new ArrayList<>()));
-        registry.addInterceptor(applicationInterceptor)
+        registry.addInterceptor(applicationInterceptor1)
             .addPathPatterns(AuthenticationServiceApi.API_PREFIX
                     + ReferAndRewardDataServiceApi.API_PROCESS_CUSTOMER,
                 AuthenticationServiceApi.API_PREFIX
@@ -44,7 +44,7 @@ public class WebConfiguration implements WebMvcConfigurer {
             .excludePathPatterns(
                 AuthenticationServiceApi.API_PREFIX + AuthenticationServiceApi.GET_AUTH_TOKEN)
             .order(1);
-        registry.addInterceptor(authenticationInterceptor)
+        registry.addInterceptor(applicationInterceptor)
             .addPathPatterns(
                 AuthenticationServiceApi.API_PREFIX + AuthenticationServiceApi.GET_AUTH_TOKEN)
             .excludePathPatterns(getApplicationExcludedApiPaths()).order(2);

@@ -1,80 +1,69 @@
 package com.finvasia.refer.reward.data.config.interceptor;
 
-import com.finvasia.common.constants.Constants.ApiHeaders;
-import com.finvasia.common.enums.LogLevelEnum;
-import com.finvasia.common.exceptions.UnauthorizedException;
-import com.finvasia.common.logging.LoggerUtils;
+import com.finvasia.nbauth.model.UserData;
+import com.finvasia.nbauth.util.HeaderValidationUtility;
 import com.finvasia.refer.reward.data.config.PropertiesConfig;
-import com.finvasia.refer.reward.data.enums.ReferAndRewardDataServiceErrorMessageCodeEnum;
+import com.finvasia.refer.reward.data.model.UserProfile;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.HttpSession;
+import java.util.Enumeration;
+import lombok.extern.slf4j.Slf4j;
 import org.slf4j.MDC;
+import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
-import org.springframework.util.StringUtils;
 import org.springframework.web.servlet.HandlerInterceptor;
 import org.springframework.web.servlet.ModelAndView;
 
-import java.util.Enumeration;
-
 @Component
+@Slf4j
 public class ApplicationInterceptor implements HandlerInterceptor {
 
-    private final PropertiesConfig propertiesConfig;
-    private final LoggerUtils loggerUtils;
+    private PropertiesConfig propertiesConfig;
+    private UserProfile userProfile;
+    private HeaderValidationUtility headerValidationUtility;
 
-    public ApplicationInterceptor(PropertiesConfig propertiesConfig, LoggerUtils loggerUtils) {
+    @Autowired
+    public ApplicationInterceptor(PropertiesConfig propertiesConfig, UserProfile userProfile,
+        HeaderValidationUtility headerValidationUtility) {
         this.propertiesConfig = propertiesConfig;
-        this.loggerUtils = loggerUtils;
+        this.userProfile = userProfile;
+        this.headerValidationUtility = headerValidationUtility;
     }
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response,
-                             Object handler) throws Exception {
+        Object handler)
+        throws Exception {
+        log.info("[preHandle]" + "[" + request.getMethod() + "]" + request.getRequestURI()
+            + getParameters(request));
 
-        loggerUtils.printLogStatement(
-                LogLevelEnum.INFO, "[preHandle][" + request + "]" + "[" + request.getMethod() + "]"
-                        + request.getRequestURI() + getParameters(request));
+        UserData userData = headerValidationUtility.commonValidation(
+            propertiesConfig.getHashDigestSecretKey(),
+            propertiesConfig.getAuthTokenSecretKey(), request,
+            propertiesConfig.getUserAuthDynamoTableName(),
+            propertiesConfig.getFvTimestampBuffer(), propertiesConfig.getUserAllowedStatuses(),
+            propertiesConfig.isUserStageCheckBypassEnable());
 
-        HttpSession httpSession = request.getSession();
-        String sessionId = httpSession.getId();
-        request.setAttribute("session-id", sessionId);
-
-        MDC.put(com.finvasia.common.constants.Constants.CommonConstants.MDC_SESSION_ID, sessionId);
-        loggerUtils.printLogStatement(
-                LogLevelEnum.INFO, "Request started : {}", sessionId);
-
-        return validateHeadersForAPI(request, response);
-
-    }
-
-    private boolean validateHeadersForAPI(HttpServletRequest request,
-                                          HttpServletResponse response) {
-
-        String apiKey = request.getHeader(ApiHeaders.API_KEY);
-        String apiSecret = request.getHeader(ApiHeaders.API_SECRET);
-
-        if (StringUtils.hasText(apiKey) && StringUtils.hasText(apiSecret)
-                && propertiesConfig.getApiKey().equals(apiKey) && propertiesConfig.getApiSecret()
-                .equals(apiSecret)) {
+        if (userData != null) {
+            BeanUtils.copyProperties(userData, userProfile);
 
             MDC.put(com.finvasia.common.constants.Constants.CommonConstants.MDC_USER_ID,
-                    String.valueOf(request.getHeader(ApiHeaders.USER_ID)));
+                String.valueOf(userData.getNbUserId()));
 
             return true;
-        } else {
-            response.setStatus(HttpStatus.UNAUTHORIZED.value());
-            throw new UnauthorizedException(
-                    ReferAndRewardDataServiceErrorMessageCodeEnum.UNAUTHORIZED_USER);
         }
+
+        response.setStatus(HttpStatus.UNAUTHORIZED.value());
+        return false;
+
     }
 
     @Override
     public void postHandle(HttpServletRequest request, HttpServletResponse response, Object handler,
-                           ModelAndView modelAndView) {
-        loggerUtils.printLogStatement(
-                LogLevelEnum.INFO, "[postHandle][" + request + "]");
+        ModelAndView modelAndView) {
+        log.info("[postHandle][" + request + "]");
     }
 
     private String getParameters(HttpServletRequest request) {
@@ -95,7 +84,7 @@ public class ApplicationInterceptor implements HandlerInterceptor {
                 }
             }
             String ipAddr = getRemoteAddr(request);
-            if (ipAddr != null && !ipAddr.isEmpty()) {
+            if (ipAddr != null && !ipAddr.equals("")) {
                 builder.append("&_psip=" + ipAddr);
             }
             return builder.toString();
@@ -105,9 +94,8 @@ public class ApplicationInterceptor implements HandlerInterceptor {
 
     private String getRemoteAddr(HttpServletRequest request) {
         String ipFromHeader = request.getHeader("X-FORWARDED-FOR");
-        if (ipFromHeader != null && !ipFromHeader.isEmpty()) {
-            loggerUtils.printLogStatement(
-                    LogLevelEnum.DEBUG, "ip from proxy - X-FORWARDED-FOR : " + ipFromHeader);
+        if (ipFromHeader != null && ipFromHeader.length() > 0) {
+            log.debug("ip from proxy - X-FORWARDED-FOR : " + ipFromHeader);
             return ipFromHeader;
         }
         return request.getRemoteAddr();
