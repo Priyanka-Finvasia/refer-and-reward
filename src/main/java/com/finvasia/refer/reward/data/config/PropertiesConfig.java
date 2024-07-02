@@ -105,10 +105,14 @@ public class PropertiesConfig {
         this.referAndRewardProcessEventApiUrl = referAndRewardProcessEventApiUrl;
         this.ssoAccessTokenApiUrl = ssoAccessTokenApiUrl;
         this.isUserStageCheckBypassEnable = isUserStageCheckBypassEnable;
-        this.ssoTokenClientId = ssoTokenClientId;
-        this.ssoTokenClientSecret = ssoTokenClientSecret;
-        this.ssoTokenClientKey = ssoTokenClientKey;
-        this.ssoResponseEncryptionKey = ssoResponseEncryptionKey;
+        this.ssoTokenClientId = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(propertiesMap,
+            ssoTokenClientId);
+        this.ssoTokenClientSecret = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(propertiesMap,
+            ssoTokenClientSecret);
+        this.ssoTokenClientKey = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(propertiesMap,
+            ssoTokenClientKey);
+        this.ssoResponseEncryptionKey = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(propertiesMap,
+            ssoResponseEncryptionKey);
         this.ssoAuthTokenApiUrl = ssoAuthTokenApiUrl;
         this.hashDigestSecretKey = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(
             propertiesMap,

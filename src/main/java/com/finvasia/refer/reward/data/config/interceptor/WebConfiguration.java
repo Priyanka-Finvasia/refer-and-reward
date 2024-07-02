@@ -9,7 +9,6 @@ import java.util.List;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
-
 @Configuration
 public class WebConfiguration implements WebMvcConfigurer {
 
@@ -21,6 +20,7 @@ public class WebConfiguration implements WebMvcConfigurer {
     public WebConfiguration(CommonInterceptor commonInterceptor, PropertiesConfig propertiesConfig,
         ApplicationInterceptor applicationInterceptor,
         AuthenticationInterceptor authenticationInterceptor) {
+
         super();
         this.commonInterceptor = commonInterceptor;
         this.propertiesConfig = propertiesConfig;
@@ -50,6 +50,7 @@ public class WebConfiguration implements WebMvcConfigurer {
             || SpringProfileEnum.DEV.getProfile().equals(propertiesConfig.getSpringActiveProfile())
             || SpringProfileEnum.LOCAL.getProfile()
             .equals(propertiesConfig.getSpringActiveProfile())) {
+
             apiPaths.add("/actuator/**");
             apiPaths.add("/v3/api-docs");
             apiPaths.add("/v3/api-docs/**");
