@@ -6,12 +6,13 @@ import com.finvasia.common.enums.LogLevelEnum;
 import com.finvasia.common.exceptions.GenericException;
 import com.finvasia.common.logging.LoggerUtils;
 import com.finvasia.refer.reward.data.enums.ReferAndRewardDataServiceErrorMessageCodeEnum;
+import org.springframework.stereotype.Component;
+
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Date;
-import org.springframework.stereotype.Component;
 
 @Component
 public class Converter {
@@ -30,10 +31,10 @@ public class Converter {
             return objectMapper.readValue(content, type);
         } catch (JsonProcessingException exception) {
             loggerUtils.printLogStatement(LogLevelEnum.ERROR,
-                "Exception occurred while converting String to Object \nException: {}  content: {}  class: {}",
-                exception.getMessage(), content, type.getName());
+                    "Exception occurred while converting String to Object \nException: {}  content: {}  class: {}",
+                    exception.getMessage(), content, type.getName());
             throw new GenericException(
-                ReferAndRewardDataServiceErrorMessageCodeEnum.JSON_PARSING_EXCEPTION);
+                    ReferAndRewardDataServiceErrorMessageCodeEnum.JSON_PARSING_EXCEPTION);
         }
     }
 
@@ -45,9 +46,9 @@ public class Converter {
             return date;
         } catch (ParseException e) {
             loggerUtils.printLogStatement(LogLevelEnum.ERROR,
-                "ERROR: unable to parse date format as Date");
+                    "ERROR: unable to parse date format as Date");
+            return null;
         }
-        return date;
     }
 
     public String convertJsonToObject(Object content) {
@@ -55,7 +56,7 @@ public class Converter {
             return objectMapper.writeValueAsString(content);
         } catch (JsonProcessingException exception) {
             throw new GenericException(
-                ReferAndRewardDataServiceErrorMessageCodeEnum.JSON_PARSING_EXCEPTION);
+                    ReferAndRewardDataServiceErrorMessageCodeEnum.JSON_PARSING_EXCEPTION);
         }
     }
 
@@ -69,6 +70,5 @@ public class Converter {
         // Format the current date and time
         return currentDateTime.format(formatter);
     }
-
 
 }
