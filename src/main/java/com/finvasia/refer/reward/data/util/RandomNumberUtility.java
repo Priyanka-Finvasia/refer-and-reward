@@ -15,6 +15,9 @@ public class RandomNumberUtility {
 
     private static final int LENGTH = 12;
 
+    private RandomNumberUtility() {
+    }
+
     /**
      * Generates a random string of the specified length.
      *
@@ -32,8 +35,4 @@ public class RandomNumberUtility {
 
         return sb.toString();
     }
-
-    private RandomNumberUtility() {
-    }
-
 }

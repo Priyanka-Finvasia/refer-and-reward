@@ -4,6 +4,7 @@ import com.finvasia.common.enums.LogLevelEnum;
 import com.finvasia.common.logging.LoggerUtils;
 import com.finvasia.common.utils.InterceptorUtils;
 import com.finvasia.refer.reward.data.config.PropertiesConfig;
+import com.finvasia.refer.reward.data.constants.Constants;
 import com.finvasia.refer.reward.data.constants.Constants.ReferAndRewardDataServiceApi;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -11,6 +12,7 @@ import jakarta.servlet.http.HttpSession;
 import org.slf4j.MDC;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.HandlerInterceptor;
+import org.springframework.web.servlet.ModelAndView;
 
 import java.lang.reflect.Field;
 import java.util.ArrayList;
@@ -55,10 +57,17 @@ public class CommonInterceptor implements HandlerInterceptor {
 
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "Request Uri : {}", requestURI);
 
-        List<Field> fields = new ArrayList<>(Arrays.asList(ReferAndRewardDataServiceApi.class.getFields()));
+        List<Field> fields = new ArrayList<>();
+        fields.addAll(Arrays.asList(Constants.ReferAndRewardDataServiceApi.class.getFields()));
+        fields.addAll(Arrays.asList(Constants.AuthenticationServiceApi.class.getFields()));
 
         InterceptorUtils.validateField(fields, requestURI);
+    }
 
+    @Override
+    public void postHandle(HttpServletRequest request, HttpServletResponse response, Object handler,
+                           ModelAndView modelAndView) {
+        MDC.remove(com.finvasia.common.constants.Constants.CommonConstants.MDC_USER_ID);
     }
 
 }

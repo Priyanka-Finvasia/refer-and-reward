@@ -1,6 +1,7 @@
 package com.finvasia.refer.reward.data.service;
 
 import com.finvasia.common.enums.LogLevelEnum;
+import com.finvasia.common.exceptions.ExpectationFailedException;
 import com.finvasia.common.exceptions.GenericException;
 import com.finvasia.common.exceptions.ValidationException;
 import com.finvasia.common.logging.LoggerUtils;
@@ -25,8 +26,6 @@ import com.finvasia.refer.reward.data.util.Converter;
 import com.finvasia.refer.reward.data.util.EncryptDecryptUtil;
 import com.finvasia.refer.reward.data.util.RandomNumberUtility;
 import com.google.gson.Gson;
-import java.util.Collections;
-import java.util.Optional;
 import org.apache.logging.log4j.util.Strings;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -39,6 +38,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpServerErrorException;
 
+import java.util.Collections;
+import java.util.Optional;
+
 @Service
 public class ReferAndRewardDataService {
 
@@ -49,13 +51,12 @@ public class ReferAndRewardDataService {
     private final RestUtils restUtils;
     private final EncryptDecryptUtil encryptDecryptUtil;
     private final ReferAndRewardRepository referAndRewardRepository;
-
     private final RandomNumberUtility randomNumberUtility;
 
     public ReferAndRewardDataService(LoggerUtils loggerUtils, PropertiesConfig propertiesConfig,
-        Converter converter, Gson gson, RestUtils restUtils, EncryptDecryptUtil encryptDecryptUtil,
-        ReferAndRewardRepository referAndRewardRepository,
-        RandomNumberUtility randomNumberUtility) {
+                                     Converter converter, Gson gson, RestUtils restUtils, EncryptDecryptUtil encryptDecryptUtil,
+                                     ReferAndRewardRepository referAndRewardRepository,
+                                     RandomNumberUtility randomNumberUtility) {
         super();
         this.loggerUtils = loggerUtils;
         this.propertiesConfig = propertiesConfig;
@@ -68,17 +69,17 @@ public class ReferAndRewardDataService {
     }
 
     @Retryable(retryFor = {HttpClientErrorException.class,
-        HttpServerErrorException.class}, maxAttempts = 3, backoff = @Backoff(delay = 500))
+            HttpServerErrorException.class}, maxAttempts = 3, backoff = @Backoff(delay = 500))
     public void processCustomerRequest(
-        CustomerReferAndRewardRequest customerReferAndRewardRequest) {
+            CustomerReferAndRewardRequest customerReferAndRewardRequest) {
 
         String eventType = customerReferAndRewardRequest.getEventType();
         String mobileNumber = customerReferAndRewardRequest.getMobileNumber();
         Optional<ReferAndReward> referAndReward = referAndRewardRepository.findByEventTypeAndMobileNumber(
-            eventType, mobileNumber);
+                eventType, mobileNumber);
         if (referAndReward.isPresent()) {
-            throw new GenericException(
-                ReferAndRewardDataServiceErrorMessageCodeEnum.ALREADY_PROCESSED_CUSTOMER);
+            throw new ExpectationFailedException(
+                    ReferAndRewardDataServiceErrorMessageCodeEnum.ALREADY_PROCESSED_CUSTOMER);
         }
         CustomerProfileRequest customerProfileRequest = new CustomerProfileRequest();
         String requestedId = randomNumberUtility.getRandomNumberGenerate();
@@ -89,29 +90,29 @@ public class ReferAndRewardDataService {
         customerProfileRequest.setMobileNumber(mobileNumber);
 
         CommonReferAndRewardResponse commonReferAndRewardResponse = (CommonReferAndRewardResponse) callIntegrationApi(
-            propertiesConfig.getReferAndRewardProcessCustomerApiUrl(), customerProfileRequest,
-            CommonReferAndRewardResponse.class, true, true);
+                propertiesConfig.getReferAndRewardProcessCustomerApiUrl(), customerProfileRequest,
+                CommonReferAndRewardResponse.class, true, true);
 
         if (Strings.isBlank(commonReferAndRewardResponse.getPayload().getFailureReason())) {
             saveReferAndReward(commonReferAndRewardResponse, mobileNumber,
-                customerReferAndRewardRequest.getEventType(), StringConstants.CUSTOMER_REGISTER,
-                null, null);
+                    customerReferAndRewardRequest.getEventType(), StringConstants.CUSTOMER_REGISTER,
+                    null, null);
         } else {
             printError(commonReferAndRewardResponse, mobileNumber, "Process Customer");
         }
     }
 
     @Retryable(retryFor = {HttpClientErrorException.class,
-        HttpServerErrorException.class}, maxAttempts = 3, backoff = @Backoff(delay = 500))
+            HttpServerErrorException.class}, maxAttempts = 3, backoff = @Backoff(delay = 500))
     public void processTransactionRequest(CustomerTransactionRequest customerTransactionRequest) {
 
         String eventType = customerTransactionRequest.getEventType();
         String mobileNumber = customerTransactionRequest.getMobileNumber();
         Optional<ReferAndReward> referAndReward = referAndRewardRepository.findByEventTypeAndMobileNumber(
-            eventType, mobileNumber);
+                eventType, mobileNumber);
         if (referAndReward.isPresent()) {
             throw new GenericException(
-                ReferAndRewardDataServiceErrorMessageCodeEnum.ALREADY_PROCESSED_TRANSACTION);
+                    ReferAndRewardDataServiceErrorMessageCodeEnum.ALREADY_PROCESSED_TRANSACTION);
         }
         TransactionRequest transactionRequest = new TransactionRequest();
         transactionRequest.setRequestId(randomNumberUtility.getRandomNumberGenerate());
@@ -122,36 +123,36 @@ public class ReferAndRewardDataService {
         transactionRequest.setTransactionId(customerTransactionRequest.getTransactionId());
         transactionRequest.setProduct(customerTransactionRequest.getTransactionSubType());
         CommonReferAndRewardResponse commonReferAndRewardResponse = (CommonReferAndRewardResponse) callIntegrationApi(
-            propertiesConfig.getReferAndRewardProcessTransactionApiUrl(), transactionRequest,
-            CommonReferAndRewardResponse.class, true, true);
+                propertiesConfig.getReferAndRewardProcessTransactionApiUrl(), transactionRequest,
+                CommonReferAndRewardResponse.class, true, true);
 
         if (Strings.isBlank(commonReferAndRewardResponse.getPayload().getFailureReason())) {
             saveReferAndReward(commonReferAndRewardResponse, mobileNumber,
-                customerTransactionRequest.getEventType(), StringConstants.TRANSACTION_PROCESS,
-                null, null);
+                    customerTransactionRequest.getEventType(), StringConstants.TRANSACTION_PROCESS,
+                    null, null);
         } else {
             printError(commonReferAndRewardResponse, mobileNumber, "Process Transaction");
         }
     }
 
     @Retryable(retryFor = {HttpClientErrorException.class,
-        HttpServerErrorException.class}, maxAttempts = 3, backoff = @Backoff(delay = 500))
+            HttpServerErrorException.class}, maxAttempts = 3, backoff = @Backoff(delay = 500))
     public void processEventRequest(CustomerEventRequest customerEventRequest) {
 
         String eventType = customerEventRequest.getEventType();
         String mobileNumber = customerEventRequest.getMobileNumber();
         String fipId = customerEventRequest.getFipId();
         String accountNumber = customerEventRequest.getAccountNumber();
-        Optional<ReferAndReward> referAndRewards = referAndRewardRepository.findByEventTypeAndMobileNumber(
-            eventType, mobileNumber);
-        if (referAndRewards.isPresent()) {
-            ReferAndReward referAndReward = referAndRewards.get();
+
+        referAndRewardRepository.findByEventTypeAndMobileNumber(
+                eventType, mobileNumber).ifPresent(referAndReward -> {
             if (referAndReward.getFipId().equals(fipId) && referAndReward.getAccountNumber()
-                .equals(accountNumber)) {
+                    .equals(accountNumber)) {
                 throw new GenericException(
-                    ReferAndRewardDataServiceErrorMessageCodeEnum.ALREADY_PROCESSED_EVENT);
+                        ReferAndRewardDataServiceErrorMessageCodeEnum.ALREADY_PROCESSED_EVENT);
             }
-        }
+        });
+        
         EventRequest eventRequest = new EventRequest();
         eventRequest.setTypeOfEvent(customerEventRequest.getEventType());
         eventRequest.setUniqueCustomerId(customerEventRequest.getMobileNumber());
@@ -161,21 +162,21 @@ public class ReferAndRewardDataService {
         eventRequest.setSubTypeOfActivity("SA");
 
         CommonReferAndRewardResponse commonReferAndRewardResponse = (CommonReferAndRewardResponse) callIntegrationApi(
-            propertiesConfig.getReferAndRewardProcessEventApiUrl(), eventRequest,
-            CommonReferAndRewardResponse.class, true, true);
+                propertiesConfig.getReferAndRewardProcessEventApiUrl(), eventRequest,
+                CommonReferAndRewardResponse.class, true, true);
 
         if (Strings.isBlank(commonReferAndRewardResponse.getPayload().getFailureReason())) {
             saveReferAndReward(commonReferAndRewardResponse, mobileNumber,
-                customerEventRequest.getEventType(), StringConstants.EVENT_PROCESS, fipId,
-                accountNumber);
+                    customerEventRequest.getEventType(), StringConstants.EVENT_PROCESS, fipId,
+                    accountNumber);
         } else {
             printError(commonReferAndRewardResponse, mobileNumber, "Process Event");
         }
     }
 
     private void saveReferAndReward(CommonReferAndRewardResponse commonReferAndRewardResponse,
-        String mobileNumber, String eventType, String requestType, String fipId,
-        String accountNumber) {
+                                    String mobileNumber, String eventType, String requestType, String fipId,
+                                    String accountNumber) {
         Payload payload = commonReferAndRewardResponse.getPayload();
         ReferAndReward referAndReward = new ReferAndReward();
         referAndReward.setMobileNumber(mobileNumber);
@@ -185,9 +186,9 @@ public class ReferAndRewardDataService {
             Reward reward = payload.getRewards().get(0);
             referAndReward.setDenomination(reward.getDenomination());
             referAndReward.setAccrualDate(
-                converter.convertRewardReferDate(reward.getAccrualDate()));
+                    converter.convertRewardReferDate(reward.getAccrualDate()));
             referAndReward.setExpiryDate(
-                converter.convertRewardReferDate((reward.getExpiryDate())));
+                    converter.convertRewardReferDate((reward.getExpiryDate())));
             referAndReward.setPointStatus(reward.getPointStatus());
             referAndReward.setOfferId(reward.getOfferId());
             referAndReward.setRewardType(reward.getKind());
@@ -205,30 +206,30 @@ public class ReferAndRewardDataService {
     }
 
     private void printError(CommonReferAndRewardResponse commonReferAndRewardResponse,
-        String mobileNumber, String process) {
+                            String mobileNumber, String process) {
         loggerUtils.printLogStatement(LogLevelEnum.ERROR,
-            process + " failed due to {} for mobile number {}",
-            commonReferAndRewardResponse.getPayload().getFailureReason(), mobileNumber);
+                process + " failed due to {} for mobile number {}",
+                commonReferAndRewardResponse.getPayload().getFailureReason(), mobileNumber);
     }
 
 
     private String decryptAndVerifyResponse(String bodyValue) {
         String decryptedResponse = encryptDecryptUtil.decryption(bodyValue,
-            propertiesConfig.getEncryptionDecryptionSecretKeyIv(),
-            propertiesConfig.getEncryptionDecryptionSecretKey());
+                propertiesConfig.getEncryptionDecryptionSecretKeyIv(),
+                propertiesConfig.getEncryptionDecryptionSecretKey());
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "Decrypted Response: {}",
-            decryptedResponse);
+                decryptedResponse);
         return decryptedResponse;
     }
 
     public AuthTokenResponse getAuthTokenForReferAndReward() {
         AuthTokenRequest authTokenRequest = AuthTokenRequest.builder()
-            .clientId(propertiesConfig.getClientId())
-            .clientSecret(propertiesConfig.getClientSecret())
-            .grantType(propertiesConfig.getGrantType()).scope(propertiesConfig.getScope()).build();
+                .clientId(propertiesConfig.getClientId())
+                .clientSecret(propertiesConfig.getClientSecret())
+                .grantType(propertiesConfig.getGrantType()).scope(propertiesConfig.getScope()).build();
         return (AuthTokenResponse) callIntegrationApi(
-            propertiesConfig.getReferAndRewardAuthTokenApiUrl(), authTokenRequest,
-            AuthTokenResponse.class, false, false);
+                propertiesConfig.getReferAndRewardAuthTokenApiUrl(), authTokenRequest,
+                AuthTokenResponse.class, false, false);
     }
 
 
@@ -245,22 +246,22 @@ public class ReferAndRewardDataService {
      * @throws ValidationException If there is an error or no data found in the response.
      */
     public Object callIntegrationApi(String apiUrl, Object requestBody, Class<?> responseClass,
-        boolean authTokenHeaderSkip, boolean encryptedBody) {
+                                     boolean authTokenHeaderSkip, boolean encryptedBody) {
         // Prepare HTTP entity with appropriate headers and body
         HttpEntity<String> httpEntity = prepareHttpEntityForAPI(requestBody, authTokenHeaderSkip,
-            encryptedBody);
+                encryptedBody);
 
         // Log API call initiation
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "Calling integration API at: {}", apiUrl);
 
         // Make the API call and retrieve the response
         ResponseEntity<String> responseEntity = restUtils.callRestApiGetResponseEntity(
-            HttpMethod.POST, apiUrl, httpEntity.getHeaders(), httpEntity.getBody(),
-            ReferAndRewardDataServiceErrorMessageCodeEnum.INTERNAL_SERVICE_ERROR);
+                HttpMethod.POST, apiUrl, httpEntity.getHeaders(), httpEntity.getBody(),
+                ReferAndRewardDataServiceErrorMessageCodeEnum.INTERNAL_SERVICE_ERROR);
 
         // Log complete response from the integration API
         loggerUtils.printLogStatement(LogLevelEnum.INFO,
-            "Complete response from integration API: {}", responseEntity);
+                "Complete response from integration API: {}", responseEntity);
 
         // Handle successful response (2xx status codes)
         if (responseEntity.getStatusCode().is2xxSuccessful()) {
@@ -269,7 +270,7 @@ public class ReferAndRewardDataService {
             // Validate presence of response body
             if (responseBody == null) {
                 throw new ValidationException(
-                    ReferAndRewardDataServiceErrorMessageCodeEnum.NO_DATA_FOUND);
+                        ReferAndRewardDataServiceErrorMessageCodeEnum.NO_DATA_FOUND);
             }
 
             // Decrypt and verify response if authentication header was skipped
@@ -277,7 +278,7 @@ public class ReferAndRewardDataService {
                 String decryptedResponse = decryptAndVerifyResponse(responseBody);
                 if (decryptedResponse == null) {
                     throw new ValidationException(
-                        ReferAndRewardDataServiceErrorMessageCodeEnum.NO_DATA_FOUND);
+                            ReferAndRewardDataServiceErrorMessageCodeEnum.NO_DATA_FOUND);
                 }
                 return converter.convertJsonToObject(decryptedResponse, responseClass);
             }
@@ -287,14 +288,14 @@ public class ReferAndRewardDataService {
         } else {
             // Handle unsuccessful API call
             loggerUtils.printLogStatement(LogLevelEnum.ERROR,
-                "ERROR: calling integration API at: {}. Error details: {}", apiUrl);
+                    "ERROR: calling integration API at: {}. Error details: {}", apiUrl);
             throw new ValidationException(
-                ReferAndRewardDataServiceErrorMessageCodeEnum.NO_DATA_FOUND);
+                    ReferAndRewardDataServiceErrorMessageCodeEnum.NO_DATA_FOUND);
         }
     }
 
     private HttpEntity<String> prepareHttpEntityForAPI(Object requestBody,
-        boolean authTokenHeaderSkip, boolean encryptedBody) {
+                                                       boolean authTokenHeaderSkip, boolean encryptedBody) {
         // Convert the request body object to a plain string
         String finalRequestBody = gson.toJson(requestBody);
         // Create HttpHeaders for the API request
@@ -310,16 +311,16 @@ public class ReferAndRewardDataService {
 
         if (encryptedBody) {
             String body = encryptDecryptUtil.encryption(
-                converter.convertJsonToObject(Collections.singletonMap("apiBody", requestBody)),
-                propertiesConfig.getEncryptionDecryptionSecretKeyIv(),
-                propertiesConfig.getEncryptionDecryptionSecretKey());
+                    converter.convertJsonToObject(Collections.singletonMap("apiBody", requestBody)),
+                    propertiesConfig.getEncryptionDecryptionSecretKeyIv(),
+                    propertiesConfig.getEncryptionDecryptionSecretKey());
             return new HttpEntity<>(body, apiHeaders);
         }
 
         // Log the request details
         loggerUtils.printLogStatement(LogLevelEnum.INFO,
-            "Request body: {}, Headers: {}, Complete request: {}", finalRequestBody, apiHeaders,
-            requestBody);
+                "Request body: {}, Headers: {}, Complete request: {}", finalRequestBody, apiHeaders,
+                requestBody);
 
         return new HttpEntity<>(finalRequestBody, apiHeaders);
     }

@@ -2,14 +2,24 @@ package com.finvasia.refer.reward.data.util;
 
 import com.finvasia.common.enums.LogLevelEnum;
 import com.finvasia.common.logging.LoggerUtils;
+import com.finvasia.refer.reward.data.constants.Constants.StringConstants;
 import jakarta.xml.bind.DatatypeConverter;
+import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;
+import java.security.SecureRandom;
 import java.util.Arrays;
 import javax.crypto.Cipher;
+import javax.crypto.spec.GCMParameterSpec;
 import javax.crypto.spec.IvParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
 import org.apache.commons.codec.binary.Base64;
 import org.apache.commons.codec.digest.DigestUtils;
+import org.bouncycastle.crypto.CipherParameters;
+import org.bouncycastle.crypto.engines.AESEngine;
+import org.bouncycastle.crypto.modes.GCMBlockCipher;
+import org.bouncycastle.crypto.modes.GCMModeCipher;
+import org.bouncycastle.crypto.params.AEADParameters;
+import org.bouncycastle.crypto.params.KeyParameter;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -17,7 +27,9 @@ public class EncryptDecryptUtil {
 
     private static final String ENCRYPTION_ALGORITHM = "AES";
     private static final String TRANSFORMATION = "AES/CBC/PKCS5Padding";
-
+    private static final int IV_SIZE_BITS = 256;
+    private static final int IV_SIZE_BYTES = IV_SIZE_BITS / 8;
+    private static final int TAG_SIZE_BITS = 128;
     private final LoggerUtils loggerUtils;
 
     public EncryptDecryptUtil(LoggerUtils loggerUtils) {
@@ -83,5 +95,90 @@ public class EncryptDecryptUtil {
         return DigestUtils.sha256Hex(s);
     }
 
+    /**
+     * Decrypts the given encrypted text using the provided key.
+     *
+     * @param encryptedText The encrypted text to decrypt.
+     * @param key           The key used for decryption.
+     * @return The decrypted text.
+     */
+    public String decryptionSsoResponse(String encryptedText, byte[] key) {
+        try {
+            // Decode the base64 encoded string
+            byte[] encryptedBytes = Base64.decodeBase64(encryptedText);
+
+            // Extract the initialization vector (IV) from the encrypted bytes
+            byte[] iv = Arrays.copyOfRange(encryptedBytes, 0, IV_SIZE_BYTES);
+
+            // Initialize the cipher in decryption mode
+            Cipher cipher = Cipher.getInstance(StringConstants.AES_GCM_NO_PADDING);
+            GCMParameterSpec gcmSpec = new GCMParameterSpec(TAG_SIZE_BITS, iv);
+            SecretKeySpec keySpec = new SecretKeySpec(key, StringConstants.AES);
+            cipher.init(Cipher.DECRYPT_MODE, keySpec, gcmSpec);
+
+            // Extract the actual cipher text from the encrypted bytes
+            byte[] cipherText = Arrays.copyOfRange(encryptedBytes, IV_SIZE_BYTES,
+                encryptedBytes.length);
+
+            // Decrypt the cipher text
+            byte[] plainBytes = cipher.doFinal(cipherText);
+            String decryptedResponse = new String(plainBytes, StandardCharsets.UTF_8).trim();
+
+            loggerUtils.printLogStatement(LogLevelEnum.INFO,
+                "Decryption completed successfully: " + decryptedResponse);
+
+            return decryptedResponse;
+        } catch (Exception ex) {
+            loggerUtils.printLogStatement(LogLevelEnum.ERROR,
+                "ERROR: unable to decrypt data due to " + ex);
+            return null;
+        }
+    }
+
+    /**
+     * Encrypts the given plaintext using the provided key.
+     *
+     * @param plaintext The plaintext to encrypt.
+     * @param key       The key used for encryption.
+     * @return The encrypted text encoded in Base64.
+     */
+    public String encryptionSsoRequest(String plaintext, byte[] key) {
+        try {
+            // Generate a random IV
+            byte[] iv = new byte[IV_SIZE_BYTES];
+            SecureRandom secureRandom = new SecureRandom();
+            secureRandom.nextBytes(iv);
+
+            // Convert plaintext to byte array
+            byte[] plainByte = plaintext.getBytes(StandardCharsets.UTF_8);
+
+            // Initialize the cipher in encryption mode
+            GCMModeCipher cipher = GCMBlockCipher.newInstance(AESEngine.newInstance());
+            CipherParameters parameters = new AEADParameters(new KeyParameter(key), TAG_SIZE_BITS,
+                iv);
+            cipher.init(true, parameters);
+
+            // Encrypt the plaintext
+            byte[] encryptedBytes = new byte[cipher.getOutputSize(plainByte.length)];
+            int retlen = cipher.processBytes(plainByte, 0, plainByte.length, encryptedBytes, 0);
+            cipher.doFinal(encryptedBytes, retlen);
+            // Combine IV and encrypted bytes
+            ByteArrayOutputStream str = new ByteArrayOutputStream();
+            str.write(iv);
+            str.write(encryptedBytes);
+
+            // Encode the combined bytes to Base64
+            String encodedResult = Base64.encodeBase64String(str.toByteArray());
+            loggerUtils.printLogStatement(LogLevelEnum.DEBUG, "Encrypted text (Base64): {}",
+                encodedResult);
+
+            return encodedResult;
+
+        } catch (Exception ex) {
+            loggerUtils.printLogStatement(LogLevelEnum.ERROR,
+                "ERROR: unable to encrypt data due to {}", ex);
+            return null;
+        }
+    }
 
 }

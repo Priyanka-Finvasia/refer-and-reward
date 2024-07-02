@@ -8,12 +8,14 @@ import org.springframework.context.annotation.Configuration;
 
 import javax.sql.DataSource;
 
+
 @Configuration
 public class BeanConfig {
 
     private final PropertiesConfig propertiesConfig;
 
     public BeanConfig(PropertiesConfig propertiesConfig) {
+        super();
         this.propertiesConfig = propertiesConfig;
     }
 

@@ -3,7 +3,7 @@ package com.finvasia.refer.reward.data.config.interceptor;
 import com.finvasia.common.enums.SpringProfileEnum;
 import com.finvasia.refer.reward.data.config.PropertiesConfig;
 import com.finvasia.refer.reward.data.constants.Constants;
-import com.finvasia.refer.reward.data.constants.Constants.RefreshApi;
+import com.finvasia.refer.reward.data.constants.Constants.AuthenticationServiceApi;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
@@ -14,33 +14,47 @@ import java.util.List;
 @Configuration
 public class WebConfiguration implements WebMvcConfigurer {
 
-    private final CommonInterceptor commonInterceptor;
-    private final ApplicationInterceptor applicationInterceptor;
     private final PropertiesConfig propertiesConfig;
-    private final RefreshDataInterceptor refreshDataInterceptor;
+
+    private final CommonInterceptor commonInterceptor;
+    private final InternalCommunicationApiInterceptor internalCommunicationApiInterceptor;
+    private final ApplicationInterceptor applicationInterceptor;
 
     public WebConfiguration(CommonInterceptor commonInterceptor, PropertiesConfig propertiesConfig,
-                            ApplicationInterceptor applicationInterceptor,
-                            RefreshDataInterceptor refreshDataInterceptor) {
+                            InternalCommunicationApiInterceptor internalCommunicationApiInterceptor,
+                            ApplicationInterceptor applicationInterceptor) {
+
         super();
         this.commonInterceptor = commonInterceptor;
         this.propertiesConfig = propertiesConfig;
+        this.internalCommunicationApiInterceptor = internalCommunicationApiInterceptor;
         this.applicationInterceptor = applicationInterceptor;
-        this.refreshDataInterceptor = refreshDataInterceptor;
     }
 
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
-        registry.addInterceptor(commonInterceptor).order(0).excludePathPatterns(getSwaggerApiPaths(new ArrayList<>()));
-        registry.addInterceptor(applicationInterceptor).excludePathPatterns(RefreshApi.API_PREFIX + RefreshApi.REFRESH).order(1);
-        registry.addInterceptor(refreshDataInterceptor).excludePathPatterns(getApplicationExcludedApiPaths()).order(2);
+
+        registry.addInterceptor(commonInterceptor).order(0)
+                .excludePathPatterns(getSwaggerApiPaths(new ArrayList<>()));
+
+        registry.addInterceptor(internalCommunicationApiInterceptor)
+                .addPathPatterns(getInternalApiIncludedApiList())
+                .excludePathPatterns(
+                        AuthenticationServiceApi.API_PREFIX + AuthenticationServiceApi.GET_AUTH_TOKEN)
+                .order(1);
+
+        registry.addInterceptor(applicationInterceptor)
+                .addPathPatterns(getApplicationIncludedApiPaths())
+                .excludePathPatterns(getApplicationExcludedApiPaths()).order(2);
     }
 
     private List<String> getSwaggerApiPaths(List<String> apiPaths) {
 
         if (SpringProfileEnum.QA.getProfile().equals(propertiesConfig.getSpringActiveProfile())
                 || SpringProfileEnum.DEV.getProfile().equals(propertiesConfig.getSpringActiveProfile())
-                || SpringProfileEnum.LOCAL.getProfile().equals(propertiesConfig.getSpringActiveProfile())) {
+                || SpringProfileEnum.LOCAL.getProfile()
+                .equals(propertiesConfig.getSpringActiveProfile())) {
+
             apiPaths.add("/actuator/**");
             apiPaths.add("/v3/api-docs");
             apiPaths.add("/v3/api-docs/**");
@@ -53,9 +67,30 @@ public class WebConfiguration implements WebMvcConfigurer {
         return apiPaths;
     }
 
+    private List<String> getInternalApiIncludedApiList() {
+        List<String> apiPaths = new ArrayList<>();
+        apiPaths.add(AuthenticationServiceApi.API_PREFIX
+                + Constants.ReferAndRewardDataServiceApi.API_PROCESS_CUSTOMER);
+        apiPaths.add(AuthenticationServiceApi.API_PREFIX
+                + Constants.ReferAndRewardDataServiceApi.API_PROCESS_TRANSACTION);
+        apiPaths.add(AuthenticationServiceApi.API_PREFIX
+                + Constants.ReferAndRewardDataServiceApi.API_PROCESS_EVENT);
+        return apiPaths;
+    }
+
+    private List<String> getApplicationIncludedApiPaths() {
+        List<String> apiPaths = new ArrayList<>();
+        apiPaths.add(AuthenticationServiceApi.API_PREFIX + AuthenticationServiceApi.GET_AUTH_TOKEN);
+        return apiPaths;
+    }
+
     private List<String> getApplicationExcludedApiPaths() {
         List<String> apiPaths = new ArrayList<>(getSwaggerApiPaths(new ArrayList<>()));
-        apiPaths.add(Constants.MockApiUrlMapping.API_PREFIX + Constants.MockApiUrlMapping.API_MOCK + "/**");
+        apiPaths.add(
+                Constants.ReferAndRewardDataServiceApi.API_PREFIX + Constants.MockApiUrlMapping.API_MOCK
+                        + "/**");
+        apiPaths.add(
+                Constants.MockApiUrlMapping.API_PREFIX + Constants.MockApiUrlMapping.API_MOCK + "/**");
         return apiPaths;
     }
 
