@@ -1,4 +1,4 @@
-package com.finvasia.refer.reward.data.dto;
+package com.finvasia.refer.reward.data.model;
 
 import com.finvasia.nbauth.model.UserData;
 import org.springframework.context.annotation.Scope;
