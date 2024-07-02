@@ -28,24 +28,19 @@ public interface Constants {
 
         private StringConstants() {
         }
-
         public static final String UPDATED_BY = "System";
-
         public static final String CUSTOMER_REGISTER = "Customer Register";
-
         public static final String TRANSACTION_PROCESS = "Transaction Process";
-
         public static final String EVENT_PROCESS = "Event Process";
-
         public static final String HTTP_METHOD = "POST";
-
         public static final String PAYLOAD = "";
-
         public static final String HTTP_SUCCESS = "200";
-
         public static final String SIGN_AUTH = "sign_auth";
         public static final String HMAC_SHA_256 = "HmacSHA256";
         public static final String SHA_256 = "SHA-256";
+        public static final String AES_GCM_NO_PADDING = "AES/GCM/NoPadding";
+
+        public static final String AES = "AES";
     }
 
     interface RegexpPattern {
