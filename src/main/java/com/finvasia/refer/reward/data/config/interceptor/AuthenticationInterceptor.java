@@ -39,16 +39,12 @@ public class AuthenticationInterceptor implements HandlerInterceptor {
         log.info("[preHandle]" + "[" + request.getMethod() + "]" + request.getRequestURI()
             + getParameters(request));
 
-        /*UserData userData = headerValidationUtility.commonValidation(
+        UserData userData = headerValidationUtility.commonValidation(
             propertiesConfig.getHashDigestSecretKey(),
             propertiesConfig.getAuthTokenSecretKey(), request,
             propertiesConfig.getUserAuthDynamoTableName(),
             propertiesConfig.getFvTimestampBuffer(), propertiesConfig.getUserAllowedStatuses(),
-            propertiesConfig.isUserStageCheckBypassEnable());*/
-
-        UserData userData = new UserData();
-        userData.setMobileNumber("9478833696");
-        userData.setStatus("A");
+            propertiesConfig.isUserStageCheckBypassEnable());
 
         if (userData != null) {
             BeanUtils.copyProperties(userData, userProfile);
