@@ -3,21 +3,23 @@ package com.finvasia.refer.reward.data.util;
 import com.finvasia.common.enums.LogLevelEnum;
 import com.finvasia.common.logging.LoggerUtils;
 import jakarta.xml.bind.DatatypeConverter;
+import org.apache.commons.codec.binary.Base64;
+import org.apache.commons.codec.digest.DigestUtils;
+import org.bouncycastle.crypto.CipherParameters;
+import org.bouncycastle.crypto.engines.AESEngine;
+import org.bouncycastle.crypto.modes.GCMBlockCipher;
+import org.bouncycastle.crypto.modes.GCMModeCipher;
+import org.bouncycastle.crypto.params.AEADParameters;
+import org.bouncycastle.crypto.params.KeyParameter;
+import org.springframework.stereotype.Component;
+
+import javax.crypto.Cipher;
+import javax.crypto.spec.IvParameterSpec;
+import javax.crypto.spec.SecretKeySpec;
 import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
 import java.util.Arrays;
-import javax.crypto.Cipher;
-import javax.crypto.spec.IvParameterSpec;
-import javax.crypto.spec.SecretKeySpec;
-import org.apache.commons.codec.binary.Base64;
-import org.apache.commons.codec.digest.DigestUtils;
-import org.bouncycastle.crypto.CipherParameters;
-import org.bouncycastle.crypto.engines.AESFastEngine;
-import org.bouncycastle.crypto.modes.GCMBlockCipher;
-import org.bouncycastle.crypto.params.AEADParameters;
-import org.bouncycastle.crypto.params.KeyParameter;
-import org.springframework.stereotype.Component;
 
 @Component
 public class EncryptDecryptUtil {
@@ -46,10 +48,10 @@ public class EncryptDecryptUtil {
             cipher.init(Cipher.ENCRYPT_MODE, secretKey, ivSpec);
 
             return new Base64().encodeToString(
-                cipher.doFinal(data.getBytes(StandardCharsets.UTF_8)));
+                    cipher.doFinal(data.getBytes(StandardCharsets.UTF_8)));
         } catch (Exception e) {
             loggerUtils.printLogStatement(LogLevelEnum.ERROR,
-                "ERROR: unable to encryption data due to {}", e);
+                    "ERROR: unable to encryption data due to {}", e);
         }
         return null;
     }
@@ -67,7 +69,7 @@ public class EncryptDecryptUtil {
             return new String(cipher.doFinal(new Base64().decode(strToDecrypt)));
         } catch (Exception e) {
             loggerUtils.printLogStatement(LogLevelEnum.ERROR,
-                "ERROR: unable to decrypt data due to {}", e);
+                    "ERROR: unable to decrypt data due to {}", e);
         }
         return null;
     }
@@ -109,13 +111,13 @@ public class EncryptDecryptUtil {
             byte[] iv = Arrays.copyOfRange(encryptedBytes, 0, IV_SIZE_BYTES);
 
             // Initialize the cipher in decryption mode
-            GCMBlockCipher cipher = new GCMBlockCipher(new AESFastEngine());
+            GCMModeCipher cipher = GCMBlockCipher.newInstance(AESEngine.newInstance());
             CipherParameters parameters = new AEADParameters(new KeyParameter(key), TAG_SIZE_BITS,
-                iv);
+                    iv);
             cipher.init(false, parameters);
             // Extract the actual cipher text from the encrypted bytes
             byte[] cipherText = Arrays.copyOfRange(encryptedBytes, IV_SIZE_BYTES,
-                encryptedBytes.length);
+                    encryptedBytes.length);
 
             // Decrypt the cipher text
             byte[] plainBytes = new byte[cipher.getOutputSize(cipherText.length)];
@@ -125,14 +127,14 @@ public class EncryptDecryptUtil {
             String decryptedResponse = new String(plainBytes, StandardCharsets.UTF_8).trim();
 
             loggerUtils.printLogStatement(LogLevelEnum.DEBUG,
-                "Decryption completed successfully: {}",
-                decryptedResponse);
+                    "Decryption completed successfully: {}",
+                    decryptedResponse);
 
             return decryptedResponse;
 
         } catch (Exception ex) {
             loggerUtils.printLogStatement(LogLevelEnum.ERROR,
-                "ERROR: unable to decrypted data due to {}", ex);
+                    "ERROR: unable to decrypted data due to {}", ex);
             return null;
         }
     }
@@ -155,9 +157,9 @@ public class EncryptDecryptUtil {
             byte[] plainByte = plaintext.getBytes(StandardCharsets.UTF_8);
 
             // Initialize the cipher in encryption mode
-            GCMBlockCipher cipher = new GCMBlockCipher(new AESFastEngine());
+            GCMModeCipher cipher = GCMBlockCipher.newInstance(AESEngine.newInstance());
             CipherParameters parameters = new AEADParameters(new KeyParameter(key), TAG_SIZE_BITS,
-                iv);
+                    iv);
             cipher.init(true, parameters);
 
             // Encrypt the plaintext
@@ -172,13 +174,13 @@ public class EncryptDecryptUtil {
             // Encode the combined bytes to Base64
             String encodedResult = Base64.encodeBase64String(str.toByteArray());
             loggerUtils.printLogStatement(LogLevelEnum.DEBUG, "Encrypted text (Base64): {}",
-                encodedResult);
+                    encodedResult);
 
             return encodedResult;
 
         } catch (Exception ex) {
             loggerUtils.printLogStatement(LogLevelEnum.ERROR,
-                "ERROR: unable to encrypt data due to {}", ex);
+                    "ERROR: unable to encrypt data due to {}", ex);
             return null;
         }
     }

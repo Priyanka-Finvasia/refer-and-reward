@@ -19,22 +19,19 @@ import org.springframework.web.bind.annotation.RestController;
 @Validated
 public class AuthenticationController extends GenericController {
 
-    private AuthenticationService authenticationService;
+    private final AuthenticationService authenticationService;
 
     public AuthenticationController(
-        AuthenticationService authenticationService) {
+            AuthenticationService authenticationService) {
         super();
         this.authenticationService = authenticationService;
     }
 
     @GetMapping(AuthenticationServiceApi.GET_AUTH_TOKEN)
-    public ResponseEntity<ResponseBO<Object>> getAuthToken(
-        HttpServletRequest httpServletRequest) {
-        Object response = authenticationService.getAuthToken(
-            httpServletRequest);
-        return sendResponse(response
-            , ResponseMessageConstants.RESPONSE_SUCCESS,
-            httpServletRequest);
+    public ResponseEntity<ResponseBO<Object>> getAuthToken(HttpServletRequest httpServletRequest) {
+        Object response = authenticationService.getAuthToken(httpServletRequest);
+        return sendResponse(response, ResponseMessageConstants.RESPONSE_SUCCESS,
+                httpServletRequest);
     }
 
 }

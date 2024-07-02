@@ -12,6 +12,8 @@ import jakarta.servlet.http.HttpSession;
 import org.slf4j.MDC;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.HandlerInterceptor;
+import org.springframework.web.servlet.ModelAndView;
+
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -60,7 +62,12 @@ public class CommonInterceptor implements HandlerInterceptor {
         fields.addAll(Arrays.asList(Constants.AuthenticationServiceApi.class.getFields()));
 
         InterceptorUtils.validateField(fields, requestURI);
+    }
 
+    @Override
+    public void postHandle(HttpServletRequest request, HttpServletResponse response, Object handler,
+                           ModelAndView modelAndView) {
+        MDC.remove(com.finvasia.common.constants.Constants.CommonConstants.MDC_USER_ID);
     }
 
 }

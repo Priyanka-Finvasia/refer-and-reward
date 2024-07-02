@@ -16,6 +16,7 @@ public enum ReferAndRewardDataServiceErrorMessageCodeEnum implements ErrorMessag
 
     REFER_API_INVALID_RESPONSE(
         "Refer and Reward api response not as expected", 90080018);
+
     private final String message;
     private final int code;
 
