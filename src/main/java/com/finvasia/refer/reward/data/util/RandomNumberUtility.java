@@ -1,7 +1,10 @@
 package com.finvasia.refer.reward.data.util;
 
+import org.springframework.stereotype.Component;
+
 import java.security.SecureRandom;
 
+@Component
 public class RandomNumberUtility {
 
     // Define the characters to be used in the random string
@@ -10,17 +13,17 @@ public class RandomNumberUtility {
     // Create a SecureRandom instance for generating random numbers
     private static final SecureRandom RANDOM = new SecureRandom();
 
-    private static final int length = 12;
+    private static final int LENGTH = 12;
 
     /**
      * Generates a random string of the specified length.
      *
      * @return the generated random string
      */
-    public static String getRandomNumberGenerate() {
-        StringBuilder sb = new StringBuilder(length);
+    public String getRandomNumberGenerate() {
+        StringBuilder sb = new StringBuilder(LENGTH);
 
-        for (int i = 0; i < length; i++) {
+        for (int i = 0; i < LENGTH; i++) {
             // Generate a random index from 0 to CHARACTERS.length() - 1
             int index = RANDOM.nextInt(CHARACTERS.length());
             // Append the character at the random index to the StringBuilder

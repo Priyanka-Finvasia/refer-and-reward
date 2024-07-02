@@ -1,18 +1,15 @@
 package com.finvasia.refer.reward.data.service;
 
-import com.finvasia.refer.reward.data.constants.Constants.ResponseMessageConstants;
 import com.finvasia.refer.reward.data.dto.CustomerEventRequest;
 import com.finvasia.refer.reward.data.dto.CustomerReferAndRewardRequest;
 import com.finvasia.refer.reward.data.dto.CustomerTransactionRequest;
-import com.finvasia.refer.reward.data.dto.StringMessageResponse;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 @Service
 public class AsyncService {
 
-    private ReferAndRewardDataService referAndRewardDataService;
-
+    private final ReferAndRewardDataService referAndRewardDataService;
 
     public AsyncService(ReferAndRewardDataService referAndRewardDataService) {
         this.referAndRewardDataService = referAndRewardDataService;
@@ -20,21 +17,20 @@ public class AsyncService {
 
     @Async
     public void processCustomerAsync(
-        CustomerReferAndRewardRequest customerReferAndRewardRequest) {
+            CustomerReferAndRewardRequest customerReferAndRewardRequest) {
         referAndRewardDataService.processCustomerRequest(
-            customerReferAndRewardRequest);
+                customerReferAndRewardRequest);
     }
 
     @Async
-    public void processTransactionAsync(
-        CustomerTransactionRequest CustomerTransactionRequest) {
+    public void processTransactionAsync(CustomerTransactionRequest customerTransactionRequest) {
         referAndRewardDataService.processTransactionRequest(
-            CustomerTransactionRequest);
+                customerTransactionRequest);
     }
 
     @Async
     public void processEventAsync(CustomerEventRequest customerEventRequest) {
         referAndRewardDataService.processEventRequest(
-            customerEventRequest);
+                customerEventRequest);
     }
 }
