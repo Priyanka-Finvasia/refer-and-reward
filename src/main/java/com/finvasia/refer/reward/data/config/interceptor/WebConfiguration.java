@@ -4,11 +4,13 @@ import com.finvasia.common.enums.SpringProfileEnum;
 import com.finvasia.refer.reward.data.config.PropertiesConfig;
 import com.finvasia.refer.reward.data.constants.Constants;
 import com.finvasia.refer.reward.data.constants.Constants.AuthenticationServiceApi;
-import java.util.ArrayList;
-import java.util.List;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+
+import java.util.ArrayList;
+import java.util.List;
+
 @Configuration
 public class WebConfiguration implements WebMvcConfigurer {
 
@@ -18,8 +20,8 @@ public class WebConfiguration implements WebMvcConfigurer {
     private AuthenticationInterceptor authenticationInterceptor;
 
     public WebConfiguration(CommonInterceptor commonInterceptor, PropertiesConfig propertiesConfig,
-        ApplicationInterceptor applicationInterceptor,
-        AuthenticationInterceptor authenticationInterceptor) {
+                            ApplicationInterceptor applicationInterceptor,
+                            AuthenticationInterceptor authenticationInterceptor) {
 
         super();
         this.commonInterceptor = commonInterceptor;
@@ -31,25 +33,25 @@ public class WebConfiguration implements WebMvcConfigurer {
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(commonInterceptor).order(0)
-            .excludePathPatterns(getSwaggerApiPaths(new ArrayList<>()));
+                .excludePathPatterns(getSwaggerApiPaths(new ArrayList<>()));
         registry.addInterceptor(applicationInterceptor)
-            .addPathPatterns("/api/process-customer",
-                "/api/process-transaction",
-                "/api/process-event")
-            .excludePathPatterns(
-                AuthenticationServiceApi.API_PREFIX + AuthenticationServiceApi.GET_AUTH_TOKEN)
-            .order(1);
+                .addPathPatterns("/api/process-customer",
+                        "/api/process-transaction",
+                        "/api/process-event")
+                .excludePathPatterns(
+                        AuthenticationServiceApi.API_PREFIX + AuthenticationServiceApi.GET_AUTH_TOKEN)
+                .order(1);
         registry.addInterceptor(authenticationInterceptor)
-            .addPathPatterns("/api/get-auth-token")
-            .excludePathPatterns(getApplicationExcludedApiPaths()).order(2);
+                .addPathPatterns("/api/get-auth-token")
+                .excludePathPatterns(getApplicationExcludedApiPaths()).order(2);
     }
 
     private List<String> getSwaggerApiPaths(List<String> apiPaths) {
 
         if (SpringProfileEnum.QA.getProfile().equals(propertiesConfig.getSpringActiveProfile())
-            || SpringProfileEnum.DEV.getProfile().equals(propertiesConfig.getSpringActiveProfile())
-            || SpringProfileEnum.LOCAL.getProfile()
-            .equals(propertiesConfig.getSpringActiveProfile())) {
+                || SpringProfileEnum.DEV.getProfile().equals(propertiesConfig.getSpringActiveProfile())
+                || SpringProfileEnum.LOCAL.getProfile()
+                .equals(propertiesConfig.getSpringActiveProfile())) {
 
             apiPaths.add("/actuator/**");
             apiPaths.add("/v3/api-docs");
@@ -64,13 +66,12 @@ public class WebConfiguration implements WebMvcConfigurer {
     }
 
     private List<String> getApplicationExcludedApiPaths() {
-        List<String> apiPaths = new ArrayList<>();
-        apiPaths.addAll(getSwaggerApiPaths(apiPaths));
+        List<String> apiPaths = new ArrayList<>(getSwaggerApiPaths(new ArrayList<>()));
         apiPaths.add(
-            Constants.ReferAndRewardDataServiceApi.API_PREFIX + Constants.MockApiUrlMapping.API_MOCK
-                + "/**");
+                Constants.ReferAndRewardDataServiceApi.API_PREFIX + Constants.MockApiUrlMapping.API_MOCK
+                        + "/**");
         apiPaths.add(
-            Constants.MockApiUrlMapping.API_PREFIX + Constants.MockApiUrlMapping.API_MOCK + "/**");
+                Constants.MockApiUrlMapping.API_PREFIX + Constants.MockApiUrlMapping.API_MOCK + "/**");
         return apiPaths;
     }
 

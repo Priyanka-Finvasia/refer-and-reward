@@ -2,16 +2,17 @@ package com.finvasia.refer.reward.data.config;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-import javax.sql.DataSource;
 import org.springframework.boot.jdbc.DataSourceBuilder;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+
+import javax.sql.DataSource;
 
 
 @Configuration
 public class BeanConfig {
 
-    private PropertiesConfig propertiesConfig;
+    private final PropertiesConfig propertiesConfig;
 
     public BeanConfig(PropertiesConfig propertiesConfig) {
         super();
