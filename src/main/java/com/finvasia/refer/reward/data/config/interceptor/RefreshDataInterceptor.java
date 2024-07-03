@@ -22,86 +22,93 @@ import java.util.Enumeration;
 @Slf4j
 public class RefreshDataInterceptor implements HandlerInterceptor {
 
-    private final PropertiesConfig propertiesConfig;
+	private final PropertiesConfig propertiesConfig;
 
-    public RefreshDataInterceptor(PropertiesConfig propertiesConfig) {
-        this.propertiesConfig = propertiesConfig;
-    }
+	public RefreshDataInterceptor(PropertiesConfig propertiesConfig) {
+		this.propertiesConfig = propertiesConfig;
+	}
 
-    @Override
-    public boolean preHandle(HttpServletRequest request, HttpServletResponse response,
-                             Object handler) throws Exception {
+	@Override
+	public boolean preHandle(HttpServletRequest request, HttpServletResponse response,
+							 Object handler) throws Exception {
 
-        log.info("[preHandle][" + request + "]" + "[" + request.getMethod() + "]"
-                + request.getRequestURI() + getParameters(request));
+		log.info("[preHandle][" + request + "]" + "[" + request.getMethod() + "]"
+			+ request.getRequestURI() + getParameters(request));
 
-        HttpSession httpSession = request.getSession();
-        String sessionId = httpSession.getId();
-        request.setAttribute("session-id", sessionId);
+		HttpSession httpSession = request.getSession();
+		String sessionId = httpSession.getId();
+		request.setAttribute("session-id", sessionId);
 
-        MDC.put(com.finvasia.common.constants.Constants.CommonConstants.MDC_SESSION_ID, sessionId);
-        log.info("Request started : {}", sessionId);
+		MDC.put(com.finvasia.common.constants.Constants.CommonConstants.MDC_SESSION_ID, sessionId);
+		log.info("Request started : {}", sessionId);
 
-        return validateHeadersForAPI(request, response);
+		return validateHeadersForAPI(request, response);
 
-    }
+	}
 
-    private boolean validateHeadersForAPI(HttpServletRequest request,
-                                          HttpServletResponse response) {
+	private boolean validateHeadersForAPI(HttpServletRequest request,
+										  HttpServletResponse response) {
 
-        String apiKey = request.getHeader(ApiHeaders.API_KEY);
-        String apiSecret = request.getHeader(ApiHeaders.API_SECRET);
+		String apiKey = request.getHeader(ApiHeaders.API_KEY);
+		String apiSecret = request.getHeader(ApiHeaders.API_SECRET);
 
-        if (StringUtils.hasText(apiKey) && StringUtils.hasText(apiSecret)
-                && propertiesConfig.getApiKey().equals(apiKey) && propertiesConfig.getApiSecret()
-                .equals(apiSecret)) {
+		if (StringUtils.hasText(apiKey) && StringUtils.hasText(apiSecret)
+			&& propertiesConfig.getApiKey().equals(apiKey) && propertiesConfig.getApiSecret()
+			.equals(apiSecret)) {
 
-            return true;
-        } else {
-            response.setStatus(HttpStatus.UNAUTHORIZED.value());
-            throw new UnauthorizedException(
-                    ReferAndRewardDataServiceErrorMessageCodeEnum.UNAUTHORIZED_USER);
-        }
-    }
+			return true;
+		} else {
+			response.setStatus(HttpStatus.UNAUTHORIZED.value());
+			throw new UnauthorizedException(
+				ReferAndRewardDataServiceErrorMessageCodeEnum.UNAUTHORIZED_USER);
+		}
+	}
 
-    @Override
-    public void postHandle(HttpServletRequest request, HttpServletResponse response, Object handler,
-                           ModelAndView modelAndView) {
-        log.info("[postHandle][" + request + "]");
-    }
+	@Override
+	public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler, Exception ex)
+		throws Exception {
 
-    private String getParameters(HttpServletRequest request) {
-        StringBuilder builder = new StringBuilder();
-        Enumeration<?> e = request.getParameterNames();
-        if (e != null) {
-            builder.append("?");
-            while (e.hasMoreElements()) {
-                if (builder.length() > 1) {
-                    builder.append("&");
-                }
-                String curr = (String) e.nextElement();
-                builder.append(curr + "=");
-                if (curr.contains("password") || curr.contains("pass") || curr.contains("pwd")) {
-                    builder.append("*****");
-                } else {
-                    builder.append(request.getParameter(curr));
-                }
-            }
-            String ipAddr = getRemoteAddr(request);
-            if (ipAddr != null && !ipAddr.isEmpty()) {
-                builder.append("&_psip=" + ipAddr);
-            }
-            return builder.toString();
-        }
-        return "";
-    }
+		MDC.remove(com.finvasia.common.constants.Constants.CommonConstants.MDC_SESSION_ID);
+	}
 
-    private String getRemoteAddr(HttpServletRequest request) {
-        String ipFromHeader = request.getHeader("X-FORWARDED-FOR");
-        if (ipFromHeader != null && !ipFromHeader.isEmpty()) {
-            log.debug("ip from proxy - X-FORWARDED-FOR : " + ipFromHeader);
-            return ipFromHeader;
-        }
-        return request.getRemoteAddr();
-    }
+	@Override
+	public void postHandle(HttpServletRequest request, HttpServletResponse response, Object handler,
+						   ModelAndView modelAndView) {
+		log.info("[postHandle][" + request + "]");
+	}
+
+	private String getParameters(HttpServletRequest request) {
+		StringBuilder builder = new StringBuilder();
+		Enumeration<?> e = request.getParameterNames();
+		if (e != null) {
+			builder.append("?");
+			while (e.hasMoreElements()) {
+				if (builder.length() > 1) {
+					builder.append("&");
+				}
+				String curr = (String) e.nextElement();
+				builder.append(curr + "=");
+				if (curr.contains("password") || curr.contains("pass") || curr.contains("pwd")) {
+					builder.append("*****");
+				} else {
+					builder.append(request.getParameter(curr));
+				}
+			}
+			String ipAddr = getRemoteAddr(request);
+			if (ipAddr != null && !ipAddr.isEmpty()) {
+				builder.append("&_psip=" + ipAddr);
+			}
+			return builder.toString();
+		}
+		return "";
+	}
+
+	private String getRemoteAddr(HttpServletRequest request) {
+		String ipFromHeader = request.getHeader("X-FORWARDED-FOR");
+		if (ipFromHeader != null && !ipFromHeader.isEmpty()) {
+			log.debug("ip from proxy - X-FORWARDED-FOR : " + ipFromHeader);
+			return ipFromHeader;
+		}
+		return request.getRemoteAddr();
+	}
 }
