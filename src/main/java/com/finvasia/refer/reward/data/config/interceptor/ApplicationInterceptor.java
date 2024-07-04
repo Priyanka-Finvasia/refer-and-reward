@@ -34,16 +34,13 @@ public class ApplicationInterceptor implements HandlerInterceptor {
                              Object handler)
             throws Exception {
 
-       /* UserData userData = headerValidationUtility.commonValidation(
+      UserData userData = headerValidationUtility.commonValidation(
                 propertiesConfig.getHashDigestSecretKey(),
                 propertiesConfig.getAuthTokenSecretKey(), request,
                 propertiesConfig.getUserAuthDynamoTableName(),
                 propertiesConfig.getFvTimestampBuffer(), propertiesConfig.getUserAllowedStatuses(),
-                propertiesConfig.isUserStageCheckBypassEnable());*/
+                propertiesConfig.isUserStageCheckBypassEnable());
 
-        UserData userData = new UserData();
-        userData.setMobileNumber("9478833696");
-        userData.setStatus("A");
         if (userData != null) {
             BeanUtils.copyProperties(userData, userProfile);
 
