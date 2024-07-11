@@ -18,57 +18,50 @@ import org.springframework.web.servlet.ModelAndView;
 @Slf4j
 public class ApplicationInterceptor implements HandlerInterceptor {
 
-	private final PropertiesConfig propertiesConfig;
-	private final UserProfile userProfile;
-	private final HeaderValidationUtility headerValidationUtility;
+    private final PropertiesConfig propertiesConfig;
+    private final UserProfile userProfile;
+    private final HeaderValidationUtility headerValidationUtility;
 
-	public ApplicationInterceptor(PropertiesConfig propertiesConfig, UserProfile userProfile,
-								  HeaderValidationUtility headerValidationUtility) {
-		this.propertiesConfig = propertiesConfig;
-		this.userProfile = userProfile;
-		this.headerValidationUtility = headerValidationUtility;
-	}
+    public ApplicationInterceptor(PropertiesConfig propertiesConfig, UserProfile userProfile,
+                                  HeaderValidationUtility headerValidationUtility) {
+        this.propertiesConfig = propertiesConfig;
+        this.userProfile = userProfile;
+        this.headerValidationUtility = headerValidationUtility;
+    }
 
-	@Override
-	public boolean preHandle(HttpServletRequest request, HttpServletResponse response,
-							 Object handler)
-		throws Exception {
+    @Override
+    public boolean preHandle(HttpServletRequest request, HttpServletResponse response,
+                             Object handler) throws Exception {
 
-       /* UserData userData = headerValidationUtility.commonValidation(
+        UserData userData = headerValidationUtility.commonValidation(
                 propertiesConfig.getHashDigestSecretKey(),
                 propertiesConfig.getAuthTokenSecretKey(), request,
                 propertiesConfig.getUserAuthDynamoTableName(),
                 propertiesConfig.getFvTimestampBuffer(), propertiesConfig.getUserAllowedStatuses(),
-                propertiesConfig.isUserStageCheckBypassEnable());*/
+                propertiesConfig.isUserStageCheckBypassEnable());
 
-		UserData userData = new UserData();
-		userData.setMobileNumber("9478833696");
-		userData.setStatus("A");
-		if (userData != null) {
-			BeanUtils.copyProperties(userData, userProfile);
+        if (userData != null) {
+            BeanUtils.copyProperties(userData, userProfile);
+            MDC.put(com.finvasia.common.constants.Constants.CommonConstants.MDC_USER_ID,
+                    String.valueOf(userData.getNbUserId()));
+            return true;
+        }
 
-			MDC.put(com.finvasia.common.constants.Constants.CommonConstants.MDC_USER_ID,
-				String.valueOf(userData.getNbUserId()));
+        response.setStatus(HttpStatus.UNAUTHORIZED.value());
+        return false;
 
-			return true;
-		}
+    }
 
-		response.setStatus(HttpStatus.UNAUTHORIZED.value());
-		return false;
+    @Override
+    public void postHandle(HttpServletRequest request, HttpServletResponse response, Object handler,
+                           ModelAndView modelAndView) {
+        MDC.remove(com.finvasia.common.constants.Constants.CommonConstants.MDC_USER_ID);
+    }
 
-	}
-
-	@Override
-	public void postHandle(HttpServletRequest request, HttpServletResponse response, Object handler,
-						   ModelAndView modelAndView) {
-		MDC.remove(com.finvasia.common.constants.Constants.CommonConstants.MDC_USER_ID);
-	}
-
-	@Override
-	public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler, Exception ex)
-		throws Exception {
-
-		MDC.remove(com.finvasia.common.constants.Constants.CommonConstants.MDC_USER_ID);
-	}
+    @Override
+    public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler, Exception ex)
+            throws Exception {
+        MDC.remove(com.finvasia.common.constants.Constants.CommonConstants.MDC_USER_ID);
+    }
 
 }
