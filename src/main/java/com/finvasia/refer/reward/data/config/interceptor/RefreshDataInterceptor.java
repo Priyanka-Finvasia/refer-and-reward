@@ -49,12 +49,12 @@ public class RefreshDataInterceptor implements HandlerInterceptor {
 	private boolean validateHeadersForAPI(HttpServletRequest request,
 										  HttpServletResponse response) {
 
-		String apiKey = request.getHeader(ApiHeaders.API_KEY);
-		String apiSecret = request.getHeader(ApiHeaders.API_SECRET);
+		String internalApiKey = request.getHeader(ApiHeaders.API_KEY);
+		String internalApiSecret = request.getHeader(ApiHeaders.API_SECRET);
 
-		if (StringUtils.hasText(apiKey) && StringUtils.hasText(apiSecret)
-			&& propertiesConfig.getApiKey().equals(apiKey) && propertiesConfig.getApiSecret()
-			.equals(apiSecret)) {
+		if (StringUtils.hasText(internalApiKey) && StringUtils.hasText(internalApiSecret)
+			&& propertiesConfig.getInternalApiKey().equals(internalApiKey) && propertiesConfig.getInternalApiSecret()
+			.equals(internalApiSecret)) {
 
 			return true;
 		} else {
