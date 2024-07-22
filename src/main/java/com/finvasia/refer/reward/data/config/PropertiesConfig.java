@@ -14,8 +14,8 @@ import java.util.Map;
 /* @formatter:off */
 public class PropertiesConfig {
 
-    private final String apiKey;
-    private final String apiSecret;
+    private final String internalApiKey;
+    private final String internalApiSecret;
     private final AwsSecretManagerUtil awsSecretManagerUtil;
     private final int fvTimestampBuffer;
     private final String hashDigestSecretKey;
@@ -53,8 +53,8 @@ public class PropertiesConfig {
         @Value("${server.servlet.context-path}") String contextPath,
         @Value("${spring.profiles.active}") String springActiveProfile,
         @Value("${user.allowed.statuses}") String userAllowedStatuses,
-        @Value("${api.key}") String apiKey,
-        @Value("${api.secret}") String apiSecret,
+        @Value("${internal.api.key}") String internalApiKey,
+        @Value("${internal.api.secret}") String internalApiSecret,
         @Value("${s3.bucket.name}") String s3BucketName,
         @Value("${user.auth.dynamo.table.name}") String userAuthDynamoTableName,
         @Value("${grant.type}") String grantType,
@@ -121,9 +121,9 @@ public class PropertiesConfig {
         this.authTokenSecretKey = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(
             propertiesMap,
             authTokenSecretKey);
-        this.apiKey = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(propertiesMap, apiKey);
-        this.apiSecret = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(propertiesMap,
-            apiSecret);
+        this.internalApiKey = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(propertiesMap, internalApiKey);
+        this.internalApiSecret = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(propertiesMap,
+            internalApiSecret);
         this.grantType = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(propertiesMap,
             grantType);
         this.clientId = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(propertiesMap,
