@@ -31,10 +31,9 @@ public class ApplicationInterceptor implements HandlerInterceptor {
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response,
-                             Object handler)
-            throws Exception {
+                             Object handler) throws Exception {
 
-      UserData userData = headerValidationUtility.commonValidation(
+        UserData userData = headerValidationUtility.commonValidation(
                 propertiesConfig.getHashDigestSecretKey(),
                 propertiesConfig.getAuthTokenSecretKey(), request,
                 propertiesConfig.getUserAuthDynamoTableName(),
@@ -43,10 +42,8 @@ public class ApplicationInterceptor implements HandlerInterceptor {
 
         if (userData != null) {
             BeanUtils.copyProperties(userData, userProfile);
-
             MDC.put(com.finvasia.common.constants.Constants.CommonConstants.MDC_USER_ID,
                     String.valueOf(userData.getNbUserId()));
-
             return true;
         }
 
@@ -58,6 +55,12 @@ public class ApplicationInterceptor implements HandlerInterceptor {
     @Override
     public void postHandle(HttpServletRequest request, HttpServletResponse response, Object handler,
                            ModelAndView modelAndView) {
+        MDC.remove(com.finvasia.common.constants.Constants.CommonConstants.MDC_USER_ID);
+    }
+
+    @Override
+    public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler, Exception ex)
+            throws Exception {
         MDC.remove(com.finvasia.common.constants.Constants.CommonConstants.MDC_USER_ID);
     }
 
