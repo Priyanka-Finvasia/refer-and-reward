@@ -2,6 +2,7 @@ package com.finvasia.refer.reward.data.config.interceptor;
 
 import com.finvasia.common.enums.LogLevelEnum;
 import com.finvasia.common.logging.LoggerUtils;
+import com.finvasia.common.utils.HttpUtils;
 import com.finvasia.common.utils.InterceptorUtils;
 import com.finvasia.refer.reward.data.config.PropertiesConfig;
 import com.finvasia.refer.reward.data.constants.Constants;
@@ -18,56 +19,67 @@ import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.UUID;
 
 @Component
 public class CommonInterceptor implements HandlerInterceptor {
 
-    private final PropertiesConfig propertiesConfig;
-    private final LoggerUtils loggerUtils;
+	private final PropertiesConfig propertiesConfig;
+	private final LoggerUtils loggerUtils;
 
-    public CommonInterceptor(PropertiesConfig propertiesConfig, LoggerUtils loggerUtils) {
-        super();
-        this.propertiesConfig = propertiesConfig;
-        this.loggerUtils = loggerUtils;
-    }
+	public CommonInterceptor(PropertiesConfig propertiesConfig, LoggerUtils loggerUtils) {
+		super();
+		this.propertiesConfig = propertiesConfig;
+		this.loggerUtils = loggerUtils;
+	}
 
-    @Override
-    public boolean preHandle(HttpServletRequest request, HttpServletResponse response,
-                             Object handler)
-            throws Exception {
+	@Override
+	public boolean preHandle(HttpServletRequest request, HttpServletResponse response,
+							 Object handler)
+		throws Exception {
 
-        HttpSession httpSession = request.getSession();
-        String sessionId = httpSession.getId();
-        request.setAttribute(
-                com.finvasia.common.constants.Constants.ApiHeaders.SESSION_ID_FIELD_NAME, sessionId);
+		HttpSession httpSession = request.getSession();
+		String sessionId = httpSession.getId();
+		request.setAttribute(
+			com.finvasia.common.constants.Constants.ApiHeaders.SESSION_ID_FIELD_NAME, sessionId);
 
-        MDC.put(com.finvasia.common.constants.Constants.CommonConstants.MDC_SESSION_ID, sessionId);
-        loggerUtils.printLogStatement(LogLevelEnum.INFO, "Request started : {}", sessionId);
+		MDC.put(com.finvasia.common.constants.Constants.CommonConstants.MDC_SESSION_ID, sessionId);
 
-        checkIfApiExistsOrNot(request);
+		/* Adding ip as user id untill user id is saved in MDC */
+		MDC.put(com.finvasia.common.constants.Constants.CommonConstants.MDC_USER_ID, HttpUtils.getRemoteAddr(request));
+		MDC.put(com.finvasia.common.constants.Constants.CommonConstants.MDC_REQUEST_ID, UUID.randomUUID().toString());
+		loggerUtils.printLogStatement(LogLevelEnum.INFO, "Request started : {}", sessionId);
 
-        return true;
-    }
+		checkIfApiExistsOrNot(request);
 
-    private void checkIfApiExistsOrNot(HttpServletRequest request) {
+		return true;
+	}
 
-        String requestURI = request.getRequestURI();
-        requestURI = requestURI.replace(
-                propertiesConfig.getContextPath() + ReferAndRewardDataServiceApi.API_PREFIX, "");
+	private void checkIfApiExistsOrNot(HttpServletRequest request) {
 
-        loggerUtils.printLogStatement(LogLevelEnum.INFO, "Request Uri : {}", requestURI);
+		String requestURI = request.getRequestURI();
+		requestURI = requestURI.replace(
+			propertiesConfig.getContextPath() + ReferAndRewardDataServiceApi.API_PREFIX, "");
 
-        List<Field> fields = new ArrayList<>();
-        fields.addAll(Arrays.asList(Constants.ReferAndRewardDataServiceApi.class.getFields()));
-        fields.addAll(Arrays.asList(Constants.AuthenticationServiceApi.class.getFields()));
+		loggerUtils.printLogStatement(LogLevelEnum.INFO, "Request Uri : {}", requestURI);
 
-        InterceptorUtils.validateField(fields, requestURI);
-    }
+		List<Field> fields = new ArrayList<>();
+		fields.addAll(Arrays.asList(Constants.ReferAndRewardDataServiceApi.class.getFields()));
+		fields.addAll(Arrays.asList(Constants.AuthenticationServiceApi.class.getFields()));
 
-    @Override
-    public void postHandle(HttpServletRequest request, HttpServletResponse response, Object handler,
-                           ModelAndView modelAndView) {
-        MDC.remove(com.finvasia.common.constants.Constants.CommonConstants.MDC_USER_ID);
-    }
+		InterceptorUtils.validateField(fields, requestURI);
+	}
+
+	@Override
+	public void postHandle(HttpServletRequest request, HttpServletResponse response, Object handler,
+						   ModelAndView modelAndView) {
+		MDC.remove(com.finvasia.common.constants.Constants.CommonConstants.MDC_USER_ID);
+	}
+
+	@Override
+	public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler, Exception ex)
+		throws Exception {
+		MDC.clear();
+	}
 
 }

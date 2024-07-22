@@ -39,6 +39,8 @@ import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpServerErrorException;
 
 import java.util.Collections;
+import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 @Service
@@ -75,15 +77,15 @@ public class ReferAndRewardDataService {
 
         String eventType = customerReferAndRewardRequest.getEventType();
         String mobileNumber = customerReferAndRewardRequest.getMobileNumber();
-        Optional<ReferAndReward> referAndReward = referAndRewardRepository.findByEventTypeAndMobileNumber(
+        String requestId = randomNumberUtility.getRandomNumberGenerate();
+        Optional<List<ReferAndReward>> referAndRewardOptional = referAndRewardRepository.findByEventTypeAndMobileNumber(
                 eventType, mobileNumber);
-        if (referAndReward.isPresent()) {
+        if (referAndRewardOptional.isPresent()) {
             throw new ExpectationFailedException(
                     ReferAndRewardDataServiceErrorMessageCodeEnum.ALREADY_PROCESSED_CUSTOMER);
         }
         CustomerProfileRequest customerProfileRequest = new CustomerProfileRequest();
-        String requestedId = randomNumberUtility.getRandomNumberGenerate();
-        customerProfileRequest.setRequestId(requestedId);
+        customerProfileRequest.setRequestId(requestId);
         customerProfileRequest.setUniqueCustomerId(mobileNumber);
         customerProfileRequest.setRegistrationDate(converter.currentDate());
         customerProfileRequest.setCustomerName(customerReferAndRewardRequest.getCustomerName());
@@ -96,7 +98,7 @@ public class ReferAndRewardDataService {
         if (Strings.isBlank(commonReferAndRewardResponse.getPayload().getFailureReason())) {
             saveReferAndReward(commonReferAndRewardResponse, mobileNumber,
                     customerReferAndRewardRequest.getEventType(), StringConstants.CUSTOMER_REGISTER,
-                    null, null);
+                    null, null, requestId, false, null);
         } else {
             printError(commonReferAndRewardResponse, mobileNumber, "Process Customer");
         }
@@ -108,14 +110,15 @@ public class ReferAndRewardDataService {
 
         String eventType = customerTransactionRequest.getEventType();
         String mobileNumber = customerTransactionRequest.getMobileNumber();
-        Optional<ReferAndReward> referAndReward = referAndRewardRepository.findByEventTypeAndMobileNumber(
+        String requestId = randomNumberUtility.getRandomNumberGenerate();
+        Optional<List<ReferAndReward>> referAndRewardOptional = referAndRewardRepository.findByEventTypeAndMobileNumber(
                 eventType, mobileNumber);
-        if (referAndReward.isPresent()) {
+        if (referAndRewardOptional.isPresent()) {
             throw new GenericException(
                     ReferAndRewardDataServiceErrorMessageCodeEnum.ALREADY_PROCESSED_TRANSACTION);
         }
         TransactionRequest transactionRequest = new TransactionRequest();
-        transactionRequest.setRequestId(randomNumberUtility.getRandomNumberGenerate());
+        transactionRequest.setRequestId(requestId);
         transactionRequest.setUniqueCustomerId(customerTransactionRequest.getMobileNumber());
         transactionRequest.setTransactionAmount(customerTransactionRequest.getTransactionAmount());
         transactionRequest.setTransactionDate(converter.currentDate());
@@ -129,7 +132,7 @@ public class ReferAndRewardDataService {
         if (Strings.isBlank(commonReferAndRewardResponse.getPayload().getFailureReason())) {
             saveReferAndReward(commonReferAndRewardResponse, mobileNumber,
                     customerTransactionRequest.getEventType(), StringConstants.TRANSACTION_PROCESS,
-                    null, null);
+                    null, null, requestId, false, null);
         } else {
             printError(commonReferAndRewardResponse, mobileNumber, "Process Transaction");
         }
@@ -138,72 +141,131 @@ public class ReferAndRewardDataService {
     @Retryable(retryFor = {HttpClientErrorException.class,
             HttpServerErrorException.class}, maxAttempts = 3, backoff = @Backoff(delay = 500))
     public void processEventRequest(CustomerEventRequest customerEventRequest) {
-
+        // Extracting request details
         String eventType = customerEventRequest.getEventType();
         String mobileNumber = customerEventRequest.getMobileNumber();
         String fipId = customerEventRequest.getFipId();
         String accountNumber = customerEventRequest.getAccountNumber();
+        String requestId = randomNumberUtility.getRandomNumberGenerate();
+        boolean isEligibleForReferAndReward = false;
 
-        referAndRewardRepository.findByEventTypeAndMobileNumber(
-                eventType, mobileNumber).ifPresent(referAndReward -> {
+        // Logging the received request details
+        loggerUtils.printLogStatement(LogLevelEnum.INFO,
+                "Processing event request: eventType={}, mobileNumber={}, fipId={}, accountNumber={}, requestId={}",
+                eventType, mobileNumber, fipId, accountNumber, requestId);
+
+        // Fetch existing ReferAndReward records for the given event type and mobile number
+        // Initialize the list to hold existing records
+        List<ReferAndReward> referAndRewards = referAndRewardRepository.findByEventTypeAndMobileNumber(
+                eventType, mobileNumber).orElse(Collections.emptyList());
+
+        // Check if the event has already been processed for the given fipId and accountNumber
+        for (ReferAndReward referAndReward : referAndRewards) {
             if (referAndReward.getFipId().equals(fipId) && referAndReward.getAccountNumber()
                     .equals(accountNumber)) {
+                loggerUtils.printLogStatement(LogLevelEnum.ERROR,
+                        "Event already processed for fipId={}, accountNumber={}", fipId, accountNumber);
                 throw new GenericException(
                         ReferAndRewardDataServiceErrorMessageCodeEnum.ALREADY_PROCESSED_EVENT);
             }
-        });
-        
-        EventRequest eventRequest = new EventRequest();
-        eventRequest.setTypeOfEvent(customerEventRequest.getEventType());
-        eventRequest.setUniqueCustomerId(customerEventRequest.getMobileNumber());
-        eventRequest.setRequestId(randomNumberUtility.getRandomNumberGenerate());
-        eventRequest.setActivityDate(converter.currentDate());
-        eventRequest.setActivityId(customerEventRequest.getActivityId());
-        eventRequest.setSubTypeOfActivity("SA");
+        }
 
-        CommonReferAndRewardResponse commonReferAndRewardResponse = (CommonReferAndRewardResponse) callIntegrationApi(
-                propertiesConfig.getReferAndRewardProcessEventApiUrl(), eventRequest,
-                CommonReferAndRewardResponse.class, true, true);
-
-        if (Strings.isBlank(commonReferAndRewardResponse.getPayload().getFailureReason())) {
-            saveReferAndReward(commonReferAndRewardResponse, mobileNumber,
-                    customerEventRequest.getEventType(), StringConstants.EVENT_PROCESS, fipId,
-                    accountNumber);
+        // Determine eligibility for Refer and Reward
+        if (referAndRewards.size() == 2) {
+            isEligibleForReferAndReward = true;
         } else {
-            printError(commonReferAndRewardResponse, mobileNumber, "Process Event");
+            saveReferAndReward(null, mobileNumber, eventType, StringConstants.EVENT_PROCESS, fipId,
+                    accountNumber, requestId, false, null);
         }
+
+        // Handle eligible events
+        if (isEligibleForReferAndReward) {
+            loggerUtils.printLogStatement(LogLevelEnum.INFO,
+                    "Customer is eligible for Refer and Reward: mobileNumber={}, eventType={}",
+                    mobileNumber, eventType);
+
+            EventRequest eventRequest = new EventRequest(requestId, mobileNumber, converter.currentDate(), customerEventRequest.getActivityId(), eventType, "SA");
+
+            ReferAndReward referAndReward = saveReferAndReward(null, mobileNumber, eventType,
+                    StringConstants.EVENT_PROCESS,
+                    fipId, accountNumber, requestId, false, null);
+
+            CommonReferAndRewardResponse commonReferAndRewardResponse = (CommonReferAndRewardResponse) callIntegrationApi(
+                    propertiesConfig.getReferAndRewardProcessEventApiUrl(), eventRequest,
+                    CommonReferAndRewardResponse.class, true, true);
+
+            if (Strings.isBlank(commonReferAndRewardResponse.getPayload().getFailureReason())) {
+                saveReferAndReward(commonReferAndRewardResponse, mobileNumber, eventType,
+                        StringConstants.EVENT_PROCESS,
+                        fipId, accountNumber, requestId, true, referAndReward);
+            } else {
+                loggerUtils.printLogStatement(LogLevelEnum.ERROR,
+                        "Failed to process event: mobileNumber={}, failureReason={}", mobileNumber,
+                        commonReferAndRewardResponse.getPayload().getFailureReason());
+                printError(commonReferAndRewardResponse, mobileNumber, "Process Event");
+            }
+        }
+
     }
 
-    private void saveReferAndReward(CommonReferAndRewardResponse commonReferAndRewardResponse,
-                                    String mobileNumber, String eventType, String requestType, String fipId,
-                                    String accountNumber) {
-        Payload payload = commonReferAndRewardResponse.getPayload();
-        ReferAndReward referAndReward = new ReferAndReward();
-        referAndReward.setMobileNumber(mobileNumber);
-        referAndReward.setEventType(eventType);
-        referAndReward.setRequestId(payload.getRequestId());
-        if (!payload.getRewards().isEmpty()) {
-            Reward reward = payload.getRewards().get(0);
-            referAndReward.setDenomination(reward.getDenomination());
-            referAndReward.setAccrualDate(
-                    converter.convertRewardReferDate(reward.getAccrualDate()));
-            referAndReward.setExpiryDate(
-                    converter.convertRewardReferDate((reward.getExpiryDate())));
-            referAndReward.setPointStatus(reward.getPointStatus());
-            referAndReward.setOfferId(reward.getOfferId());
-            referAndReward.setRewardType(reward.getKind());
-            referAndReward.setCurrency(reward.getCurrency());
-            referAndReward.setCurrencyValue(reward.getCurrencyValue());
+    private ReferAndReward saveReferAndReward(
+            CommonReferAndRewardResponse commonReferAndRewardResponse,
+            String mobileNumber, String eventType, String requestType, String fipId,
+            String accountNumber, String requestId, boolean isEligibleForReferAndReward,
+            ReferAndReward existingReferAndReward) {
+        ReferAndReward referAndReward = Objects.requireNonNullElseGet(existingReferAndReward, ReferAndReward::new);
+
+        // Log the initiation of saving a Refer and Reward record
+        loggerUtils.printLogStatement(LogLevelEnum.INFO,
+                "Saving Refer and Reward: mobileNumber={}, eventType={}, requestType={}, fipId={}, accountNumber={}, requestId={}, isEligibleForReferAndReward={}", mobileNumber, eventType, requestType, fipId, accountNumber, requestId,
+                isEligibleForReferAndReward);
+
+        // If no response, create a new ReferAndReward with basic information
+        if (commonReferAndRewardResponse == null) {
+            referAndReward.setMobileNumber(mobileNumber);
+            referAndReward.setEventType(eventType);
+            referAndReward.setRequestId(requestId);
+
+            if (fipId != null && accountNumber != null) {
+                referAndReward.setFipId(fipId);
+                referAndReward.setAccountNumber(accountNumber);
+            }
+
+            referAndReward.setUpdatedBy(StringConstants.UPDATED_BY);
+            referAndReward.setCreatedBy(StringConstants.UPDATED_BY);
+            referAndReward.setRequestType(requestType);
+            referAndReward.setEligibleForReferAndReward(isEligibleForReferAndReward);
+        } else {
+            // Extract payload details from the response
+            Payload payload = commonReferAndRewardResponse.getPayload();
+
+            if (!payload.getRewards().isEmpty()) {
+                Reward reward = payload.getRewards().get(0);
+
+                referAndReward.setDenomination(reward.getDenomination());
+                referAndReward.setAccrualDate(
+                        converter.convertRewardReferDate(reward.getAccrualDate()));
+                referAndReward.setExpiryDate(
+                        converter.convertRewardReferDate(reward.getExpiryDate()));
+                referAndReward.setPointStatus(reward.getPointStatus());
+                referAndReward.setOfferId(reward.getOfferId());
+                referAndReward.setRewardType(reward.getKind());
+                referAndReward.setCurrency(reward.getCurrency());
+                referAndReward.setCurrencyValue(reward.getCurrencyValue());
+                referAndReward.setEligibleForReferAndReward(isEligibleForReferAndReward);
+            }
         }
-        if (fipId != null && accountNumber != null) {
-            referAndReward.setFipId(fipId);
-            referAndReward.setAccountNumber(accountNumber);
-        }
-        referAndReward.setUpdatedBy(StringConstants.UPDATED_BY);
-        referAndReward.setCreatedBy(StringConstants.UPDATED_BY);
-        referAndReward.setRequestType(requestType);
+
+        // Save the ReferAndReward record
         referAndRewardRepository.save(referAndReward);
+
+        // Log the successful save operation
+        loggerUtils.printLogStatement(LogLevelEnum.INFO,
+                "Refer and Reward record saved successfully for mobileNumber={}, requestId={}",
+                mobileNumber, requestId);
+        return referAndReward;
     }
+
 
     private void printError(CommonReferAndRewardResponse commonReferAndRewardResponse,
                             String mobileNumber, String process) {
