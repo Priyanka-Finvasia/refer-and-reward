@@ -30,7 +30,7 @@ public class InternalCommunicationApiInterceptor implements HandlerInterceptor {
         String apiSecret = request.getHeader(Constants.ApiHeaders.API_SECRET);
 
         if (StringUtils.hasText(apiKey) && StringUtils.hasText(apiSecret)
-                && propertiesConfig.getApiKey().equals(apiKey) && propertiesConfig.getApiSecret()
+                && propertiesConfig.getInternalApiKey().equals(apiKey) && propertiesConfig.getInternalApiSecret()
                 .equals(apiSecret)) {
 
             MDC.put(com.finvasia.common.constants.Constants.CommonConstants.MDC_USER_ID,
