@@ -30,7 +30,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import org.apache.logging.log4j.util.Strings;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -94,8 +93,7 @@ public class ReferAndRewardDataService {
             propertiesConfig.getReferAndRewardProcessCustomerApiUrl(), customerProfileRequest,
             CommonReferAndRewardResponse.class, true, true);
 
-        if (commonReferAndRewardResponse != null && String.valueOf(
-            commonReferAndRewardResponse.getResponseCode()).equals(StringConstants.HTTP_SUCCESS)) {
+        if (checkSuccessCase(commonReferAndRewardResponse)) {
             saveReferAndReward(commonReferAndRewardResponse, mobileNumber,
                 customerReferAndRewardRequest.getEventType(), StringConstants.CUSTOMER_REGISTER,
                 null, null, requestId, false, null);
@@ -129,8 +127,7 @@ public class ReferAndRewardDataService {
             propertiesConfig.getReferAndRewardProcessTransactionApiUrl(), transactionRequest,
             CommonReferAndRewardResponse.class, true, true);
 
-        if (commonReferAndRewardResponse != null && String.valueOf(
-            commonReferAndRewardResponse.getResponseCode()).equals(StringConstants.HTTP_SUCCESS)) {
+        if (checkSuccessCase(commonReferAndRewardResponse)) {
             saveReferAndReward(commonReferAndRewardResponse, mobileNumber,
                 customerTransactionRequest.getEventType(), StringConstants.TRANSACTION_PROCESS,
                 null, null, requestId, false, null);
@@ -196,8 +193,7 @@ public class ReferAndRewardDataService {
                 propertiesConfig.getReferAndRewardProcessEventApiUrl(), eventRequest,
                 CommonReferAndRewardResponse.class, true, true);
 
-            if (commonReferAndRewardResponse != null && String.valueOf(
-                commonReferAndRewardResponse.getResponseCode()).equals(StringConstants.HTTP_SUCCESS)) {
+            if (checkSuccessCase(commonReferAndRewardResponse)) {
                 saveReferAndReward(commonReferAndRewardResponse, mobileNumber, eventType,
                     StringConstants.EVENT_PROCESS,
                     fipId, accountNumber, requestId, true, referAndReward);
@@ -269,6 +265,11 @@ public class ReferAndRewardDataService {
             "Refer and Reward record saved successfully for mobileNumber={}, requestId={}",
             mobileNumber, requestId);
         return referAndReward;
+    }
+
+    private boolean checkSuccessCase(CommonReferAndRewardResponse commonReferAndRewardResponse) {
+        return commonReferAndRewardResponse != null && String.valueOf(
+            commonReferAndRewardResponse.getResponseCode()).equals(StringConstants.HTTP_SUCCESS);
     }
 
 
