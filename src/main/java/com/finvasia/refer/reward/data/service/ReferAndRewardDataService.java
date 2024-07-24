@@ -213,12 +213,8 @@ public class ReferAndRewardDataService {
             String mobileNumber, String eventType, String requestType, String fipId,
             String accountNumber, String requestId, boolean isEligibleForReferAndReward,
             ReferAndReward existingReferAndReward) {
-        ReferAndReward referAndReward = null;
-        if(existingReferAndReward != null){
-            referAndReward = existingReferAndReward;
-        }else{
-            referAndReward = new ReferAndReward();
-        }
+        ReferAndReward referAndReward = Objects.requireNonNullElseGet(existingReferAndReward,
+                ReferAndReward::new);
 
         // Log the initiation of saving a Refer and Reward record
         loggerUtils.printLogStatement(LogLevelEnum.INFO,
@@ -245,21 +241,21 @@ public class ReferAndRewardDataService {
             // Extract payload details from the response
             Payload payload = commonReferAndRewardResponse.getPayload();
 
+            referAndReward.setMobileNumber(mobileNumber);
+            referAndReward.setEventType(eventType);
+            referAndReward.setRequestId(requestId);
+
+            if (fipId != null && accountNumber != null) {
+                referAndReward.setFipId(fipId);
+                referAndReward.setAccountNumber(accountNumber);
+            }
+
+            referAndReward.setUpdatedBy(StringConstants.UPDATED_BY);
+            referAndReward.setCreatedBy(StringConstants.UPDATED_BY);
+            referAndReward.setRequestType(requestType);
+
             if (payload !=null && payload.getRewards() != null && !payload.getRewards().isEmpty()) {
                 Reward reward = payload.getRewards().get(0);
-
-                referAndReward.setMobileNumber(mobileNumber);
-                referAndReward.setEventType(eventType);
-                referAndReward.setRequestId(requestId);
-
-                if (fipId != null && accountNumber != null) {
-                    referAndReward.setFipId(fipId);
-                    referAndReward.setAccountNumber(accountNumber);
-                }
-
-                referAndReward.setUpdatedBy(StringConstants.UPDATED_BY);
-                referAndReward.setCreatedBy(StringConstants.UPDATED_BY);
-                referAndReward.setRequestType(requestType);
 
                 referAndReward.setDenomination(reward.getDenomination());
                 referAndReward.setAccrualDate(
