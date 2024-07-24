@@ -11,16 +11,13 @@
             </pattern>
         </layout>
     </appender>
-
-    <appender name="RollingFile-Appender"
-              class="ch.qos.logback.core.rolling.RollingFileAppender">
+    <appender name="RollingFile-Appender" class="ch.qos.logback.core.rolling.RollingFileAppender">
         <file>${LOG_PATH}/${FILE_NAME}.log</file>
-        <rollingPolicy
-                class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
-            <fileNamePattern>${LOG_ARCHIVE}/${FILE_NAME}-%d{yyyy-MM-dd}.log</fileNamePattern>
-            <maxHistory>10</maxHistory>
-            <totalSizeCap>10MB</totalSizeCap>
-            <cleanHistoryOnStart>true</cleanHistoryOnStart>
+        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+            <fileNamePattern>${LOG_ARCHIVE}/${FILE_NAME}-%d{yyyy-MM-dd}-%i.log</fileNamePattern>
+            <maxFileSize>50MB</maxFileSize>
+            <maxHistory>30</maxHistory>
+            <totalSizeCap>5GB</totalSizeCap>
         </rollingPolicy>
         <encoder>
             <pattern>[%d{yyyy-MM-dd HH:mm:ss}] [%t] %-5level %logger{36}-[%X{session.id}][%X{request.id}][UID%X{user.id}]-%msg%n
@@ -32,13 +29,14 @@
         <appender-ref ref="RollingFile-Appender"/>
     </appender>
 
-    <logger name="com.finvasia" level="info">
-        <appender-ref ref="File-Appender"/>
-    </logger>
-
     <root level="INFO">
-        <appender-ref ref="Console-Appender"/>
-        <appender-ref ref="RollingFile-Appender"/>
+        <appender-ref ref="Async-Appender"/>
     </root>
+    <springProfile name="local">
+        <root level="INFO">
+            <appender-ref ref="Async-Appender"/>
+            <appender-ref ref="Console-Appender"/>
+        </root>
+    </springProfile>
 
 </configuration>
