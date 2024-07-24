@@ -241,21 +241,21 @@ public class ReferAndRewardDataService {
             // Extract payload details from the response
             Payload payload = commonReferAndRewardResponse.getPayload();
 
+            referAndReward.setMobileNumber(mobileNumber);
+            referAndReward.setEventType(eventType);
+            referAndReward.setRequestId(requestId);
+
+            if (fipId != null && accountNumber != null) {
+                referAndReward.setFipId(fipId);
+                referAndReward.setAccountNumber(accountNumber);
+            }
+
+            referAndReward.setUpdatedBy(StringConstants.UPDATED_BY);
+            referAndReward.setCreatedBy(StringConstants.UPDATED_BY);
+            referAndReward.setRequestType(requestType);
+
             if (payload !=null && payload.getRewards() != null && !payload.getRewards().isEmpty()) {
                 Reward reward = payload.getRewards().get(0);
-
-                referAndReward.setMobileNumber(mobileNumber);
-                referAndReward.setEventType(eventType);
-                referAndReward.setRequestId(requestId);
-
-                if (fipId != null && accountNumber != null) {
-                    referAndReward.setFipId(fipId);
-                    referAndReward.setAccountNumber(accountNumber);
-                }
-
-                referAndReward.setUpdatedBy(StringConstants.UPDATED_BY);
-                referAndReward.setCreatedBy(StringConstants.UPDATED_BY);
-                referAndReward.setRequestType(requestType);
 
                 referAndReward.setDenomination(reward.getDenomination());
                 referAndReward.setAccrualDate(
