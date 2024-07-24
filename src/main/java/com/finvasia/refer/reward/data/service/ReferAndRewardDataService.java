@@ -241,7 +241,7 @@ public class ReferAndRewardDataService {
             // Extract payload details from the response
             Payload payload = commonReferAndRewardResponse.getPayload();
 
-            if (!payload.getRewards().isEmpty()) {
+            if (payload !=null && payload.getRewards() != null && !payload.getRewards().isEmpty()) {
                 Reward reward = payload.getRewards().get(0);
 
                 referAndReward.setDenomination(reward.getDenomination());
