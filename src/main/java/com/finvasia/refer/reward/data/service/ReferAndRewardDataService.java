@@ -112,7 +112,7 @@ public class ReferAndRewardDataService {
         String requestId = randomNumberUtility.getRandomNumberGenerate();
         Optional<List<ReferAndReward>> referAndRewardOptional = referAndRewardRepository.findByEventTypeAndMobileNumber(
                 eventType, mobileNumber);
-        if (referAndRewardOptional.isPresent()) {
+        if (referAndRewardOptional.isPresent() && !CollectionUtils.isEmpty(referAndRewardOptional.get())) {
             throw new GenericException(
                     ReferAndRewardDataServiceErrorMessageCodeEnum.ALREADY_PROCESSED_TRANSACTION);
         }
