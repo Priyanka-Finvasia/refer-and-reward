@@ -213,8 +213,12 @@ public class ReferAndRewardDataService {
             String mobileNumber, String eventType, String requestType, String fipId,
             String accountNumber, String requestId, boolean isEligibleForReferAndReward,
             ReferAndReward existingReferAndReward) {
-        ReferAndReward referAndReward = Objects.requireNonNullElseGet(existingReferAndReward,
-                ReferAndReward::new);
+        ReferAndReward referAndReward = null;
+        if(existingReferAndReward != null){
+            referAndReward = existingReferAndReward;
+        }else{
+            referAndReward = new ReferAndReward();
+        }
 
         // Log the initiation of saving a Refer and Reward record
         loggerUtils.printLogStatement(LogLevelEnum.INFO,
