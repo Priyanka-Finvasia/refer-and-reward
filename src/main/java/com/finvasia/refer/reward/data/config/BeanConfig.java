@@ -28,9 +28,4 @@ public class BeanConfig {
         return dataSourceBuilder.build();
     }
 
-    @Bean
-    Gson getGson() {
-        return new GsonBuilder().serializeNulls().create();
-    }
-
 }
