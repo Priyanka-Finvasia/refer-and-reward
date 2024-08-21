@@ -90,6 +90,7 @@ public class ReferAndRewardTestDataService {
     private MockReferAndRewardEntity mockReferAndRewardEntity;
     private Gson gson;
     private ObjectMapper objectMapper;
+    @Mock
     private LoggerUtils loggerUtils;
     private Converter converter;
 
@@ -99,7 +100,6 @@ public class ReferAndRewardTestDataService {
         referAndRewardMockResponse = new ReferAndRewardMockResponse();
         mockReferAndRewardEntity = new MockReferAndRewardEntity();
         objectMapper = new ObjectMapper();
-        loggerUtils = new LoggerUtils();
         converter = new Converter(objectMapper, loggerUtils);
         encryptDecryptUtil = new EncryptDecryptUtil(loggerUtils);
         referAndRewardDataService = new ReferAndRewardDataService(loggerUtils, propertiesConfig,
