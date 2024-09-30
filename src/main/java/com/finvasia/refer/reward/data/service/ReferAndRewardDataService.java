@@ -103,16 +103,8 @@ public class ReferAndRewardDataService {
         HttpServerErrorException.class}, maxAttempts = 3, backoff = @Backoff(delay = 500))
     public void processTransactionRequest(CustomerTransactionRequest customerTransactionRequest) {
 
-        String eventType = customerTransactionRequest.getEventType();
         String mobileNumber = customerTransactionRequest.getMobileNumber();
         String requestId = randomNumberUtility.getRandomNumberGenerate();
-        Optional<List<ReferAndReward>> referAndRewardOptional = referAndRewardRepository.findByEventTypeAndMobileNumber(
-            eventType, mobileNumber);
-        if (referAndRewardOptional.isPresent() && !CollectionUtils.isEmpty(
-            referAndRewardOptional.get())) {
-            throw new GenericException(
-                ReferAndRewardDataServiceErrorMessageCodeEnum.ALREADY_PROCESSED_TRANSACTION);
-        }
         TransactionRequest transactionRequest = new TransactionRequest();
         transactionRequest.setRequestId(requestId);
         transactionRequest.setUniqueCustomerId(customerTransactionRequest.getMobileNumber());
@@ -138,8 +130,8 @@ public class ReferAndRewardDataService {
         // Extracting request details
         String eventType = customerEventRequest.getEventType();
         String mobileNumber = customerEventRequest.getMobileNumber();
-        String fipId = customerEventRequest.getFipId();
-        String accountNumber = customerEventRequest.getAccountNumber();
+        String fipId = (customerEventRequest.getFipId() != null && !customerEventRequest.getFipId().isEmpty()) ? customerEventRequest.getFipId() : null;
+        String accountNumber = (customerEventRequest.getAccountNumber() != null && !customerEventRequest.getAccountNumber().isEmpty()) ? customerEventRequest.getAccountNumber() : null;
         String requestId = randomNumberUtility.getRandomNumberGenerate();
 
         // Logging the received request details
