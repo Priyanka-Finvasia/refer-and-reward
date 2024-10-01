@@ -6,6 +6,7 @@ import com.finvasia.common.exceptions.GenericException;
 import com.finvasia.common.exceptions.ValidationException;
 import com.finvasia.common.logging.LoggerUtils;
 import com.finvasia.common.utils.RestUtils;
+import com.finvasia.common.utils.StringUtils;
 import com.finvasia.nbdb.entity.ReferAndReward;
 import com.finvasia.nbdb.repository.ReferAndRewardRepository;
 import com.finvasia.refer.reward.data.config.PropertiesConfig;
@@ -103,16 +104,8 @@ public class ReferAndRewardDataService {
         HttpServerErrorException.class}, maxAttempts = 3, backoff = @Backoff(delay = 500))
     public void processTransactionRequest(CustomerTransactionRequest customerTransactionRequest) {
 
-        String eventType = customerTransactionRequest.getEventType();
         String mobileNumber = customerTransactionRequest.getMobileNumber();
         String requestId = randomNumberUtility.getRandomNumberGenerate();
-        Optional<List<ReferAndReward>> referAndRewardOptional = referAndRewardRepository.findByEventTypeAndMobileNumber(
-            eventType, mobileNumber);
-        if (referAndRewardOptional.isPresent() && !CollectionUtils.isEmpty(
-            referAndRewardOptional.get())) {
-            throw new GenericException(
-                ReferAndRewardDataServiceErrorMessageCodeEnum.ALREADY_PROCESSED_TRANSACTION);
-        }
         TransactionRequest transactionRequest = new TransactionRequest();
         transactionRequest.setRequestId(requestId);
         transactionRequest.setUniqueCustomerId(customerTransactionRequest.getMobileNumber());
@@ -138,8 +131,8 @@ public class ReferAndRewardDataService {
         // Extracting request details
         String eventType = customerEventRequest.getEventType();
         String mobileNumber = customerEventRequest.getMobileNumber();
-        String fipId = customerEventRequest.getFipId();
-        String accountNumber = customerEventRequest.getAccountNumber();
+        String fipId = StringUtils.isEmpty(customerEventRequest.getFipId()) ?  null : customerEventRequest.getFipId();
+        String accountNumber = StringUtils.isEmpty(customerEventRequest.getAccountNumber()) ?  null : customerEventRequest.getAccountNumber();
         String requestId = randomNumberUtility.getRandomNumberGenerate();
 
         // Logging the received request details
