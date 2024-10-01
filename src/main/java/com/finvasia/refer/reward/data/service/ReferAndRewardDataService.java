@@ -131,8 +131,8 @@ public class ReferAndRewardDataService {
         // Extracting request details
         String eventType = customerEventRequest.getEventType();
         String mobileNumber = customerEventRequest.getMobileNumber();
-        String fipId = StringUtils.isEmpty(customerEventRequest.getFipId()) ?  null : customerEventRequest.getFipId();
-        String accountNumber = StringUtils.isEmpty(customerEventRequest.getAccountNumber()) ?  null : customerEventRequest.getAccountNumber();
+        String fipId = customerEventRequest.getFipId();
+        String accountNumber = customerEventRequest.getAccountNumber();
         String requestId = randomNumberUtility.getRandomNumberGenerate();
 
         // Logging the received request details
