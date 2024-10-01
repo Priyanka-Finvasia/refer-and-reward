@@ -6,6 +6,7 @@ import com.finvasia.common.exceptions.GenericException;
 import com.finvasia.common.exceptions.ValidationException;
 import com.finvasia.common.logging.LoggerUtils;
 import com.finvasia.common.utils.RestUtils;
+import com.finvasia.common.utils.StringUtils;
 import com.finvasia.nbdb.entity.ReferAndReward;
 import com.finvasia.nbdb.repository.ReferAndRewardRepository;
 import com.finvasia.refer.reward.data.config.PropertiesConfig;
@@ -130,8 +131,8 @@ public class ReferAndRewardDataService {
         // Extracting request details
         String eventType = customerEventRequest.getEventType();
         String mobileNumber = customerEventRequest.getMobileNumber();
-        String fipId = (customerEventRequest.getFipId() != null && !customerEventRequest.getFipId().isEmpty()) ? customerEventRequest.getFipId() : null;
-        String accountNumber = (customerEventRequest.getAccountNumber() != null && !customerEventRequest.getAccountNumber().isEmpty()) ? customerEventRequest.getAccountNumber() : null;
+        String fipId = StringUtils.isEmpty(customerEventRequest.getFipId()) ?  null : customerEventRequest.getFipId();
+        String accountNumber = StringUtils.isEmpty(customerEventRequest.getAccountNumber()) ?  null : customerEventRequest.getAccountNumber();
         String requestId = randomNumberUtility.getRandomNumberGenerate();
 
         // Logging the received request details
