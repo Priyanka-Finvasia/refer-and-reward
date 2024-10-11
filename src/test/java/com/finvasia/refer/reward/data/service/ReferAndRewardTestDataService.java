@@ -8,7 +8,7 @@ import static org.mockito.Mockito.when;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.finvasia.common.enums.LogLevelEnum;
-import com.finvasia.common.exceptions.GenericException;
+import com.finvasia.common.exceptions.ExpectationFailedException;
 import com.finvasia.common.logging.LoggerUtils;
 import com.finvasia.common.utils.AwsSecretManagerUtil;
 import com.finvasia.common.utils.RestUtils;
@@ -168,7 +168,7 @@ public class ReferAndRewardTestDataService {
         CustomerTransactionRequest customerTransactionRequest = referAndRewardRequestMock.getCustomerTransactionRequest();
         CommonReferAndRewardResponse commonReferAndRewardResponse = referAndRewardMockResponse.getCommonReferAndRewardResponseForCustomerProcess();
         TransactionRequest transactionRequest = referAndRewardRequestMock.getTransactionRequest();
-        setMockReferAndRewardEntityAsEmpty();
+        when(randomNumberUtility.getRandomNumberGenerate()).thenReturn("3ea3238616987186");
 
         authToken();
 
@@ -244,7 +244,6 @@ public class ReferAndRewardTestDataService {
         when(referAndRewardRepository.findByEventTypeAndMobileNumber(anyString(),
             anyString())).thenReturn(mockReferAndRewardEntity.getReferAndRewardWithData());
         when(randomNumberUtility.getRandomNumberGenerate()).thenReturn("3ea3238616987186");
-
     }
 
     private void setMockReferAndRewardEntityAsData() {
@@ -276,11 +275,13 @@ public class ReferAndRewardTestDataService {
         customerReferAndRewardRequest.setEventType("");
         customerReferAndRewardRequest.setMobileNumber("");
         setMockReferAndRewardEntityAsData();
-        GenericException thrown = assertThrows(GenericException.class, () -> {
+        ExpectationFailedException thrown = assertThrows(ExpectationFailedException.class, () -> {
             referAndRewardDataService.processCustomerRequest(customerReferAndRewardRequest);
         });
 
-        assertEquals(ReferAndRewardDataServiceErrorMessageCodeEnum.ALREADY_PROCESSED_CUSTOMER.getCode(), thrown.getErrorCode());
+        assertEquals(
+            ReferAndRewardDataServiceErrorMessageCodeEnum.ALREADY_PROCESSED_CUSTOMER.getCode(),
+            thrown.getErrorCode());
     }
 
 }
