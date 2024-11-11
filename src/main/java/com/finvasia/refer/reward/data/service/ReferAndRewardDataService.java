@@ -28,8 +28,6 @@ import com.finvasia.refer.reward.data.util.RandomNumberUtility;
 import com.google.gson.Gson;
 import java.util.Collections;
 import java.util.List;
-import java.util.Optional;
-import org.apache.commons.collections.CollectionUtils;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -95,14 +93,16 @@ public class ReferAndRewardDataService {
     }
 
     private void checkIfAlreadyProcessed(String eventType, String mobileNumber) {
-        Optional<List<ReferAndReward>> referAndRewardOptional = referAndRewardRepository.findByEventTypeAndMobileNumber(
-            eventType, mobileNumber);
-        if (referAndRewardOptional.isPresent() && !CollectionUtils.isEmpty(
-            referAndRewardOptional.get())) {
+        List<ReferAndReward> records = referAndRewardRepository
+            .findByEventTypeAndMobileNumber(eventType, mobileNumber)
+            .orElse(Collections.emptyList());
+
+        if (!records.isEmpty() && !records.get(0).isEligibleForReferAndReward()) {
             throw new ExpectationFailedException(
                 ReferAndRewardDataServiceErrorMessageCodeEnum.ALREADY_PROCESSED_CUSTOMER);
         }
     }
+
 
     private CustomerProfileRequest createCustomerProfileRequest(
         CustomerReferAndRewardRequest customerReferAndRewardRequest, String requestId,
@@ -217,7 +217,7 @@ public class ReferAndRewardDataService {
 
         return referAndRewards.stream().anyMatch(referAndReward ->
             referAndReward.getFipId().equals(fipId) && referAndReward.getAccountNumber()
-                .equals(accountNumber)
+                .equals(accountNumber) && !referAndReward.isEligibleForReferAndReward()
         );
     }
 
