@@ -14,12 +14,19 @@ public interface Constants {
         public static final String API_PROCESS_TRANSACTION = "/process-transaction";
 
         public static final String API_PROCESS_EVENT = "/process-event";
+
+        public static final String SET_DOWN_TIME_FLAG = "/setDownTimeFlag";
+
+        public static final String GET_DOWN_TIME_FLAG = "/getDownTimeFlag";
+
     }
+
 
     public final class AuthenticationServiceApi {
 
         private AuthenticationServiceApi() {
         }
+
         public static final String API_PREFIX = "/api";
         public static final String GET_AUTH_TOKEN = "/get-auth-token";
     }
@@ -28,6 +35,7 @@ public interface Constants {
 
         private StringConstants() {
         }
+
         public static final String UPDATED_BY = "System";
         public static final String CUSTOMER_REGISTER = "Customer Register";
         public static final String TRANSACTION_PROCESS = "Transaction Process";

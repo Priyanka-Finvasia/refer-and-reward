@@ -43,4 +43,8 @@ public class CustomerEventRequest {
     @JsonAlias("fip_id")
     private String fipId;
 
+    @JsonProperty("requestId")
+    @JsonAlias("request_id")
+    private String requestId;
+
 }
