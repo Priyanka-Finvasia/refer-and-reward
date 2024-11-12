@@ -9,6 +9,7 @@ import com.finvasia.common.utils.RestUtils;
 import com.finvasia.nbdb.entity.ReferAndReward;
 import com.finvasia.nbdb.repository.ReferAndRewardRepository;
 import com.finvasia.refer.reward.data.config.PropertiesConfig;
+import com.finvasia.refer.reward.data.config.StaticConfig;
 import com.finvasia.refer.reward.data.constants.Constants.StringConstants;
 import com.finvasia.refer.reward.data.dto.AuthTokenRequest;
 import com.finvasia.refer.reward.data.dto.AuthTokenResponse;
@@ -51,10 +52,12 @@ public class ReferAndRewardDataService {
     private final ReferAndRewardRepository referAndRewardRepository;
     private final RandomNumberUtility randomNumberUtility;
 
+    private final StaticConfig staticConfig;
+
     public ReferAndRewardDataService(LoggerUtils loggerUtils, PropertiesConfig propertiesConfig,
         Converter converter, Gson gson, RestUtils restUtils, EncryptDecryptUtil encryptDecryptUtil,
         ReferAndRewardRepository referAndRewardRepository,
-        RandomNumberUtility randomNumberUtility) {
+        RandomNumberUtility randomNumberUtility, StaticConfig staticConfig) {
         super();
         this.loggerUtils = loggerUtils;
         this.propertiesConfig = propertiesConfig;
@@ -64,6 +67,7 @@ public class ReferAndRewardDataService {
         this.encryptDecryptUtil = encryptDecryptUtil;
         this.referAndRewardRepository = referAndRewardRepository;
         this.randomNumberUtility = randomNumberUtility;
+        this.staticConfig = staticConfig;
     }
 
     @Retryable(retryFor = {HttpClientErrorException.class,
@@ -119,6 +123,12 @@ public class ReferAndRewardDataService {
     private CommonReferAndRewardResponse makeApiCall(Object request, String mobileNumber,
         String apiUrl) {
         try {
+            if (staticConfig.isDownTimeEnableForReferAndRewardFlag()) {
+                loggerUtils.printLogStatement(LogLevelEnum.INFO,
+                    "Down Time flag is on so we are not calling refer and reward api due flag"
+                        + staticConfig.isDownTimeEnableForReferAndRewardFlag());
+                return null;
+            }
             return (CommonReferAndRewardResponse) callIntegrationApi(
                 apiUrl,
                 request,
