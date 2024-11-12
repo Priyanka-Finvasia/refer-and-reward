@@ -35,4 +35,7 @@ public class CustomerReferAndRewardRequest {
     @NotNull(message = "event_type is mandatory")
     private String eventType;
 
+    @JsonProperty("requestId")
+    @JsonAlias("request_id")
+    private String requestId;
 }

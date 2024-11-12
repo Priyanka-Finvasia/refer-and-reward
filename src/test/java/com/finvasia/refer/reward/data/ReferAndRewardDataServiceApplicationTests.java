@@ -15,6 +15,7 @@ import com.finvasia.common.utils.RestUtils;
 import com.finvasia.nbauth.service.AuthUserService;
 import com.finvasia.nbdb.repository.ReferAndRewardRepository;
 import com.finvasia.refer.reward.data.config.PropertiesConfig;
+import com.finvasia.refer.reward.data.config.StaticConfig;
 import com.finvasia.refer.reward.data.dto.AuthTokenRequest;
 import com.finvasia.refer.reward.data.dto.CommonReferAndRewardResponse;
 import com.finvasia.refer.reward.data.dto.CustomerEventRequest;
@@ -95,17 +96,21 @@ public class ReferAndRewardDataServiceApplicationTests {
     private LoggerUtils loggerUtils;
     private Converter converter;
 
+    private StaticConfig staticConfig;
+
     @BeforeEach
     void init() {
         referAndRewardRequestMock = new ReferAndRewardRequestMock();
         referAndRewardMockResponse = new ReferAndRewardMockResponse();
         mockReferAndRewardEntity = new MockReferAndRewardEntity();
+        staticConfig = new StaticConfig();
+
         objectMapper = new ObjectMapper();
         converter = new Converter(objectMapper, loggerUtils);
         encryptDecryptUtil = new EncryptDecryptUtil(loggerUtils);
         referAndRewardDataService = new ReferAndRewardDataService(loggerUtils, propertiesConfig,
             converter, gson, restUtils, encryptDecryptUtil, referAndRewardRepository,
-            randomNumberUtility);
+            randomNumberUtility,staticConfig);
         ReflectionTestUtils.setField(referAndRewardDataService, "propertiesConfig",
             propertiesConfig);
         // ReflectionTestUtils.setField(referAndRewardDataService, "converter", converter);
