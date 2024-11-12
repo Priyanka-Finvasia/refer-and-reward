@@ -5,23 +5,14 @@ import org.springframework.stereotype.Component;
 @Component
 public class StaticConfig {
 
-	private boolean mockResponseFlag = false;
+    private boolean downTimeEnableForReferAndRewardFlag = false;
 
-	private boolean accountAggregatorResponseMockFlag = false;
+    public boolean isDownTimeEnableForReferAndRewardFlag() {
+        return downTimeEnableForReferAndRewardFlag;
+    }
 
-	public boolean isMockResponseFlag() {
-		return mockResponseFlag;
-	}
+    public void setDownTimeEnableForReferAndReward(boolean downTimeEnableForReferAndRewardFlag) {
+        this.downTimeEnableForReferAndRewardFlag = downTimeEnableForReferAndRewardFlag;
+    }
 
-	public void setMockResponseFlag(boolean mockResponseFlag) {
-		this.mockResponseFlag = mockResponseFlag;
-	}
-
-	public boolean isAccountAggregatorResponseMockFlag() {
-		return accountAggregatorResponseMockFlag;
-	}
-
-	public void setAccountAggregatorResponseMockFlag(boolean accountAggregatorResponseMockFlag) {
-		this.accountAggregatorResponseMockFlag = accountAggregatorResponseMockFlag;
-	}
 }
