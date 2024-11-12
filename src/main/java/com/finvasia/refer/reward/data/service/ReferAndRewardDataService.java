@@ -93,7 +93,7 @@ public class ReferAndRewardDataService {
         // Handle the response after API call (success or failure)
         handleReferAndRewardResponse(commonReferAndRewardResponse, mobileNumber,
             customerReferAndRewardRequest, requestId, StringConstants.CUSTOMER_REGISTER,
-            commonReferAndRewardResponse == null);
+            commonReferAndRewardResponse != null);
     }
 
     private void checkIfAlreadyProcessed(String eventType, String mobileNumber) {
@@ -162,7 +162,7 @@ public class ReferAndRewardDataService {
         // Handle the response after API call (success or failure)
         handleReferAndRewardResponse(commonReferAndRewardResponse, mobileNumber,
             customerTransactionRequest, requestId,
-            StringConstants.TRANSACTION_PROCESS, commonReferAndRewardResponse == null);
+            StringConstants.TRANSACTION_PROCESS, commonReferAndRewardResponse != null);
     }
 
     private TransactionRequest createTransactionRequest(
@@ -215,7 +215,7 @@ public class ReferAndRewardDataService {
         // Handle the API response (success or failure)
         handleReferAndRewardResponse(commonReferAndRewardResponse, mobileNumber,
             customerEventRequest, requestId, StringConstants.EVENT_PROCESS,
-            commonReferAndRewardResponse == null);
+            commonReferAndRewardResponse != null);
     }
 
     // Helper method to check if the event has already been processed
