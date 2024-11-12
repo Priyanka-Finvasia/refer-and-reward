@@ -29,6 +29,7 @@ import com.finvasia.refer.reward.data.util.RandomNumberUtility;
 import com.google.gson.Gson;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -76,7 +77,15 @@ public class ReferAndRewardDataService {
         CustomerReferAndRewardRequest customerReferAndRewardRequest) {
         String eventType = customerReferAndRewardRequest.getEventType();
         String mobileNumber = customerReferAndRewardRequest.getMobileNumber();
-        String requestId = randomNumberUtility.getRandomNumberGenerate();
+        String requestId = null;
+        boolean noNeedToSave = false;
+        if (customerReferAndRewardRequest.getRequestId() == null) {
+            requestId = randomNumberUtility.getRandomNumberGenerate();
+        } else {
+            // BG Cron data
+            requestId = customerReferAndRewardRequest.getRequestId();
+            noNeedToSave = true;
+        }
 
         // Check if the customer has already been processed
         checkIfAlreadyProcessed(eventType, mobileNumber);
@@ -93,7 +102,7 @@ public class ReferAndRewardDataService {
         // Handle the response after API call (success or failure)
         handleReferAndRewardResponse(commonReferAndRewardResponse, mobileNumber,
             customerReferAndRewardRequest, requestId, StringConstants.CUSTOMER_REGISTER,
-            commonReferAndRewardResponse == null);
+            commonReferAndRewardResponse == null, noNeedToSave);
     }
 
     private void checkIfAlreadyProcessed(String eventType, String mobileNumber) {
@@ -149,7 +158,16 @@ public class ReferAndRewardDataService {
         HttpServerErrorException.class}, maxAttempts = 3, backoff = @Backoff(delay = 500))
     public void processTransactionRequest(CustomerTransactionRequest customerTransactionRequest) {
         String mobileNumber = customerTransactionRequest.getMobileNumber();
-        String requestId = randomNumberUtility.getRandomNumberGenerate();
+        String requestId = null;
+
+        boolean noNeedToSave = false;
+        if (customerTransactionRequest.getRequestId() == null) {
+            requestId = randomNumberUtility.getRandomNumberGenerate();
+        } else {
+            // BG Cron data
+            requestId = customerTransactionRequest.getRequestId();
+            noNeedToSave = true;
+        }
 
         // Create the transaction request
         TransactionRequest transactionRequest = createTransactionRequest(customerTransactionRequest,
@@ -162,7 +180,8 @@ public class ReferAndRewardDataService {
         // Handle the response after API call (success or failure)
         handleReferAndRewardResponse(commonReferAndRewardResponse, mobileNumber,
             customerTransactionRequest, requestId,
-            StringConstants.TRANSACTION_PROCESS, commonReferAndRewardResponse == null);
+            StringConstants.TRANSACTION_PROCESS, commonReferAndRewardResponse == null,
+            noNeedToSave);
     }
 
     private TransactionRequest createTransactionRequest(
@@ -186,7 +205,16 @@ public class ReferAndRewardDataService {
         String mobileNumber = customerEventRequest.getMobileNumber();
         String fipId = customerEventRequest.getFipId();
         String accountNumber = customerEventRequest.getAccountNumber();
-        String requestId = randomNumberUtility.getRandomNumberGenerate();
+
+        String requestId = null;
+        boolean noNeedToSave = false;
+        if (customerEventRequest.getRequestId() == null) {
+            requestId = randomNumberUtility.getRandomNumberGenerate();
+        } else {
+            // BG Cron data
+            requestId = customerEventRequest.getRequestId();
+            noNeedToSave = true;
+        }
 
         // Logging the received request details
         loggerUtils.printLogStatement(LogLevelEnum.INFO,
@@ -215,7 +243,7 @@ public class ReferAndRewardDataService {
         // Handle the API response (success or failure)
         handleReferAndRewardResponse(commonReferAndRewardResponse, mobileNumber,
             customerEventRequest, requestId, StringConstants.EVENT_PROCESS,
-            commonReferAndRewardResponse == null);
+            commonReferAndRewardResponse == null, noNeedToSave);
     }
 
     // Helper method to check if the event has already been processed
@@ -247,7 +275,7 @@ public class ReferAndRewardDataService {
     private void handleReferAndRewardResponse(
         CommonReferAndRewardResponse commonReferAndRewardResponse, String mobileNumber,
         Object request, String requestId,
-        String eventProcess, boolean handleExceptionCase) {
+        String eventProcess, boolean handleExceptionCase, boolean noNeedToSave) {
 
         if (commonReferAndRewardResponse != null) {
             String responseCode = String.valueOf(commonReferAndRewardResponse.getResponseCode());
@@ -269,15 +297,24 @@ public class ReferAndRewardDataService {
         }
 
         saveReferAndReward(commonReferAndRewardResponse, mobileNumber, eventProcess, requestId,
-            handleExceptionCase, request);
+            handleExceptionCase, request, noNeedToSave);
     }
 
 
     private ReferAndReward saveReferAndReward(
         CommonReferAndRewardResponse commonReferAndRewardResponse, String mobileNumber,
-        String requestType, String requestId, boolean handleExceptionCase, Object request) {
-
-        ReferAndReward referAndReward = new ReferAndReward();
+        String requestType, String requestId, boolean handleExceptionCase, Object request,
+        boolean noNeedToSave) {
+        ReferAndReward referAndReward = null;
+        if (noNeedToSave) {
+            Optional<ReferAndReward> rrDataOptional = referAndRewardRepository.findByRequestIdAndMobileNumber(
+                requestId, mobileNumber);
+            if (rrDataOptional.isPresent()) {
+                referAndReward = rrDataOptional.get();
+            }
+        } else {
+            referAndReward = new ReferAndReward();
+        }
 
         loggerUtils.printLogStatement(LogLevelEnum.INFO,
             "Saving Refer and Reward: mobileNumber={}, eventType={}, requestType={}, fipId={}, accountNumber={}, requestId={}",

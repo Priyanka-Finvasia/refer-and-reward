@@ -41,4 +41,8 @@ public class CustomerTransactionRequest {
     @JsonAlias("event_type")
     private String eventType;
 
+    @JsonProperty("requestId")
+    @JsonAlias("request_id")
+    private String requestId;
+
 }
