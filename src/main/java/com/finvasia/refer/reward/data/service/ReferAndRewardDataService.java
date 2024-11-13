@@ -370,10 +370,11 @@ public class ReferAndRewardDataService {
                 referAndReward.setCurrency(reward.getCurrency());
                 referAndReward.setCurrencyValue(reward.getCurrencyValue());
             }
+            referAndReward.setEligibleForRetry(false);
+        }else{
+            // Set retry eligibility based on handleExceptionCase flag
+            referAndReward.setEligibleForRetry(handleExceptionCase);
         }
-
-        // Set retry eligibility based on handleExceptionCase flag
-        referAndReward.setEligibleForRetry(handleExceptionCase);
 
         // Save the entity
         referAndRewardRepository.save(referAndReward);
