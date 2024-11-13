@@ -80,15 +80,14 @@ public class ReferAndRewardDataService {
         String requestId = null;
         boolean noNeedToSave = false;
         if (customerReferAndRewardRequest.getRequestId() == null) {
+            // Check if the customer has already been processed
+            checkIfAlreadyProcessed(eventType, mobileNumber);
             requestId = randomNumberUtility.getRandomNumberGenerate();
         } else {
             // BG Cron data
             requestId = customerReferAndRewardRequest.getRequestId();
             noNeedToSave = true;
         }
-
-        // Check if the customer has already been processed
-        checkIfAlreadyProcessed(eventType, mobileNumber);
 
         // Create the customer profile request
         CustomerProfileRequest customerProfileRequest = createCustomerProfileRequest(
