@@ -208,6 +208,13 @@ public class ReferAndRewardDataService {
         String requestId = null;
         boolean noNeedToSave = false;
         if (customerEventRequest.getRequestId() == null) {
+            // Check if the event has already been processed
+            if (isEventAlreadyProcessed(eventType, mobileNumber, fipId, accountNumber)) {
+                loggerUtils.printLogStatement(LogLevelEnum.ERROR,
+                    "Event already processed for fipId={}, accountNumber={}", fipId, accountNumber);
+                throw new GenericException(
+                    ReferAndRewardDataServiceErrorMessageCodeEnum.ALREADY_PROCESSED_EVENT);
+            }
             requestId = randomNumberUtility.getRandomNumberGenerate();
         } else {
             // BG Cron data
@@ -219,14 +226,6 @@ public class ReferAndRewardDataService {
         loggerUtils.printLogStatement(LogLevelEnum.INFO,
             "Processing event request: eventType={}, mobileNumber={}, fipId={}, accountNumber={}, requestId={}",
             eventType, mobileNumber, fipId, accountNumber, requestId);
-
-        // Check if the event has already been processed
-        if (isEventAlreadyProcessed(eventType, mobileNumber, fipId, accountNumber)) {
-            loggerUtils.printLogStatement(LogLevelEnum.ERROR,
-                "Event already processed for fipId={}, accountNumber={}", fipId, accountNumber);
-            throw new GenericException(
-                ReferAndRewardDataServiceErrorMessageCodeEnum.ALREADY_PROCESSED_EVENT);
-        }
 
         // Handle eligible events
         loggerUtils.printLogStatement(LogLevelEnum.INFO,
