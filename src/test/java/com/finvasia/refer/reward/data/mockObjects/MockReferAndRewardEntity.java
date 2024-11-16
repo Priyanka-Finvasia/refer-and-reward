@@ -9,7 +9,7 @@ import java.util.Optional;
 public class MockReferAndRewardEntity {
 
     public Optional<List<ReferAndReward>> getReferAndReward() {
-        return Optional.ofNullable(Collections.emptyList());
+        return Optional.ofNullable(Collections.singletonList(ReferAndReward.builder().build()));
     }
 
     public Optional<List<ReferAndReward>> getReferAndRewardWithData() {
