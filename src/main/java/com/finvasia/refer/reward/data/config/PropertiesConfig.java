@@ -39,18 +39,18 @@ public class PropertiesConfig {
     private final String dbUrl;
     private final String dbUsername;
     private final String dbPassword;
-    private final String ssoAccessTokenApiUrl;
-    private final String ssoTokenClientId;
-    private final String ssoTokenClientSecret;
-    private final String ssoTokenClientKey;
-    private final String ssoResponseEncryptionKey;
-    private final String ssoAuthTokenApiUrl;
     private final int dbConnectionMaxPoolSize;
     private final int dbConnectionMinIdleSize;
     private final int dbConnectionIdleTimeout;
     private final int dbConnectionMaxLifetime;
     private final int dbConnectionTimeout;
     private final int dbConnectionLeakThreshold;
+    private final String ssoAccessTokenApiUrl;
+    private final String ssoTokenClientId;
+    private final String ssoTokenClientSecret;
+    private final String ssoTokenClientKey;
+    private final String ssoResponseEncryptionKey;
+    private final String ssoAuthTokenApiUrl;
 
     public PropertiesConfig(AwsSecretManagerUtil awsSecretManagerUtil,
         @Value("${fv.timestamp.buffer.count}") int fvTimestampBuffer,
@@ -88,8 +88,7 @@ public class PropertiesConfig {
         @Value("${sso.token.client.secret}") String ssoTokenClientSecret,
         @Value("${sso.token.client.key}") String ssoTokenClientKey,
         @Value("${sso.response.encryption.key}") String ssoResponseEncryptionKey,
-        @Value("${sso.auth.token.api.url}") String ssoAuthTokenApiUrl
-    ) {
+        @Value("${sso.auth.token.api.url}") String ssoAuthTokenApiUrl) {
 
         super();
 
