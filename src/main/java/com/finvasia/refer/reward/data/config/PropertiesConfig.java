@@ -39,6 +39,12 @@ public class PropertiesConfig {
     private final String dbUrl;
     private final String dbUsername;
     private final String dbPassword;
+    private final int dbConnectionMaxPoolSize;
+    private final int dbConnectionMinIdleSize;
+    private final int dbConnectionIdleTimeout;
+    private final int dbConnectionMaxLifetime;
+    private final int dbConnectionTimeout;
+    private final int dbConnectionLeakThreshold;
     private final String ssoAccessTokenApiUrl;
     private final String ssoTokenClientId;
     private final String ssoTokenClientSecret;
@@ -64,6 +70,12 @@ public class PropertiesConfig {
         @Value("${db.url}") String dbUrl,
         @Value("${db.username}") String dbUsername,
         @Value("${db.password}") String dbPassword,
+        @Value("${spring.datasource.hikari.maximum-pool-size}") int dbConnectionMaxPoolSize,
+        @Value("${spring.datasource.hikari.minimum-idle}") int dbConnectionMinIdleSize,
+        @Value("${spring.datasource.hikari.idle-timeout}") int dbConnectionIdleTimeout,
+        @Value("${spring.datasource.hikari.max-lifetime}") int dbConnectionMaxLifetime,
+        @Value("${spring.datasource.hikari.connection-timeout}") int dbConnectionTimeout,
+        @Value("${spring.datasource.hikari.connection.leak.threshold}") int dbConnectionLeakThreshold,
         @Value("${refer.and.reward.auth.token.api.url}") String referAndRewardAuthTokenApiUrl,
         @Value("${refer.and.reward.process.customer.api.url}") String referAndRewardProcessCustomerApiUrl,
         @Value("${refer.and.reward.process.transaction.api.url}") String referAndRewardProcessTransactionApiUrl,
@@ -76,8 +88,7 @@ public class PropertiesConfig {
         @Value("${sso.token.client.secret}") String ssoTokenClientSecret,
         @Value("${sso.token.client.key}") String ssoTokenClientKey,
         @Value("${sso.response.encryption.key}") String ssoResponseEncryptionKey,
-        @Value("${sso.auth.token.api.url}") String ssoAuthTokenApiUrl
-    ) {
+        @Value("${sso.auth.token.api.url}") String ssoAuthTokenApiUrl) {
 
         super();
 
@@ -94,6 +105,12 @@ public class PropertiesConfig {
             dbUsername);
         this.dbPassword = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(propertiesMap,
             dbPassword);
+        this.dbConnectionMaxPoolSize = dbConnectionMaxPoolSize;
+        this.dbConnectionMinIdleSize = dbConnectionMinIdleSize;
+        this.dbConnectionIdleTimeout = dbConnectionIdleTimeout;
+        this.dbConnectionMaxLifetime = dbConnectionMaxLifetime;
+        this.dbConnectionTimeout = dbConnectionTimeout;
+        this.dbConnectionLeakThreshold = dbConnectionLeakThreshold;
         this.fvTimestampBuffer = fvTimestampBuffer;
         this.contextPath = contextPath;
         this.springActiveProfile = springActiveProfile;
