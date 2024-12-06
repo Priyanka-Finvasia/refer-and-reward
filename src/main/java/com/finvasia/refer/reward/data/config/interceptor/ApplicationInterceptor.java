@@ -23,7 +23,7 @@ public class ApplicationInterceptor implements HandlerInterceptor {
     private final HeaderValidationUtility headerValidationUtility;
 
     public ApplicationInterceptor(PropertiesConfig propertiesConfig, UserProfile userProfile,
-                                  HeaderValidationUtility headerValidationUtility) {
+            HeaderValidationUtility headerValidationUtility) {
         this.propertiesConfig = propertiesConfig;
         this.userProfile = userProfile;
         this.headerValidationUtility = headerValidationUtility;
@@ -31,19 +31,13 @@ public class ApplicationInterceptor implements HandlerInterceptor {
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response,
-                             Object handler) throws Exception {
+            Object handler) throws Exception {
 
-        UserData userData = headerValidationUtility.commonValidation(
-                propertiesConfig.getHashDigestSecretKey(),
-                propertiesConfig.getAuthTokenSecretKey(), request,
-                propertiesConfig.getUserAuthDynamoTableName(),
-                propertiesConfig.getFvTimestampBuffer(), propertiesConfig.getUserAllowedStatuses(),
-                propertiesConfig.isUserStageCheckBypassEnable());
+        UserData userData = headerValidationUtility.commonValidation(propertiesConfig.getHashDigestSecretKey(), propertiesConfig.getAuthTokenSecretKey(), request, propertiesConfig.getUserAuthDynamoTableName(), propertiesConfig.getFvTimestampBuffer(), propertiesConfig.getUserAllowedStatuses(), propertiesConfig.isUserStageCheckBypassEnable());
 
         if (userData != null) {
             BeanUtils.copyProperties(userData, userProfile);
-            MDC.put(com.finvasia.common.constants.Constants.CommonConstants.MDC_USER_ID,
-                    String.valueOf(userData.getNbUserId()));
+            MDC.put(com.finvasia.common.constants.Constants.CommonConstants.MDC_USER_ID, String.valueOf(userData.getNbUserId()));
             return true;
         }
 
@@ -54,13 +48,13 @@ public class ApplicationInterceptor implements HandlerInterceptor {
 
     @Override
     public void postHandle(HttpServletRequest request, HttpServletResponse response, Object handler,
-                           ModelAndView modelAndView) {
+            ModelAndView modelAndView) {
         MDC.remove(com.finvasia.common.constants.Constants.CommonConstants.MDC_USER_ID);
     }
 
     @Override
-    public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler, Exception ex)
-            throws Exception {
+    public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler,
+            Exception ex) throws Exception {
         MDC.remove(com.finvasia.common.constants.Constants.CommonConstants.MDC_USER_ID);
     }
 
