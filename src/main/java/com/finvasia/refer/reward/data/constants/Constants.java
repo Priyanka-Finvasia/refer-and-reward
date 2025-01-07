@@ -51,12 +51,16 @@ public interface Constants {
         public static final String AES = "AES";
     }
 
-    interface RegexpPattern {
+    final class RegexpPattern {
+
+        private RegexpPattern() {
+        }
 
         public static final String MOBILE_PATTERN = "^\\d{10}$";
 
         public static final String ALPHA_PATTERN = "^[a-zA-Z0-9 ,.]{1,120}$";
     }
+
 
     public final class MockApiUrlMapping {
 
