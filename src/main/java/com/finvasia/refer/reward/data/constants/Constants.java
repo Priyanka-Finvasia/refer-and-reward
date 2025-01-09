@@ -2,7 +2,7 @@ package com.finvasia.refer.reward.data.constants;
 
 public interface Constants {
 
-    public final class ReferAndRewardDataServiceApi {
+    final class ReferAndRewardDataServiceApi {
 
         private ReferAndRewardDataServiceApi() {
         }
@@ -22,7 +22,7 @@ public interface Constants {
     }
 
 
-    public final class AuthenticationServiceApi {
+    final class AuthenticationServiceApi {
 
         private AuthenticationServiceApi() {
         }
@@ -31,12 +31,11 @@ public interface Constants {
         public static final String GET_AUTH_TOKEN = "/get-auth-token";
     }
 
-    public final class StringConstants {
+    final class StringConstants {
 
         private StringConstants() {
         }
 
-        public static final String UPDATED_BY = "System";
         public static final String CUSTOMER_REGISTER = "Customer Register";
         public static final String TRANSACTION_PROCESS = "Transaction Process";
         public static final String EVENT_PROCESS = "Event Process";
@@ -62,7 +61,7 @@ public interface Constants {
     }
 
 
-    public final class MockApiUrlMapping {
+    final class MockApiUrlMapping {
 
         private MockApiUrlMapping() {
         }
@@ -71,7 +70,7 @@ public interface Constants {
         public static final String API_MOCK = "/mock";
     }
 
-    public final class ResponseMessageConstants {
+    final class ResponseMessageConstants {
 
         private ResponseMessageConstants() {
         }
