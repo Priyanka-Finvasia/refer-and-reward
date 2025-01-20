@@ -40,7 +40,6 @@ import org.springframework.web.client.HttpServerErrorException;
 
 import java.util.Collections;
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class ReferAndRewardDataService {
@@ -304,13 +303,9 @@ public class ReferAndRewardDataService {
             CommonReferAndRewardResponse commonReferAndRewardResponse, String mobileNumber,
             String requestType, String requestId, boolean handleExceptionCase, Object request,
             boolean noNeedToSave) {
-        ReferAndReward referAndReward = null;
+        ReferAndReward referAndReward;
         if (noNeedToSave) {
-            Optional<ReferAndReward> rrDataOptional = referAndRewardRepository.findByRequestIdAndMobileNumber(
-                    requestId, mobileNumber);
-            if (rrDataOptional.isPresent()) {
-                referAndReward = rrDataOptional.get();
-            }
+            referAndReward = referAndRewardRepository.findByRequestIdAndMobileNumber(requestId, mobileNumber).orElseGet(ReferAndReward::new);
         } else {
             referAndReward = new ReferAndReward();
         }

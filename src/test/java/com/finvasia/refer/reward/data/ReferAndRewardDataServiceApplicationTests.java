@@ -38,7 +38,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.cloud.autoconfigure.RefreshAutoConfiguration;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -69,11 +68,6 @@ import static org.mockito.Mockito.when;
         "refer.and.reward.process.transaction.api.url=localhost:9001/api/",
         "refer.and.reward.process.event.api.url=localhost:9001/api/", "fv.timestamp.buffer.count=6000"})
 class ReferAndRewardDataServiceApplicationTests {
-
-    @MockBean
-    private AwsSecretManagerUtil awsSecretManagerUtil;
-    @MockBean
-    private SecretsManagerClient secretsManagerClient;
     @Mock
     private AuthUserService authUserService;
     @Mock
