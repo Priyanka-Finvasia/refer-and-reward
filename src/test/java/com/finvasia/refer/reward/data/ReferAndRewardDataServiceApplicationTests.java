@@ -38,7 +38,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.cloud.autoconfigure.RefreshAutoConfiguration;
+import org.springframework.context.annotation.Bean;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -55,19 +57,25 @@ import static org.hibernate.validator.internal.util.Contracts.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 @SpringBootTest
 @ImportAutoConfiguration(RefreshAutoConfiguration.class)
 @ContextConfiguration(classes = {PropertiesConfig.class, ObjectMapper.class,
-        AwsSecretManagerUtil.class, SecretsManagerClient.class})
+        ReferAndRewardDataServiceApplicationTests.TestConfig.class})
 @TestPropertySource(properties = {"nb.logging.level=DEBUG",
         "refer.and.reward.auth.token.api.url=localhost:9001/api/",
         "refer.and.reward.process.customer.api.url=localhost:9001/api/",
         "refer.and.reward.process.transaction.api.url=localhost:9001/api/",
         "refer.and.reward.process.event.api.url=localhost:9001/api/", "fv.timestamp.buffer.count=6000"})
 class ReferAndRewardDataServiceApplicationTests {
+
+    @Mock
+    private AwsSecretManagerUtil awsSecretManagerUtil;
+    @Mock
+    private SecretsManagerClient secretsManagerClient;
     @Mock
     private AuthUserService authUserService;
     @Mock
@@ -122,6 +130,20 @@ class ReferAndRewardDataServiceApplicationTests {
 
         gson = new GsonBuilder().serializeNulls().create();
         ReflectionTestUtils.setField(referAndRewardDataService, "gson", gson);
+    }
+
+    @TestConfiguration
+    static class TestConfig {
+
+        @Bean
+        public SecretsManagerClient secretsManagerClient() {
+            return mock(SecretsManagerClient.class);
+        }
+
+        @Bean
+        public AwsSecretManagerUtil awsSecretManagerUtil() {
+            return mock(AwsSecretManagerUtil.class);
+        }
     }
 
     @Test
