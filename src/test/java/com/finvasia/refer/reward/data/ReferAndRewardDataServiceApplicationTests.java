@@ -29,7 +29,6 @@ import com.finvasia.refer.reward.data.util.EncryptDecryptUtil;
 import com.finvasia.refer.reward.data.util.RandomNumberUtility;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -102,11 +101,6 @@ class ReferAndRewardDataServiceApplicationTests {
     private Converter converter;
 
     private StaticConfig staticConfig;
-
-    @BeforeAll
-    static void setUpEnvironment() {
-        System.setProperty("CONFIG_SERVER_HOST", "https://dev.fvasia.in");
-    }
 
     @BeforeEach
     void init() {
