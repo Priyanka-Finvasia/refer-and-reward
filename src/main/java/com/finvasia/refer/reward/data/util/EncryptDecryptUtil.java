@@ -16,6 +16,7 @@ import org.apache.commons.codec.binary.Base64;
 import org.apache.commons.codec.digest.DigestUtils;
 import org.bouncycastle.crypto.CipherParameters;
 import org.bouncycastle.crypto.engines.AESEngine;
+import org.bouncycastle.crypto.engines.AESFastEngine;
 import org.bouncycastle.crypto.modes.GCMBlockCipher;
 import org.bouncycastle.crypto.modes.GCMModeCipher;
 import org.bouncycastle.crypto.params.AEADParameters;
@@ -31,6 +32,8 @@ public class EncryptDecryptUtil {
     private static final int IV_SIZE_BYTES = IV_SIZE_BITS / 8;
     private static final int TAG_SIZE_BITS = 128;
     private final LoggerUtils loggerUtils;
+
+    private static final String ENCRYPTION_KEY = "726797D1094A4B488883DB8A6EDBF48C";
 
     public EncryptDecryptUtil(LoggerUtils loggerUtils) {
         super();
@@ -178,6 +181,73 @@ public class EncryptDecryptUtil {
             loggerUtils.printLogStatement(LogLevelEnum.ERROR,
                 "ERROR: unable to encrypt data due to {}", ex);
             return null;
+        }
+    }
+
+
+    public String encrypt(String plainText) {
+        try {
+
+            byte[] key = ENCRYPTION_KEY.getBytes(StandardCharsets.UTF_8); // 32-byte key
+
+            // Generate a random IV (nonce)
+            byte[] iv = new byte[IV_SIZE_BYTES];
+            SecureRandom random = new SecureRandom();
+            random.nextBytes(iv);
+
+            // Initialize the cipher in encryption mode
+            GCMBlockCipher cipher = new GCMBlockCipher(new AESFastEngine());
+            CipherParameters parameters = new AEADParameters(new KeyParameter(key), TAG_SIZE_BITS, iv);
+            cipher.init(true, parameters);
+
+            // Convert plaintext to bytes
+            byte[] plainBytes = plainText.getBytes(StandardCharsets.UTF_8);
+
+            // Encrypt the data
+            byte[] cipherText = new byte[cipher.getOutputSize(plainBytes.length)];
+            int len = cipher.processBytes(plainBytes, 0, plainBytes.length, cipherText, 0);
+            cipher.doFinal(cipherText, len);
+
+            // Concatenate IV and cipherText
+            byte[] encryptedBytes = new byte[IV_SIZE_BYTES + cipherText.length];
+            System.arraycopy(iv, 0, encryptedBytes, 0, IV_SIZE_BYTES);
+            System.arraycopy(cipherText, 0, encryptedBytes, IV_SIZE_BYTES, cipherText.length);
+
+            // Encode to Base64
+            return java.util.Base64.getEncoder().encodeToString(encryptedBytes);
+
+        } catch (Exception ex) {
+            System.out.println("Error during encryption: " + ex);
+            return "";
+        }
+    }
+
+    public  String decrypt(String encryptedText, byte[] key) {
+        try {
+            // Decode the base64 encoded string
+            byte[] encryptedBytes = java.util.Base64.getDecoder().decode(encryptedText);
+
+            // Extract the initialization vector (IV) from the encrypted bytes
+            byte[] iv = Arrays.copyOfRange(encryptedBytes, 0, IV_SIZE_BYTES);
+
+            // Initialize the cipher in decryption mode
+            GCMBlockCipher cipher = new GCMBlockCipher(new AESFastEngine());
+            CipherParameters parameters = new AEADParameters(new KeyParameter(key), TAG_SIZE_BITS,
+                iv);
+            cipher.init(false, parameters);
+            // Extract the actual cipher text from the encrypted bytes
+            byte[] cipherText = Arrays.copyOfRange(encryptedBytes, IV_SIZE_BYTES,
+                encryptedBytes.length);
+            // Decrypt the cipher text
+            byte[] plainBytes = new byte[cipher.getOutputSize(cipherText.length)];
+            int retLen = cipher.processBytes(cipherText, 0, cipherText.length, plainBytes, 0);
+            cipher.doFinal(plainBytes, retLen);
+            // Convert the decrypted bytes to a string
+            return new String(plainBytes, StandardCharsets.UTF_8).trim();
+
+        } catch (Exception ex) {
+            System.out.println("Error during decryption: " + ex);
+            return "";
         }
     }
 
