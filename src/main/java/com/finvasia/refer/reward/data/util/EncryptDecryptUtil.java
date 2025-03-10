@@ -1,6 +1,9 @@
 package com.finvasia.refer.reward.data.util;
 
+import static com.finvasia.refer.reward.data.enums.ReferAndRewardDataServiceErrorMessageCodeEnum.INTERNAL_SERVICE_ERROR;
+
 import com.finvasia.common.enums.LogLevelEnum;
+import com.finvasia.common.exceptions.ValidationException;
 import com.finvasia.common.logging.LoggerUtils;
 import com.finvasia.refer.reward.data.config.PropertiesConfig;
 import com.finvasia.refer.reward.data.constants.Constants.StringConstants;

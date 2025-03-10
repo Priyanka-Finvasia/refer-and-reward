@@ -72,10 +72,9 @@ public class BurnCoinApiService {
         long timestampBalance = Instant.now().getEpochSecond();
 
         String mobileNumber = userProfile.getMobileNumber();
-        String requestId = randomNumberUtility.getRandomNumberGenerate();
 
         InitiateOrderRequest initiateOrderRequest = createInitiateOrderRequest(
-            coinBurnRequest, requestId, mobileNumber);
+            coinBurnRequest, randomNumberUtility.getRandomNumberGenerate(), mobileNumber);
 
         String json = converter.convertJsonToObject(initiateOrderRequest);
         String signAuthBalance = null;
@@ -87,14 +86,15 @@ public class BurnCoinApiService {
         InitiateOrderDataResponse initiateOrderDataResponse = initiateOrderResponse.getData();
         String epayId = initiateOrderDataResponse.getEpayId();
          confirmOrder(epayId, ssoTokenResponse);
+         return propertiesConfig.getBurnCoinConfirmOrderSuccess();
         } catch (Exception e) {
             loggerUtils.printExceptionLogStatement(LogLevelEnum.ERROR,
                 "ERROR: initiateAndConfirmOrder() :: unable to call refer and reward burn coin api in method initiateAndConfirmOrder due to {}", e);
+            throw new ValidationException(ReferAndRewardDataServiceErrorMessageCodeEnum.SOMETHING_WENT_WRONG);
         }
-        return propertiesConfig.getBurnCoinConfirmOrderSuccess();
     }
 
-    public void confirmOrder(String epayId , SsoTokenResponse ssoTokenResponse) throws Exception {
+    public void confirmOrder(String epayId , SsoTokenResponse ssoTokenResponse) {
 
         String nonceBalance = UUID.randomUUID().toString();
         long timestampBalance = Instant.now().getEpochSecond(); // Unix time
@@ -148,6 +148,8 @@ public class BurnCoinApiService {
 
             if (responseBody == null) {
                 loggerUtils.printLogStatement(LogLevelEnum.INFO, "Empty response from vendor");
+                throw new ValidationException(
+                    ReferAndRewardDataServiceErrorMessageCodeEnum.REFER_API_INVALID_RESPONSE);
             }
 
             String decryptedResponse = encryptDecryptUtil.decryptionSsoResponse(

@@ -1,5 +1,7 @@
 package com.finvasia.refer.reward.data.dto;
 
+import static com.finvasia.refer.reward.data.constants.Constants.RegexpPattern.AMOUNT_PATTERN;
+
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import jakarta.validation.constraints.NotNull;
@@ -18,8 +20,7 @@ import lombok.NoArgsConstructor;
 public class CoinBurnRequest {
 
     @NotNull(message = "amount is mandatory")
-    @Pattern(
-        regexp = "^(\\d{1,18})(\\.\\d{1,2})?$",
+    @Pattern(regexp = AMOUNT_PATTERN ,
         message = "amount must be a decimal number with up to 18 digits before the decimal and up to 2 decimal places"
     )
     private String amount;

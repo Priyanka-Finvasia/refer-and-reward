@@ -66,6 +66,8 @@ public interface Constants {
         public static final String MOBILE_PATTERN = "^\\d{10}$";
 
         public static final String ALPHA_PATTERN = "^[a-zA-Z0-9 ,.]{1,120}$";
+
+        public static final String AMOUNT_PATTERN = "^(\\d{1,18})(\\.\\d{1,2})?$";
     }
 
 
