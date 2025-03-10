@@ -21,10 +21,8 @@ public class InitiateOrderRequest {
     private String requestId;
     @JsonProperty("program_code")
     private String programCode;
-    @JsonProperty("customer_identification_method")
     @SerializedName("customerIdentificationMethod")
     private String customerIdentificationMethod;
-    @JsonProperty("customer_unique_identifier")
     @SerializedName("customerUniqueIdentifier")
     private String customerUniqueIdentifier;
     @JsonProperty("invoice_amt")

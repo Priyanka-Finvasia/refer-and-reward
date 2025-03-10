@@ -186,7 +186,8 @@ public class EncryptDecryptUtil {
     }
 
 
-    public String encrypt(String plainText) {
+    public String encryptForCoinBurn(String plainText) {
+        String encryptedstring = null;
         try {
 
             byte[] key = propertiesConfig.getBurnApiEncryptionKey().getBytes(StandardCharsets.UTF_8); // 32-byte key
@@ -215,15 +216,16 @@ public class EncryptDecryptUtil {
             System.arraycopy(cipherText, 0, encryptedBytes, IV_SIZE_BYTES, cipherText.length);
 
             // Encode to Base64
-            return java.util.Base64.getEncoder().encodeToString(encryptedBytes);
+            encryptedstring= java.util.Base64.getEncoder().encodeToString(encryptedBytes);
 
         } catch (Exception ex) {
-            System.out.println("Error during encryption: " + ex);
-            return "";
+            loggerUtils.printLogStatement(LogLevelEnum.ERROR,"Error during decryption: {}", ex);
         }
+        return encryptedstring;
     }
 
-    public  String decrypt(String encryptedText, byte[] key) {
+    public  String decryptForCoinBurn(String encryptedText, byte[] key) {
+        String decryptedString = null;
         try {
             // Decode the base64 encoded string
             byte[] encryptedBytes = java.util.Base64.getDecoder().decode(encryptedText);
@@ -244,12 +246,11 @@ public class EncryptDecryptUtil {
             int retLen = cipher.processBytes(cipherText, 0, cipherText.length, plainBytes, 0);
             cipher.doFinal(plainBytes, retLen);
             // Convert the decrypted bytes to a string
-            return new String(plainBytes, StandardCharsets.UTF_8).trim();
+            decryptedString = new String(plainBytes, StandardCharsets.UTF_8).trim();
 
         } catch (Exception ex) {
-            System.out.println("Error during decryption: " + ex);
-            return "";
+           loggerUtils.printLogStatement(LogLevelEnum.ERROR,"Error during decryption: {}", ex);
         }
+        return decryptedString;
     }
-
 }

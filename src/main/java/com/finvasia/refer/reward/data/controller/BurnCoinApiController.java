@@ -2,11 +2,12 @@ package com.finvasia.refer.reward.data.controller;
 
 import com.finvasia.common.controller.GenericController;
 import com.finvasia.common.dto.ResponseBO;
+import com.finvasia.refer.reward.data.constants.Constants.EarnAndBurnServiceApi;
 import com.finvasia.refer.reward.data.constants.Constants.ReferAndRewardDataServiceApi;
 import com.finvasia.refer.reward.data.constants.Constants.ResponseMessageConstants;
-import com.finvasia.refer.reward.data.dto.CustomerBurnApiRequest;
+import com.finvasia.refer.reward.data.dto.CoinBurnRequest;
 import com.finvasia.refer.reward.data.dto.StringMessageResponse;
-import com.finvasia.refer.reward.data.service.BurnDataService;
+import com.finvasia.refer.reward.data.service.BurnCoinApiService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -20,23 +21,23 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping(ReferAndRewardDataServiceApi.API_PREFIX)
 @Validated
-public class BurnApiController extends GenericController {
+public class BurnCoinApiController extends GenericController {
 
-    private final BurnDataService burnDataService;
+    private final BurnCoinApiService burnCoinApiService;
 
-    public BurnApiController(
-        BurnDataService burnDataService) {
-        this.burnDataService = burnDataService;
+    public BurnCoinApiController(
+        BurnCoinApiService burnCoinApiService) {
+        this.burnCoinApiService = burnCoinApiService;
     }
 
-    @PostMapping(ReferAndRewardDataServiceApi.INITIATE_ORDER)
-    public ResponseEntity<ResponseBO<Object>> i(
-        @Valid @NotNull @RequestBody CustomerBurnApiRequest customerBurnApiRequest,
-        HttpServletRequest httpServletRequest) throws Exception {
-        burnDataService.initiateAndConfirmOrder(
-            customerBurnApiRequest);
+    @PostMapping(EarnAndBurnServiceApi.BURN_COIN_INITIATE_ORDER)
+    public ResponseEntity<ResponseBO<Object>> initiateOrder(
+        @Valid @NotNull @RequestBody CoinBurnRequest coinBurnRequest,
+        HttpServletRequest httpServletRequest) {
+       String response =  burnCoinApiService.initiateAndConfirmOrder(
+           coinBurnRequest);
         return sendResponse(StringMessageResponse.builder()
-                .message(ResponseMessageConstants.ORDER_CONFIRM_SUCCESS)
+                .message(response)
                 .build(), ResponseMessageConstants.RESPONSE_SUCCESS,
             httpServletRequest);
     }

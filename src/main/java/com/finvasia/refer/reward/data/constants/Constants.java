@@ -18,9 +18,6 @@ public interface Constants {
         public static final String SET_DOWN_TIME_FLAG = "/setDownTimeFlag";
 
         public static final String GET_DOWN_TIME_FLAG = "/getDownTimeFlag";
-
-        public static final String INITIATE_ORDER = "/initiate-order";
-
     }
 
 
@@ -31,6 +28,15 @@ public interface Constants {
 
         public static final String API_PREFIX = "/api";
         public static final String GET_AUTH_TOKEN = "/get-auth-token";
+    }
+
+    final class EarnAndBurnServiceApi {
+
+        private EarnAndBurnServiceApi() {
+        }
+
+        public static final String API_PREFIX = "/api";
+        public static final String BURN_COIN_INITIATE_ORDER = "/initiate-order";
     }
 
     final class StringConstants {
@@ -79,10 +85,6 @@ public interface Constants {
 
         public static final String RESPONSE_SUCCESS = "Success";
         public static final String PROCESS_START_SUCCESS = "Request Accepted Successfully";
-        public static final String ORDER_CONFIRM_SUCCESS = "The order is successfully completed." ;
-        public static final String PROGRAM_CODE = "shy";
-        public static final String CUSTOMER_IDENTIFICATION_METHOD = "CUSTOMERID";
-        public static final  String OTP = "012345";
     }
 
 

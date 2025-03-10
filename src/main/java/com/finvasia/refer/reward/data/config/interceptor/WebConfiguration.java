@@ -4,6 +4,7 @@ import com.finvasia.common.enums.SpringProfileEnum;
 import com.finvasia.refer.reward.data.config.PropertiesConfig;
 import com.finvasia.refer.reward.data.constants.Constants;
 import com.finvasia.refer.reward.data.constants.Constants.AuthenticationServiceApi;
+import com.finvasia.refer.reward.data.constants.Constants.EarnAndBurnServiceApi;
 import com.finvasia.refer.reward.data.constants.Constants.ReferAndRewardDataServiceApi;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
@@ -84,7 +85,7 @@ public class WebConfiguration implements WebMvcConfigurer {
     private List<String> getApplicationIncludedApiPaths() {
         List<String> apiPaths = new ArrayList<>();
         apiPaths.add(AuthenticationServiceApi.API_PREFIX + AuthenticationServiceApi.GET_AUTH_TOKEN);
-        apiPaths.add(ReferAndRewardDataServiceApi.API_PREFIX + ReferAndRewardDataServiceApi.INITIATE_ORDER);
+        apiPaths.add(EarnAndBurnServiceApi.API_PREFIX + EarnAndBurnServiceApi.BURN_COIN_INITIATE_ORDER);
         return apiPaths;
     }
 
