@@ -21,9 +21,9 @@ public class CheckBalanceDataResponse {
     private String redeemableAmount;
     @JsonProperty("redeemable_points")
     private String redeemablePoints;
-    @JsonProperty("minimumRedeemableAmount")
+    @JsonProperty("minimum_redeemable_amount")
     private String minimumRedeemableAmount;
-    @JsonProperty("minimumRedeemablePoints")
+    @JsonProperty("minimum_redeemable_points")
     private String minimumRedeemablePoints;
 
 }

@@ -56,9 +56,10 @@ public class PropertiesConfig {
     private final String burnApiClientKey;
     private final String burnApiEncryptionKey;
     private final String burnApiSubClientId;
-    private final String balanceApiUrl;
-    private final String initiateOrderApiUrl;
-    private final String confirmOrderApiUrl;
+    private final String burnCoinBalanceApiUrl;
+    private final String burnCoinProgramCode;
+    private final String burnCoinCustomerIdentificationMethod;
+
 
     public PropertiesConfig(AwsSecretManagerUtil awsSecretManagerUtil,
         @Value("${fv.timestamp.buffer.count}") int fvTimestampBuffer,
@@ -102,9 +103,10 @@ public class PropertiesConfig {
         @Value("${burn.api.client.key}") String burnApiClientKey,
         @Value("${burn.api.encryption.key}") String burnApiEncryptionKey,
         @Value("${burn.api.sub.client.id}") String burnApiSubClientId,
-        @Value("${balance.api.url}") String balanceApiUrl,
-        @Value("${initiate.order.api.url}")String initiateOrderApiUrl,
-        @Value("${confirm.order.api.url}") String confirmOrderApiUrl) {
+        @Value("${burn.coin.balance.api.url}") String burnCoinBalanceApiUrl,
+        @Value("${burn.coin.program.code}") String burnCoinProgramCode,
+        @Value("${burn.coin.customer.identification.method}") String burnCoinCustomerIdentificationMethod
+        ) {
 
         super();
 
@@ -176,8 +178,8 @@ public class PropertiesConfig {
         this.burnApiClientKey = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(propertiesMap, burnApiClientKey);
         this.burnApiEncryptionKey = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(propertiesMap, burnApiEncryptionKey);
         this.burnApiSubClientId = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(propertiesMap, burnApiSubClientId);
-        this.balanceApiUrl = balanceApiUrl;
-        this.initiateOrderApiUrl = initiateOrderApiUrl;
-        this.confirmOrderApiUrl = confirmOrderApiUrl;
+        this.burnCoinBalanceApiUrl = burnCoinBalanceApiUrl;
+        this.burnCoinProgramCode = burnCoinProgramCode;
+        this.burnCoinCustomerIdentificationMethod = burnCoinCustomerIdentificationMethod;
     }
 }

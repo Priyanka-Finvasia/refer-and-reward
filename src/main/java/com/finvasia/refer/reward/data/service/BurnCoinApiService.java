@@ -1,7 +1,5 @@
 package com.finvasia.refer.reward.data.service;
 
-import static com.finvasia.refer.reward.data.constants.Constants.ResponseMessageConstants.CUSTOMER_IDENTIFICATION_METHOD;
-import static com.finvasia.refer.reward.data.constants.Constants.ResponseMessageConstants.PROGRAM_CODE;
 
 import com.finvasia.common.enums.LogLevelEnum;
 import com.finvasia.common.exceptions.ValidationException;
@@ -12,14 +10,13 @@ import com.finvasia.refer.reward.data.constants.Constants.StringConstants;
 import com.finvasia.refer.reward.data.dto.BalanceApiRequest;
 import com.finvasia.refer.reward.data.dto.BalanceApiResponse;
 import com.finvasia.refer.reward.data.dto.CheckBalanceDataResponse;
-import com.finvasia.refer.reward.data.dto.CustomerBurnApiRequest;
+import com.finvasia.refer.reward.data.dto.CoinBurnRequest;
 import com.finvasia.refer.reward.data.dto.SsoTokenResponse;
 import com.finvasia.refer.reward.data.enums.ReferAndRewardDataServiceErrorMessageCodeEnum;
 import com.finvasia.refer.reward.data.model.UserProfile;
 import com.finvasia.refer.reward.data.util.Converter;
 import com.finvasia.refer.reward.data.util.EncryptDecryptUtil;
 import com.finvasia.refer.reward.data.util.RandomNumberUtility;
-import com.google.gson.Gson;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -38,12 +35,11 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 @Service
-public class BurnDataService {
+public class BurnCoinApiService {
 
     private final LoggerUtils loggerUtils;
     private final PropertiesConfig propertiesConfig;
     private final Converter converter;
-    private final Gson gson;
     private final RestUtils restUtils;
     private final EncryptDecryptUtil encryptDecryptUtil;
     private final RandomNumberUtility randomNumberUtility;
@@ -52,15 +48,14 @@ public class BurnDataService {
 
     private final UserProfile userProfile;
 
-    public BurnDataService(LoggerUtils loggerUtils, PropertiesConfig propertiesConfig,
-        Converter converter, Gson gson, RestUtils restUtils, EncryptDecryptUtil encryptDecryptUtil,
+    public BurnCoinApiService(LoggerUtils loggerUtils, PropertiesConfig propertiesConfig,
+        Converter converter, RestUtils restUtils, EncryptDecryptUtil encryptDecryptUtil,
         RandomNumberUtility randomNumberUtility, HmacSignatureService hmacSignatureService,
         UserProfile userProfile) {
         super();
         this.loggerUtils = loggerUtils;
         this.propertiesConfig = propertiesConfig;
         this.converter = converter;
-        this.gson = gson;
         this.restUtils = restUtils;
         this.encryptDecryptUtil = encryptDecryptUtil;
         this.randomNumberUtility = randomNumberUtility;
@@ -69,7 +64,7 @@ public class BurnDataService {
     }
 
     public CheckBalanceDataResponse getBalanceCheck(
-        CustomerBurnApiRequest customerBurnApiRequest) throws Exception {
+        CoinBurnRequest coinBurnRequest) {
 
         SsoTokenResponse ssoTokenResponse = getToken();
 
@@ -77,26 +72,27 @@ public class BurnDataService {
         long timestampBalance = Instant.now().getEpochSecond(); // Unix time
 
         String mobileNumber = userProfile.getMobileNumber();
-        String requestId  = randomNumberUtility.getRandomNumberGenerate();
 
         // Create the Balance api request
         BalanceApiRequest balanceRequest = createBalanceApiRequest(
-            customerBurnApiRequest, requestId, mobileNumber);
+            coinBurnRequest, randomNumberUtility.getRandomNumberGenerate(), mobileNumber);
 
-        String json = gson.toJson(balanceRequest);
-        String signAuthBalance = getSignAuth(nonceBalance, timestampBalance, json,
-            propertiesConfig.getBalanceApiUrl());
-        HttpHeaders apiHeaders = prepareHeader(signAuthBalance, ssoTokenResponse);
-        String encryptedBody = encryptDecryptUtil.encrypt(json);
-        HttpEntity<String> httpEntity = new HttpEntity<>(encryptedBody, apiHeaders);
+        String json = converter.convertJsonToObject(balanceRequest);
+        String signAuthBalance = null;
+        try {
+            signAuthBalance = generateHmacSignature(nonceBalance, timestampBalance,
+                propertiesConfig.getBurnCoinBalanceApiUrl(), json);
+            BalanceApiResponse balanceApiResponse = (BalanceApiResponse) callBurnAndBoostAPi(
+                signAuthBalance, ssoTokenResponse.getData().getAccessToken(), json,
+                propertiesConfig.getBurnCoinBalanceApiUrl(), BalanceApiResponse.class);
 
-        BalanceApiResponse balanceApiResponse = (BalanceApiResponse) callIntegrationApi(
-            propertiesConfig.getBalanceApiUrl(),
-            httpEntity,
-            BalanceApiResponse.class
-        );
-        handleReferAndRewardResponse(balanceApiResponse, mobileNumber);
-        return balanceApiResponse.getData();
+            handleReferAndRewardResponse(balanceApiResponse, mobileNumber);
+            return balanceApiResponse.getData();
+        }catch (Exception e) {
+            loggerUtils.printExceptionLogStatement(LogLevelEnum.ERROR,
+                "ERROR: initiateAndConfirmOrder() :: unable to call refer and reward burn coin api in method initiateAndConfirmOrder due to {}", e);
+            throw new ValidationException(ReferAndRewardDataServiceErrorMessageCodeEnum.SOMETHING_WENT_WRONG);
+        }
     }
 
 
@@ -141,7 +137,7 @@ public class BurnDataService {
             if (responseBody == null) {
                 loggerUtils.printLogStatement(LogLevelEnum.INFO, "Empty response from vendor");
                 throw new ValidationException(
-                    ReferAndRewardDataServiceErrorMessageCodeEnum.NO_DATA_FOUND);
+                    ReferAndRewardDataServiceErrorMessageCodeEnum.REFER_API_INVALID_RESPONSE);
             }
 
             String decryptedResponse = encryptDecryptUtil.decryptionSsoResponse(
@@ -201,12 +197,13 @@ public class BurnDataService {
         return httpEntity;
     }
 
-    private BalanceApiRequest createBalanceApiRequest(CustomerBurnApiRequest customerBurnApiRequest,
+    private BalanceApiRequest createBalanceApiRequest(CoinBurnRequest coinBurnRequest,
         String requestId, String mobileNumber) {
         return BalanceApiRequest.builder().requestId(requestId)
-            .customerUniqueIdentifier(mobileNumber).programCode(PROGRAM_CODE)
-            .customerIdentificationMethod(CUSTOMER_IDENTIFICATION_METHOD)
-           .invoiceAmt(Double.parseDouble(customerBurnApiRequest.getAmount())).build();
+            .customerUniqueIdentifier(mobileNumber).programCode(
+                propertiesConfig.getBurnCoinProgramCode())
+            .customerIdentificationMethod(propertiesConfig.getBurnCoinCustomerIdentificationMethod())
+           .invoiceAmt(Double.parseDouble(coinBurnRequest.getAmount())).build();
     }
 
 
@@ -272,51 +269,24 @@ public class BurnDataService {
     }
 
     private String decryptAndVerifyResponse(String bodyValue) {
-        String decryptedResponse = encryptDecryptUtil.decrypt(bodyValue,
+        String decryptedResponse = encryptDecryptUtil.decryptForCoinBurn(bodyValue,
             propertiesConfig.getBurnApiEncryptionKey().getBytes());
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "Decrypted Response: {}",
             decryptedResponse);
         return decryptedResponse;
     }
 
-    private void handleReferAndRewardResponse(
-        BalanceApiResponse balanceApiResponse, String mobileNumber) {
 
-        if (balanceApiResponse != null) {
-            String responseCode = String.valueOf(balanceApiResponse.getCode());
-
-            if (StringConstants.HTTP_SUCCESS.equals(responseCode)) {
-                loggerUtils.printLogStatement(LogLevelEnum.INFO,
-                    "SUCCESS response received for mobileNumber={}, success Response={}",
-                    mobileNumber,
-                    balanceApiResponse);
-            } else {
-                String failureReason = balanceApiResponse.getData() != null
-                    ? (String) balanceApiResponse.getFailureReasons()
-                    : "Unknown reason";
-
-                loggerUtils.printLogStatement(LogLevelEnum.ERROR,
-                    "Failed to process event: mobileNumber={}, failureReason={}", mobileNumber,
-                    failureReason);
-            }
-        }
-    }
-
-    private HttpHeaders prepareHeader(String signAuth, SsoTokenResponse ssoTokenResponse) {
+    private HttpHeaders prepareHeader(String signAuth, String  token) {
         HttpHeaders headers = new HttpHeaders();
         headers.set("client_id", propertiesConfig.getBurnApiClientId());
         headers.set("sign_auth", signAuth);
         headers.set("subClientId", propertiesConfig.getBurnApiSubClientId());
-        headers.setBearerAuth(ssoTokenResponse.getData().getAccessToken());
+        headers.setBearerAuth(token);
         headers.setContentType(MediaType.APPLICATION_JSON);
         return headers;
     }
 
-    private String getSignAuth(String nonce, long timestamp, String body, String requestUri)
-        throws Exception {
-        // Generate HMAC signature
-        return generateHmacSignature(nonce, timestamp, requestUri, body);
-    }
 
     public String generateHmacSignature(String nonce, long timestamp, String requestUri, String payload) throws Exception {
         String clientId = propertiesConfig.getBurnApiClientId();
@@ -326,8 +296,10 @@ public class BurnDataService {
         String hashBody = payload.isEmpty() ? "" : hashPayload(payload);
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "HashBody: {}", hashBody);
 
-        String encodedUri = URLEncoder.encode(requestUri, StandardCharsets.UTF_8.toString())
-            .toLowerCase();
+        String encodedUri = null;
+        try {
+            encodedUri = URLEncoder.encode(requestUri, StandardCharsets.UTF_8.toString())
+                .toLowerCase();
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "Encoded Request URI: {}", encodedUri);
 
         String rawHmacString = String.join("|", clientId, StringConstants.HTTP_METHOD, encodedUri, nonce,
@@ -343,15 +315,26 @@ public class BurnDataService {
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "Sign Auth: {}", signAuth);
 
         return signAuth;
+        } catch (Exception e) {
+            loggerUtils.printLogStatement(LogLevelEnum.ERROR,
+                "ERROR: unable to generateHmacSignature  due to {}", e);
+        }
+        return null;
     }
 
-    private String hmacSha256(String data, String key) throws Exception {
+    private String hmacSha256(String data, String key)  {
+        try {
         Mac sha256Hmac = Mac.getInstance("HmacSHA256");
         SecretKeySpec secretKey = new SecretKeySpec(key.getBytes(StandardCharsets.UTF_8),
             "HmacSHA256");
         sha256Hmac.init(secretKey);
         byte[] hash = sha256Hmac.doFinal(data.getBytes(StandardCharsets.UTF_8));
         return Base64.getEncoder().encodeToString(hash);
+        } catch (Exception e) {
+            loggerUtils.printLogStatement(LogLevelEnum.ERROR,
+                "ERROR: unable to hmacSha256  due to {}", e);
+        }
+        return null;
     }
 
     private String hashPayload(String payload) throws NoSuchAlgorithmException {
@@ -377,6 +360,40 @@ public class BurnDataService {
             loggerUtils.printLogStatement(LogLevelEnum.ERROR,
                 "ERROR: unable to generate Hmac Signature due to {}", e);
             return null;
+        }
+    }
+
+    private Object callBurnAndBoostAPi(String signAuthBalance, String token, String json, String apiUrl, Class<?> responseClass){
+        HttpHeaders apiHeaders = prepareHeader(signAuthBalance, token);
+        String encryptedBody = encryptDecryptUtil.encryptForCoinBurn(json);
+        HttpEntity<String> httpEntity = new HttpEntity<>(encryptedBody, apiHeaders);
+        return callIntegrationApi(
+            apiUrl,
+            httpEntity,
+            responseClass
+        );
+    }
+
+    private void handleReferAndRewardResponse(
+        BalanceApiResponse balanceApiResponse, String mobileNumber) {
+
+        if (balanceApiResponse != null) {
+            String responseCode = String.valueOf(balanceApiResponse.getCode());
+
+            if (StringConstants.HTTP_SUCCESS.equals(responseCode)) {
+                loggerUtils.printLogStatement(LogLevelEnum.INFO,
+                    "SUCCESS response received for mobileNumber={}, success Response={}",
+                    mobileNumber,
+                    balanceApiResponse);
+            } else {
+                String failureReason = balanceApiResponse.getData() != null
+                    ? (String) balanceApiResponse.getFailureReasons()
+                    : "Unknown reason";
+
+                loggerUtils.printLogStatement(LogLevelEnum.ERROR,
+                    "Failed to process event: mobileNumber={}, failureReason={}", mobileNumber,
+                    failureReason);
+            }
         }
     }
 }

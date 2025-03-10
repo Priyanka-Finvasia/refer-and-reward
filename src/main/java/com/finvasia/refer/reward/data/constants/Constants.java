@@ -18,9 +18,6 @@ public interface Constants {
         public static final String SET_DOWN_TIME_FLAG = "/setDownTimeFlag";
 
         public static final String GET_DOWN_TIME_FLAG = "/getDownTimeFlag";
-
-        public static final String CHECK_BALANCE = "/balance-check";
-
     }
 
 
@@ -31,6 +28,15 @@ public interface Constants {
 
         public static final String API_PREFIX = "/api";
         public static final String GET_AUTH_TOKEN = "/get-auth-token";
+    }
+
+    final class EarnAndBurnServiceApi {
+
+        private EarnAndBurnServiceApi() {
+        }
+
+        public static final String API_PREFIX = "/api";
+        public static final String BURN_COIN_CHECK_BALANCE = "/balance-check";
     }
 
     final class StringConstants {
@@ -60,6 +66,8 @@ public interface Constants {
         public static final String MOBILE_PATTERN = "^\\d{10}$";
 
         public static final String ALPHA_PATTERN = "^[a-zA-Z0-9 ,.]{1,120}$";
+
+        public static final String AMOUNT_PATTERN = "^(\\d{1,18})(\\.\\d{1,2})?$";
     }
 
 
@@ -79,8 +87,6 @@ public interface Constants {
 
         public static final String RESPONSE_SUCCESS = "Success";
         public static final String PROCESS_START_SUCCESS = "Request Accepted Successfully";
-        public static final String PROGRAM_CODE = "shy";
-        public static final String CUSTOMER_IDENTIFICATION_METHOD = "CUSTOMERID";
     }
 
 
