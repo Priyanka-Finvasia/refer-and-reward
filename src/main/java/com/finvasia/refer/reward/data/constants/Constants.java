@@ -19,6 +19,8 @@ public interface Constants {
 
         public static final String GET_DOWN_TIME_FLAG = "/getDownTimeFlag";
 
+        public static final String INITIATE_ORDER = "/initiate-order";
+
     }
 
 
@@ -77,8 +79,10 @@ public interface Constants {
 
         public static final String RESPONSE_SUCCESS = "Success";
         public static final String PROCESS_START_SUCCESS = "Request Accepted Successfully";
-
-
+        public static final String ORDER_CONFIRM_SUCCESS = "The order is successfully completed." ;
+        public static final String PROGRAM_CODE = "shy";
+        public static final String CUSTOMER_IDENTIFICATION_METHOD = "CUSTOMERID";
+        public static final  String OTP = "012345";
     }
 
 
