@@ -1,5 +1,8 @@
 package com.finvasia.refer.reward.data.service;
 
+import static com.finvasia.refer.reward.data.constants.Constants.ResponseMessageConstants.CUSTOMER_IDENTIFICATION_METHOD;
+import static com.finvasia.refer.reward.data.constants.Constants.ResponseMessageConstants.PROGRAM_CODE;
+
 import com.finvasia.common.enums.LogLevelEnum;
 import com.finvasia.common.exceptions.ValidationException;
 import com.finvasia.common.logging.LoggerUtils;
@@ -9,13 +12,7 @@ import com.finvasia.refer.reward.data.constants.Constants.StringConstants;
 import com.finvasia.refer.reward.data.dto.BalanceApiRequest;
 import com.finvasia.refer.reward.data.dto.BalanceApiResponse;
 import com.finvasia.refer.reward.data.dto.CheckBalanceDataResponse;
-import com.finvasia.refer.reward.data.dto.ConfirmOrderRequest;
-import com.finvasia.refer.reward.data.dto.ConfirmOrderResponse;
 import com.finvasia.refer.reward.data.dto.CustomerBurnApiRequest;
-import com.finvasia.refer.reward.data.dto.CustomerOrderRequest;
-import com.finvasia.refer.reward.data.dto.InitiateOrderDataResponse;
-import com.finvasia.refer.reward.data.dto.InitiateOrderRequest;
-import com.finvasia.refer.reward.data.dto.InitiateOrderResponse;
 import com.finvasia.refer.reward.data.dto.SsoTokenResponse;
 import com.finvasia.refer.reward.data.enums.ReferAndRewardDataServiceErrorMessageCodeEnum;
 import com.finvasia.refer.reward.data.model.UserProfile;
@@ -71,7 +68,6 @@ public class BurnDataService {
         this.userProfile = userProfile;
     }
 
-
     public CheckBalanceDataResponse getBalanceCheck(
         CustomerBurnApiRequest customerBurnApiRequest) throws Exception {
 
@@ -103,58 +99,6 @@ public class BurnDataService {
         return balanceApiResponse.getData();
     }
 
-    public String initiateAndConfirmOrder(CustomerBurnApiRequest customerBurnApiRequest) throws Exception {
-
-        SsoTokenResponse ssoTokenResponse = getToken();
-
-        String nonceBalance = UUID.randomUUID().toString();
-        long timestampBalance = Instant.now().getEpochSecond();
-
-        String mobileNumber = userProfile.getMobileNumber();
-        String requestId = randomNumberUtility.getRandomNumberGenerate();
-
-        // Create the Balance api request
-        InitiateOrderRequest initiateOrderRequest = createInitiateOrderRequest(
-            customerBurnApiRequest, requestId, mobileNumber);
-
-        String json = gson.toJson(initiateOrderRequest);
-        String signAuthBalance = getSignAuth(nonceBalance, timestampBalance, json,
-            propertiesConfig.getInitiateOrderApiUrl());
-        HttpHeaders apiHeaders = prepareHeader(signAuthBalance, ssoTokenResponse);
-        String encryptedBody = encryptDecryptUtil.encrypt(json);
-        HttpEntity<String> httpEntity = new HttpEntity<>(encryptedBody, apiHeaders);
-         InitiateOrderResponse initiateOrderResponse = (InitiateOrderResponse) callIntegrationApi(
-            propertiesConfig.getInitiateOrderApiUrl(),
-            httpEntity,
-            InitiateOrderResponse.class
-        );
-        InitiateOrderDataResponse initiateOrderDataResponse = initiateOrderResponse.getData();
-        String epayId = initiateOrderDataResponse.getEpayId();
-        ConfirmOrderRequest confirmOrderRequest = ConfirmOrderRequest.builder().otp("012345").epayId(epayId).build();
-        return confirmOrder(confirmOrderRequest, ssoTokenResponse);
-        }
-
-    public String confirmOrder(ConfirmOrderRequest confirmOrderRequest, SsoTokenResponse ssoTokenResponse) throws Exception {
-
-        String nonceBalance = UUID.randomUUID().toString();
-        long timestampBalance = Instant.now().getEpochSecond(); // Unix time
-
-        String json = gson.toJson(confirmOrderRequest);
-        String signAuthBalance = getSignAuth(nonceBalance, timestampBalance, json,
-            propertiesConfig.getConfirmOrderApiUrl());
-        HttpHeaders apiHeaders = prepareHeader(signAuthBalance, ssoTokenResponse);
-        String encryptedBody = encryptDecryptUtil.encrypt(json);
-        HttpEntity<String> httpEntity = new HttpEntity<>(encryptedBody, apiHeaders);
-
-        ConfirmOrderResponse confirmOrderResponse = (ConfirmOrderResponse) callIntegrationApi(
-            propertiesConfig.getConfirmOrderApiUrl(),
-            httpEntity,
-            ConfirmOrderResponse.class
-        );
-
-        return confirmOrderResponse.getData().getEpayTxnId();
-
-    }
 
 
     public SsoTokenResponse getToken() {
@@ -260,23 +204,13 @@ public class BurnDataService {
     private BalanceApiRequest createBalanceApiRequest(CustomerBurnApiRequest customerBurnApiRequest,
         String requestId, String mobileNumber) {
         return BalanceApiRequest.builder().requestId(requestId)
-            .customerUniqueIdentifier(mobileNumber).programCode("shy")
-            .customerIdentificationMethod("CUSTOMERID")
+            .customerUniqueIdentifier(mobileNumber).programCode(PROGRAM_CODE)
+            .customerIdentificationMethod(CUSTOMER_IDENTIFICATION_METHOD)
            .invoiceAmt(Double.parseDouble(customerBurnApiRequest.getAmount())).build();
     }
 
-    private InitiateOrderRequest createInitiateOrderRequest(
-        CustomerBurnApiRequest customerBurnApiRequest, String requestId,
-        String mobileNumber) {
-        return InitiateOrderRequest.builder().requestId(requestId)
-            .customerUniqueIdentifier(mobileNumber).programCode("shy")
-            .customerIdentificationMethod("CUSTOMERID")
-            .orderNo(requestId)
-            .invoiceAmt(Double.parseDouble(customerBurnApiRequest.getAmount())).build();
-    }
 
-
-    public Object callIntegrationApi(String apiUrl, HttpEntity httpEntity, Class<?> responseClass) {
+    public Object callIntegrationApi(String apiUrl, HttpEntity<String> httpEntity, Class<?> responseClass) {
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "Calling integration API at: {}", apiUrl);
 
         ResponseEntity<String> responseEntity = null;
@@ -381,15 +315,13 @@ public class BurnDataService {
     private String getSignAuth(String nonce, long timestamp, String body, String requestUri)
         throws Exception {
         // Generate HMAC signature
-        return generateHmacSignature(propertiesConfig.getBurnApiClientId(),
-            propertiesConfig.getBurnApiClientSecret(),
-            propertiesConfig.getBurnApiClientKey(), StringConstants.HTTP_METHOD,
-            nonce, timestamp, requestUri, body);
+        return generateHmacSignature(nonce, timestamp, requestUri, body);
     }
 
-    public String generateHmacSignature(String clientId, String clientSecret, String clientKey,
-        String httpMethod,
-        String nonce, long timestamp, String requestUri, String payload) throws Exception {
+    public String generateHmacSignature(String nonce, long timestamp, String requestUri, String payload) throws Exception {
+        String clientId = propertiesConfig.getBurnApiClientId();
+        String clientSecret = propertiesConfig.getBurnApiClientSecret();
+        String clientKey = propertiesConfig.getBurnApiClientKey();
 
         String hashBody = payload.isEmpty() ? "" : hashPayload(payload);
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "HashBody: {}", hashBody);
@@ -398,7 +330,7 @@ public class BurnDataService {
             .toLowerCase();
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "Encoded Request URI: {}", encodedUri);
 
-        String rawHmacString = String.join("|", clientId, httpMethod, encodedUri, nonce,
+        String rawHmacString = String.join("|", clientId, StringConstants.HTTP_METHOD, encodedUri, nonce,
             String.valueOf(timestamp), hashBody);
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "HMAC Raw String: {}", rawHmacString);
 

@@ -5,9 +5,10 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
+import lombok.Data;
 import lombok.NoArgsConstructor;
 
-@lombok.Data
+@Data
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
@@ -21,8 +22,8 @@ public class CheckBalanceDataResponse {
     @JsonProperty("redeemable_points")
     private String redeemablePoints;
     @JsonProperty("minimumRedeemableAmount")
-    private String minimum_redeemable_amount;
-    @JsonProperty("minimum_redeemable_points")
+    private String minimumRedeemableAmount;
+    @JsonProperty("minimumRedeemablePoints")
     private String minimumRedeemablePoints;
 
 }

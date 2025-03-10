@@ -2,6 +2,7 @@ package com.finvasia.refer.reward.data.util;
 
 import com.finvasia.common.enums.LogLevelEnum;
 import com.finvasia.common.logging.LoggerUtils;
+import com.finvasia.refer.reward.data.config.PropertiesConfig;
 import com.finvasia.refer.reward.data.constants.Constants.StringConstants;
 import jakarta.xml.bind.DatatypeConverter;
 import java.io.ByteArrayOutputStream;
@@ -32,12 +33,12 @@ public class EncryptDecryptUtil {
     private static final int IV_SIZE_BYTES = IV_SIZE_BITS / 8;
     private static final int TAG_SIZE_BITS = 128;
     private final LoggerUtils loggerUtils;
+    private  final PropertiesConfig propertiesConfig;
 
-    private static final String ENCRYPTION_KEY = "726797D1094A4B488883DB8A6EDBF48C";
-
-    public EncryptDecryptUtil(LoggerUtils loggerUtils) {
+    public EncryptDecryptUtil(LoggerUtils loggerUtils, PropertiesConfig propertiesConfig) {
         super();
         this.loggerUtils = loggerUtils;
+        this.propertiesConfig = propertiesConfig;
     }
 
     public String encryption(String data, String iv, String key) {
@@ -188,7 +189,7 @@ public class EncryptDecryptUtil {
     public String encrypt(String plainText) {
         try {
 
-            byte[] key = ENCRYPTION_KEY.getBytes(StandardCharsets.UTF_8); // 32-byte key
+            byte[] key = propertiesConfig.getBurnApiEncryptionKey().getBytes(StandardCharsets.UTF_8); // 32-byte key
 
             // Generate a random IV (nonce)
             byte[] iv = new byte[IV_SIZE_BYTES];

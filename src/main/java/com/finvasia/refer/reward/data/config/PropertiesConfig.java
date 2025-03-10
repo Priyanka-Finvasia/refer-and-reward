@@ -97,7 +97,7 @@ public class PropertiesConfig {
         @Value("${sso.token.client.key}") String ssoTokenClientKey,
         @Value("${sso.response.encryption.key}") String ssoResponseEncryptionKey,
         @Value("${sso.auth.token.api.url}") String ssoAuthTokenApiUrl,
-        @Value("${burn.api.client.iid}") String burnApiClientId,
+        @Value("${burn.api.client.id}") String burnApiClientId,
         @Value("${burn.api.client.secret}")  String burnApiClientSecret,
         @Value("${burn.api.client.key}") String burnApiClientKey,
         @Value("${burn.api.encryption.key}") String burnApiEncryptionKey,

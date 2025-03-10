@@ -85,7 +85,6 @@ public class WebConfiguration implements WebMvcConfigurer {
         List<String> apiPaths = new ArrayList<>();
         apiPaths.add(AuthenticationServiceApi.API_PREFIX + AuthenticationServiceApi.GET_AUTH_TOKEN);
         apiPaths.add(ReferAndRewardDataServiceApi.API_PREFIX + ReferAndRewardDataServiceApi.CHECK_BALANCE);
-        apiPaths.add(ReferAndRewardDataServiceApi.API_PREFIX + ReferAndRewardDataServiceApi.INITIATE_ORDER);
         return apiPaths;
     }
 
