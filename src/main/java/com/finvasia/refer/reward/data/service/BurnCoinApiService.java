@@ -303,7 +303,8 @@ public class BurnCoinApiService {
     }
 
 
-    public String generateHmacSignature(String nonce, long timestamp, String requestUri, String payload)  {
+    public String generateHmacSignature(String nonce, long timestamp, String requestUri,
+        String payload) {
         String clientId = propertiesConfig.getBurnApiClientId();
         String clientSecret = propertiesConfig.getBurnApiClientSecret();
         String clientKey = propertiesConfig.getBurnApiClientKey();
@@ -311,30 +312,28 @@ public class BurnCoinApiService {
         String hashBody = null;
         try {
             hashBody = payload.isEmpty() ? "" : hashPayload(payload);
-        } catch (NoSuchAlgorithmException e) {
-            throw new RuntimeException(e);
-        }
-        loggerUtils.printLogStatement(LogLevelEnum.INFO, "HashBody: {}", hashBody);
+            loggerUtils.printLogStatement(LogLevelEnum.INFO, "HashBody: {}", hashBody);
 
-        String encodedUri = null;
-        try {
+            String encodedUri = null;
             encodedUri = URLEncoder.encode(requestUri, StandardCharsets.UTF_8.toString())
                 .toLowerCase();
-        loggerUtils.printLogStatement(LogLevelEnum.INFO, "Encoded Request URI: {}", encodedUri);
+            loggerUtils.printLogStatement(LogLevelEnum.INFO, "Encoded Request URI: {}", encodedUri);
 
-        String rawHmacString = String.join("|", clientId, StringConstants.HTTP_METHOD, encodedUri, nonce,
-            String.valueOf(timestamp), hashBody);
-        loggerUtils.printLogStatement(LogLevelEnum.INFO, "HMAC Raw String: {}", rawHmacString);
+            String rawHmacString = String.join("|", clientId, StringConstants.HTTP_METHOD,
+                encodedUri, nonce,
+                String.valueOf(timestamp), hashBody);
+            loggerUtils.printLogStatement(LogLevelEnum.INFO, "HMAC Raw String: {}", rawHmacString);
 
-        // Hash raw HMAC string using HMAC-SHA256 and encode using Base64
-        String signature = hmacSha256(rawHmacString, clientSecret);
-        loggerUtils.printLogStatement(LogLevelEnum.INFO, "Signature: {}", signature);
+            // Hash raw HMAC string using HMAC-SHA256 and encode using Base64
+            String signature = hmacSha256(rawHmacString, clientSecret);
+            loggerUtils.printLogStatement(LogLevelEnum.INFO, "Signature: {}", signature);
 
-        // Prepare the sign_auth value
-        String signAuth = String.join(":", clientKey, signature, nonce, String.valueOf(timestamp));
-        loggerUtils.printLogStatement(LogLevelEnum.INFO, "Sign Auth: {}", signAuth);
+            // Prepare the sign_auth value
+            String signAuth = String.join(":", clientKey, signature, nonce,
+                String.valueOf(timestamp));
+            loggerUtils.printLogStatement(LogLevelEnum.INFO, "Sign Auth: {}", signAuth);
 
-        return signAuth;
+            return signAuth;
         } catch (Exception e) {
             loggerUtils.printLogStatement(LogLevelEnum.ERROR,
                 "ERROR: unable to generateHmacSignature  due to {}", e);
@@ -342,16 +341,16 @@ public class BurnCoinApiService {
         return null;
     }
 
-    private String hmacSha256(String data, String key)  {
+    private String hmacSha256(String data, String key) {
         try {
-        Mac sha256Hmac = Mac.getInstance("HmacSHA256");
-        SecretKeySpec secretKey = new SecretKeySpec(key.getBytes(StandardCharsets.UTF_8),
-            "HmacSHA256");
+            Mac sha256Hmac = Mac.getInstance("HmacSHA256");
+            SecretKeySpec secretKey = new SecretKeySpec(key.getBytes(StandardCharsets.UTF_8),
+                "HmacSHA256");
 
             sha256Hmac.init(secretKey);
 
-        byte[] hash = sha256Hmac.doFinal(data.getBytes(StandardCharsets.UTF_8));
-        return Base64.getEncoder().encodeToString(hash);
+            byte[] hash = sha256Hmac.doFinal(data.getBytes(StandardCharsets.UTF_8));
+            return Base64.getEncoder().encodeToString(hash);
         } catch (Exception e) {
             loggerUtils.printLogStatement(LogLevelEnum.ERROR,
                 "ERROR: unable to hmacSha256  due to {}", e);
