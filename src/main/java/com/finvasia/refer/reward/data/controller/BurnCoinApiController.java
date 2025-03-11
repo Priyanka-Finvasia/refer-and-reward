@@ -5,8 +5,8 @@ import com.finvasia.common.dto.ResponseBO;
 import com.finvasia.refer.reward.data.constants.Constants.EarnAndBurnServiceApi;
 import com.finvasia.refer.reward.data.constants.Constants.ReferAndRewardDataServiceApi;
 import com.finvasia.refer.reward.data.constants.Constants.ResponseMessageConstants;
+import com.finvasia.refer.reward.data.dto.BalanceCheckRequest;
 import com.finvasia.refer.reward.data.dto.CheckBalanceDataResponse;
-import com.finvasia.refer.reward.data.dto.CoinBurnRequest;
 import com.finvasia.refer.reward.data.service.BurnCoinApiService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -30,12 +30,12 @@ public class BurnCoinApiController extends GenericController {
         this.burnCoinApiService = burnCoinApiService;
     }
 
-    @PostMapping(EarnAndBurnServiceApi.BURN_COIN_CHECK_BALANCE)
+    @PostMapping(EarnAndBurnServiceApi.BALANCE_CHECK)
     public ResponseEntity<ResponseBO<CheckBalanceDataResponse>> checkBalance(
-        @Valid @NotNull @RequestBody CoinBurnRequest coinBurnRequest,
+        @Valid @NotNull @RequestBody BalanceCheckRequest balanceCheckRequest,
         HttpServletRequest httpServletRequest)  {
         CheckBalanceDataResponse checkBalanceDataResponse = burnCoinApiService.getBalanceCheck(
-            coinBurnRequest);
+            balanceCheckRequest);
         return sendResponse(checkBalanceDataResponse
             , ResponseMessageConstants.RESPONSE_SUCCESS,
             httpServletRequest);

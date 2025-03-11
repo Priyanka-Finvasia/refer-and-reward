@@ -36,7 +36,7 @@ public interface Constants {
         }
 
         public static final String API_PREFIX = "/api";
-        public static final String BURN_COIN_CHECK_BALANCE = "/balance-check";
+        public static final String BALANCE_CHECK = "/balance-check";
     }
 
     final class StringConstants {

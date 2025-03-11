@@ -3,8 +3,6 @@ package com.finvasia.refer.reward.data.service;
 
 import static com.finvasia.refer.reward.data.constants.Constants.StringConstants.AMOUNT;
 
-import com.amazonaws.services.dynamodbv2.xspec.B;
-import com.fasterxml.jackson.databind.JsonNode;
 import com.finvasia.common.enums.LogLevelEnum;
 import com.finvasia.common.exceptions.ValidationException;
 import com.finvasia.common.logging.LoggerUtils;
@@ -13,15 +11,13 @@ import com.finvasia.refer.reward.data.config.PropertiesConfig;
 import com.finvasia.refer.reward.data.constants.Constants.StringConstants;
 import com.finvasia.refer.reward.data.dto.BalanceApiRequest;
 import com.finvasia.refer.reward.data.dto.BalanceApiResponse;
+import com.finvasia.refer.reward.data.dto.BalanceCheckRequest;
 import com.finvasia.refer.reward.data.dto.CheckBalanceDataResponse;
-import com.finvasia.refer.reward.data.dto.CoinBurnRequest;
 import com.finvasia.refer.reward.data.dto.SsoTokenResponse;
 import com.finvasia.refer.reward.data.enums.ReferAndRewardDataServiceErrorMessageCodeEnum;
-import com.finvasia.refer.reward.data.model.UserProfile;
 import com.finvasia.refer.reward.data.util.Converter;
 import com.finvasia.refer.reward.data.util.EncryptDecryptUtil;
 import com.finvasia.refer.reward.data.util.RandomNumberUtility;
-import com.google.gson.Gson;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -52,12 +48,10 @@ public class BurnCoinApiService {
 
     private final HmacSignatureService hmacSignatureService;
 
-    private final Gson gson;
 
     public BurnCoinApiService(LoggerUtils loggerUtils, PropertiesConfig propertiesConfig,
         Converter converter, RestUtils restUtils, EncryptDecryptUtil encryptDecryptUtil,
-        RandomNumberUtility randomNumberUtility, HmacSignatureService hmacSignatureService,
-         Gson gson) {
+        RandomNumberUtility randomNumberUtility, HmacSignatureService hmacSignatureService) {
         super();
         this.loggerUtils = loggerUtils;
         this.propertiesConfig = propertiesConfig;
@@ -66,18 +60,17 @@ public class BurnCoinApiService {
         this.encryptDecryptUtil = encryptDecryptUtil;
         this.randomNumberUtility = randomNumberUtility;
         this.hmacSignatureService = hmacSignatureService;
-        this.gson = gson;
     }
 
     public CheckBalanceDataResponse getBalanceCheck(
-        CoinBurnRequest coinBurnRequest) {
+        BalanceCheckRequest balanceCheckRequest) {
 
         SsoTokenResponse ssoTokenResponse = getToken();
 
         String nonceBalance = UUID.randomUUID().toString();
         long timestampBalance = Instant.now().getEpochSecond(); // Unix time
 
-        String mobileNumber = coinBurnRequest.getMobileNumber();
+        String mobileNumber = balanceCheckRequest.getMobileNumber();
 
         // Create the Balance api request
         BalanceApiRequest balanceRequest = createBalanceApiRequest(randomNumberUtility.getRandomNumberGenerate(), mobileNumber);
