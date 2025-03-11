@@ -22,8 +22,6 @@ import com.finvasia.refer.reward.data.model.UserProfile;
 import com.finvasia.refer.reward.data.util.Converter;
 import com.finvasia.refer.reward.data.util.EncryptDecryptUtil;
 import com.finvasia.refer.reward.data.util.RandomNumberUtility;
-import io.jsonwebtoken.security.InvalidKeyException;
-import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -56,8 +54,7 @@ public class BurnCoinApiService {
 
     public BurnCoinApiService(LoggerUtils loggerUtils, PropertiesConfig propertiesConfig,
         Converter converter, RestUtils restUtils, EncryptDecryptUtil encryptDecryptUtil,
-        RandomNumberUtility randomNumberUtility, HmacSignatureService hmacSignatureService,
-        UserProfile userProfile) {
+        RandomNumberUtility randomNumberUtility, HmacSignatureService hmacSignatureService) {
         super();
         this.loggerUtils = loggerUtils;
         this.propertiesConfig = propertiesConfig;
