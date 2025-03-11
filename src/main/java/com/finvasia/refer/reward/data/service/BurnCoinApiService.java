@@ -3,6 +3,7 @@ package com.finvasia.refer.reward.data.service;
 
 import static com.finvasia.refer.reward.data.constants.Constants.StringConstants.AMOUNT;
 
+import com.amazonaws.services.dynamodbv2.xspec.B;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.finvasia.common.enums.LogLevelEnum;
 import com.finvasia.common.exceptions.ValidationException;
@@ -20,6 +21,7 @@ import com.finvasia.refer.reward.data.model.UserProfile;
 import com.finvasia.refer.reward.data.util.Converter;
 import com.finvasia.refer.reward.data.util.EncryptDecryptUtil;
 import com.finvasia.refer.reward.data.util.RandomNumberUtility;
+import com.google.gson.Gson;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -27,6 +29,7 @@ import java.security.NoSuchAlgorithmException;
 import java.time.Instant;
 import java.util.Base64;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
@@ -49,12 +52,12 @@ public class BurnCoinApiService {
 
     private final HmacSignatureService hmacSignatureService;
 
-    private final UserProfile userProfile;
+    private final Gson gson;
 
     public BurnCoinApiService(LoggerUtils loggerUtils, PropertiesConfig propertiesConfig,
         Converter converter, RestUtils restUtils, EncryptDecryptUtil encryptDecryptUtil,
         RandomNumberUtility randomNumberUtility, HmacSignatureService hmacSignatureService,
-        UserProfile userProfile) {
+         Gson gson) {
         super();
         this.loggerUtils = loggerUtils;
         this.propertiesConfig = propertiesConfig;
@@ -63,7 +66,7 @@ public class BurnCoinApiService {
         this.encryptDecryptUtil = encryptDecryptUtil;
         this.randomNumberUtility = randomNumberUtility;
         this.hmacSignatureService = hmacSignatureService;
-        this.userProfile = userProfile;
+        this.gson = gson;
     }
 
     public CheckBalanceDataResponse getBalanceCheck(
@@ -87,9 +90,11 @@ public class BurnCoinApiService {
             BalanceApiResponse balanceApiResponse = (BalanceApiResponse) callBurnAndBoostAPi(
                 signAuthBalance, ssoTokenResponse.getData().getAccessToken(), json,
                 propertiesConfig.getBurnCoinBalanceApiUrl(), BalanceApiResponse.class);
-
-            handleReferAndRewardResponse(balanceApiResponse, mobileNumber);
-            return balanceApiResponse.getData();
+            if(Objects.nonNull(balanceApiResponse)){
+                handleReferAndRewardResponse(balanceApiResponse, mobileNumber);
+                return balanceApiResponse.getData();
+            }
+            throw new ValidationException(ReferAndRewardDataServiceErrorMessageCodeEnum.SOMETHING_WENT_WRONG);
         }catch (Exception e) {
             loggerUtils.printExceptionLogStatement(LogLevelEnum.ERROR,
                 "ERROR: initiateAndConfirmOrder() :: unable to call refer and reward burn coin api in method initiateAndConfirmOrder due to {}", e);
@@ -258,10 +263,10 @@ public class BurnCoinApiService {
 
     private Object handleDecryptedResponse(String responseBody, Class<?> responseClass) {
         String decryptedResponse = decryptAndVerifyResponse(responseBody);
-        JsonNode jsonNode = converter.getJalue(decryptedResponse);
-        int code = jsonNode.get("Code").asInt();
-        String message = jsonNode.get("Message").asText();
-        boolean success = jsonNode.get("Success").asBoolean();
+        BalanceApiResponse json = converter.convertJsonToObject(decryptedResponse, BalanceApiResponse.class);
+        int code = json.getCode();
+        String message = json.getMessage();
+        boolean success = json.isSuccess();
 
         if (decryptedResponse == null) {
             throw new ValidationException(
@@ -385,7 +390,6 @@ public class BurnCoinApiService {
     private void handleReferAndRewardResponse(
         BalanceApiResponse balanceApiResponse, String mobileNumber) {
 
-        if (balanceApiResponse != null) {
             String responseCode = String.valueOf(balanceApiResponse.getCode());
 
             if (StringConstants.HTTP_SUCCESS.equals(responseCode)) {
@@ -394,9 +398,7 @@ public class BurnCoinApiService {
                     mobileNumber,
                     balanceApiResponse);
             } else {
-                String failureReason = balanceApiResponse.getData() != null
-                    ? (String) balanceApiResponse.getFailureReasons()
-                    : "Unknown reason";
+                String failureReason =  balanceApiResponse.getMessage();
 
                 loggerUtils.printLogStatement(LogLevelEnum.ERROR,
                     "Failed to process event: mobileNumber={}, failureReason={}", mobileNumber,
@@ -404,5 +406,5 @@ public class BurnCoinApiService {
             }
         }
     }
-}
+
 

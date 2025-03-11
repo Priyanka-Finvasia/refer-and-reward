@@ -71,14 +71,5 @@ public class Converter {
         // Format the current date and time
         return currentDateTime.format(formatter);
     }
-
-    public JsonNode getJalue(String decryptedResponse){
-        try {
-            return  objectMapper.readTree(decryptedResponse);
-        } catch (JsonProcessingException e) {
-            throw new RuntimeException(e);
-        }
-
     }
 
-}
