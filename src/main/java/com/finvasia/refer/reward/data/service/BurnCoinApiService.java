@@ -1,5 +1,8 @@
 package com.finvasia.refer.reward.data.service;
 
+import static com.finvasia.refer.reward.data.constants.Constants.StringConstants.AMOUNT;
+
+import com.fasterxml.jackson.databind.JsonNode;
 import com.finvasia.common.enums.LogLevelEnum;
 import com.finvasia.common.exceptions.ValidationException;
 import com.finvasia.common.logging.LoggerUtils;
@@ -23,6 +26,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Instant;
+import java.time.temporal.TemporalAmount;
 import java.util.Base64;
 import java.util.List;
 import java.util.UUID;
@@ -71,10 +75,10 @@ public class BurnCoinApiService {
         String nonceBalance = UUID.randomUUID().toString();
         long timestampBalance = Instant.now().getEpochSecond();
 
-        String mobileNumber = userProfile.getMobileNumber();
+        String mobileNumber =coinBurnRequest.getMobileNumber();
 
         InitiateOrderRequest initiateOrderRequest = createInitiateOrderRequest(
-            coinBurnRequest, randomNumberUtility.getRandomNumberGenerate(), mobileNumber);
+             randomNumberUtility.getRandomNumberGenerate(), mobileNumber);
 
         String json = converter.convertJsonToObject(initiateOrderRequest);
         String signAuthBalance = null;
@@ -210,15 +214,14 @@ public class BurnCoinApiService {
     }
 
 
-    private InitiateOrderRequest createInitiateOrderRequest(
-        CoinBurnRequest coinBurnRequest, String requestId,
+    private InitiateOrderRequest createInitiateOrderRequest(String requestId,
         String mobileNumber) {
         return InitiateOrderRequest.builder().requestId(requestId)
             .customerUniqueIdentifier(mobileNumber).programCode(
                 propertiesConfig.getBurnCoinProgramCode())
             .customerIdentificationMethod(propertiesConfig.getBurnCoinCustomerIdentificationMethod())
             .orderNo(requestId)
-            .invoiceAmt(Double.parseDouble(coinBurnRequest.getAmount())).build();
+            .invoiceAmt(AMOUNT).build();
     }
 
 
@@ -272,9 +275,16 @@ public class BurnCoinApiService {
 
     private Object handleDecryptedResponse(String responseBody, Class<?> responseClass) {
         String decryptedResponse = decryptAndVerifyResponse(responseBody);
+        JsonNode jsonNode = converter.getJalue(decryptedResponse);
+        int code = jsonNode.get("Code").asInt();
+        String message = jsonNode.get("Message").asText();
+        boolean success = jsonNode.get("Success").asBoolean();
+
         if (decryptedResponse == null) {
             throw new ValidationException(
                 ReferAndRewardDataServiceErrorMessageCodeEnum.NO_DATA_FOUND);
+        }else if(code != 200 && !success){
+            throw new ValidationException(message);
         }
         return convertResponse(decryptedResponse, responseClass);
     }
