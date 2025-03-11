@@ -1,6 +1,7 @@
 package com.finvasia.refer.reward.data.util;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.finvasia.common.enums.LogLevelEnum;
 import com.finvasia.common.exceptions.GenericException;
@@ -69,6 +70,15 @@ public class Converter {
 
         // Format the current date and time
         return currentDateTime.format(formatter);
+    }
+
+    public JsonNode getJalue(String decryptedResponse){
+        try {
+            return  objectMapper.readTree(decryptedResponse);
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException(e);
+        }
+
     }
 
 }

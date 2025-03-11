@@ -1,6 +1,9 @@
 package com.finvasia.refer.reward.data.service;
 
 
+import static com.finvasia.refer.reward.data.constants.Constants.StringConstants.AMOUNT;
+
+import com.fasterxml.jackson.databind.JsonNode;
 import com.finvasia.common.enums.LogLevelEnum;
 import com.finvasia.common.exceptions.ValidationException;
 import com.finvasia.common.logging.LoggerUtils;
@@ -71,11 +74,10 @@ public class BurnCoinApiService {
         String nonceBalance = UUID.randomUUID().toString();
         long timestampBalance = Instant.now().getEpochSecond(); // Unix time
 
-        String mobileNumber = userProfile.getMobileNumber();
+        String mobileNumber = coinBurnRequest.getMobileNumber();
 
         // Create the Balance api request
-        BalanceApiRequest balanceRequest = createBalanceApiRequest(
-            coinBurnRequest, randomNumberUtility.getRandomNumberGenerate(), mobileNumber);
+        BalanceApiRequest balanceRequest = createBalanceApiRequest(randomNumberUtility.getRandomNumberGenerate(), mobileNumber);
 
         String json = converter.convertJsonToObject(balanceRequest);
         String signAuthBalance = null;
@@ -197,13 +199,12 @@ public class BurnCoinApiService {
         return httpEntity;
     }
 
-    private BalanceApiRequest createBalanceApiRequest(CoinBurnRequest coinBurnRequest,
-        String requestId, String mobileNumber) {
+    private BalanceApiRequest createBalanceApiRequest(String requestId, String mobileNumber) {
         return BalanceApiRequest.builder().requestId(requestId)
             .customerUniqueIdentifier(mobileNumber).programCode(
                 propertiesConfig.getBurnCoinProgramCode())
             .customerIdentificationMethod(propertiesConfig.getBurnCoinCustomerIdentificationMethod())
-           .invoiceAmt(Double.parseDouble(coinBurnRequest.getAmount())).build();
+           .invoiceAmt(AMOUNT).build();
     }
 
 
@@ -257,9 +258,16 @@ public class BurnCoinApiService {
 
     private Object handleDecryptedResponse(String responseBody, Class<?> responseClass) {
         String decryptedResponse = decryptAndVerifyResponse(responseBody);
+        JsonNode jsonNode = converter.getJalue(decryptedResponse);
+        int code = jsonNode.get("Code").asInt();
+        String message = jsonNode.get("Message").asText();
+        boolean success = jsonNode.get("Success").asBoolean();
+
         if (decryptedResponse == null) {
             throw new ValidationException(
                 ReferAndRewardDataServiceErrorMessageCodeEnum.NO_DATA_FOUND);
+        }else if(code != 200 && !success){
+            throw new ValidationException(message);
         }
         return convertResponse(decryptedResponse, responseClass);
     }

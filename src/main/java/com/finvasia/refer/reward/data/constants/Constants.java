@@ -56,6 +56,7 @@ public interface Constants {
         public static final String AES_GCM_NO_PADDING = "AES/GCM/NoPadding";
 
         public static final String AES = "AES";
+        public static final double AMOUNT= 1;
     }
 
     final class RegexpPattern {
@@ -67,7 +68,6 @@ public interface Constants {
 
         public static final String ALPHA_PATTERN = "^[a-zA-Z0-9 ,.]{1,120}$";
 
-        public static final String AMOUNT_PATTERN = "^(\\d{1,18})(\\.\\d{1,2})?$";
     }
 
 

@@ -33,7 +33,7 @@ public class BurnCoinApiController extends GenericController {
     @PostMapping(EarnAndBurnServiceApi.BURN_COIN_CHECK_BALANCE)
     public ResponseEntity<ResponseBO<CheckBalanceDataResponse>> checkBalance(
         @Valid @NotNull @RequestBody CoinBurnRequest coinBurnRequest,
-        HttpServletRequest httpServletRequest) throws Exception {
+        HttpServletRequest httpServletRequest)  {
         CheckBalanceDataResponse checkBalanceDataResponse = burnCoinApiService.getBalanceCheck(
             coinBurnRequest);
         return sendResponse(checkBalanceDataResponse
