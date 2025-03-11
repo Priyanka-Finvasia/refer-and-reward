@@ -1,6 +1,8 @@
 package com.finvasia.refer.reward.data.service;
 
 
+import static com.finvasia.refer.reward.data.enums.ReferAndRewardDataServiceErrorMessageCodeEnum.HMAC_EXCEPTION_SIGNATURE;
+
 import com.fasterxml.jackson.databind.JsonNode;
 import com.finvasia.common.enums.LogLevelEnum;
 import com.finvasia.common.exceptions.ValidationException;
@@ -20,12 +22,13 @@ import com.finvasia.refer.reward.data.model.UserProfile;
 import com.finvasia.refer.reward.data.util.Converter;
 import com.finvasia.refer.reward.data.util.EncryptDecryptUtil;
 import com.finvasia.refer.reward.data.util.RandomNumberUtility;
+import io.jsonwebtoken.security.InvalidKeyException;
+import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Instant;
-import java.time.temporal.TemporalAmount;
 import java.util.Base64;
 import java.util.List;
 import java.util.UUID;
@@ -50,7 +53,6 @@ public class BurnCoinApiService {
 
     private final HmacSignatureService hmacSignatureService;
 
-    private final UserProfile userProfile;
 
     public BurnCoinApiService(LoggerUtils loggerUtils, PropertiesConfig propertiesConfig,
         Converter converter, RestUtils restUtils, EncryptDecryptUtil encryptDecryptUtil,
@@ -64,7 +66,6 @@ public class BurnCoinApiService {
         this.encryptDecryptUtil = encryptDecryptUtil;
         this.randomNumberUtility = randomNumberUtility;
         this.hmacSignatureService = hmacSignatureService;
-        this.userProfile = userProfile;
     }
 
     public String initiateAndConfirmOrder(CoinBurnRequest coinBurnRequest) {
@@ -79,14 +80,15 @@ public class BurnCoinApiService {
 
         String json = converter.convertJsonToObject(initiateOrderRequest);
         String signAuthBalance = null;
+        String token = ssoTokenResponse.getData().getAccessToken();
         try {
             signAuthBalance =  generateHmacSignature(nonceBalance, timestampBalance,  propertiesConfig.getBurnCoinInitiateOrderApiUrl(), json);
-            InitiateOrderResponse initiateOrderResponse = (InitiateOrderResponse) callBurnAndBoostAPi(signAuthBalance, ssoTokenResponse.getData().getAccessToken(), json,
+            InitiateOrderResponse initiateOrderResponse = (InitiateOrderResponse) callBurnAndBoostAPi(signAuthBalance, token, json,
             propertiesConfig.getBurnCoinInitiateOrderApiUrl() , InitiateOrderResponse.class);
 
         InitiateOrderDataResponse initiateOrderDataResponse = initiateOrderResponse.getData();
-        String epayId = initiateOrderDataResponse.getEpayId();
-         confirmOrder(epayId, ssoTokenResponse);
+        String ePayId = initiateOrderDataResponse.getEpayId();
+         confirmOrder(ePayId, token);
          return propertiesConfig.getBurnCoinConfirmOrderSuccess();
         } catch (Exception e) {
             loggerUtils.printExceptionLogStatement(LogLevelEnum.ERROR,
@@ -95,7 +97,7 @@ public class BurnCoinApiService {
         }
     }
 
-    public void confirmOrder(String epayId , SsoTokenResponse ssoTokenResponse) {
+    public void confirmOrder(String epayId , String token) {
 
         String nonceBalance = UUID.randomUUID().toString();
         long timestampBalance = Instant.now().getEpochSecond(); // Unix time
@@ -104,7 +106,7 @@ public class BurnCoinApiService {
         String json = converter.convertJsonToObject(confirmOrderRequest);
 
         String signAuthBalance =  generateHmacSignature(nonceBalance, timestampBalance,   propertiesConfig.getBurnCoinConfirmOrderApiUrl(), json);
-      callBurnAndBoostAPi(signAuthBalance, ssoTokenResponse.getData().getAccessToken(), json,
+      callBurnAndBoostAPi(signAuthBalance, token, json,
         propertiesConfig.getBurnCoinConfirmOrderApiUrl() , ConfirmOrderResponse.class);
 
     }
@@ -186,7 +188,7 @@ public class BurnCoinApiService {
                 "Error calling integration API at: {}. Status code: {}", apiUrl,
                 responseEntity.getStatusCode());
             throw new ValidationException(
-                ReferAndRewardDataServiceErrorMessageCodeEnum.NO_DATA_FOUND);
+                ReferAndRewardDataServiceErrorMessageCodeEnum.SOMETHING_WENT_WRONG);
         }
     }
 
@@ -342,10 +344,8 @@ public class BurnCoinApiService {
 
             return signAuth;
         } catch (Exception e) {
-            loggerUtils.printLogStatement(LogLevelEnum.ERROR,
-                "ERROR: unable to generateHmacSignature  due to {}", e);
+            throw new ValidationException(HMAC_EXCEPTION_SIGNATURE);
         }
-        return null;
     }
 
     private String hmacSha256(String data, String key) {
