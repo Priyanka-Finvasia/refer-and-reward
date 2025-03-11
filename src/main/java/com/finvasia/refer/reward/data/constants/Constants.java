@@ -56,7 +56,6 @@ public interface Constants {
         public static final String AES_GCM_NO_PADDING = "AES/GCM/NoPadding";
 
         public static final String AES = "AES";
-        public static final double AMOUNT= 1;
     }
 
     final class RegexpPattern {

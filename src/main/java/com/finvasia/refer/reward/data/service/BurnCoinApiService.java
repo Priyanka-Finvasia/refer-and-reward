@@ -1,6 +1,5 @@
 package com.finvasia.refer.reward.data.service;
 
-import static com.finvasia.refer.reward.data.constants.Constants.StringConstants.AMOUNT;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.finvasia.common.enums.LogLevelEnum;
@@ -75,10 +74,8 @@ public class BurnCoinApiService {
         String nonceBalance = UUID.randomUUID().toString();
         long timestampBalance = Instant.now().getEpochSecond();
 
-        String mobileNumber =coinBurnRequest.getMobileNumber();
-
         InitiateOrderRequest initiateOrderRequest = createInitiateOrderRequest(
-             randomNumberUtility.getRandomNumberGenerate(), mobileNumber);
+             randomNumberUtility.getRandomNumberGenerate(), coinBurnRequest);
 
         String json = converter.convertJsonToObject(initiateOrderRequest);
         String signAuthBalance = null;
@@ -215,13 +212,13 @@ public class BurnCoinApiService {
 
 
     private InitiateOrderRequest createInitiateOrderRequest(String requestId,
-        String mobileNumber) {
+        CoinBurnRequest coinBurnRequest) {
         return InitiateOrderRequest.builder().requestId(requestId)
-            .customerUniqueIdentifier(mobileNumber).programCode(
+            .customerUniqueIdentifier(coinBurnRequest.getMobileNumber()).programCode(
                 propertiesConfig.getBurnCoinProgramCode())
             .customerIdentificationMethod(propertiesConfig.getBurnCoinCustomerIdentificationMethod())
             .orderNo(requestId)
-            .invoiceAmt(AMOUNT).build();
+            .invoiceAmt(Double.parseDouble(coinBurnRequest.getAmount())).build();
     }
 
 

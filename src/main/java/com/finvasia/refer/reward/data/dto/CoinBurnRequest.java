@@ -22,6 +22,12 @@ import lombok.NoArgsConstructor;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class CoinBurnRequest {
 
+    @NotNull(message = "amount is mandatory")
+    @Pattern(regexp = AMOUNT_PATTERN ,
+        message = "amount must be a decimal number with up to 18 digits before the decimal and up to 2 decimal places"
+    )
+    private String amount;
+
     @JsonProperty("mobileNumber")
     @JsonAlias("mobile_number")
     @NotNull(message = "mobile_number is mandatory")
