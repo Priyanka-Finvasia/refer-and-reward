@@ -58,7 +58,6 @@ public class PropertiesConfig {
     private final String burnApiSubClientId;
     private final String burnCoinInitiateOrderApiUrl;
     private final String burnCoinConfirmOrderApiUrl;
-    private final String burnCoinConfirmOrderSuccess;
     private final String burnCoinProgramCode;
     private final String burnCoinCustomerIdentificationMethod;
     private final String burnCoinOtp;
@@ -107,7 +106,6 @@ public class PropertiesConfig {
         @Value("${burn.api.sub.client.id}") String burnApiSubClientId,
         @Value("${burn.coin.initiate.order.api.url}") String burnCoinInitiateOrderApiUrl,
         @Value("${burn.coin.confirm.order.api.url}") String burnCoinConfirmOrderApiUrl,
-        @Value("${burn.coin.confirm.order.success}") String burnCoinConfirmOrderSuccess,
         @Value("${burn.coin.program.code}") String burnCoinProgramCode,
         @Value("${burn.coin.customer.identification.method}") String burnCoinCustomerIdentificationMethod,
         @Value("${burn.coin.otp}") String burnCoinOtp) {
@@ -115,7 +113,6 @@ public class PropertiesConfig {
         super();
 
         this.awsSecretManagerUtil = awsSecretManagerUtil;
-        this.burnCoinConfirmOrderSuccess = burnCoinConfirmOrderSuccess;
         this.burnCoinProgramCode = burnCoinProgramCode;
         this.burnCoinCustomerIdentificationMethod = burnCoinCustomerIdentificationMethod;
         this.burnCoinOtp = burnCoinOtp;

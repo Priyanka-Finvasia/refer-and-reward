@@ -1,6 +1,7 @@
 package com.finvasia.refer.reward.data.service;
 
 
+import static com.finvasia.refer.reward.data.constants.Constants.StringConstants.BURN_COIN_CONFIRM_ORDER_SUCCESS;
 import static com.finvasia.refer.reward.data.enums.ReferAndRewardDataServiceErrorMessageCodeEnum.HMAC_EXCEPTION_SIGNATURE;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -85,7 +86,7 @@ public class BurnCoinApiService {
         InitiateOrderDataResponse initiateOrderDataResponse = initiateOrderResponse.getData();
         String ePayId = initiateOrderDataResponse.getEpayId();
          confirmOrder(ePayId, token);
-         return propertiesConfig.getBurnCoinConfirmOrderSuccess();
+         return BURN_COIN_CONFIRM_ORDER_SUCCESS;
         } catch (Exception e) {
             loggerUtils.printExceptionLogStatement(LogLevelEnum.ERROR,
                 "ERROR: initiateAndConfirmOrder() :: unable to call refer and reward burn coin api in method initiateAndConfirmOrder due to {}", e);

@@ -56,6 +56,8 @@ public interface Constants {
         public static final String AES_GCM_NO_PADDING = "AES/GCM/NoPadding";
 
         public static final String AES = "AES";
+
+        public static final String BURN_COIN_CONFIRM_ORDER_SUCCESS="The transaction has been completed successfully.";
     }
 
     final class RegexpPattern {
