@@ -58,9 +58,6 @@ public class AuthenticationService {
 
         // Retrieve required properties from the configuration
         String requestUri = propertiesConfig.getSsoAccessTokenApiUrl();
-        String ssoTokenClientSecret = propertiesConfig.getSsoTokenClientSecret();
-        String ssoTokenClientKey = propertiesConfig.getSsoTokenClientKey();
-        String ssoTokenClientId = propertiesConfig.getSsoTokenClientId();
 
         // Generate HMAC signature for the request
         String signAuth = hmacSignatureService.generateHmacSignature(
