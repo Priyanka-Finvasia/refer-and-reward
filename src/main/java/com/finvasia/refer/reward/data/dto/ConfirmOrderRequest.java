@@ -17,7 +17,7 @@ import lombok.NoArgsConstructor;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class ConfirmOrderRequest {
 
-    @SerializedName("epay_id")
+    @JsonProperty("epay_id")
     private String epayId;
     private String otp;
 }

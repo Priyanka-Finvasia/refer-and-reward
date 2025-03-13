@@ -80,6 +80,7 @@ public class WebConfiguration implements WebMvcConfigurer {
         apiPaths.add(AuthenticationServiceApi.API_PREFIX
             + ReferAndRewardDataServiceApi.SET_DOWN_TIME_FLAG);
         apiPaths.add(EarnAndBurnServiceApi.API_PREFIX + EarnAndBurnServiceApi.BALANCE_CHECK);
+        apiPaths.add(EarnAndBurnServiceApi.API_PREFIX + EarnAndBurnServiceApi.BURN_COIN_INITIATE_ORDER);
         return apiPaths;
     }
 

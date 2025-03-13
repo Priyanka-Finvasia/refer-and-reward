@@ -7,6 +7,8 @@ import com.finvasia.refer.reward.data.constants.Constants.ReferAndRewardDataServ
 import com.finvasia.refer.reward.data.constants.Constants.ResponseMessageConstants;
 import com.finvasia.refer.reward.data.dto.BalanceCheckRequest;
 import com.finvasia.refer.reward.data.dto.CheckBalanceDataResponse;
+import com.finvasia.refer.reward.data.dto.CoinBurnRequest;
+import com.finvasia.refer.reward.data.dto.StringMessageResponse;
 import com.finvasia.refer.reward.data.service.BurnCoinApiService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -40,4 +42,18 @@ public class BurnCoinApiController extends GenericController {
             , ResponseMessageConstants.RESPONSE_SUCCESS,
             httpServletRequest);
     }
+
+    @PostMapping(EarnAndBurnServiceApi.BURN_COIN_INITIATE_ORDER)
+    public ResponseEntity<ResponseBO<Object>> initiateOrder(
+        @Valid @NotNull @RequestBody CoinBurnRequest coinBurnRequest,
+        HttpServletRequest httpServletRequest) {
+       String response =  burnCoinApiService.initiateAndConfirmOrder(
+           coinBurnRequest);
+        return sendResponse(StringMessageResponse.builder()
+                .message(response)
+                .build(), ResponseMessageConstants.RESPONSE_SUCCESS,
+            httpServletRequest);
+    }
 }
+
+
