@@ -111,7 +111,7 @@ class ReferAndRewardDataServiceApplicationTests {
 
         objectMapper = new ObjectMapper();
         converter = new Converter(objectMapper, loggerUtils);
-        encryptDecryptUtil = new EncryptDecryptUtil(loggerUtils,propertiesConfig);
+        encryptDecryptUtil = new EncryptDecryptUtil(loggerUtils, propertiesConfig);
         referAndRewardDataService = new ReferAndRewardDataService(loggerUtils, propertiesConfig,
                 converter, gson, restUtils, encryptDecryptUtil, referAndRewardRepository,
                 randomNumberUtility, staticConfig);

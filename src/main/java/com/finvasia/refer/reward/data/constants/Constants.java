@@ -18,6 +18,7 @@ public interface Constants {
         public static final String SET_DOWN_TIME_FLAG = "/setDownTimeFlag";
 
         public static final String GET_DOWN_TIME_FLAG = "/getDownTimeFlag";
+
     }
 
 
@@ -36,6 +37,7 @@ public interface Constants {
         }
 
         public static final String API_PREFIX = "/api";
+        public static final String BALANCE_CHECK = "/balance-check";
         public static final String BURN_COIN_INITIATE_ORDER = "/initiate-order";
     }
 
@@ -56,6 +58,7 @@ public interface Constants {
         public static final String AES_GCM_NO_PADDING = "AES/GCM/NoPadding";
 
         public static final String AES = "AES";
+        public static final double AMOUNT= 1;
 
         public static final String BURN_COIN_CONFIRM_ORDER_SUCCESS="The transaction has been completed successfully.";
     }
@@ -68,6 +71,7 @@ public interface Constants {
         public static final String MOBILE_PATTERN = "^\\d{10}$";
 
         public static final String ALPHA_PATTERN = "^[a-zA-Z0-9 ,.]{1,120}$";
+
 
         public static final String AMOUNT_PATTERN = "^(\\d{1,18})(\\.\\d{1,2})?$";
     }

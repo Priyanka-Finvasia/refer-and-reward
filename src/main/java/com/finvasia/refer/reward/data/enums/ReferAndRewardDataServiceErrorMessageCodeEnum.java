@@ -19,6 +19,7 @@ public enum ReferAndRewardDataServiceErrorMessageCodeEnum implements ErrorMessag
 
     SOMETHING_WENT_WRONG("Something went wrong, please try again later",
         90080019),
+
     HMAC_EXCEPTION_SIGNATURE("Unexpected error occurred while generating HMAC signature", 90080020);
 
     private final String message;
