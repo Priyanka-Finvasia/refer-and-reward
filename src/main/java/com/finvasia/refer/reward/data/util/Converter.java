@@ -1,18 +1,18 @@
 package com.finvasia.refer.reward.data.util;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.finvasia.common.enums.LogLevelEnum;
 import com.finvasia.common.exceptions.GenericException;
 import com.finvasia.common.logging.LoggerUtils;
 import com.finvasia.refer.reward.data.enums.ReferAndRewardDataServiceErrorMessageCodeEnum;
-import org.springframework.stereotype.Component;
-
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Date;
+import org.springframework.stereotype.Component;
 
 @Component
 public class Converter {
@@ -71,4 +71,15 @@ public class Converter {
         return currentDateTime.format(formatter);
     }
 
+
+    public JsonNode getJalue(String decryptedResponse){
+        try {
+            return  objectMapper.readTree(decryptedResponse);
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException(e);
+        }
+
+    }
+
 }
+

@@ -2,7 +2,7 @@ package com.finvasia.refer.reward.data.constants;
 
 public interface Constants {
 
-    public final class ReferAndRewardDataServiceApi {
+    final class ReferAndRewardDataServiceApi {
 
         private ReferAndRewardDataServiceApi() {
         }
@@ -22,7 +22,7 @@ public interface Constants {
     }
 
 
-    public final class AuthenticationServiceApi {
+    final class AuthenticationServiceApi {
 
         private AuthenticationServiceApi() {
         }
@@ -31,12 +31,21 @@ public interface Constants {
         public static final String GET_AUTH_TOKEN = "/get-auth-token";
     }
 
-    public final class StringConstants {
+    final class EarnAndBurnServiceApi {
+
+        private EarnAndBurnServiceApi() {
+        }
+
+        public static final String API_PREFIX = "/api";
+        public static final String BALANCE_CHECK = "/balance-check";
+        public static final String BURN_COIN_INITIATE_ORDER = "/initiate-order";
+    }
+
+    final class StringConstants {
 
         private StringConstants() {
         }
 
-        public static final String UPDATED_BY = "System";
         public static final String CUSTOMER_REGISTER = "Customer Register";
         public static final String TRANSACTION_PROCESS = "Transaction Process";
         public static final String EVENT_PROCESS = "Event Process";
@@ -49,16 +58,26 @@ public interface Constants {
         public static final String AES_GCM_NO_PADDING = "AES/GCM/NoPadding";
 
         public static final String AES = "AES";
+        public static final double AMOUNT= 1;
+
+        public static final String BURN_COIN_CONFIRM_ORDER_SUCCESS="The transaction has been completed successfully.";
     }
 
-    interface RegexpPattern {
+    final class RegexpPattern {
+
+        private RegexpPattern() {
+        }
 
         public static final String MOBILE_PATTERN = "^\\d{10}$";
 
         public static final String ALPHA_PATTERN = "^[a-zA-Z0-9 ,.]{1,120}$";
+
+
+        public static final String AMOUNT_PATTERN = "^(\\d{1,18})(\\.\\d{1,2})?$";
     }
 
-    public final class MockApiUrlMapping {
+
+    final class MockApiUrlMapping {
 
         private MockApiUrlMapping() {
         }
@@ -67,15 +86,13 @@ public interface Constants {
         public static final String API_MOCK = "/mock";
     }
 
-    public final class ResponseMessageConstants {
+    final class ResponseMessageConstants {
 
         private ResponseMessageConstants() {
         }
 
         public static final String RESPONSE_SUCCESS = "Success";
         public static final String PROCESS_START_SUCCESS = "Request Accepted Successfully";
-
-
     }
 
 
