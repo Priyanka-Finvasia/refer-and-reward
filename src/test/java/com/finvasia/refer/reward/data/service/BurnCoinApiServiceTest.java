@@ -89,21 +89,11 @@ class BurnCoinApiServiceTest{
     @DisplayName("burnCoinApiService_initiateAndConfirmOrder")
     void burnCoinApiService_initiateAndConfirmOrder() throws JsonProcessingException {
         CoinBurnRequest coinBurnRequest = mockBurnCoinApiRequest.getMockCoinBurnRequest();
-        SsoTokenResponse ssoTokenResponse = mockBurnCoinApiRequest.getSsoToken();
         InitiateOrderResponse initiateOrderResponse = mockBurnCoinApiResponse.getInitiateOrderResponse();
-        ResponseEntity<String> responseEntity1 = ResponseEntity.ok().body("responseBody1");
-
-        when(propertiesConfig.getSsoAccessTokenApiUrl()).thenReturn("tokenUrl");
-        when(restUtils.callRestApiGetResponseEntity(any(HttpMethod.class), ArgumentMatchers.eq("tokenUrl"), any(
-            HttpHeaders.class), any(),any()
-        )).thenReturn(responseEntity1);
-        when(randomNumberUtility.getRandomNumberGenerate()).thenReturn("random-id");
-        when(encryptDecryptUtil.decryptionSsoResponse(any(), any())).thenReturn(objectMapper.writeValueAsString(ssoTokenResponse));
-
+         getToken();
         when(propertiesConfig.getBurnCoinInitiateOrderApiUrl()).thenReturn("http://api/initiate");
         when(propertiesConfig.getBurnCoinConfirmOrderApiUrl()).thenReturn("http://api/confirm");
         when(propertiesConfig.getBurnCoinOtp()).thenReturn("0123");
-        //when(propertiesConfig.getBurnCoinConfirmOrderSuccess()).thenReturn("The transaction has been completed successfully.");
         ResponseEntity<String> responseEntity2 = ResponseEntity.ok().body("responseInitiateOrder");
         when(encryptDecryptUtil.decryptForCoinBurn(any(),
             any())).thenReturn(objectMapper.writeValueAsString(initiateOrderResponse));
@@ -146,17 +136,8 @@ class BurnCoinApiServiceTest{
     @DisplayName("burnCoinApiService_getBalanceCheck")
     void burnCoinApiService_getBalanceCheck() throws JsonProcessingException {
         BalanceCheckRequest balanceCheckRequest = mockBurnCoinApiRequest.getBalanceCheckRequest();
-        SsoTokenResponse ssoTokenResponse = mockBurnCoinApiRequest.getSsoToken();
         BalanceApiResponse expectedBalanceApiResponse = mockBurnCoinApiResponse.getBalanceApiResponse();
-        ResponseEntity<String> responseEntity1 = ResponseEntity.ok().body("responseBody1");
-
-        when(propertiesConfig.getSsoAccessTokenApiUrl()).thenReturn("tokenUrl");
-        when(restUtils.callRestApiGetResponseEntity(any(HttpMethod.class), ArgumentMatchers.eq("tokenUrl"), any(
-            HttpHeaders.class), any(),any()
-        )).thenReturn(responseEntity1);
-        when(randomNumberUtility.getRandomNumberGenerate()).thenReturn("random-id");
-        when(encryptDecryptUtil.decryptionSsoResponse(any(), any())).thenReturn(objectMapper.writeValueAsString(ssoTokenResponse));
-
+        getToken();
         when(propertiesConfig.getBurnCoinBalanceApiUrl()).thenReturn("http://api/ibalance");
         ResponseEntity<String> responseEntity2 = ResponseEntity.ok().body("responseBalanceCheck");
         when(encryptDecryptUtil.decryptForCoinBurn(any(),
@@ -174,16 +155,7 @@ class BurnCoinApiServiceTest{
     @DisplayName("burnCoinApiService_getBalanceCheck_hmacSignatureException")
     void testGetBalanceCheck_hmacSignatureException() throws JsonProcessingException {
         BalanceCheckRequest balanceCheckRequest = mockBurnCoinApiRequest.getBalanceCheckRequest();
-        SsoTokenResponse ssoTokenResponse = mockBurnCoinApiRequest.getSsoToken();
-
-        when(propertiesConfig.getSsoAccessTokenApiUrl()).thenReturn("tokenUrl");
-        ResponseEntity<String> responseEntity1 = ResponseEntity.ok().body("responseBody1");
-
-        when(restUtils.callRestApiGetResponseEntity(any(HttpMethod.class), ArgumentMatchers.eq("tokenUrl"), any(
-            HttpHeaders.class), any(),any()
-        )).thenReturn(responseEntity1);
-        when(encryptDecryptUtil.decryptionSsoResponse(any(), any())).thenReturn(objectMapper.writeValueAsString(ssoTokenResponse));
-
+        getToken();
        ValidationException validationException =assertThrows(ValidationException.class, ()-> burnCoinApiService.getBalanceCheck(balanceCheckRequest));
        assertEquals(ReferAndRewardDataServiceErrorMessageCodeEnum.SOMETHING_WENT_WRONG.getMessage(), validationException.getMessage());
     }
@@ -192,17 +164,19 @@ class BurnCoinApiServiceTest{
     @DisplayName("burnCoinApiService_initiateAndConfirmOrder_exception")
     void burnCoinApiService_initiateAndConfirmOrder_exception() throws JsonProcessingException {
         CoinBurnRequest coinBurnRequest = mockBurnCoinApiRequest.getMockCoinBurnRequest();
+        getToken();
+        ValidationException validationException =assertThrows(ValidationException.class, ()->burnCoinApiService.initiateAndConfirmOrder(coinBurnRequest));
+        assertEquals(ReferAndRewardDataServiceErrorMessageCodeEnum.SOMETHING_WENT_WRONG.getMessage(), validationException.getMessage());
+    }
+
+    void getToken() throws JsonProcessingException {
         SsoTokenResponse ssoTokenResponse = mockBurnCoinApiRequest.getSsoToken();
         ResponseEntity<String> responseEntity1 = ResponseEntity.ok().body("responseBody1");
-
         when(propertiesConfig.getSsoAccessTokenApiUrl()).thenReturn("tokenUrl");
         when(restUtils.callRestApiGetResponseEntity(any(HttpMethod.class), ArgumentMatchers.eq("tokenUrl"), any(
             HttpHeaders.class), any(),any()
         )).thenReturn(responseEntity1);
         when(randomNumberUtility.getRandomNumberGenerate()).thenReturn("random-id");
         when(encryptDecryptUtil.decryptionSsoResponse(any(), any())).thenReturn(objectMapper.writeValueAsString(ssoTokenResponse));
-        ValidationException validationException =assertThrows(ValidationException.class, ()->burnCoinApiService.initiateAndConfirmOrder(coinBurnRequest));
-        assertEquals(ReferAndRewardDataServiceErrorMessageCodeEnum.SOMETHING_WENT_WRONG.getMessage(), validationException.getMessage());
-
     }
 }
