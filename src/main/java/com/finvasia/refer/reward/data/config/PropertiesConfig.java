@@ -51,6 +51,17 @@ public class PropertiesConfig {
     private final String ssoTokenClientKey;
     private final String ssoResponseEncryptionKey;
     private final String ssoAuthTokenApiUrl;
+    private final String burnApiClientId;
+    private final String burnApiClientSecret;
+    private final String burnApiClientKey;
+    private final String burnApiEncryptionKey;
+    private final String burnApiSubClientId;
+    private final String burnCoinBalanceApiUrl; 
+    private final String burnCoinInitiateOrderApiUrl;
+    private final String burnCoinConfirmOrderApiUrl;
+    private final String burnCoinProgramCode;
+    private final String burnCoinCustomerIdentificationMethod;
+    private final String burnCoinOtp;
 
     public PropertiesConfig(AwsSecretManagerUtil awsSecretManagerUtil,
         @Value("${fv.timestamp.buffer.count}") int fvTimestampBuffer,
@@ -88,11 +99,25 @@ public class PropertiesConfig {
         @Value("${sso.token.client.secret}") String ssoTokenClientSecret,
         @Value("${sso.token.client.key}") String ssoTokenClientKey,
         @Value("${sso.response.encryption.key}") String ssoResponseEncryptionKey,
-        @Value("${sso.auth.token.api.url}") String ssoAuthTokenApiUrl) {
+        @Value("${sso.auth.token.api.url}") String ssoAuthTokenApiUrl,
+        @Value("${burn.api.client.id}") String burnApiClientId,
+        @Value("${burn.api.client.secret}")  String burnApiClientSecret,
+        @Value("${burn.api.client.key}") String burnApiClientKey,
+        @Value("${burn.api.encryption.key}") String burnApiEncryptionKey,
+        @Value("${burn.api.sub.client.id}") String burnApiSubClientId,
+        @Value("${burn.coin.program.code}") String burnCoinProgramCode,
+        @Value("${burn.coin.customer.identification.method}") String burnCoinCustomerIdentificationMethod,
+        @Value("${burn.coin.otp}") String burnCoinOtp,
+        @Value("${burn.coin.balance.api.url}") String burnCoinBalanceApiUrl,
+        @Value("${burn.coin.initiate.order.api.url}") String burnCoinInitiateOrderApiUrl,
+        @Value("${burn.coin.confirm.order.api.url}") String burnCoinConfirmOrderApiUrl) {
 
         super();
 
         this.awsSecretManagerUtil = awsSecretManagerUtil;
+        this.burnCoinProgramCode = burnCoinProgramCode;
+        this.burnCoinCustomerIdentificationMethod = burnCoinCustomerIdentificationMethod;
+        this.burnCoinBalanceApiUrl = burnCoinBalanceApiUrl;
 
         /*
          * Call AwsSecretManagerUtil's getSecretsByEnvironment() to get the data from
@@ -155,6 +180,13 @@ public class PropertiesConfig {
         this.encryptionDecryptionSecretKey = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(
             propertiesMap,
             encryptionDecryptionSecretKey);
-
+        this.burnApiClientId = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(propertiesMap, burnApiClientId);
+        this.burnApiClientSecret = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(propertiesMap, burnApiClientSecret);
+        this.burnApiClientKey = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(propertiesMap, burnApiClientKey);
+        this.burnApiEncryptionKey = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(propertiesMap, burnApiEncryptionKey);
+        this.burnApiSubClientId = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(propertiesMap, burnApiSubClientId);
+        this.burnCoinOtp = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(propertiesMap,burnCoinOtp);
+        this.burnCoinInitiateOrderApiUrl = burnCoinInitiateOrderApiUrl;
+        this.burnCoinConfirmOrderApiUrl = burnCoinConfirmOrderApiUrl;
     }
 }

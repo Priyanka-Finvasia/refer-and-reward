@@ -1,10 +1,5 @@
 package com.finvasia.refer.reward.data;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.when;
-
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.finvasia.common.enums.LogLevelEnum;
@@ -34,7 +29,6 @@ import com.finvasia.refer.reward.data.util.EncryptDecryptUtil;
 import com.finvasia.refer.reward.data.util.RandomNumberUtility;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-import java.util.Collections;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -44,8 +38,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.cloud.autoconfigure.RefreshAutoConfiguration;
+import org.springframework.context.annotation.Bean;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -56,21 +51,30 @@ import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.util.ReflectionTestUtils;
 import software.amazon.awssdk.services.secretsmanager.SecretsManagerClient;
 
+import java.util.Collections;
+
+import static org.hibernate.validator.internal.util.Contracts.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
 @ExtendWith(MockitoExtension.class)
 @SpringBootTest
 @ImportAutoConfiguration(RefreshAutoConfiguration.class)
 @ContextConfiguration(classes = {PropertiesConfig.class, ObjectMapper.class,
-    AwsSecretManagerUtil.class, SecretsManagerClient.class})
+        ReferAndRewardDataServiceApplicationTests.TestConfig.class})
 @TestPropertySource(properties = {"nb.logging.level=DEBUG",
-    "refer.and.reward.auth.token.api.url=localhost:9001/api/",
-    "refer.and.reward.process.customer.api.url=localhost:9001/api/",
-    "refer.and.reward.process.transaction.api.url=localhost:9001/api/",
-    "refer.and.reward.process.event.api.url=localhost:9001/api/", "fv.timestamp.buffer.count=6000"})
-public class ReferAndRewardDataServiceApplicationTests {
+        "refer.and.reward.auth.token.api.url=localhost:9001/api/",
+        "refer.and.reward.process.customer.api.url=localhost:9001/api/",
+        "refer.and.reward.process.transaction.api.url=localhost:9001/api/",
+        "refer.and.reward.process.event.api.url=localhost:9001/api/", "fv.timestamp.buffer.count=6000"})
+class ReferAndRewardDataServiceApplicationTests {
 
-    @MockBean
+    @Mock
     private AwsSecretManagerUtil awsSecretManagerUtil;
-    @MockBean
+    @Mock
     private SecretsManagerClient secretsManagerClient;
     @Mock
     private AuthUserService authUserService;
@@ -107,13 +111,12 @@ public class ReferAndRewardDataServiceApplicationTests {
 
         objectMapper = new ObjectMapper();
         converter = new Converter(objectMapper, loggerUtils);
-        encryptDecryptUtil = new EncryptDecryptUtil(loggerUtils);
+        encryptDecryptUtil = new EncryptDecryptUtil(loggerUtils, propertiesConfig);
         referAndRewardDataService = new ReferAndRewardDataService(loggerUtils, propertiesConfig,
-            converter, gson, restUtils, encryptDecryptUtil, referAndRewardRepository,
-            randomNumberUtility,staticConfig);
+                converter, gson, restUtils, encryptDecryptUtil, referAndRewardRepository,
+                randomNumberUtility, staticConfig);
         ReflectionTestUtils.setField(referAndRewardDataService, "propertiesConfig",
-            propertiesConfig);
-        // ReflectionTestUtils.setField(referAndRewardDataService, "converter", converter);
+                propertiesConfig);
         ReflectionTestUtils.setField(referAndRewardDataService, "restUtils", restUtils);
         ReflectionTestUtils.setField(propertiesConfig, "clientId", "123***");
         ReflectionTestUtils.setField(propertiesConfig, "clientSecret", "123***");
@@ -121,12 +124,26 @@ public class ReferAndRewardDataServiceApplicationTests {
         ReflectionTestUtils.setField(propertiesConfig, "grantType", "123***");
 
         ReflectionTestUtils.setField(propertiesConfig, "encryptionDecryptionSecretKey",
-            "BnDyrnTBR5tpxwAR2t1qWMhO5SDgJXp7");
+                "BnDyrnTBR5tpxwAR2t1qWMhO5SDgJXp7");
         ReflectionTestUtils.setField(propertiesConfig, "encryptionDecryptionSecretKeyIv",
-            "SHOONYA");
+                "SHOONYA");
 
         gson = new GsonBuilder().serializeNulls().create();
         ReflectionTestUtils.setField(referAndRewardDataService, "gson", gson);
+    }
+
+    @TestConfiguration
+    static class TestConfig {
+
+        @Bean
+        public SecretsManagerClient secretsManagerClient() {
+            return mock(SecretsManagerClient.class);
+        }
+
+        @Bean
+        public AwsSecretManagerUtil awsSecretManagerUtil() {
+            return mock(AwsSecretManagerUtil.class);
+        }
     }
 
     @Test
@@ -144,29 +161,37 @@ public class ReferAndRewardDataServiceApplicationTests {
         HttpMethod httpMethod = HttpMethod.POST;
         HttpHeaders apiHeaders = new HttpHeaders();
         apiHeaders.setBearerAuth(
-            referAndRewardMockResponse.getAuthTokenResponse().getAccessToken());
+                referAndRewardMockResponse.getAuthTokenResponse().getAccessToken());
         apiHeaders.setContentType(MediaType.TEXT_PLAIN);
         apiHeaders.set("clientId", propertiesConfig.getClientId());
 
         String requestBody = encryptDecryptUtil.encryption(converter.convertJsonToObject(
-                Collections.singletonMap("apiBody", customerProfileRequest)),
-            propertiesConfig.getEncryptionDecryptionSecretKeyIv(),
-            propertiesConfig.getEncryptionDecryptionSecretKey());
+                        Collections.singletonMap("apiBody", customerProfileRequest)),
+                propertiesConfig.getEncryptionDecryptionSecretKeyIv(),
+                propertiesConfig.getEncryptionDecryptionSecretKey());
         String responseBody = encryptDecryptUtil.encryption(
-            gson.toJson(commonReferAndRewardResponse),
-            propertiesConfig.getEncryptionDecryptionSecretKeyIv(),
-            propertiesConfig.getEncryptionDecryptionSecretKey());
+                gson.toJson(commonReferAndRewardResponse),
+                propertiesConfig.getEncryptionDecryptionSecretKeyIv(),
+                propertiesConfig.getEncryptionDecryptionSecretKey());
 
         HttpEntity httpEntity = new HttpEntity<>(requestBody, apiHeaders);
         String apiUrl = propertiesConfig.getReferAndRewardProcessCustomerApiUrl();
         ResponseEntity<String> responseEntity = ResponseEntity.ok().body(responseBody);
 
         when(restUtils.callRestApiGetResponseEntity(httpMethod, apiUrl, httpEntity.getHeaders(),
-            httpEntity.getBody(),
-            ReferAndRewardDataServiceErrorMessageCodeEnum.INTERNAL_SERVICE_ERROR)).thenReturn(
-            responseEntity);
+                httpEntity.getBody(),
+                ReferAndRewardDataServiceErrorMessageCodeEnum.INTERNAL_SERVICE_ERROR)).thenReturn(
+                responseEntity);
 
         referAndRewardDataService.processCustomerRequest(customerReferAndRewardRequest);
+        assertEquals(commonReferAndRewardResponse, gson.fromJson(
+                        encryptDecryptUtil.decryption(responseEntity.getBody(),
+                                propertiesConfig.getEncryptionDecryptionSecretKeyIv(),
+                                propertiesConfig.getEncryptionDecryptionSecretKey()),
+                        CommonReferAndRewardResponse.class),
+                "The response body should match the expected refer and reward response");
+
+
     }
 
     @Test
@@ -183,28 +208,30 @@ public class ReferAndRewardDataServiceApplicationTests {
         HttpMethod httpMethod = HttpMethod.POST;
         HttpHeaders apiHeaders = new HttpHeaders();
         apiHeaders.setBearerAuth(
-            referAndRewardMockResponse.getAuthTokenResponse().getAccessToken());
+                referAndRewardMockResponse.getAuthTokenResponse().getAccessToken());
         apiHeaders.setContentType(MediaType.TEXT_PLAIN);
         apiHeaders.set("clientId", propertiesConfig.getClientId());
 
         String requestBody = encryptDecryptUtil.encryption(
-            converter.convertJsonToObject(Collections.singletonMap("apiBody", transactionRequest)),
-            propertiesConfig.getEncryptionDecryptionSecretKeyIv(),
-            propertiesConfig.getEncryptionDecryptionSecretKey());
+                converter.convertJsonToObject(Collections.singletonMap("apiBody", transactionRequest)),
+                propertiesConfig.getEncryptionDecryptionSecretKeyIv(),
+                propertiesConfig.getEncryptionDecryptionSecretKey());
         String responseBody = encryptDecryptUtil.encryption(
-            gson.toJson(commonReferAndRewardResponse),
-            propertiesConfig.getEncryptionDecryptionSecretKeyIv(),
-            propertiesConfig.getEncryptionDecryptionSecretKey());
+                gson.toJson(commonReferAndRewardResponse),
+                propertiesConfig.getEncryptionDecryptionSecretKeyIv(),
+                propertiesConfig.getEncryptionDecryptionSecretKey());
 
         HttpEntity httpEntity = new HttpEntity<>(requestBody, apiHeaders);
         String apiUrl = propertiesConfig.getReferAndRewardProcessTransactionApiUrl();
         ResponseEntity<String> responseEntity = ResponseEntity.ok().body(responseBody);
 
         when(restUtils.callRestApiGetResponseEntity(httpMethod, apiUrl, httpEntity.getHeaders(),
-            httpEntity.getBody(),
-            ReferAndRewardDataServiceErrorMessageCodeEnum.INTERNAL_SERVICE_ERROR)).thenReturn(
-            responseEntity);
+                httpEntity.getBody(),
+                ReferAndRewardDataServiceErrorMessageCodeEnum.INTERNAL_SERVICE_ERROR)).thenReturn(
+                responseEntity);
         referAndRewardDataService.processTransactionRequest(customerTransactionRequest);
+        assertNotNull(transactionRequest.getTransactionDate(), "Transaction date should not be null");
+
     }
 
     @Test
@@ -221,40 +248,41 @@ public class ReferAndRewardDataServiceApplicationTests {
         HttpMethod httpMethod = HttpMethod.POST;
         HttpHeaders apiHeaders = new HttpHeaders();
         apiHeaders.setBearerAuth(
-            referAndRewardMockResponse.getAuthTokenResponse().getAccessToken());
+                referAndRewardMockResponse.getAuthTokenResponse().getAccessToken());
         apiHeaders.setContentType(MediaType.TEXT_PLAIN);
         apiHeaders.set("clientId", propertiesConfig.getClientId());
 
         String requestBody = encryptDecryptUtil.encryption(
-            converter.convertJsonToObject(Collections.singletonMap("apiBody", eventRequest)),
-            propertiesConfig.getEncryptionDecryptionSecretKeyIv(),
-            propertiesConfig.getEncryptionDecryptionSecretKey());
-        //when(encryptDecryptUtil.encryption(anyString(),anyString(),anyString())).thenReturn(requestBody);
+                converter.convertJsonToObject(Collections.singletonMap("apiBody", eventRequest)),
+                propertiesConfig.getEncryptionDecryptionSecretKeyIv(),
+                propertiesConfig.getEncryptionDecryptionSecretKey());
         String responseBody = encryptDecryptUtil.encryption(
-            gson.toJson(commonReferAndRewardResponse),
-            propertiesConfig.getEncryptionDecryptionSecretKeyIv(),
-            propertiesConfig.getEncryptionDecryptionSecretKey());
+                gson.toJson(commonReferAndRewardResponse),
+                propertiesConfig.getEncryptionDecryptionSecretKeyIv(),
+                propertiesConfig.getEncryptionDecryptionSecretKey());
 
         HttpEntity httpEntity = new HttpEntity<>(requestBody, apiHeaders);
         String apiUrl = propertiesConfig.getReferAndRewardProcessEventApiUrl();
         ResponseEntity<String> responseEntity = ResponseEntity.ok().body(responseBody);
 
         when(restUtils.callRestApiGetResponseEntity(httpMethod, apiUrl, httpEntity.getHeaders(),
-            httpEntity.getBody(),
-            ReferAndRewardDataServiceErrorMessageCodeEnum.INTERNAL_SERVICE_ERROR)).thenReturn(
-            responseEntity);
+                httpEntity.getBody(),
+                ReferAndRewardDataServiceErrorMessageCodeEnum.INTERNAL_SERVICE_ERROR)).thenReturn(
+                responseEntity);
         referAndRewardDataService.processEventRequest(customerEventRequest);
+        assertNotNull(eventRequest.getActivityDate(), "Activity date should not be null");
+
     }
 
     private void setMockReferAndRewardEntityAsEmpty() {
         when(referAndRewardRepository.findByEventTypeAndMobileNumber(anyString(),
-            anyString())).thenReturn(mockReferAndRewardEntity.getReferAndRewardWithData());
+                anyString())).thenReturn(mockReferAndRewardEntity.getReferAndRewardWithData());
         when(randomNumberUtility.getRandomNumberGenerate()).thenReturn("3ea3238616987186");
     }
 
     private void setMockReferAndRewardEntityAsData() {
         when(referAndRewardRepository.findByEventTypeAndMobileNumber(anyString(),
-            anyString())).thenReturn(mockReferAndRewardEntity.getReferAndReward());
+                anyString())).thenReturn(mockReferAndRewardEntity.getReferAndReward());
     }
 
     private void authToken() throws JsonProcessingException {
@@ -265,17 +293,17 @@ public class ReferAndRewardDataServiceApplicationTests {
         HttpEntity httpEntity = new HttpEntity<>(gson.toJson(authTokenRequest), apiHeaders);
         String apiUrl = propertiesConfig.getReferAndRewardAuthTokenApiUrl();
         ResponseEntity<String> responseEntity = ResponseEntity.ok().body(
-            new ObjectMapper().writeValueAsString(
-                referAndRewardMockResponse.getAuthTokenResponse()));
+                new ObjectMapper().writeValueAsString(
+                        referAndRewardMockResponse.getAuthTokenResponse()));
         when(restUtils.callRestApiGetResponseEntity(httpMethod, apiUrl, httpEntity.getHeaders(),
-            httpEntity.getBody(),
-            ReferAndRewardDataServiceErrorMessageCodeEnum.INTERNAL_SERVICE_ERROR)).thenReturn(
-            responseEntity);
+                httpEntity.getBody(),
+                ReferAndRewardDataServiceErrorMessageCodeEnum.INTERNAL_SERVICE_ERROR)).thenReturn(
+                responseEntity);
     }
 
 
     @Test
-    public void testReferAndRewardAlreadyProcessed() {
+    void testReferAndRewardAlreadyProcessed() {
 
         CustomerReferAndRewardRequest customerReferAndRewardRequest = new CustomerReferAndRewardRequest();
         customerReferAndRewardRequest.setEventType("");
@@ -286,8 +314,8 @@ public class ReferAndRewardDataServiceApplicationTests {
         });
 
         assertEquals(
-            ReferAndRewardDataServiceErrorMessageCodeEnum.ALREADY_PROCESSED_CUSTOMER.getCode(),
-            thrown.getErrorCode());
+                ReferAndRewardDataServiceErrorMessageCodeEnum.ALREADY_PROCESSED_CUSTOMER.getCode(),
+                thrown.getErrorCode());
     }
 
 }
