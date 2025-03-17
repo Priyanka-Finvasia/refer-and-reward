@@ -95,9 +95,7 @@ class BurnCoinApiServiceTest{
         when(propertiesConfig.getBurnCoinConfirmOrderApiUrl()).thenReturn("http://api/confirm");
         when(propertiesConfig.getBurnCoinOtp()).thenReturn("0123");
         ResponseEntity<String> responseEntity2 = ResponseEntity.ok().body("responseInitiateOrder");
-        when(encryptDecryptUtil.decryptForCoinBurn(any(),
-            any())).thenReturn(objectMapper.writeValueAsString(initiateOrderResponse));
-
+            decryptForCoinBurn(initiateOrderResponse);
          when(restUtils.callRestApiGetResponseEntity(any(HttpMethod.class), ArgumentMatchers.eq("http://api/initiate"), any(
                 HttpHeaders.class), any(),any()
         )).thenReturn(responseEntity2);
@@ -119,9 +117,7 @@ class BurnCoinApiServiceTest{
         when(propertiesConfig.getBurnCoinConfirmOrderApiUrl()).thenReturn("http://api/confirm");
         when(propertiesConfig.getBurnCoinOtp()).thenReturn("0123");
         ResponseEntity<String> responseEntity3 = ResponseEntity.ok().body("responseConfirmOrder");
-        when(encryptDecryptUtil.decryptForCoinBurn(any(),
-            any())).thenReturn(objectMapper.writeValueAsString(confirmOrderResponse));
-
+         decryptForCoinBurn(confirmOrderResponse);
         when(restUtils.callRestApiGetResponseEntity(any(HttpMethod.class), ArgumentMatchers.eq("http://api/confirm"), any(
             HttpHeaders.class), any(),any()
         )).thenReturn(responseEntity3);
@@ -140,9 +136,7 @@ class BurnCoinApiServiceTest{
         getToken();
         when(propertiesConfig.getBurnCoinBalanceApiUrl()).thenReturn("http://api/ibalance");
         ResponseEntity<String> responseEntity2 = ResponseEntity.ok().body("responseBalanceCheck");
-        when(encryptDecryptUtil.decryptForCoinBurn(any(),
-            any())).thenReturn(objectMapper.writeValueAsString(expectedBalanceApiResponse));
-
+        decryptForCoinBurn(expectedBalanceApiResponse);
         when(restUtils.callRestApiGetResponseEntity(any(HttpMethod.class), ArgumentMatchers.eq("http://api/ibalance"), any(
             HttpHeaders.class), any(),any()
         )).thenReturn(responseEntity2);
@@ -178,5 +172,10 @@ class BurnCoinApiServiceTest{
         )).thenReturn(responseEntity1);
         when(randomNumberUtility.getRandomNumberGenerate()).thenReturn("random-id");
         when(encryptDecryptUtil.decryptionSsoResponse(any(), any())).thenReturn(objectMapper.writeValueAsString(ssoTokenResponse));
+    }
+
+    void decryptForCoinBurn(Object object) throws JsonProcessingException {
+        when(encryptDecryptUtil.decryptForCoinBurn(any(),
+            any())).thenReturn(objectMapper.writeValueAsString(object));
     }
 }
