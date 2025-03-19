@@ -46,8 +46,9 @@ public class EarnCoinApiService {
         LocalTime now = LocalTime.now();
         DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern("h:mm a");
         String activityTime = now.format(timeFormatter).toLowerCase();
+        int score = calculateScoreWithRewards(Integer.valueOf(earnCoinApiRequest.getScore()));
 
-        ReferAndRewardEarnCoinRequest referAndRewardEarnCoinRequest = ReferAndRewardEarnCoinRequest.builder().uniqueCustomerId(mobileNumber).pointTobePosted(earnCoinApiRequest.getScore())
+        ReferAndRewardEarnCoinRequest referAndRewardEarnCoinRequest = ReferAndRewardEarnCoinRequest.builder().uniqueCustomerId(mobileNumber).pointTobePosted(score)
                 .reportIdentifier1(Constants.StringConstants.REPORT_IDENTIFIER_1)
                 .reportIdentifier2(Constants.StringConstants.REPORT_IDENTIFIER_2).requestId(randomNumberUtility.getRandomNumberGenerate())
                 .narration(Constants.StringConstants.NARRATION).activityDate(activityDate).activityTime(activityTime)
@@ -89,6 +90,26 @@ public class EarnCoinApiService {
 
         throw new ExpectationFailedException(
                 ReferAndRewardDataServiceErrorMessageCodeEnum.SOMETHING_WENT_WRONG);
+    }
+
+
+    public int calculateScoreWithRewards(int score) {
+        int extraPercentage = getExtraRewardPercentage(score);
+        return score + (score * extraPercentage / 100);
+    }
+
+    private int getExtraRewardPercentage(int score) {
+        if (score >= 1 && score <= 10) return 10;
+        if (score >= 11 && score <= 20) return 20;
+        if (score >= 21 && score <= 30) return 30;
+        if (score >= 31 && score <= 40) return 40;
+        if (score >= 41 && score <= 50) return 50;
+        if (score >= 51 && score <= 60) return 60;
+        if (score >= 61 && score <= 70) return 70;
+        if (score >= 71 && score <= 80) return 80;
+        if (score >= 81 && score <= 90) return 90;
+        if (score >= 91 && score <= 100) return 100;
+        return 0;
     }
 
 }

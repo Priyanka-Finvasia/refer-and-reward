@@ -27,7 +27,7 @@ public class ReferAndRewardEarnCoinRequest {
     private String activityDate;
     private String activityId;
     private String activityTime;
-    private String pointTobePosted;
+    private int pointTobePosted;
     private String reportIdentifier1;
     private String reportIdentifier2;
     private String pointValidity;
