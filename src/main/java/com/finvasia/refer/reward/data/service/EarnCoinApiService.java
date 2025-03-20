@@ -38,14 +38,14 @@ public class EarnCoinApiService {
     public EarnCoinApiResponse earnCoin(@Valid @NotNull EarnCoinApiRequest earnCoinApiRequest) {
 
         String mobileNumber = earnCoinApiRequest.getMobileNumber();
-        LocalDate today = LocalDate.now();
+        LocalDate currentDate = LocalDate.now();
 
-        DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-        String activityDate = today.format(dateFormatter);
+        DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern(Constants.StringConstants.DATE_FORMATTER);
+        String activityDate = currentDate.format(dateFormatter);
 
-        LocalTime now = LocalTime.now();
-        DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern("h:mm a");
-        String activityTime = now.format(timeFormatter).toLowerCase();
+        LocalTime currentTime = LocalTime.now();
+        DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern(Constants.StringConstants.TIME_FORMATTER);
+        String activityTime = currentTime.format(timeFormatter).toLowerCase();
         int score = calculateScoreWithRewards(Integer.valueOf(earnCoinApiRequest.getScore()));
 
         ReferAndRewardEarnCoinRequest referAndRewardEarnCoinRequest = ReferAndRewardEarnCoinRequest.builder().uniqueCustomerId(mobileNumber).pointTobePosted(score)

@@ -12,8 +12,6 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import static com.finvasia.refer.reward.data.constants.Constants.RegexpPattern.AMOUNT_PATTERN;
-
 @Data
 @Builder
 @NoArgsConstructor
@@ -23,7 +21,7 @@ import static com.finvasia.refer.reward.data.constants.Constants.RegexpPattern.A
 public class EarnCoinApiRequest {
 
     @NotNull(message = "score is mandatory")
-    @Pattern(regexp = AMOUNT_PATTERN,
+    @Pattern(regexp = Constants.RegexpPattern.AMOUNT_PATTERN,
             message = "score must be a decimal number with up to 18 digits before the decimal and up to 2 decimal places"
     )
     private String score;
