@@ -128,7 +128,7 @@ public class ReferAndRewardDataService {
         return customerProfileRequest;
     }
 
-    private CommonReferAndRewardResponse makeApiCall(Object request, String mobileNumber,
+    public CommonReferAndRewardResponse makeApiCall(Object request, String mobileNumber,
                                                      String apiUrl) {
         try {
             if (staticConfig.isDownTimeEnableForReferAndRewardFlag()) {

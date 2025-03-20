@@ -62,6 +62,7 @@ public class PropertiesConfig {
     private final String burnCoinProgramCode;
     private final String burnCoinCustomerIdentificationMethod;
     private final String burnCoinOtp;
+    private final String earnCoinReferAndRewardApiUrl;
 
     public PropertiesConfig(AwsSecretManagerUtil awsSecretManagerUtil,
         @Value("${fv.timestamp.buffer.count}") int fvTimestampBuffer,
@@ -110,7 +111,8 @@ public class PropertiesConfig {
         @Value("${burn.coin.otp}") String burnCoinOtp,
         @Value("${burn.coin.balance.api.url}") String burnCoinBalanceApiUrl,
         @Value("${burn.coin.initiate.order.api.url}") String burnCoinInitiateOrderApiUrl,
-        @Value("${burn.coin.confirm.order.api.url}") String burnCoinConfirmOrderApiUrl) {
+        @Value("${burn.coin.confirm.order.api.url}") String burnCoinConfirmOrderApiUrl,
+        @Value("${earn.coin.refer.and.reward.api.url}") String earnCoinReferAndRewardApiUrl) {
 
         super();
 
@@ -188,5 +190,6 @@ public class PropertiesConfig {
         this.burnCoinOtp = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(propertiesMap,burnCoinOtp);
         this.burnCoinInitiateOrderApiUrl = burnCoinInitiateOrderApiUrl;
         this.burnCoinConfirmOrderApiUrl = burnCoinConfirmOrderApiUrl;
+        this.earnCoinReferAndRewardApiUrl = earnCoinReferAndRewardApiUrl;
     }
 }
