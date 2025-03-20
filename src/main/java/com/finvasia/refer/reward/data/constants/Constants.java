@@ -1,5 +1,7 @@
 package com.finvasia.refer.reward.data.constants;
 
+import com.amazonaws.services.dynamodbv2.xspec.S;
+
 public interface Constants {
 
     final class ReferAndRewardDataServiceApi {
@@ -39,6 +41,8 @@ public interface Constants {
         public static final String API_PREFIX = "/api";
         public static final String BALANCE_CHECK = "/balance-check";
         public static final String BURN_COIN_INITIATE_ORDER = "/initiate-order";
+
+        public static final String EARN_COIN = "/earn-coin";
     }
 
     final class StringConstants {
@@ -61,6 +65,13 @@ public interface Constants {
         public static final double AMOUNT= 1;
 
         public static final String BURN_COIN_CONFIRM_ORDER_SUCCESS="The transaction has been completed successfully.";
+
+        public static final String NARRATION = "Get Ready to Hop On for Jumpp Employee Engagement Activity!";
+        public static final String REPORT_IDENTIFIER_1 = "Campaign_2";
+        public static final String REPORT_IDENTIFIER_2 = "Campaign_2_Day1";
+        public static final String POINT_VALIDITY = "12";
+        public static final String DATE_FORMATTER = "dd/MM/yyyy";
+        public static final String TIME_FORMATTER = "h:mm a";
     }
 
     final class RegexpPattern {
