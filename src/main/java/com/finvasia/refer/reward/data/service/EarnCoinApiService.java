@@ -11,8 +11,6 @@ import com.finvasia.refer.reward.data.dto.EarnCoinApiResponse;
 import com.finvasia.refer.reward.data.dto.ReferAndRewardEarnCoinRequest;
 import com.finvasia.refer.reward.data.enums.ReferAndRewardDataServiceErrorMessageCodeEnum;
 import com.finvasia.refer.reward.data.util.RandomNumberUtility;
-import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotNull;
 import org.springframework.stereotype.Service;
 import java.time.LocalDate;
 import java.time.LocalTime;
