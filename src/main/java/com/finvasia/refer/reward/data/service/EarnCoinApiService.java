@@ -99,17 +99,8 @@ public class EarnCoinApiService {
     }
 
     public int getExtraRewardPercentage(int score) {
-        if (score >= 1 && score <= 10) return 10;
-        if (score >= 11 && score <= 20) return 20;
-        if (score >= 21 && score <= 30) return 30;
-        if (score >= 31 && score <= 40) return 40;
-        if (score >= 41 && score <= 50) return 50;
-        if (score >= 51 && score <= 60) return 60;
-        if (score >= 61 && score <= 70) return 70;
-        if (score >= 71 && score <= 80) return 80;
-        if (score >= 81 && score <= 90) return 90;
-        if (score >= 91 && score <= 100) return 100;
-        return 0;
+        if (score < 1 || score > 100) return 0;
+        return ((score - 1) / 10 + 1) * 10;
     }
 
 }

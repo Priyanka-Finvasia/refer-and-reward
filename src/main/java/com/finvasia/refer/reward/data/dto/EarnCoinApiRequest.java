@@ -26,8 +26,7 @@ public class EarnCoinApiRequest {
     )
     private String score;
 
-    @JsonProperty("mobileNumber")
-    @JsonAlias("mobile_number")
+    @JsonProperty("mobile_number")
     @NotNull(message = "mobile_number is mandatory")
     @Pattern(regexp = Constants.RegexpPattern.MOBILE_PATTERN, message = "mobile_number is not valid.")
     private String mobileNumber;
