@@ -35,7 +35,7 @@ public class EarnCoinApiService {
         this.referAndRewardDataService = referAndRewardDataService;
     }
 
-    public EarnCoinApiResponse earnCoin(@Valid @NotNull EarnCoinApiRequest earnCoinApiRequest) {
+    public EarnCoinApiResponse earnCoin(EarnCoinApiRequest earnCoinApiRequest) {
 
         String mobileNumber = earnCoinApiRequest.getMobileNumber();
         LocalDate currentDate = LocalDate.now();
