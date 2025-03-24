@@ -30,6 +30,6 @@ public class ReferAndRewardEarnCoinRequest {
     private int pointTobePosted;
     private String reportIdentifier1;
     private String reportIdentifier2;
-    private String pointValidity;
+    private int pointValidity;
 
 }
