@@ -70,8 +70,8 @@ public interface Constants {
         public static final String REPORT_IDENTIFIER_1 = "Campaign_2";
         public static final String REPORT_IDENTIFIER_2 = "Campaign_2_Day1";
         public static final String POINT_VALIDITY = "12";
-        public static final String DATE_FORMATTER = "dd/MM/yyyy";
-        public static final String TIME_FORMATTER = "h:mm a";
+        public static final String DATE_FORMATTER = "ddMMMuuuu";
+        public static final String TIME_FORMATTER = "HH:mm:ss";
     }
 
     final class RegexpPattern {

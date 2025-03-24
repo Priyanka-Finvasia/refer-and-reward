@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Locale;
 
 @Service
 public class EarnCoinApiService {
@@ -37,14 +38,14 @@ public class EarnCoinApiService {
 
         String mobileNumber = earnCoinApiRequest.getMobileNumber();
         LocalDate currentDate = LocalDate.now();
-
-        DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern(Constants.StringConstants.DATE_FORMATTER);
+        DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern(Constants.StringConstants.DATE_FORMATTER, Locale.ENGLISH);
         String activityDate = currentDate.format(dateFormatter);
 
         LocalTime currentTime = LocalTime.now();
         DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern(Constants.StringConstants.TIME_FORMATTER);
+
         String activityTime = currentTime.format(timeFormatter).toLowerCase();
-        int score = calculateScoreWithRewards(Integer.valueOf(earnCoinApiRequest.getScore()));
+        int score = calculateScoreWithRewards(Integer.parseInt(earnCoinApiRequest.getScore()));
 
         ReferAndRewardEarnCoinRequest referAndRewardEarnCoinRequest = ReferAndRewardEarnCoinRequest.builder().uniqueCustomerId(mobileNumber).pointTobePosted(score)
                 .reportIdentifier1(Constants.StringConstants.REPORT_IDENTIFIER_1)
