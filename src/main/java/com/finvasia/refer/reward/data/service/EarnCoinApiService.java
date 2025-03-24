@@ -45,7 +45,7 @@ public class EarnCoinApiService {
         DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern(Constants.StringConstants.TIME_FORMATTER);
 
         String activityTime = currentTime.format(timeFormatter).toLowerCase();
-        int score = calculateScoreWithRewards(Integer.valueOf(earnCoinApiRequest.getScore()));
+        int score = calculateScoreWithRewards(Integer.parseInt(earnCoinApiRequest.getScore()));
 
         ReferAndRewardEarnCoinRequest referAndRewardEarnCoinRequest = ReferAndRewardEarnCoinRequest.builder().uniqueCustomerId(mobileNumber).pointTobePosted(score)
                 .reportIdentifier1(Constants.StringConstants.REPORT_IDENTIFIER_1)
