@@ -1,5 +1,8 @@
 package com.finvasia.refer.reward.data.service;
 
+import static com.finvasia.refer.reward.data.constants.Constants.ResponseMessageConstants.RESPONSE_SUCCESS;
+import static com.finvasia.refer.reward.data.constants.Constants.StringConstants.INACTIVE;
+
 import com.finvasia.common.enums.LogLevelEnum;
 import com.finvasia.common.exceptions.ExpectationFailedException;
 import com.finvasia.common.exceptions.GenericException;
@@ -27,6 +30,7 @@ import com.finvasia.refer.reward.data.util.Converter;
 import com.finvasia.refer.reward.data.util.EncryptDecryptUtil;
 import com.finvasia.refer.reward.data.util.RandomNumberUtility;
 import com.google.gson.Gson;
+import java.util.Objects;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -516,4 +520,17 @@ public class ReferAndRewardDataService {
         return new HttpEntity<>(finalRequestBody, apiHeaders);
     }
 
+    public String getUnlockRewards(String referRewardsId) {
+        ReferAndReward referAndRewards = referAndRewardRepository.findById(
+            Long.valueOf(referRewardsId)).orElseThrow(() -> new ValidationException(
+            ReferAndRewardDataServiceErrorMessageCodeEnum.NO_DATA_FOUND));
+
+         if (Objects.nonNull(referAndRewards)) {
+            referAndRewards.setPointStatus(INACTIVE);
+             loggerUtils.printLogStatement(LogLevelEnum.INFO,"User pointStatus updated for the Mobile number :: {} ",referAndRewards.getMobileNumber());
+
+         }
+        referAndRewardRepository.save(referAndRewards);
+        return RESPONSE_SUCCESS;
+    }
 }

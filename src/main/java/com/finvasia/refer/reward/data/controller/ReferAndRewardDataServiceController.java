@@ -11,12 +11,16 @@ import com.finvasia.refer.reward.data.dto.StringMessageResponse;
 import com.finvasia.refer.reward.data.service.AsyncService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -66,6 +70,19 @@ public class ReferAndRewardDataServiceController extends GenericController {
                         .message(ResponseMessageConstants.PROCESS_START_SUCCESS)
                         .build(), ResponseMessageConstants.RESPONSE_SUCCESS,
                 httpServletRequest);
+    }
+
+    @GetMapping(ReferAndRewardDataServiceApi.UNLOCKING_REWARD)
+    public ResponseEntity<ResponseBO<StringMessageResponse>> getUnlockingRewardList(@RequestParam("refer-rewards-id")
+    @Pattern(regexp = "^[0-9]+$", message = "ID must be numeric") @NotBlank(message = "refer-rewards-id cannot be empty")
+    String referRewardsId, HttpServletRequest httpServletRequest){
+
+        String dashboardResponse = asyncService.getUnlockRewards(referRewardsId);
+
+        return sendResponse(StringMessageResponse.builder()
+                .message(dashboardResponse)
+                .build(), ResponseMessageConstants.RESPONSE_SUCCESS,
+            httpServletRequest);
     }
 
 }

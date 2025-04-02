@@ -4,10 +4,12 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.finvasia.common.enums.LogLevelEnum;
 import com.finvasia.common.exceptions.ExpectationFailedException;
+import com.finvasia.common.exceptions.ValidationException;
 import com.finvasia.common.logging.LoggerUtils;
 import com.finvasia.common.utils.AwsSecretManagerUtil;
 import com.finvasia.common.utils.RestUtils;
 import com.finvasia.nbauth.service.AuthUserService;
+import com.finvasia.nbdb.entity.ReferAndReward;
 import com.finvasia.nbdb.repository.ReferAndRewardRepository;
 import com.finvasia.refer.reward.data.config.PropertiesConfig;
 import com.finvasia.refer.reward.data.config.StaticConfig;
@@ -29,9 +31,12 @@ import com.finvasia.refer.reward.data.util.EncryptDecryptUtil;
 import com.finvasia.refer.reward.data.util.RandomNumberUtility;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentMatchers;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -58,6 +63,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -101,6 +108,10 @@ class ReferAndRewardDataServiceApplicationTests {
     private Converter converter;
 
     private StaticConfig staticConfig;
+
+    private static final String VALID_REFER_REWARD_ID = "123";
+    private static final String INVALID_REFER_REWARD_ID = "0";
+    private static final String RESPONSE_SUCCESS = "Success";
 
     @BeforeEach
     void init() {
@@ -316,6 +327,33 @@ class ReferAndRewardDataServiceApplicationTests {
         assertEquals(
                 ReferAndRewardDataServiceErrorMessageCodeEnum.ALREADY_PROCESSED_CUSTOMER.getCode(),
                 thrown.getErrorCode());
+    }
+
+    @Test
+    @DisplayName("dashbardService_getUnlockRewards_success")
+    void dashbardService_getUnlockRewards_success() {
+        ReferAndReward referAndReward = referAndRewardRequestMock.getMockEntity();
+        when(referAndRewardRepository.findById(Long.valueOf(VALID_REFER_REWARD_ID)))
+            .thenReturn(Optional.of(referAndReward));
+        String result = referAndRewardDataService.getUnlockRewards(VALID_REFER_REWARD_ID);
+
+        assertEquals(RESPONSE_SUCCESS, result);
+        assertEquals("INACTIVE", referAndReward.getPointStatus());
+        verify(referAndRewardRepository).save(referAndReward);
+    }
+
+    @Test
+    @DisplayName("dashbardService_getUnlockRewards_noDataFound")
+    void dashbardService_getUnlockRewards_noDataFound() {
+        Optional<ReferAndReward> referAndReward = Optional.empty();
+        when(referAndRewardRepository.findById(Long.valueOf(INVALID_REFER_REWARD_ID)))
+            .thenReturn(referAndReward);
+
+        ValidationException exception = assertThrows(ValidationException.class,
+            () -> referAndRewardDataService.getUnlockRewards(INVALID_REFER_REWARD_ID));
+
+        assertEquals(ReferAndRewardDataServiceErrorMessageCodeEnum.NO_DATA_FOUND.getMessage(), exception.getMessage());
+        verify(referAndRewardRepository, never()).save(ArgumentMatchers.any());
     }
 
 }

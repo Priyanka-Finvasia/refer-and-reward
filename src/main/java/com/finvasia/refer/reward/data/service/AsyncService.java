@@ -33,4 +33,9 @@ public class AsyncService {
         referAndRewardDataService.processEventRequest(
                 customerEventRequest);
     }
+
+    public String getUnlockRewards(String referRewardsId){
+        return referAndRewardDataService.getUnlockRewards(
+            referRewardsId);
+    }
 }
