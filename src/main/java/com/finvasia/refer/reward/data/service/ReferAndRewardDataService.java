@@ -30,6 +30,7 @@ import com.finvasia.refer.reward.data.util.Converter;
 import com.finvasia.refer.reward.data.util.EncryptDecryptUtil;
 import com.finvasia.refer.reward.data.util.RandomNumberUtility;
 import com.google.gson.Gson;
+import jakarta.transaction.Transactional;
 import java.util.Objects;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -520,17 +521,17 @@ public class ReferAndRewardDataService {
         return new HttpEntity<>(finalRequestBody, apiHeaders);
     }
 
+    @Transactional
     public String getUnlockRewards(String referRewardsId) {
         ReferAndReward referAndRewards = referAndRewardRepository.findById(
             Long.valueOf(referRewardsId)).orElseThrow(() -> new ValidationException(
             ReferAndRewardDataServiceErrorMessageCodeEnum.NO_DATA_FOUND));
 
          if (Objects.nonNull(referAndRewards)) {
-            referAndRewards.setPointStatus(INACTIVE);
+            referAndRewardRepository.updateUnlockRewardStatusById(INACTIVE, referAndRewards.getId());
              loggerUtils.printLogStatement(LogLevelEnum.INFO,"User pointStatus updated for the Mobile number :: {} ",referAndRewards.getMobileNumber());
 
          }
-        referAndRewardRepository.save(referAndRewards);
         return RESPONSE_SUCCESS;
     }
 }

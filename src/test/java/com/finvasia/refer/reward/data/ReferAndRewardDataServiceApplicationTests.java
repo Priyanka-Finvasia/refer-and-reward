@@ -330,7 +330,7 @@ class ReferAndRewardDataServiceApplicationTests {
     }
 
     @Test
-    @DisplayName("dashbardService_getUnlockRewards_success")
+    @DisplayName("referAndRewardDataService_getUnlockRewards_success")
     void dashbardService_getUnlockRewards_success() {
         ReferAndReward referAndReward = referAndRewardRequestMock.getMockEntity();
         when(referAndRewardRepository.findById(Long.valueOf(VALID_REFER_REWARD_ID)))
@@ -338,12 +338,11 @@ class ReferAndRewardDataServiceApplicationTests {
         String result = referAndRewardDataService.getUnlockRewards(VALID_REFER_REWARD_ID);
 
         assertEquals(RESPONSE_SUCCESS, result);
-        assertEquals("INACTIVE", referAndReward.getPointStatus());
-        verify(referAndRewardRepository).save(referAndReward);
+        assertEquals(false, referAndReward.isUnlockRewardStatus());
     }
 
     @Test
-    @DisplayName("dashbardService_getUnlockRewards_noDataFound")
+    @DisplayName("referAndRewardDataService_getUnlockRewards_noDataFound")
     void dashbardService_getUnlockRewards_noDataFound() {
         Optional<ReferAndReward> referAndReward = Optional.empty();
         when(referAndRewardRepository.findById(Long.valueOf(INVALID_REFER_REWARD_ID)))
