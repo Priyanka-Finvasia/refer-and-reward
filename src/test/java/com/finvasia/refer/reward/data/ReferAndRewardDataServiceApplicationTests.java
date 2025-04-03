@@ -335,9 +335,9 @@ class ReferAndRewardDataServiceApplicationTests {
         ReferAndReward referAndReward = referAndRewardRequestMock.getMockEntity();
         when(referAndRewardRepository.findById(Long.valueOf(VALID_REFER_REWARD_ID)))
             .thenReturn(Optional.of(referAndReward));
-        String result = referAndRewardDataService.getUnlockRewards(VALID_REFER_REWARD_ID);
+        int result = referAndRewardDataService.getUnlockRewards(VALID_REFER_REWARD_ID);
 
-        assertEquals(RESPONSE_SUCCESS, result);
+        assertEquals(0, result);
         assertEquals(false, referAndReward.isUnlockRewardStatus());
     }
 

@@ -1,5 +1,8 @@
 package com.finvasia.refer.reward.data.controller;
 
+import static com.finvasia.refer.reward.data.constants.Constants.ResponseMessageConstants.RESPONSE_FAILURE;
+import static com.finvasia.refer.reward.data.constants.Constants.ResponseMessageConstants.RESPONSE_SUCCESS;
+
 import com.finvasia.common.controller.GenericController;
 import com.finvasia.common.dto.ResponseBO;
 import com.finvasia.refer.reward.data.constants.Constants.ReferAndRewardDataServiceApi;
@@ -9,6 +12,7 @@ import com.finvasia.refer.reward.data.dto.CustomerReferAndRewardRequest;
 import com.finvasia.refer.reward.data.dto.CustomerTransactionRequest;
 import com.finvasia.refer.reward.data.dto.StringMessageResponse;
 import com.finvasia.refer.reward.data.service.AsyncService;
+import com.finvasia.refer.reward.data.service.ReferAndRewardDataService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -30,9 +34,12 @@ public class ReferAndRewardDataServiceController extends GenericController {
 
     private final AsyncService asyncService;
 
+    private final ReferAndRewardDataService referAndRewardDataService;
+
     public ReferAndRewardDataServiceController(
-            AsyncService asyncService) {
+            AsyncService asyncService, ReferAndRewardDataService referAndRewardDataService) {
         this.asyncService = asyncService;
+        this.referAndRewardDataService = referAndRewardDataService;
     }
 
     @PostMapping(ReferAndRewardDataServiceApi.API_PROCESS_CUSTOMER)
@@ -77,10 +84,11 @@ public class ReferAndRewardDataServiceController extends GenericController {
     @Pattern(regexp = "^[0-9]+$", message = "ID must be numeric") @NotBlank(message = "refer-rewards-id cannot be empty")
     String referRewardsId, HttpServletRequest httpServletRequest){
 
-        String dashboardResponse = asyncService.getUnlockRewards(referRewardsId);
+        String result =  referAndRewardDataService.getUnlockRewards(
+            referRewardsId) >0 ? RESPONSE_SUCCESS : RESPONSE_FAILURE;
 
         return sendResponse(StringMessageResponse.builder()
-                .message(dashboardResponse)
+                .message(result)
                 .build(), ResponseMessageConstants.RESPONSE_SUCCESS,
             httpServletRequest);
     }

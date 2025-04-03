@@ -104,6 +104,7 @@ public interface Constants {
         }
 
         public static final String RESPONSE_SUCCESS = "Success";
+        public static final String RESPONSE_FAILURE = "Failure";
         public static final String PROCESS_START_SUCCESS = "Request Accepted Successfully";
     }
 

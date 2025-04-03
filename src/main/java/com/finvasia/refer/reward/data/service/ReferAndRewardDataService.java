@@ -1,7 +1,5 @@
 package com.finvasia.refer.reward.data.service;
 
-import static com.finvasia.refer.reward.data.constants.Constants.ResponseMessageConstants.RESPONSE_SUCCESS;
-import static com.finvasia.refer.reward.data.constants.Constants.StringConstants.INACTIVE;
 
 import com.finvasia.common.enums.LogLevelEnum;
 import com.finvasia.common.exceptions.ExpectationFailedException;
@@ -13,6 +11,7 @@ import com.finvasia.nbdb.entity.ReferAndReward;
 import com.finvasia.nbdb.repository.ReferAndRewardRepository;
 import com.finvasia.refer.reward.data.config.PropertiesConfig;
 import com.finvasia.refer.reward.data.config.StaticConfig;
+import com.finvasia.refer.reward.data.constants.Constants;
 import com.finvasia.refer.reward.data.constants.Constants.StringConstants;
 import com.finvasia.refer.reward.data.dto.AuthTokenRequest;
 import com.finvasia.refer.reward.data.dto.AuthTokenResponse;
@@ -31,7 +30,8 @@ import com.finvasia.refer.reward.data.util.EncryptDecryptUtil;
 import com.finvasia.refer.reward.data.util.RandomNumberUtility;
 import com.google.gson.Gson;
 import jakarta.transaction.Transactional;
-import java.util.Objects;
+import java.util.Collections;
+import java.util.List;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -42,9 +42,6 @@ import org.springframework.retry.annotation.Retryable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpServerErrorException;
-
-import java.util.Collections;
-import java.util.List;
 
 @Service
 public class ReferAndRewardDataService {
@@ -522,16 +519,22 @@ public class ReferAndRewardDataService {
     }
 
     @Transactional
-    public String getUnlockRewards(String referRewardsId) {
+    public int getUnlockRewards(String referRewardsId) {
+
         ReferAndReward referAndRewards = referAndRewardRepository.findById(
             Long.valueOf(referRewardsId)).orElseThrow(() -> new ValidationException(
             ReferAndRewardDataServiceErrorMessageCodeEnum.NO_DATA_FOUND));
 
-         if (Objects.nonNull(referAndRewards)) {
-            referAndRewardRepository.updateUnlockRewardStatusById(INACTIVE, referAndRewards.getId());
-             loggerUtils.printLogStatement(LogLevelEnum.INFO,"User pointStatus updated for the Mobile number :: {} ",referAndRewards.getMobileNumber());
+        loggerUtils.printLogStatement(LogLevelEnum.DEBUG,
+            "getUnlockRewards :: for the id {} ",
+            referAndRewards.getId());
 
-         }
-        return RESPONSE_SUCCESS;
+        int result =  referAndRewardRepository.updateUnlockRewardStatusById(
+            Constants.StringConstants.INACTIVE, referAndRewards.getId());
+
+        loggerUtils.printLogStatement(LogLevelEnum.INFO,
+            "User pointStatus updated for the Mobile number :: {} and count ::  {} ",
+            referAndRewards.getMobileNumber(), result);
+        return result;
     }
 }
