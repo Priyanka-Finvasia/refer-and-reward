@@ -13,6 +13,7 @@ import com.finvasia.refer.reward.data.dto.RewardListRequest;
 import com.finvasia.refer.reward.data.model.UserProfile;
 import com.finvasia.refer.reward.data.util.DateTimeUtils;
 import java.math.BigDecimal;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -81,51 +82,42 @@ public class DashbardService {
 
                      referRewoardDashBoardResponse.setRewardEventType(referAndReward.getEventType());
 
-                     referRewoardDashBoardResponse.setRewardStatus(referAndReward.isUnlockRewardStatus());
+                     referRewoardDashBoardResponse.setRewardLocked(referAndReward.isUnlockRewardStatus());
 
-                     if (StringUtils.hasText(referAndReward.getCurrency())) {
-
-                         if (StringConstants.POINT.equalsIgnoreCase(referAndReward.getRewardType())) {
+                         if (StringConstants.POINT.equalsIgnoreCase(referAndReward.getRewardType()) || !StringUtils.hasText(referAndReward.getRewardType())) {
 
                              referRewoardDashBoardResponse.setRewardType(StringConstants.BOOST);
 
-                             if (referAndReward.getCurrencyValue().compareTo(BigDecimal.ZERO) > 0 && !referAndReward.isUnlockRewardStatus()) {
+                             referRewoardDashBoardResponse.setMessage(propertiesConfig.getEarnBoostMessageDetails());
+
+                             if (Objects.nonNull(referAndReward.getCurrencyValue()) && referAndReward.getCurrencyValue().compareTo(BigDecimal.ZERO) > 0 && !referAndReward.isUnlockRewardStatus()) {
 
                                unlockedBoostPoint =  unlockedBoostPoint.add(referAndReward.getCurrencyValue());
 
                                  loggerUtils.printLogStatement(LogLevelEnum.INFO,"unloack boost point :: {} and rewards unloack status :: {}",unlockedBoostPoint,referAndReward.isUnlockRewardStatus());
-
-                                 referRewoardDashBoardResponse.setMessage("");
 
                              }
                          } else {
 
                              referRewoardDashBoardResponse.setRewardType(StringConstants.CASH_BACK);
 
-                             referRewoardDashBoardResponse.setMessage("");
+                             referRewoardDashBoardResponse.setMessage(propertiesConfig.getEarnCashbackMessageDetails());
 
-                             if (referAndReward.getCurrencyValue().compareTo(BigDecimal.ZERO) > 0 && !referAndReward.isUnlockRewardStatus()) {
+                             if (Objects.nonNull(referAndReward.getCurrencyValue()) && referAndReward.getCurrencyValue().compareTo(BigDecimal.ZERO) > 0 && !referAndReward.isUnlockRewardStatus()) {
 
                             cashBack =  cashBack.add(referAndReward.getCurrencyValue());
 
                             loggerUtils.printLogStatement(LogLevelEnum.INFO,"unloack boost point :: {} and rewards unloack status :: {}",cashBack,referAndReward.isUnlockRewardStatus());
                              }
 
-                         }
-
                      }
-
-                     if(Objects.nonNull(referAndReward.getExpiryDate())){
-
-                         referRewoardDashBoardResponse.setExpiryDate(referAndReward.getExpiryDate().toString());
-
                          isRewardExpired(referRewoardDashBoardResponse,referAndReward);
-                     }
+
                      dashboardResponseList.add(referRewoardDashBoardResponse);
                  }
         }
 
-        DashboardSummary dashboardSummary = new DashboardSummary(String.valueOf(unlockedBoostPoint),String.valueOf(cashBack));
+        DashboardSummary dashboardSummary = new DashboardSummary( unlockedBoostPoint,cashBack);
 
         dashboardResponse.setSummary(dashboardSummary);
 
@@ -136,8 +128,22 @@ public class DashbardService {
 
     private void isRewardExpired(ReferRewoardDashBoardResponse referRewoardDashBoardResponse, ReferAndReward referAndReward) {
 
-        long dayToExpired = referAndReward.isUnlockRewardStatus() ?  DateTimeUtils.getRemainingDays(new Date(),referAndReward.getExpiryDate()) : 0;
+        long dayToExpired;
 
+        if(Objects.nonNull(referAndReward.getExpiryDate())){
+
+            dayToExpired =   DateTimeUtils.getRemainingDays(new Date(),referAndReward.getExpiryDate());
+
+            referRewoardDashBoardResponse.setExpiryDate(referAndReward.getExpiryDate().toString());
+
+        }else{
+
+            Date expireDate = DateTimeUtils.getExpireDateIfNull(referAndReward.getCreatedOn(),loggerUtils);
+
+            referRewoardDashBoardResponse.setExpiryDate(DateTimeUtils.getFormateDate(expireDate));
+
+             dayToExpired =   DateTimeUtils.getRemainingDays(new Date(),expireDate);
+        }
         loggerUtils.printLogStatement(LogLevelEnum.INFO,"remaining days to expired the rewards :: {}",dayToExpired);
 
         if(dayToExpired > Integer.parseInt(propertiesConfig.getRewardsExpiredMaxDay())) {
@@ -147,8 +153,10 @@ public class DashbardService {
             referRewoardDashBoardResponse.setExpired(true);
 
         }else{
+            Date expireDate = Objects.nonNull(referAndReward.getExpiryDate()) ? referAndReward.getExpiryDate() : DateTimeUtils.getExpireDateIfNull(referAndReward.getCreatedOn(),
+                loggerUtils);
 
-            boolean isExpired =  DateTimeUtils.isExpiredRewards(new Date(),referAndReward.getExpiryDate());
+            boolean isExpired =  DateTimeUtils.isExpiredRewards(new Date(),expireDate);
 
             loggerUtils.printLogStatement(LogLevelEnum.INFO,"remaining days to expired the rewards :: {}",dayToExpired);
 

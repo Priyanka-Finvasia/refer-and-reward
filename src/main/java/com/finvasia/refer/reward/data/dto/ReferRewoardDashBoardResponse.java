@@ -14,7 +14,8 @@ public class ReferRewoardDashBoardResponse {
     private String referRewardsId;
     private String rewardType;
     private String expiryDate;
-    private boolean rewardStatus;
+    @JsonProperty("is_reward_locked")
+    private boolean isRewardLocked;
     private String rewardEventType;
     @JsonProperty("is_expired")
     private boolean isExpired;

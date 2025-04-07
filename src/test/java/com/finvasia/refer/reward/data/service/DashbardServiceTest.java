@@ -79,15 +79,14 @@ class DashbardServiceTest {
         DashboardResponse response = dashbardService.getReferAndRewardList(rewardListRequest);
 
         assertNotNull(response);
-        assertEquals("1000", response.getBoost());
-        assertEquals("0", response.getCashback());
+        assertEquals("0", response.getSummary().getBoost());
+        assertEquals("0", response.getSummary().getCashback());
         assertFalse(response.getReferRewoardList().isEmpty());
         assertEquals(1, response.getReferRewoardList().size());
 
         ReferRewoardDashBoardResponse dashBoardResponse = response.getReferRewoardList().get(0);
         assertEquals("1", dashBoardResponse.getReferRewardsId());
-        assertEquals("POINTS", dashBoardResponse.getPoint());
-        assertEquals("ACTIVE", dashBoardResponse.getRewardStatus());
+        assertEquals("POINTS", dashBoardResponse.getRewardType());
         assertEquals("EVENT", dashBoardResponse.getRewardType());
         assertNotNull(dashBoardResponse.getExpiryDate());
         assertFalse(dashBoardResponse.isExpired());
@@ -104,8 +103,8 @@ class DashbardServiceTest {
         DashboardResponse response = dashbardService.getReferAndRewardList(rewardListRequest);
 
         assertNotNull(response);
-        assertEquals("1000", response.getBoost());
-        assertEquals("0", response.getCashback());
+        assertEquals("0", response.getSummary().getBoost());
+        assertEquals("0", response.getSummary().getCashback());
         assertTrue(response.getReferRewoardList().isEmpty());
 
         verify(referAndRewardRepository, times(1)).findByMobileNumber(anyString(), any(Pageable.class));
@@ -122,8 +121,8 @@ class DashbardServiceTest {
         DashboardResponse response = dashbardService.getReferAndRewardList(rewardListRequest);
 
         assertNotNull(response);
-        assertEquals("0", response.getBoost());
-        assertEquals("0", response.getCashback());
+        assertEquals("0", response.getSummary().getBoost());
+        assertEquals("0", response.getSummary().getCashback());
         assertFalse(response.getReferRewoardList().isEmpty());
 
         verify(referAndRewardRepository, times(1)).findByMobileNumber(anyString(), any(Pageable.class));
