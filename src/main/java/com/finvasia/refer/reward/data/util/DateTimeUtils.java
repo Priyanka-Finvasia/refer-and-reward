@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.Date;
+import java.util.concurrent.TimeUnit;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -15,9 +16,17 @@ public class DateTimeUtils {
         }
         return currentDate.after(expiryDate);
     }
-    public static long getRemainingDays(Date accuralDate, Date expiredDate) {
-        LocalDate fromLocalDate = accuralDate.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
-        LocalDate toLocalDate = expiredDate.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
-        return Math.max(ChronoUnit.DAYS.between(fromLocalDate, toLocalDate), 0);
+    public static long getRemainingDays(Date accrualDate, Date expiryDate) {
+
+        if (accrualDate == null || expiryDate == null) {
+            return 0;
+        }
+        try {
+            long diffInMillis = expiryDate.getTime() - accrualDate.getTime();
+            return Math.max(TimeUnit.MILLISECONDS.toDays(diffInMillis), 0);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return 0;
+        }
     }
 }

@@ -89,6 +89,7 @@ public class WebConfiguration implements WebMvcConfigurer {
     private List<String> getApplicationIncludedApiPaths() {
         List<String> apiPaths = new ArrayList<>();
         apiPaths.add(AuthenticationServiceApi.API_PREFIX + AuthenticationServiceApi.GET_AUTH_TOKEN);
+        apiPaths.add(DashBardServiceApi.API_PREFIX + DashBardServiceApi.REWARD_LIST);
         return apiPaths;
     }
 

@@ -11,7 +11,6 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @Data
 public class DashboardResponse {
-     private String boost;
-     private String cashback;
+     private DashboardSummary summary;
      private List<ReferRewoardDashBoardResponse> referRewoardList;
 }

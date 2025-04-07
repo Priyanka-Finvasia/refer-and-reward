@@ -73,11 +73,10 @@ public class ReferAndRewardDataService {
 
     @Retryable(retryFor = {HttpClientErrorException.class,
             HttpServerErrorException.class}, maxAttempts = 3, backoff = @Backoff(delay = 500))
-    public void processCustomerRequest(
-            CustomerReferAndRewardRequest customerReferAndRewardRequest) {
+    public void processCustomerRequest(CustomerReferAndRewardRequest customerReferAndRewardRequest) {
         String eventType = customerReferAndRewardRequest.getEventType();
         String mobileNumber = customerReferAndRewardRequest.getMobileNumber();
-        String requestId = null;
+        String requestId;
         boolean noNeedToSave = false;
         if (customerReferAndRewardRequest.getRequestId() == null) {
             // Check if the customer has already been processed
@@ -90,17 +89,13 @@ public class ReferAndRewardDataService {
         }
 
         // Create the customer profile request
-        CustomerProfileRequest customerProfileRequest = createCustomerProfileRequest(
-                customerReferAndRewardRequest, requestId, mobileNumber);
+        CustomerProfileRequest customerProfileRequest = createCustomerProfileRequest(customerReferAndRewardRequest, requestId, mobileNumber);
 
         // Make the API call and handle response (either success or failure)
-        CommonReferAndRewardResponse commonReferAndRewardResponse = makeApiCall(
-                customerProfileRequest, mobileNumber,
-                propertiesConfig.getReferAndRewardProcessCustomerApiUrl());
+        CommonReferAndRewardResponse commonReferAndRewardResponse = makeApiCall(customerProfileRequest, mobileNumber,propertiesConfig.getReferAndRewardProcessCustomerApiUrl());
 
         // Handle the response after API call (success or failure)
-        handleReferAndRewardResponse(commonReferAndRewardResponse, mobileNumber,
-                customerReferAndRewardRequest, requestId, StringConstants.CUSTOMER_REGISTER,
+        handleReferAndRewardResponse(commonReferAndRewardResponse, mobileNumber,customerReferAndRewardRequest, requestId, StringConstants.CUSTOMER_REGISTER,
                 commonReferAndRewardResponse == null, noNeedToSave);
     }
 
@@ -351,10 +346,8 @@ public class ReferAndRewardDataService {
                 Reward reward = payload.getRewards().get(0);
 
                 referAndReward.setDenomination(reward.getDenomination());
-                referAndReward.setAccrualDate(
-                        converter.convertRewardReferDate(reward.getAccrualDate()));
-                referAndReward.setExpiryDate(
-                        converter.convertRewardReferDate(reward.getExpiryDate()));
+                referAndReward.setAccrualDate(converter.convertRewardReferDate(reward.getAccrualDate()));
+                referAndReward.setExpiryDate(converter.convertRewardReferDate(reward.getExpiryDate()));
                 referAndReward.setPointStatus(reward.getPointStatus());
                 referAndReward.setOfferId(reward.getOfferId());
                 referAndReward.setRewardType(reward.getKind());
