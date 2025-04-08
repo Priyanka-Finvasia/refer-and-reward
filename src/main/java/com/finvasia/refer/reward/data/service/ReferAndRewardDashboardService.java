@@ -3,6 +3,7 @@ package com.finvasia.refer.reward.data.service;
 import com.finvasia.common.enums.LogLevelEnum;
 import com.finvasia.common.logging.LoggerUtils;
 import com.finvasia.nbdb.entity.ReferAndReward;
+import com.finvasia.nbdb.model.ReferAndRewardSummary;
 import com.finvasia.nbdb.repository.ReferAndRewardRepository;
 import com.finvasia.refer.reward.data.config.PropertiesConfig;
 import com.finvasia.refer.reward.data.constants.Constants.StringConstants;
@@ -14,6 +15,7 @@ import com.finvasia.refer.reward.data.model.UserProfile;
 import com.finvasia.refer.reward.data.util.DateTimeUtils;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
+import org.apache.tomcat.util.buf.StringCache;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -30,18 +32,13 @@ public class ReferAndRewardDashboardService {
     private final ReferAndRewardRepository referAndRewardRepository;
     private final UserProfile userProfile;
     private final LoggerUtils loggerUtils;
-    private final BurnCoinApiService burnCoinApiService;
+
     private final PropertiesConfig propertiesConfig;
 
-    public ReferAndRewardDashboardService(ReferAndRewardRepository referAndRewardRepository,
-        UserProfile userProfile,
-        LoggerUtils loggerUtils,
-        BurnCoinApiService burnCoinApiService,
-        PropertiesConfig propertiesConfig) {
+    public ReferAndRewardDashboardService(ReferAndRewardRepository referAndRewardRepository, UserProfile userProfile,LoggerUtils loggerUtils,PropertiesConfig propertiesConfig) {
         this.referAndRewardRepository = referAndRewardRepository;
         this.userProfile = userProfile;
         this.loggerUtils = loggerUtils;
-        this.burnCoinApiService = burnCoinApiService;
         this.propertiesConfig = propertiesConfig;
     }
 
@@ -55,41 +52,60 @@ public class ReferAndRewardDashboardService {
 
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "Reward List size: {}", rewardsList.size());
 
-        AtomicReference<BigDecimal> unlockedBoost = new AtomicReference<>(BigDecimal.ZERO);
-        AtomicReference<BigDecimal> cashback = new AtomicReference<>(BigDecimal.ZERO);
-
         List<ReferRewoardDashBoardResponse> dashboardList = rewardsList.stream()
             .map(reward -> {
 
                 ReferRewoardDashBoardResponse referRewoardDashBoardResponse = new ReferRewoardDashBoardResponse();
+
                 referRewoardDashBoardResponse.setReferRewardsId(String.valueOf(reward.getId()));
+
                 referRewoardDashBoardResponse.setRewardEventType(reward.getEventType());
+
                 referRewoardDashBoardResponse.setRewardLocked(reward.isUnlockRewardStatus());
 
                 boolean isPointReward = StringConstants.POINT.equalsIgnoreCase(reward.getRewardType()) || StringUtils.hasText(reward.getRewardType());
 
                 if (isPointReward) {
+
                     referRewoardDashBoardResponse.setRewardType(StringConstants.BOOST);
+
                     referRewoardDashBoardResponse.setMessage(propertiesConfig.getEarnBoostMessageDetails());
 
-                    if (reward.isUnlockRewardStatus() && reward.getCurrencyValue() != null) {
-                        unlockedBoost.updateAndGet(current -> current.add(reward.getCurrencyValue()));
-                    }
                 } else {
-                    referRewoardDashBoardResponse.setRewardType(StringConstants.CASH_BACK);
-                    referRewoardDashBoardResponse.setMessage(propertiesConfig.getEarnCashbackMessageDetails());
 
-                    if (reward.isUnlockRewardStatus() && reward.getCurrencyValue() != null) {
-                        cashback.updateAndGet(current -> current.add(reward.getCurrencyValue()));
-                    }
+                    referRewoardDashBoardResponse.setRewardType(StringConstants.CASH_BACK);
+
+                    referRewoardDashBoardResponse.setMessage(propertiesConfig.getEarnCashbackMessageDetails());
                 }
 
                 updateRewardExpiryDetails(referRewoardDashBoardResponse, reward);
                 return referRewoardDashBoardResponse;
             }).collect(Collectors.toList());
-        DashboardSummary summary = new DashboardSummary(unlockedBoost.get(), cashback.get());
+
+        DashboardSummary summary =  getDashboardSummay();
         DashboardResponse dashboardResponse = new DashboardResponse(summary, dashboardList);
         return dashboardResponse;
+    }
+
+    private DashboardSummary getDashboardSummay() {
+
+        List<ReferAndRewardSummary> referAndRewardSummaries = referAndRewardRepository.findAllUnlockRewardsByMobileNumber(userProfile.getMobileNumber(),true);
+
+        Map<String, BigDecimal> rewardSums = referAndRewardSummaries.stream()
+            .filter(summary -> summary.getCurrencyValue() != null).collect(Collectors.groupingBy(
+                summary -> {
+
+                    boolean isPoint = StringConstants.POINT.equalsIgnoreCase(summary.getRewardType())
+                        || StringUtils.hasText(summary.getRewardType());
+                    return isPoint ? StringConstants.BOOST : StringConstants.CASH_BACK;
+
+                },
+                Collectors.reducing(BigDecimal.ZERO, ReferAndRewardSummary::getCurrencyValue, BigDecimal::add)
+            ));
+        BigDecimal unlockedBoost =  rewardSums.getOrDefault(StringConstants.BOOST,BigDecimal.ZERO);
+        BigDecimal cashback =  rewardSums.getOrDefault(StringConstants.CASH_BACK,BigDecimal.ZERO);
+        DashboardSummary dashboardSummary = new DashboardSummary(unlockedBoost,cashback);
+        return dashboardSummary;
     }
 
 
