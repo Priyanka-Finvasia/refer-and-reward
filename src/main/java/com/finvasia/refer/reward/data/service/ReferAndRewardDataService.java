@@ -530,7 +530,7 @@ public class ReferAndRewardDataService {
             referAndRewards.getId());
 
         int result =  referAndRewardRepository.updateUnlockRewardStatusById(
-            Constants.StringConstants.INACTIVE, referAndRewards.getId());
+            Constants.StringConstants.ACTIVE, referAndRewards.getId());
 
         loggerUtils.printLogStatement(LogLevelEnum.INFO,
             "User pointStatus updated for the Mobile number :: {} and count ::  {} ",

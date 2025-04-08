@@ -72,7 +72,7 @@ public interface Constants {
         public static final int POINT_VALIDITY = 12;
         public static final String DATE_FORMATTER = "ddMMMuuuu";
         public static final String TIME_FORMATTER = "HH:mm:ss";
-        public static final boolean INACTIVE = false;
+        public static final boolean ACTIVE = true;
     }
 
     final class RegexpPattern {
