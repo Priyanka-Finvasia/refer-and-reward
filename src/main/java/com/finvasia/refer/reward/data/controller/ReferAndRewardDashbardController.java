@@ -6,10 +6,8 @@ import com.finvasia.refer.reward.data.constants.Constants.DashBardServiceApi;
 import com.finvasia.refer.reward.data.constants.Constants.ResponseMessageConstants;
 import com.finvasia.refer.reward.data.dto.DashboardResponse;
 import com.finvasia.refer.reward.data.dto.RewardListRequest;
-import com.finvasia.refer.reward.data.service.DashbardService;
+import com.finvasia.refer.reward.data.service.ReferAndRewardDashboardService;
 import jakarta.servlet.http.HttpServletRequest;
-import java.util.List;
-import java.util.Map;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -22,9 +20,9 @@ import org.springframework.web.bind.annotation.RestController;
 @Validated
 public class ReferAndRewardDashbardController extends GenericController {
 
-    private final DashbardService dashbardService;
+    private final ReferAndRewardDashboardService dashbardService;
 
-    public ReferAndRewardDashbardController(DashbardService dashbardService) {
+    public ReferAndRewardDashbardController(ReferAndRewardDashboardService dashbardService) {
         this.dashbardService = dashbardService;
     }
 

@@ -5,9 +5,7 @@ import com.finvasia.common.logging.LoggerUtils;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.ZoneId;
-import java.util.Calendar;
 import java.util.Date;
-import java.util.TimeZone;
 import java.util.concurrent.TimeUnit;
 import org.springframework.stereotype.Component;
 
