@@ -96,11 +96,15 @@ class DashbardServiceTest {
     }
 
     @Test
-    void getReferAndRewardListEmptyList() {
+    void getReferAndRewardListEmptyList()
+        throws NoSuchMethodException, InvocationTargetException, IllegalAccessException {
         Page<ReferAndReward> emptyPage = new PageImpl<>(new ArrayList<>(),
             PageRequest.of(0, 10, Sort.by(Direction.DESC, "id")), 0);
         when(referAndRewardRepository.findByMobileNumber(anyString(), any(Pageable.class))).thenReturn(emptyPage);
         when(userProfile.getMobileNumber()).thenReturn("7347001585");
+        Method method = ReferAndRewardDashboardService.class.getDeclaredMethod("getDashboardSummay");
+        method.setAccessible(true);
+        method.invoke(dashbardService);
         DashboardResponse response = dashbardService.getReferAndRewardList(rewardListRequest);
 
         assertNotNull(response);
