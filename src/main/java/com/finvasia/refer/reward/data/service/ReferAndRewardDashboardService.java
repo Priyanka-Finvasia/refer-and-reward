@@ -13,18 +13,17 @@ import com.finvasia.refer.reward.data.dto.ReferRewoardDashBoardResponse;
 import com.finvasia.refer.reward.data.dto.RewardListRequest;
 import com.finvasia.refer.reward.data.model.UserProfile;
 import com.finvasia.refer.reward.data.util.DateTimeUtils;
-import java.util.concurrent.atomic.AtomicReference;
+import java.math.BigDecimal;
+import java.util.Date;
+import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
-import org.apache.tomcat.util.buf.StringCache;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
-
-import java.math.BigDecimal;
-import java.util.*;
 
 @Service
 public class ReferAndRewardDashboardService {
@@ -43,17 +42,20 @@ public class ReferAndRewardDashboardService {
     }
 
     public DashboardResponse getReferAndRewardList(RewardListRequest rewardListRequest) {
+
         int pageNumber = Math.max(rewardListRequest.getPageNumber() - 1, 0);
+
         Pageable pageable = PageRequest.of(pageNumber, rewardListRequest.getPageSize(), Sort.by(Sort.Direction.DESC, "id"));
 
         String mobileNumber = userProfile.getMobileNumber();
+
         Page<ReferAndReward> referAndRewards = referAndRewardRepository.findByMobileNumber(mobileNumber, pageable);
+
         List<ReferAndReward> rewardsList = referAndRewards.getContent();
 
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "Reward List size: {}", rewardsList.size());
 
-        List<ReferRewoardDashBoardResponse> dashboardList = rewardsList.stream()
-            .map(reward -> {
+        List<ReferRewoardDashBoardResponse> dashboardList = rewardsList.stream() .map(reward -> {
 
                 ReferRewoardDashBoardResponse referRewoardDashBoardResponse = new ReferRewoardDashBoardResponse();
 
@@ -79,16 +81,18 @@ public class ReferAndRewardDashboardService {
                 }
 
                 updateRewardExpiryDetails(referRewoardDashBoardResponse, reward);
+
                 return referRewoardDashBoardResponse;
             }).collect(Collectors.toList());
 
         DashboardSummary summary =  getDashboardSummay();
+
         DashboardResponse dashboardResponse = new DashboardResponse(summary, dashboardList);
+
         return dashboardResponse;
     }
 
     private DashboardSummary getDashboardSummay() {
-
         List<ReferAndRewardSummary> referAndRewardSummaries = referAndRewardRepository.findAllUnlockRewardsByMobileNumber(userProfile.getMobileNumber(),true);
 
         Map<String, BigDecimal> rewardSums = referAndRewardSummaries.stream()
@@ -103,8 +107,11 @@ public class ReferAndRewardDashboardService {
                 Collectors.reducing(BigDecimal.ZERO, ReferAndRewardSummary::getCurrencyValue, BigDecimal::add)
             ));
         BigDecimal unlockedBoost =  rewardSums.getOrDefault(StringConstants.BOOST,BigDecimal.ZERO);
+
         BigDecimal cashback =  rewardSums.getOrDefault(StringConstants.CASH_BACK,BigDecimal.ZERO);
+
         DashboardSummary dashboardSummary = new DashboardSummary(unlockedBoost,cashback);
+
         return dashboardSummary;
     }
 
@@ -114,19 +121,13 @@ public class ReferAndRewardDashboardService {
         Date expiry = reward.getExpiryDate() != null ? reward.getExpiryDate() : DateTimeUtils.getExpireDateIfNull(reward.getCreatedOn(), loggerUtils);
 
         long daysLeft = DateTimeUtils.getRemainingDays(current, expiry);
-        boolean isExpired;
 
-        int maxDayLimit = Integer.parseInt(propertiesConfig.getRewardsExpiredMaxDay());
-
-        if (daysLeft > maxDayLimit) {
-            isExpired = true;
-            loggerUtils.printLogStatement(LogLevelEnum.INFO, "Reward expired - Days Left [{}] ", daysLeft);
-        } else {
-            isExpired = DateTimeUtils.isExpiredRewards(current, expiry);
-        }
+        boolean  isExpired = DateTimeUtils.isExpiredRewards(current, expiry);
 
         referRewoardDashBoardResponse.setExpired(isExpired);
+
         referRewoardDashBoardResponse.setDayToExipred(String.valueOf(daysLeft));
+
         referRewoardDashBoardResponse.setExpiryDate(DateTimeUtils.getFormateDate(expiry));
     }
 }

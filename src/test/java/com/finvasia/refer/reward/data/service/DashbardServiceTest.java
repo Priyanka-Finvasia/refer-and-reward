@@ -81,11 +81,14 @@ class DashbardServiceTest {
     }
 
     @Test
-    void getReferAndRewardListSuccess() {
+    void getReferAndRewardListSuccess()
+        throws NoSuchMethodException, InvocationTargetException, IllegalAccessException {
         when(referAndRewardRepository.findByMobileNumber(anyString(),
             any(Pageable.class))).thenReturn(referAndRewardsPage);
         when(userProfile.getMobileNumber()).thenReturn("7347001585");
-        when(propertiesConfig.getRewardsExpiredMaxDay()).thenReturn("1");
+        Method method = ReferAndRewardDashboardService.class.getDeclaredMethod("getDashboardSummay");
+        method.setAccessible(true);
+        method.invoke(dashbardService);
         DashboardResponse response = dashbardService.getReferAndRewardList(rewardListRequest);
         assertNotNull(response);
         assertFalse(response.getReferRewoardList().isEmpty());
