@@ -2,12 +2,13 @@ package com.finvasia.refer.reward.data.controller;
 
 import com.finvasia.common.controller.GenericController;
 import com.finvasia.common.dto.ResponseBO;
-import com.finvasia.refer.reward.data.constants.Constants.DashBardServiceApi;
+import com.finvasia.refer.reward.data.constants.Constants.DashBoardServiceApi;
 import com.finvasia.refer.reward.data.constants.Constants.ResponseMessageConstants;
 import com.finvasia.refer.reward.data.dto.DashboardResponse;
 import com.finvasia.refer.reward.data.dto.RewardListRequest;
 import com.finvasia.refer.reward.data.service.ReferAndRewardDashboardService;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -16,7 +17,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping(DashBardServiceApi.API_PREFIX)
+@RequestMapping(DashBoardServiceApi.API_PREFIX)
 @Validated
 public class ReferAndRewardDashbardController extends GenericController {
 
@@ -26,8 +27,8 @@ public class ReferAndRewardDashbardController extends GenericController {
         this.dashbardService = dashbardService;
     }
 
-    @PostMapping(DashBardServiceApi.REWARD_LIST)
-    public ResponseEntity<ResponseBO<DashboardResponse>> getReferAndRewardList(@RequestBody RewardListRequest rewardListRequest, HttpServletRequest httpServletRequest){
+    @PostMapping(DashBoardServiceApi.REWARD_LIST)
+    public ResponseEntity<ResponseBO<DashboardResponse>> getReferAndRewardList(@Valid  @RequestBody RewardListRequest rewardListRequest, HttpServletRequest httpServletRequest){
 
         DashboardResponse dashboardResponse = dashbardService.getReferAndRewardList(rewardListRequest);
 

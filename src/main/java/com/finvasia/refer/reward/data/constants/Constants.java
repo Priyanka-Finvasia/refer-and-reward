@@ -60,6 +60,9 @@ public interface Constants {
         public static final String BOOST = "Boost";
         public static final String CASH_BACK ="Cashback";
         public static final String POINT = "POINT";
+        public static final String NUMERIC_REGEX_PATTER = "^[0-9]+$";
+        public static final String PAGE_NUMBER_VALIDATION = "Page number is required or must be numeric";
+        public static final String PAGE_SIZE_VALIDATION = "Page size is required or must be numeric";
 
         private StringConstants() {
         }
@@ -93,7 +96,7 @@ public interface Constants {
         }
     }
 
-    final class DashBardServiceApi {
+    final class DashBoardServiceApi {
         public static final String API_PREFIX = "/api";
         public static final String REWARD_LIST = "/reward-list";
     }

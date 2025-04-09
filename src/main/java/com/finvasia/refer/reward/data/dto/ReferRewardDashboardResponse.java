@@ -10,15 +10,15 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class ReferRewoardDashBoardResponse {
+public class ReferRewardDashboardResponse {
     private String referRewardsId;
     private String rewardType;
     private String expiryDate;
-    @JsonProperty("is_reward_locked")
-    private boolean isRewardLocked;
+    @JsonProperty("is_reward_unlocked")
+    private boolean isRewardUnlock;
     private String rewardEventType;
     @JsonProperty("is_expired")
     private boolean isExpired;
     private String message;
-    private String dayToExipred;
+    private String dayToExpire;
 }

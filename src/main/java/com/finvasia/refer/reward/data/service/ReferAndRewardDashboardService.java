@@ -2,6 +2,7 @@ package com.finvasia.refer.reward.data.service;
 
 import com.finvasia.common.enums.LogLevelEnum;
 import com.finvasia.common.logging.LoggerUtils;
+import com.finvasia.common.utils.ReferAndRewardDateTimeUtils;
 import com.finvasia.nbdb.entity.ReferAndReward;
 import com.finvasia.nbdb.model.ReferAndRewardSummary;
 import com.finvasia.nbdb.repository.ReferAndRewardRepository;
@@ -9,10 +10,9 @@ import com.finvasia.refer.reward.data.config.PropertiesConfig;
 import com.finvasia.refer.reward.data.constants.Constants.StringConstants;
 import com.finvasia.refer.reward.data.dto.DashboardResponse;
 import com.finvasia.refer.reward.data.dto.DashboardSummary;
-import com.finvasia.refer.reward.data.dto.ReferRewoardDashBoardResponse;
+import com.finvasia.refer.reward.data.dto.ReferRewardDashboardResponse;
 import com.finvasia.refer.reward.data.dto.RewardListRequest;
 import com.finvasia.refer.reward.data.model.UserProfile;
-import com.finvasia.refer.reward.data.util.DateTimeUtils;
 import java.math.BigDecimal;
 import java.util.Date;
 import java.util.List;
@@ -33,19 +33,23 @@ public class ReferAndRewardDashboardService {
     private final LoggerUtils loggerUtils;
 
     private final PropertiesConfig propertiesConfig;
+    private final ReferAndRewardDateTimeUtils referAndRewardDateTimeUtils;
 
-    public ReferAndRewardDashboardService(ReferAndRewardRepository referAndRewardRepository, UserProfile userProfile,LoggerUtils loggerUtils,PropertiesConfig propertiesConfig) {
+    public ReferAndRewardDashboardService(ReferAndRewardRepository referAndRewardRepository, UserProfile userProfile,LoggerUtils loggerUtils,PropertiesConfig propertiesConfig,
+        ReferAndRewardDateTimeUtils referAndRewardDateTimeUtils) {
         this.referAndRewardRepository = referAndRewardRepository;
         this.userProfile = userProfile;
         this.loggerUtils = loggerUtils;
         this.propertiesConfig = propertiesConfig;
+        this.referAndRewardDateTimeUtils = referAndRewardDateTimeUtils;
     }
 
     public DashboardResponse getReferAndRewardList(RewardListRequest rewardListRequest) {
 
-        int pageNumber = Math.max(rewardListRequest.getPageNumber() - 1, 0);
+        int pageNumber = Math.max(Integer.parseInt(rewardListRequest.getPageNumber()) - 1, 0);
+        int pageSize = Integer.parseInt(rewardListRequest.getPageSize());
 
-        Pageable pageable = PageRequest.of(pageNumber, rewardListRequest.getPageSize(), Sort.by(Sort.Direction.DESC, "id"));
+        Pageable pageable = PageRequest.of(pageNumber, pageSize, Sort.by(Sort.Direction.DESC, "id"));
 
         String mobileNumber = userProfile.getMobileNumber();
 
@@ -55,15 +59,15 @@ public class ReferAndRewardDashboardService {
 
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "Reward List size: {}", rewardsList.size());
 
-        List<ReferRewoardDashBoardResponse> dashboardList = rewardsList.stream() .map(reward -> {
+        List<ReferRewardDashboardResponse> dashboardList = rewardsList.stream() .map(reward -> {
 
-                ReferRewoardDashBoardResponse referRewoardDashBoardResponse = new ReferRewoardDashBoardResponse();
+                ReferRewardDashboardResponse referRewoardDashBoardResponse = new ReferRewardDashboardResponse();
 
                 referRewoardDashBoardResponse.setReferRewardsId(String.valueOf(reward.getId()));
 
                 referRewoardDashBoardResponse.setRewardEventType(reward.getEventType());
 
-                referRewoardDashBoardResponse.setRewardLocked(reward.isUnlockRewardStatus());
+                referRewoardDashBoardResponse.setRewardUnlock(reward.isUnlockRewardStatus());
 
                 boolean isPointReward = StringConstants.POINT.equalsIgnoreCase(reward.getRewardType()) || StringUtils.hasText(reward.getRewardType());
 
@@ -83,24 +87,25 @@ public class ReferAndRewardDashboardService {
                 updateRewardExpiryDetails(referRewoardDashBoardResponse, reward);
 
                 return referRewoardDashBoardResponse;
-            }).collect(Collectors.toList());
+            }).toList();
 
         DashboardSummary summary =  getDashboardSummay();
 
-        DashboardResponse dashboardResponse = new DashboardResponse(summary, dashboardList);
+        return new DashboardResponse(summary, dashboardList);
 
-        return dashboardResponse;
+
     }
 
     private DashboardSummary getDashboardSummay() {
-        List<ReferAndRewardSummary> referAndRewardSummaries = referAndRewardRepository.findAllUnlockRewardsByMobileNumber(userProfile.getMobileNumber(),true);
 
-        Map<String, BigDecimal> rewardSums = referAndRewardSummaries.stream()
-            .filter(summary -> summary.getCurrencyValue() != null).collect(Collectors.groupingBy(
+        loggerUtils.printLogStatement(LogLevelEnum.INFO, "Dashboard Summary");
+
+        List<ReferAndRewardSummary> referAndRewardSummaries = referAndRewardRepository.findByMobileNumberAndIsUnlockRewardStatusAndIsRedeemed(userProfile.getMobileNumber());
+
+        Map<String, BigDecimal> rewardSums = referAndRewardSummaries.stream().filter(summary -> summary.getCurrencyValue() != null).collect(Collectors.groupingBy(
                 summary -> {
 
-                    boolean isPoint = StringConstants.POINT.equalsIgnoreCase(summary.getRewardType())
-                        || StringUtils.hasText(summary.getRewardType());
+                    boolean isPoint = StringConstants.POINT.equalsIgnoreCase(summary.getRewardType()) || StringUtils.hasText(summary.getRewardType());
                     return isPoint ? StringConstants.BOOST : StringConstants.CASH_BACK;
 
                 },
@@ -109,25 +114,24 @@ public class ReferAndRewardDashboardService {
         BigDecimal unlockedBoost =  rewardSums.getOrDefault(StringConstants.BOOST,BigDecimal.ZERO);
 
         BigDecimal cashback =  rewardSums.getOrDefault(StringConstants.CASH_BACK,BigDecimal.ZERO);
-
-        DashboardSummary dashboardSummary = new DashboardSummary(unlockedBoost,cashback);
-
-        return dashboardSummary;
+        loggerUtils.printLogStatement(LogLevelEnum.INFO, "unlock Summary");
+         return new DashboardSummary(unlockedBoost,cashback);
     }
 
 
-    private void updateRewardExpiryDetails(ReferRewoardDashBoardResponse referRewoardDashBoardResponse, ReferAndReward reward) {
+    private void updateRewardExpiryDetails(
+        ReferRewardDashboardResponse referRewardDashboardResponse, ReferAndReward reward) {
         Date current = new Date();
-        Date expiry = reward.getExpiryDate() != null ? reward.getExpiryDate() : DateTimeUtils.getExpireDateIfNull(reward.getCreatedOn(), loggerUtils);
+        Date expiry = reward.getExpiryDate() != null ? reward.getExpiryDate() : referAndRewardDateTimeUtils.getExpireDateIfNull(reward.getCreatedOn(), loggerUtils);
 
-        long daysLeft = DateTimeUtils.getRemainingDays(current, expiry);
+        long daysLeft = referAndRewardDateTimeUtils.getRemainingDays(current, expiry);
 
-        boolean  isExpired = DateTimeUtils.isExpiredRewards(current, expiry);
+        boolean  isExpired = ReferAndRewardDateTimeUtils.isExpiredRewards(current, expiry);
 
-        referRewoardDashBoardResponse.setExpired(isExpired);
+        referRewardDashboardResponse.setExpired(isExpired);
 
-        referRewoardDashBoardResponse.setDayToExipred(String.valueOf(daysLeft));
+        referRewardDashboardResponse.setDayToExpire(String.valueOf(daysLeft));
 
-        referRewoardDashBoardResponse.setExpiryDate(DateTimeUtils.getFormateDate(expiry));
+        referRewardDashboardResponse.setExpiryDate(referAndRewardDateTimeUtils.getFormateDate(expiry));
     }
 }

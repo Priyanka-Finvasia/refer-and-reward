@@ -4,7 +4,7 @@ import com.finvasia.common.enums.SpringProfileEnum;
 import com.finvasia.refer.reward.data.config.PropertiesConfig;
 import com.finvasia.refer.reward.data.constants.Constants;
 import com.finvasia.refer.reward.data.constants.Constants.AuthenticationServiceApi;
-import com.finvasia.refer.reward.data.constants.Constants.DashBardServiceApi;
+import com.finvasia.refer.reward.data.constants.Constants.DashBoardServiceApi;
 import com.finvasia.refer.reward.data.constants.Constants.EarnAndBurnServiceApi;
 import com.finvasia.refer.reward.data.constants.Constants.ReferAndRewardDataServiceApi;
 import org.springframework.context.annotation.Configuration;
@@ -89,7 +89,7 @@ public class WebConfiguration implements WebMvcConfigurer {
     private List<String> getApplicationIncludedApiPaths() {
         List<String> apiPaths = new ArrayList<>();
         apiPaths.add(AuthenticationServiceApi.API_PREFIX + AuthenticationServiceApi.GET_AUTH_TOKEN);
-        apiPaths.add(DashBardServiceApi.API_PREFIX + DashBardServiceApi.REWARD_LIST);
+        apiPaths.add(DashBoardServiceApi.API_PREFIX + DashBoardServiceApi.REWARD_LIST);
         return apiPaths;
     }
 

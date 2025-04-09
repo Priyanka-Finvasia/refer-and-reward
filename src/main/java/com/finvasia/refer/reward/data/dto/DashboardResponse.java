@@ -12,5 +12,5 @@ import lombok.NoArgsConstructor;
 @Data
 public class DashboardResponse {
      private DashboardSummary summary;
-     private List<ReferRewoardDashBoardResponse> referRewoardList;
+     private List<ReferRewardDashboardResponse> referRewoardList;
 }
