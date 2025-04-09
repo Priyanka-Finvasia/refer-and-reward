@@ -351,7 +351,7 @@ class ReferAndRewardDataServiceApplicationTests {
         ValidationException exception = assertThrows(ValidationException.class,
             () -> referAndRewardDataService.getUnlockRewards(INVALID_REFER_REWARD_ID));
 
-        assertEquals(ReferAndRewardDataServiceErrorMessageCodeEnum.NO_DATA_FOUND.getMessage(), exception.getMessage());
+        assertEquals(ReferAndRewardDataServiceErrorMessageCodeEnum.NO_REWARD_FOUND.getMessage(), exception.getMessage());
         verify(referAndRewardRepository, never()).save(ArgumentMatchers.any());
     }
 

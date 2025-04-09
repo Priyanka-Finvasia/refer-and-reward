@@ -9,6 +9,7 @@ import com.finvasia.refer.reward.data.dto.CustomerReferAndRewardRequest;
 import com.finvasia.refer.reward.data.dto.CustomerTransactionRequest;
 import com.finvasia.refer.reward.data.dto.TransactionRequest;
 import com.finvasia.refer.reward.data.model.EventRequest;
+import java.util.Date;
 
 public class ReferAndRewardRequestMock {
 
@@ -86,7 +87,7 @@ public class ReferAndRewardRequestMock {
     }
 
     public ReferAndReward getMockEntity(){
-        return ReferAndReward.builder().id(Long.valueOf(1)).pointStatus("ACTIVE").build();
+        return ReferAndReward.builder().id(Long.valueOf(1)).pointStatus("ACTIVE").expiryDate(new Date()).build();
     }
 
 }

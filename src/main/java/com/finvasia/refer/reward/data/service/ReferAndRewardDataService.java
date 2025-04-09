@@ -1,6 +1,8 @@
 package com.finvasia.refer.reward.data.service;
 
 
+import static com.finvasia.common.utils.ReferAndRewardDateTimeUtils.isExpiredRewards;
+
 import com.finvasia.common.enums.LogLevelEnum;
 import com.finvasia.common.exceptions.ExpectationFailedException;
 import com.finvasia.common.exceptions.GenericException;
@@ -30,7 +32,11 @@ import com.finvasia.refer.reward.data.util.EncryptDecryptUtil;
 import com.finvasia.refer.reward.data.util.RandomNumberUtility;
 import com.google.gson.Gson;
 import jakarta.transaction.Transactional;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.Collections;
+import java.util.Date;
 import java.util.List;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -524,6 +530,17 @@ public class ReferAndRewardDataService {
         ReferAndReward referAndRewards = referAndRewardRepository.findById(
             Long.valueOf(referRewardsId)).orElseThrow(() -> new ValidationException(
             ReferAndRewardDataServiceErrorMessageCodeEnum.NO_REWARD_FOUND));
+
+        LocalDate currentDate = LocalDate.now();
+        ZoneId defaultZoneId = ZoneId.systemDefault();
+        Date date = Date.from(currentDate.atStartOfDay(defaultZoneId).toInstant());
+
+        boolean isExpiredRewards = isExpiredRewards(date, referAndRewards.getExpiryDate());
+
+        if(!isExpiredRewards){
+            referAndRewardRepository.updateIsRedeemedById(
+                Constants.StringConstants.ACTIVE, referAndRewards.getId());
+        }
 
         loggerUtils.printLogStatement(LogLevelEnum.DEBUG,
             "getUnlockRewards :: for the id {} ",
