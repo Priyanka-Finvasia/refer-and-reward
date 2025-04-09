@@ -8,12 +8,12 @@ import com.finvasia.common.exceptions.ExpectationFailedException;
 import com.finvasia.common.exceptions.GenericException;
 import com.finvasia.common.exceptions.ValidationException;
 import com.finvasia.common.logging.LoggerUtils;
+import com.finvasia.common.utils.ReferAndRewardDateTimeUtils;
 import com.finvasia.common.utils.RestUtils;
 import com.finvasia.nbdb.entity.ReferAndReward;
 import com.finvasia.nbdb.repository.ReferAndRewardRepository;
 import com.finvasia.refer.reward.data.config.PropertiesConfig;
 import com.finvasia.refer.reward.data.config.StaticConfig;
-import com.finvasia.refer.reward.data.constants.Constants;
 import com.finvasia.refer.reward.data.constants.Constants.StringConstants;
 import com.finvasia.refer.reward.data.dto.AuthTokenRequest;
 import com.finvasia.refer.reward.data.dto.AuthTokenResponse;
@@ -32,12 +32,10 @@ import com.finvasia.refer.reward.data.util.EncryptDecryptUtil;
 import com.finvasia.refer.reward.data.util.RandomNumberUtility;
 import com.google.gson.Gson;
 import jakarta.transaction.Transactional;
-import java.time.LocalDate;
-import java.time.ZoneId;
-import java.time.format.DateTimeFormatter;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -62,11 +60,13 @@ public class ReferAndRewardDataService {
     private final RandomNumberUtility randomNumberUtility;
 
     private final StaticConfig staticConfig;
+    private final ReferAndRewardDateTimeUtils referAndRewardDateTimeUtils;
 
     public ReferAndRewardDataService(LoggerUtils loggerUtils, PropertiesConfig propertiesConfig,
                                      Converter converter, Gson gson, RestUtils restUtils, EncryptDecryptUtil encryptDecryptUtil,
                                      ReferAndRewardRepository referAndRewardRepository,
-                                     RandomNumberUtility randomNumberUtility, StaticConfig staticConfig) {
+                                     RandomNumberUtility randomNumberUtility, StaticConfig staticConfig,
+        ReferAndRewardDateTimeUtils referAndRewardDateTimeUtils) {
         super();
         this.loggerUtils = loggerUtils;
         this.propertiesConfig = propertiesConfig;
@@ -77,6 +77,7 @@ public class ReferAndRewardDataService {
         this.referAndRewardRepository = referAndRewardRepository;
         this.randomNumberUtility = randomNumberUtility;
         this.staticConfig = staticConfig;
+        this.referAndRewardDateTimeUtils = referAndRewardDateTimeUtils;
     }
 
     @Retryable(retryFor = {HttpClientErrorException.class,
@@ -526,28 +527,24 @@ public class ReferAndRewardDataService {
 
     @Transactional
     public int getUnlockRewards(String referRewardsId) {
-
         ReferAndReward referAndRewards = referAndRewardRepository.findById(
             Long.valueOf(referRewardsId)).orElseThrow(() -> new ValidationException(
             ReferAndRewardDataServiceErrorMessageCodeEnum.NO_REWARD_FOUND));
 
-        LocalDate currentDate = LocalDate.now();
-        ZoneId defaultZoneId = ZoneId.systemDefault();
-        Date date = Date.from(currentDate.atStartOfDay(defaultZoneId).toInstant());
+        Date rewardExpiredDate = Objects.isNull(referAndRewards.getExpiryDate())
+            ? referAndRewardDateTimeUtils.getExpireDateIfNull(referAndRewards.getCreatedOn(),
+            loggerUtils) : referAndRewards.getExpiryDate();
 
-        boolean isExpiredRewards = isExpiredRewards(date, referAndRewards.getExpiryDate());
-
-        if(!isExpiredRewards){
-            referAndRewardRepository.updateIsRedeemedById(
-                Constants.StringConstants.ACTIVE, referAndRewards.getId());
-        }
+        boolean isExpiredRewards = isExpiredRewards(new Date(), rewardExpiredDate);
+        boolean isRedeemed = isExpiredRewards ? false : true;
 
         loggerUtils.printLogStatement(LogLevelEnum.DEBUG,
             "getUnlockRewards :: for the id {} ",
             referAndRewards.getId());
 
-        int result =  referAndRewardRepository.updateUnlockRewardStatusById(
-            Constants.StringConstants.ACTIVE, referAndRewards.getId());
+        int result = referAndRewardRepository.updateRewardStatusById(StringConstants.UNLOCK_REWARD,
+            isRedeemed, referAndRewards.getId());
+        
         if (result > 0) {
             loggerUtils.printLogStatement(LogLevelEnum.INFO,
                 "User UnlockRewardStatus updated for the Mobile number :: {} and count ::  {} ",

@@ -7,6 +7,7 @@ import com.finvasia.common.exceptions.ExpectationFailedException;
 import com.finvasia.common.exceptions.ValidationException;
 import com.finvasia.common.logging.LoggerUtils;
 import com.finvasia.common.utils.AwsSecretManagerUtil;
+import com.finvasia.common.utils.ReferAndRewardDateTimeUtils;
 import com.finvasia.common.utils.RestUtils;
 import com.finvasia.nbauth.service.AuthUserService;
 import com.finvasia.nbdb.entity.ReferAndReward;
@@ -112,6 +113,8 @@ class ReferAndRewardDataServiceApplicationTests {
     private static final String VALID_REFER_REWARD_ID = "123";
     private static final String INVALID_REFER_REWARD_ID = "0";
     private static final String RESPONSE_SUCCESS = "Success";
+    @Mock
+    private  ReferAndRewardDateTimeUtils referAndRewardDateTimeUtils;
 
     @BeforeEach
     void init() {
@@ -125,7 +128,7 @@ class ReferAndRewardDataServiceApplicationTests {
         encryptDecryptUtil = new EncryptDecryptUtil(loggerUtils, propertiesConfig);
         referAndRewardDataService = new ReferAndRewardDataService(loggerUtils, propertiesConfig,
                 converter, gson, restUtils, encryptDecryptUtil, referAndRewardRepository,
-                randomNumberUtility, staticConfig);
+                randomNumberUtility, staticConfig,referAndRewardDateTimeUtils);
         ReflectionTestUtils.setField(referAndRewardDataService, "propertiesConfig",
                 propertiesConfig);
         ReflectionTestUtils.setField(referAndRewardDataService, "restUtils", restUtils);
