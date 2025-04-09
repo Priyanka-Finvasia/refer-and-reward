@@ -19,7 +19,7 @@ public interface Constants {
 
         public static final String GET_DOWN_TIME_FLAG = "/getDownTimeFlag";
 
-        public static final String UNLOCKING_REWARD= "/unlocking-rewards";
+        public static final String UNLOCK_REWARD= "/unlock-rewards";
 
     }
 

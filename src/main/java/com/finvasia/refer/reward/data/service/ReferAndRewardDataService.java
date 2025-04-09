@@ -523,7 +523,7 @@ public class ReferAndRewardDataService {
 
         ReferAndReward referAndRewards = referAndRewardRepository.findById(
             Long.valueOf(referRewardsId)).orElseThrow(() -> new ValidationException(
-            ReferAndRewardDataServiceErrorMessageCodeEnum.NO_DATA_FOUND));
+            ReferAndRewardDataServiceErrorMessageCodeEnum.NO_REWARD_FOUND));
 
         loggerUtils.printLogStatement(LogLevelEnum.DEBUG,
             "getUnlockRewards :: for the id {} ",
@@ -531,10 +531,11 @@ public class ReferAndRewardDataService {
 
         int result =  referAndRewardRepository.updateUnlockRewardStatusById(
             Constants.StringConstants.ACTIVE, referAndRewards.getId());
-
-        loggerUtils.printLogStatement(LogLevelEnum.INFO,
-            "User pointStatus updated for the Mobile number :: {} and count ::  {} ",
-            referAndRewards.getMobileNumber(), result);
+        if (result > 0) {
+            loggerUtils.printLogStatement(LogLevelEnum.INFO,
+                "User UnlockRewardStatus updated for the Mobile number :: {} and count ::  {} ",
+                referAndRewards.getMobileNumber(), result);
+        }
         return result;
     }
 }

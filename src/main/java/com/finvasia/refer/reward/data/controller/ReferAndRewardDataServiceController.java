@@ -79,7 +79,7 @@ public class ReferAndRewardDataServiceController extends GenericController {
                 httpServletRequest);
     }
 
-    @GetMapping(ReferAndRewardDataServiceApi.UNLOCKING_REWARD)
+    @GetMapping(ReferAndRewardDataServiceApi.UNLOCK_REWARD)
     public ResponseEntity<ResponseBO<StringMessageResponse>> getUnlockingRewardList(@RequestParam("refer-rewards-id")
     @Pattern(regexp = "^[0-9]+$", message = "ID must be numeric") @NotBlank(message = "refer-rewards-id cannot be empty")
     String referRewardsId, HttpServletRequest httpServletRequest){
