@@ -115,7 +115,7 @@ public class ReferAndRewardDashboardService {
 
         BigDecimal cashback =  rewardSums.getOrDefault(StringConstants.CASH_BACK,BigDecimal.ZERO);
 
-        loggerUtils.printLogStatement(LogLevelEnum.INFO, "unlockedBoost :: {} ::  cashback",unlockedBoost,cashback);
+        loggerUtils.printLogStatement(LogLevelEnum.INFO, "unlockedBoost :: {} ::  cashback :: {}",unlockedBoost,cashback);
 
         return new DashboardSummary(unlockedBoost,cashback);
     }
