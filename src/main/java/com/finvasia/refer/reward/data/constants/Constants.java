@@ -58,7 +58,7 @@ public interface Constants {
         public static final String DATE_FORMATTER = "ddMMMuuuu";
         public static final String TIME_FORMATTER = "HH:mm:ss";
         public static final String BOOST = "Boost";
-        public static final String CASH_BACK ="CASHBACK";
+        public static final String CASH_BACK ="Cashback";
         public static final String POINT = "POINT";
         public static final String NUMERIC_REGEX_PATTER = "^[0-9]+$";
         public static final String PAGE_NUMBER_VALIDATION = "Page number is required or must be numeric";

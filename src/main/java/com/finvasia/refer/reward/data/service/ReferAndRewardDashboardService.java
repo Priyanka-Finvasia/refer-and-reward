@@ -98,14 +98,14 @@ public class ReferAndRewardDashboardService {
 
     private DashboardSummary getDashboardSummay() {
 
-        loggerUtils.printLogStatement(LogLevelEnum.INFO, "Dashboard Summary");
+        loggerUtils.printLogStatement(LogLevelEnum.INFO, "Dashboard Summary :: start");
 
         List<ReferAndRewardSummary> referAndRewardSummaries = referAndRewardRepository.findByMobileNumberAndIsUnlockRewardStatusAndIsRedeemed(userProfile.getMobileNumber());
 
         Map<String, BigDecimal> rewardSums = referAndRewardSummaries.stream().filter(summary -> summary.getCurrencyValue() != null).collect(Collectors.groupingBy(
                 summary -> {
 
-                    boolean isPoint = StringConstants.POINT.equalsIgnoreCase(summary.getRewardType()) || StringUtils.hasText(summary.getRewardType());
+                    boolean isPoint = StringConstants.POINT.equalsIgnoreCase(summary.getRewardType()) || !StringUtils.hasText(summary.getRewardType());
                     return isPoint ? StringConstants.BOOST : StringConstants.CASH_BACK;
 
                 },
@@ -114,8 +114,10 @@ public class ReferAndRewardDashboardService {
         BigDecimal unlockedBoost =  rewardSums.getOrDefault(StringConstants.BOOST,BigDecimal.ZERO);
 
         BigDecimal cashback =  rewardSums.getOrDefault(StringConstants.CASH_BACK,BigDecimal.ZERO);
-        loggerUtils.printLogStatement(LogLevelEnum.INFO, "unlock Summary");
-         return new DashboardSummary(unlockedBoost,cashback);
+
+        loggerUtils.printLogStatement(LogLevelEnum.INFO, "unlockedBoost :: {} ::  cashback",unlockedBoost,cashback);
+
+        return new DashboardSummary(unlockedBoost,cashback);
     }
 
 
