@@ -69,7 +69,7 @@ public class ReferAndRewardDashboardService {
 
                 referRewoardDashBoardResponse.setRewardUnlock(reward.isUnlockRewardStatus());
 
-                boolean isPointReward = StringConstants.POINT.equalsIgnoreCase(reward.getRewardType()) || StringUtils.hasText(reward.getRewardType());
+                boolean isPointReward = StringConstants.POINT.equalsIgnoreCase(reward.getRewardType()) || !StringUtils.hasText(reward.getRewardType());
 
                 if (isPointReward) {
 
@@ -92,8 +92,6 @@ public class ReferAndRewardDashboardService {
         DashboardSummary summary =  getDashboardSummay();
 
         return new DashboardResponse(summary, dashboardList);
-
-
     }
 
     private DashboardSummary getDashboardSummay() {
