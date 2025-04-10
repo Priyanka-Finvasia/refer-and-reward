@@ -11,7 +11,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ReferRewardDashboardResponse {
-    private String referRewardsId;
+    private long referRewardsId;
     private String rewardType;
     private String expiryDate;
     @JsonProperty("is_reward_unlocked")

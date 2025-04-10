@@ -12,6 +12,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.finvasia.common.logging.LoggerUtils;
+import com.finvasia.common.utils.ReferAndRewardDateTimeUtils;
 import com.finvasia.nbdb.entity.ReferAndReward;
 import com.finvasia.nbdb.repository.ReferAndRewardRepository;
 import com.finvasia.refer.reward.data.config.PropertiesConfig;
@@ -20,7 +21,6 @@ import com.finvasia.refer.reward.data.dto.ReferRewardDashboardResponse;
 import com.finvasia.refer.reward.data.dto.RewardListRequest;
 import com.finvasia.refer.reward.data.mockObjects.DashboardMockResponse;
 import com.finvasia.refer.reward.data.model.UserProfile;
-import com.finvasia.refer.reward.data.util.ReferAndRewardDateTimeUtils;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
@@ -53,6 +53,8 @@ class DashbardServiceTest {
     @InjectMocks
     private ReferAndRewardDashboardService dashbardService;
 
+    @Mock private ReferAndRewardDateTimeUtils referAndRewardDateTimeUtils;
+
     private RewardListRequest rewardListRequest;
     private Page<ReferAndReward> referAndRewardsPage;
 
@@ -61,8 +63,8 @@ class DashbardServiceTest {
     @BeforeEach
     void setUp() {
         rewardListRequest = new RewardListRequest();
-        rewardListRequest.setPageNumber(1);
-        rewardListRequest.setPageSize(10);
+        rewardListRequest.setPageNumber("1");
+        rewardListRequest.setPageSize("10");
         dashboardMockResponse = new DashboardMockResponse();
         referAndRewardsPage = new PageImpl<>(dashboardMockResponse.getRewardsList(),
             PageRequest.of(0, 10, Sort.by(Direction.DESC, "id")), 1);
@@ -123,11 +125,8 @@ class DashbardServiceTest {
         ReferAndReward reward = new ReferAndReward();
         reward.setExpiryDate(new Date(System.currentTimeMillis() + 86400000));
         when(propertiesConfig.getRewardsExpiredMaxDay()).thenReturn("10");
-
-        try (MockedStatic<ReferAndRewardDateTimeUtils> mockedStatic = mockStatic(
-            ReferAndRewardDateTimeUtils.class)) {
-            mockedStatic.when(() -> ReferAndRewardDateTimeUtils.getRemainingDays(any(Date.class), any(Date.class))) .thenReturn(5L);
-            mockedStatic.when(() -> ReferAndRewardDateTimeUtils.isExpiredRewards(any(Date.class), any(Date.class))).thenReturn(false);
+         when( referAndRewardDateTimeUtils.getRemainingDays(any(Date.class), any(Date.class))) .thenReturn(5L);
+         when(referAndRewardDateTimeUtils.isExpiredRewards(any(Date.class), any(Date.class))).thenReturn(false);
 
             Method method = ReferAndRewardDashboardService.class.getDeclaredMethod("updateRewardExpiryDetails",
                 ReferRewardDashboardResponse.class, ReferAndReward.class);
@@ -137,23 +136,15 @@ class DashbardServiceTest {
             assertFalse(response.isExpired());
             assertEquals("5", response.getDayToExpire());
         }
-    }
-
     @Test
     void updateRewardExpiryDetailsRewardEpireDateIsNull()
         throws NoSuchMethodException, InvocationTargetException, IllegalAccessException {
         ReferRewardDashboardResponse response = new ReferRewardDashboardResponse();
         ReferAndReward reward = new ReferAndReward();
         reward.setCreatedOn(new Date());
-
         when(propertiesConfig.getRewardsExpiredMaxDay()).thenReturn("10");
-
-        try (MockedStatic<ReferAndRewardDateTimeUtils> mockedStatic = mockStatic(
-            ReferAndRewardDateTimeUtils.class)) {
-            Date fakeExpiryDate = new Date(System.currentTimeMillis() + 86400000);
-            mockedStatic.when(() -> ReferAndRewardDateTimeUtils.getExpireDateIfNull(any(Date.class), any(LoggerUtils.class))).thenReturn(fakeExpiryDate);
-            mockedStatic.when(() -> ReferAndRewardDateTimeUtils.getRemainingDays(any(Date.class), any(Date.class))).thenReturn(5L);
-            mockedStatic.when(() -> ReferAndRewardDateTimeUtils.isExpiredRewards(any(Date.class), any(Date.class))).thenReturn(false);
+        when( referAndRewardDateTimeUtils.getRemainingDays(any(Date.class), any(Date.class))) .thenReturn(5L);
+        when( referAndRewardDateTimeUtils.isExpiredRewards(any(Date.class), any(Date.class))).thenReturn(false);
 
             Method method = ReferAndRewardDashboardService.class.getDeclaredMethod("updateRewardExpiryDetails",
                 ReferRewardDashboardResponse.class, ReferAndReward.class);
@@ -164,4 +155,3 @@ class DashbardServiceTest {
             assertEquals("5", response.getDayToExpire());
         }
     }
-}
