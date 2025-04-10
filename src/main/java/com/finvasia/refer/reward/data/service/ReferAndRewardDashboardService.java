@@ -57,17 +57,17 @@ public class ReferAndRewardDashboardService {
 
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "Reward List size: {}", rewardsList.size());
 
-        List<ReferRewardDashboardResponse> dashboardList = rewardsList.stream() .map(reward -> {
+        List<ReferRewardDashboardResponse> referRewardDashboardResponseList = rewardsList.stream() .map(referAndReward -> {
 
                 ReferRewardDashboardResponse referRewardDashboardResponse = new ReferRewardDashboardResponse();
 
-                referRewardDashboardResponse.setReferRewardsId(String.valueOf(reward.getId()));
+                referRewardDashboardResponse.setReferRewardsId(String.valueOf(referAndReward.getId()));
 
-                referRewardDashboardResponse.setRewardEventType(reward.getEventType());
+                referRewardDashboardResponse.setRewardEventType(referAndReward.getEventType());
 
-                referRewardDashboardResponse.setRewardUnlock(reward.isUnlockRewardStatus());
+                referRewardDashboardResponse.setRewardUnlock(referAndReward.isUnlockRewardStatus());
 
-                boolean isPointReward = StringConstants.POINT.equalsIgnoreCase(reward.getRewardType()) || !StringUtils.hasText(reward.getRewardType());
+                boolean isPointReward = StringConstants.POINT.equalsIgnoreCase(referAndReward.getRewardType()) || !StringUtils.hasText(referAndReward.getRewardType());
 
                 if (isPointReward) {
 
@@ -82,14 +82,14 @@ public class ReferAndRewardDashboardService {
                     referRewardDashboardResponse.setMessage(propertiesConfig.getEarnCashbackMessageDetails());
                 }
 
-                updateRewardExpiryDetails(referRewardDashboardResponse, reward);
+                updateRewardExpiryDetails(referRewardDashboardResponse, referAndReward);
 
                 return referRewardDashboardResponse;
             }).toList();
 
-        DashboardSummary summary =  getDashboardSummary();
+        DashboardSummary dashboardSummary =  getDashboardSummary();
 
-        return new DashboardResponse(summary, dashboardList);
+        return new DashboardResponse(dashboardSummary, referRewardDashboardResponseList);
     }
 
     private DashboardSummary getDashboardSummary() {
