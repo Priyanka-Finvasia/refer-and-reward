@@ -51,9 +51,7 @@ public class ReferAndRewardDashboardService {
 
         Pageable pageable = PageRequest.of(pageNumber, pageSize, Sort.by(Sort.Direction.DESC, "id"));
 
-        String mobileNumber = userProfile.getMobileNumber();
-
-        Page<ReferAndReward> referAndRewards = referAndRewardRepository.findByMobileNumber(mobileNumber, pageable);
+        Page<ReferAndReward> referAndRewards = referAndRewardRepository.findByMobileNumber(userProfile.getMobileNumber(), pageable);
 
         List<ReferAndReward> rewardsList = referAndRewards.getContent();
 
@@ -61,40 +59,40 @@ public class ReferAndRewardDashboardService {
 
         List<ReferRewardDashboardResponse> dashboardList = rewardsList.stream() .map(reward -> {
 
-                ReferRewardDashboardResponse referRewoardDashBoardResponse = new ReferRewardDashboardResponse();
+                ReferRewardDashboardResponse referRewardDashboardResponse = new ReferRewardDashboardResponse();
 
-                referRewoardDashBoardResponse.setReferRewardsId(String.valueOf(reward.getId()));
+                referRewardDashboardResponse.setReferRewardsId(String.valueOf(reward.getId()));
 
-                referRewoardDashBoardResponse.setRewardEventType(reward.getEventType());
+                referRewardDashboardResponse.setRewardEventType(reward.getEventType());
 
-                referRewoardDashBoardResponse.setRewardUnlock(reward.isUnlockRewardStatus());
+                referRewardDashboardResponse.setRewardUnlock(reward.isUnlockRewardStatus());
 
                 boolean isPointReward = StringConstants.POINT.equalsIgnoreCase(reward.getRewardType()) || !StringUtils.hasText(reward.getRewardType());
 
                 if (isPointReward) {
 
-                    referRewoardDashBoardResponse.setRewardType(StringConstants.BOOST);
+                    referRewardDashboardResponse.setRewardType(StringConstants.BOOST);
 
-                    referRewoardDashBoardResponse.setMessage(propertiesConfig.getEarnBoostMessageDetails());
+                    referRewardDashboardResponse.setMessage(propertiesConfig.getEarnBoostMessageDetails());
 
                 } else {
 
-                    referRewoardDashBoardResponse.setRewardType(StringConstants.CASH_BACK);
+                    referRewardDashboardResponse.setRewardType(StringConstants.CASH_BACK);
 
-                    referRewoardDashBoardResponse.setMessage(propertiesConfig.getEarnCashbackMessageDetails());
+                    referRewardDashboardResponse.setMessage(propertiesConfig.getEarnCashbackMessageDetails());
                 }
 
-                updateRewardExpiryDetails(referRewoardDashBoardResponse, reward);
+                updateRewardExpiryDetails(referRewardDashboardResponse, reward);
 
-                return referRewoardDashBoardResponse;
+                return referRewardDashboardResponse;
             }).toList();
 
-        DashboardSummary summary =  getDashboardSummay();
+        DashboardSummary summary =  getDashboardSummary();
 
         return new DashboardResponse(summary, dashboardList);
     }
 
-    private DashboardSummary getDashboardSummay() {
+    private DashboardSummary getDashboardSummary() {
 
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "Dashboard Summary :: start");
 

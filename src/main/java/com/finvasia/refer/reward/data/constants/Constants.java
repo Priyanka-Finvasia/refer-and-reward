@@ -60,7 +60,6 @@ public interface Constants {
         public static final String BOOST = "Boost";
         public static final String CASH_BACK ="Cashback";
         public static final String POINT = "POINT";
-        public static final String NUMERIC_REGEX_PATTER = "^[0-9]+$";
         public static final String PAGE_NUMBER_VALIDATION = "Page number is required or must be numeric";
         public static final String PAGE_SIZE_VALIDATION = "Page size is required or must be numeric";
 
@@ -73,7 +72,7 @@ public interface Constants {
         public static final String MOBILE_PATTERN = "^\\d{10}$";
         public static final String ALPHA_PATTERN = "^[a-zA-Z0-9 ,.]{1,120}$";
         public static final String AMOUNT_PATTERN = "^(\\d{1,18})(\\.\\d{1,2})?$";
-
+        public static final String NUMERIC_REGEX_PATTER = "^[0-9]+$";
 
         private RegexpPattern() {
         }

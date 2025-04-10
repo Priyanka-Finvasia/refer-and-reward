@@ -19,11 +19,11 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping(DashBoardServiceApi.API_PREFIX)
 @Validated
-public class ReferAndRewardDashbardController extends GenericController {
+public class ReferAndRewardDashboardController extends GenericController {
 
     private final ReferAndRewardDashboardService dashbardService;
 
-    public ReferAndRewardDashbardController(ReferAndRewardDashboardService dashbardService) {
+    public ReferAndRewardDashboardController(ReferAndRewardDashboardService dashbardService) {
         this.dashbardService = dashbardService;
     }
 
