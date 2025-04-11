@@ -24,7 +24,7 @@ public class DateTimeUtils {
         if(Objects.nonNull(expiryDate)){
             return currentDate.after(expiryDate);
         }
-       return false;
+        return false;
     }
 
     public  long getRemainingDays(Date currentDate, Date expiryDate) {
@@ -48,7 +48,7 @@ public class DateTimeUtils {
 
             LocalDate expiryLocalDate = createdLocalDate.plusDays(Integer.parseInt(rewardsExpiredMaxDay));
 
-             Date expireDate = Date.from(expiryLocalDate.atStartOfDay(ZoneId.systemDefault()).toInstant());
+            Date expireDate = Date.from(expiryLocalDate.atStartOfDay(ZoneId.systemDefault()).toInstant());
 
             loggerUtils.printLogStatement(LogLevelEnum.INFO,"Expire Date : {}",expireDate);
 

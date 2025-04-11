@@ -66,6 +66,7 @@ public class PropertiesConfig {
     private final String rewardsExpiredMaxDay;
     private final String earnCashbackMessageDetails;
     private final String earnBoostMessageDetails;
+
     public PropertiesConfig(AwsSecretManagerUtil awsSecretManagerUtil,
         @Value("${fv.timestamp.buffer.count}") int fvTimestampBuffer,
         @Value("${hash.digest.secret.key}") String hashDigestSecretKey,
@@ -115,19 +116,18 @@ public class PropertiesConfig {
         @Value("${burn.coin.initiate.order.api.url}") String burnCoinInitiateOrderApiUrl,
         @Value("${burn.coin.confirm.order.api.url}") String burnCoinConfirmOrderApiUrl,
         @Value("${earn.coin.refer.and.reward.api.url}") String earnCoinReferAndRewardApiUrl,
-       @Value("${rewards.expired.max.day}") String rewardsExpiredMaxDay,
+        @Value("${rewards.expired.max.day}") String rewardsExpiredMaxDay,
         @Value("${earn.cashback.message.details}") String earnCashbackMessageDetails,
         @Value("${earn.boost.message.details}")String earnBoostMessageDetails) {
-
         super();
 
         this.awsSecretManagerUtil = awsSecretManagerUtil;
         this.burnCoinProgramCode = burnCoinProgramCode;
         this.burnCoinCustomerIdentificationMethod = burnCoinCustomerIdentificationMethod;
         this.burnCoinBalanceApiUrl = burnCoinBalanceApiUrl;
-        this.rewardsExpiredMaxDay = rewardsExpiredMaxDay;
         this.earnCashbackMessageDetails = earnCashbackMessageDetails;
         this.earnBoostMessageDetails = earnBoostMessageDetails;
+
 
         /*
          * Call AwsSecretManagerUtil's getSecretsByEnvironment() to get the data from
@@ -199,5 +199,6 @@ public class PropertiesConfig {
         this.burnCoinInitiateOrderApiUrl = burnCoinInitiateOrderApiUrl;
         this.burnCoinConfirmOrderApiUrl = burnCoinConfirmOrderApiUrl;
         this.earnCoinReferAndRewardApiUrl = earnCoinReferAndRewardApiUrl;
+        this.rewardsExpiredMaxDay = rewardsExpiredMaxDay;
     }
 }
