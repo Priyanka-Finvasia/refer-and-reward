@@ -7,7 +7,6 @@ import com.finvasia.common.exceptions.ExpectationFailedException;
 import com.finvasia.common.exceptions.ValidationException;
 import com.finvasia.common.logging.LoggerUtils;
 import com.finvasia.common.utils.AwsSecretManagerUtil;
-import com.finvasia.common.utils.ReferAndRewardDateTimeUtils;
 import com.finvasia.common.utils.RestUtils;
 import com.finvasia.nbauth.service.AuthUserService;
 import com.finvasia.nbdb.entity.ReferAndReward;
@@ -28,6 +27,7 @@ import com.finvasia.refer.reward.data.mockObjects.ReferAndRewardRequestMock;
 import com.finvasia.refer.reward.data.model.EventRequest;
 import com.finvasia.refer.reward.data.service.ReferAndRewardDataService;
 import com.finvasia.refer.reward.data.util.Converter;
+import com.finvasia.refer.reward.data.util.DateTimeUtils;
 import com.finvasia.refer.reward.data.util.EncryptDecryptUtil;
 import com.finvasia.refer.reward.data.util.RandomNumberUtility;
 import com.google.gson.Gson;
@@ -114,7 +114,7 @@ class ReferAndRewardDataServiceApplicationTests {
     private static final String INVALID_REFER_REWARD_ID = "0";
     private static final String RESPONSE_SUCCESS = "Success";
     @Mock
-    private  ReferAndRewardDateTimeUtils referAndRewardDateTimeUtils;
+    private DateTimeUtils referAndRewardDateTimeUtils;
 
     @BeforeEach
     void init() {

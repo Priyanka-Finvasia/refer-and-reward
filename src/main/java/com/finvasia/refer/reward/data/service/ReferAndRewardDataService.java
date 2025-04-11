@@ -1,14 +1,10 @@
 package com.finvasia.refer.reward.data.service;
 
-
-import static com.finvasia.common.utils.ReferAndRewardDateTimeUtils.isExpiredRewards;
-
 import com.finvasia.common.enums.LogLevelEnum;
 import com.finvasia.common.exceptions.ExpectationFailedException;
 import com.finvasia.common.exceptions.GenericException;
 import com.finvasia.common.exceptions.ValidationException;
 import com.finvasia.common.logging.LoggerUtils;
-import com.finvasia.common.utils.ReferAndRewardDateTimeUtils;
 import com.finvasia.common.utils.RestUtils;
 import com.finvasia.nbdb.entity.ReferAndReward;
 import com.finvasia.nbdb.repository.ReferAndRewardRepository;
@@ -28,6 +24,7 @@ import com.finvasia.refer.reward.data.model.EventRequest;
 import com.finvasia.refer.reward.data.model.Payload;
 import com.finvasia.refer.reward.data.model.Reward;
 import com.finvasia.refer.reward.data.util.Converter;
+import com.finvasia.refer.reward.data.util.DateTimeUtils;
 import com.finvasia.refer.reward.data.util.EncryptDecryptUtil;
 import com.finvasia.refer.reward.data.util.RandomNumberUtility;
 import com.google.gson.Gson;
@@ -60,13 +57,14 @@ public class ReferAndRewardDataService {
     private final RandomNumberUtility randomNumberUtility;
 
     private final StaticConfig staticConfig;
-    private final ReferAndRewardDateTimeUtils referAndRewardDateTimeUtils;
+    private final DateTimeUtils dateTimeUtils;
 
     public ReferAndRewardDataService(LoggerUtils loggerUtils, PropertiesConfig propertiesConfig,
                                      Converter converter, Gson gson, RestUtils restUtils, EncryptDecryptUtil encryptDecryptUtil,
                                      ReferAndRewardRepository referAndRewardRepository,
                                      RandomNumberUtility randomNumberUtility, StaticConfig staticConfig,
-        ReferAndRewardDateTimeUtils referAndRewardDateTimeUtils) {
+        DateTimeUtils dateTimeUtils
+        ) {
         super();
         this.loggerUtils = loggerUtils;
         this.propertiesConfig = propertiesConfig;
@@ -77,7 +75,7 @@ public class ReferAndRewardDataService {
         this.referAndRewardRepository = referAndRewardRepository;
         this.randomNumberUtility = randomNumberUtility;
         this.staticConfig = staticConfig;
-        this.referAndRewardDateTimeUtils = referAndRewardDateTimeUtils;
+        this.dateTimeUtils = dateTimeUtils;
     }
 
     @Retryable(retryFor = {HttpClientErrorException.class,
@@ -532,10 +530,10 @@ public class ReferAndRewardDataService {
             ReferAndRewardDataServiceErrorMessageCodeEnum.NO_REWARD_FOUND));
 
         Date rewardExpiredDate = Objects.isNull(referAndRewards.getExpiryDate())
-            ? referAndRewardDateTimeUtils.getExpireDateIfNull(referAndRewards.getCreatedOn(),
-            loggerUtils) : referAndRewards.getExpiryDate();
+            ? dateTimeUtils.getExpireDateIfNull(referAndRewards.getCreatedOn(),
+            loggerUtils, propertiesConfig.getRewardsExpiredMaxDay()) :  referAndRewards.getExpiryDate();
 
-        boolean isExpiredRewards = isExpiredRewards(new Date(), rewardExpiredDate);
+        boolean isExpiredRewards = dateTimeUtils.isExpiredRewards(new Date(), rewardExpiredDate);
         boolean isRedeemed = !isExpiredRewards;
 
         loggerUtils.printLogStatement(LogLevelEnum.DEBUG,
