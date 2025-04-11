@@ -53,6 +53,8 @@ public class ReferAndRewardDashboardService {
         int pageNumber = Math.max(Integer.parseInt(rewardListRequest.getPageNumber()) - 1, 0);
         int pageSize = Integer.parseInt(rewardListRequest.getPageSize());
 
+        DashboardSummary dashboardSummary = getDashboardSummary();
+
         Pageable pageable = PageRequest.of(pageNumber, pageSize, Sort.by(Sort.Direction.DESC, "id"));
 
         String mobileNumber = userProfile.getMobileNumber();
@@ -63,7 +65,7 @@ public class ReferAndRewardDashboardService {
 
             loggerUtils.printLogStatement(LogLevelEnum.INFO, " No Rewards found : mobile_number :: {} ", mobileNumber);
 
-          return new DashboardResponse(new DashboardSummary(BigDecimal.ZERO,BigDecimal.ZERO), Collections.emptyList());
+          return new DashboardResponse(dashboardSummary, Collections.emptyList());
         }
 
         List<ReferAndReward> rewardsList = referAndRewards.getContent();
@@ -97,8 +99,6 @@ public class ReferAndRewardDashboardService {
 
                 return referRewardDashboardResponse;
             }).toList();
-
-        DashboardSummary dashboardSummary = getDashboardSummary();
 
         return new DashboardResponse(dashboardSummary, referRewardDashboardResponseList);
     }
