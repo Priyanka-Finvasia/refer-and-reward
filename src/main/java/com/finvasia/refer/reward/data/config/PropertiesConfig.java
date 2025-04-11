@@ -1,6 +1,8 @@
 package com.finvasia.refer.reward.data.config;
 
 import com.finvasia.common.utils.AwsSecretManagerUtil;
+import java.util.List;
+import java.util.Set;
 import lombok.Getter;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cloud.context.config.annotation.RefreshScope;
@@ -66,6 +68,10 @@ public class PropertiesConfig {
     private final String rewardsExpiredMaxDay;
     private final String earnCashbackMessageDetails;
     private final String earnBoostMessageDetails;
+    private final Set<String> referAndRewardBillPaymentTransactionCriteria;
+    private final Set<String> referAndRewardBillPaymentCategoryType;
+    private final String referAndRewardBillPaymentAmountCriteriaByCategoryType;
+    private final List<String> eventType;
     public PropertiesConfig(AwsSecretManagerUtil awsSecretManagerUtil,
         @Value("${fv.timestamp.buffer.count}") int fvTimestampBuffer,
         @Value("${hash.digest.secret.key}") String hashDigestSecretKey,
@@ -117,7 +123,11 @@ public class PropertiesConfig {
         @Value("${earn.coin.refer.and.reward.api.url}") String earnCoinReferAndRewardApiUrl,
        @Value("${rewards.expired.max.day}") String rewardsExpiredMaxDay,
         @Value("${earn.cashback.message.details}") String earnCashbackMessageDetails,
-        @Value("${earn.boost.message.details}")String earnBoostMessageDetails) {
+        @Value("${earn.boost.message.details}")String earnBoostMessageDetails,
+        @Value("#{'${refer.and.reward.bill.payment.transaction.criteria}'.split(',')}") Set<String> referAndRewardBillPaymentTransactionCriteria,
+        @Value("#{'${refer.and.reward.bill.payment.category.type}'.split(',')}") Set<String> referAndRewardBillPaymentCategoryType,
+        @Value("${refer.and.reward.bill.payment.amount.criteria.by.category.type}") String referAndRewardBillPaymentAmountCriteriaByCategoryType,
+        @Value("${event.type}") List<String> eventType) {
 
         super();
 
@@ -199,5 +209,9 @@ public class PropertiesConfig {
         this.burnCoinInitiateOrderApiUrl = burnCoinInitiateOrderApiUrl;
         this.burnCoinConfirmOrderApiUrl = burnCoinConfirmOrderApiUrl;
         this.earnCoinReferAndRewardApiUrl = earnCoinReferAndRewardApiUrl;
+        this.referAndRewardBillPaymentTransactionCriteria = referAndRewardBillPaymentTransactionCriteria;
+        this.referAndRewardBillPaymentCategoryType = referAndRewardBillPaymentCategoryType;
+        this.referAndRewardBillPaymentAmountCriteriaByCategoryType = referAndRewardBillPaymentAmountCriteriaByCategoryType;
+        this.eventType = eventType;
     }
 }

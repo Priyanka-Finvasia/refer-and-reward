@@ -100,4 +100,10 @@ public interface Constants {
         public static final String REWARD_LIST = "/reward-list";
     }
 
+    final class InternalApi{
+
+        public static final String API_PREFIX = "/api";
+        public static final String CHECK_REWARD = "/check-reward";
+    }
+
 }
