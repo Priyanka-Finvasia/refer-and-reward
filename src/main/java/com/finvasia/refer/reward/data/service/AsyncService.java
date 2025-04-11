@@ -1,5 +1,7 @@
 package com.finvasia.refer.reward.data.service;
 
+import static com.finvasia.refer.reward.data.constants.Constants.ResponseMessageConstants.RESPONSE_SUCCESS;
+
 import com.finvasia.refer.reward.data.dto.CustomerEventRequest;
 import com.finvasia.refer.reward.data.dto.CustomerReferAndRewardRequest;
 import com.finvasia.refer.reward.data.dto.CustomerTransactionRequest;

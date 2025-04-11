@@ -1,7 +1,5 @@
 package com.finvasia.refer.reward.data.constants;
 
-import com.amazonaws.services.dynamodbv2.xspec.S;
-
 public interface Constants {
 
     final class ReferAndRewardDataServiceApi {
@@ -20,6 +18,8 @@ public interface Constants {
         public static final String SET_DOWN_TIME_FLAG = "/setDownTimeFlag";
 
         public static final String GET_DOWN_TIME_FLAG = "/getDownTimeFlag";
+
+        public static final String UNLOCK_REWARDS= "/unlock-rewards";
 
     }
 
@@ -72,6 +72,7 @@ public interface Constants {
         public static final int POINT_VALIDITY = 12;
         public static final String DATE_FORMATTER = "ddMMMuuuu";
         public static final String TIME_FORMATTER = "HH:mm:ss";
+        public static final boolean UNLOCK_REWARD = true;
     }
 
     final class RegexpPattern {
@@ -85,6 +86,8 @@ public interface Constants {
 
 
         public static final String AMOUNT_PATTERN = "^(\\d{1,18})(\\.\\d{1,2})?$";
+
+        public static final String ID_PATTERN = "^[0-9]+$";
     }
 
 
@@ -103,6 +106,7 @@ public interface Constants {
         }
 
         public static final String RESPONSE_SUCCESS = "Success";
+        public static final String RESPONSE_FAILURE = "Failure";
         public static final String PROCESS_START_SUCCESS = "Request Accepted Successfully";
     }
 
