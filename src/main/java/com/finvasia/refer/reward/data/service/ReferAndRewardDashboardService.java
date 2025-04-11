@@ -2,7 +2,6 @@ package com.finvasia.refer.reward.data.service;
 
 import com.finvasia.common.enums.LogLevelEnum;
 import com.finvasia.common.logging.LoggerUtils;
-import com.finvasia.common.utils.ReferAndRewardDateTimeUtils;
 import com.finvasia.nbdb.entity.ReferAndReward;
 import com.finvasia.nbdb.model.ReferAndRewardSummary;
 import com.finvasia.nbdb.repository.ReferAndRewardRepository;
@@ -15,6 +14,7 @@ import com.finvasia.refer.reward.data.dto.DashboardSummary;
 import com.finvasia.refer.reward.data.dto.ReferRewardDashboardResponse;
 import com.finvasia.refer.reward.data.dto.RewardListRequest;
 import com.finvasia.refer.reward.data.model.UserProfile;
+import com.finvasia.refer.reward.data.util.ReferAndRewardDateTimeUtils;
 import java.math.BigDecimal;
 import java.util.Collections;
 import java.util.Date;
@@ -141,7 +141,7 @@ public class ReferAndRewardDashboardService {
     private void updateRewardExpiryDetails(
         ReferRewardDashboardResponse referRewardDashboardResponse, ReferAndReward reward) {
         Date current = new Date();
-        Date expiry = reward.getExpiryDate() != null ? reward.getExpiryDate() : referAndRewardDateTimeUtils.getExpireDateIfNull(reward.getCreatedOn(), loggerUtils);
+        Date expiry = reward.getExpiryDate() != null ? reward.getExpiryDate() : referAndRewardDateTimeUtils.getExpireDateIfNull(reward.getCreatedOn(), loggerUtils,propertiesConfig.getRewardsExpiredMaxDay());
 
         long daysLeft = referAndRewardDateTimeUtils.getRemainingDays(current, expiry);
 
