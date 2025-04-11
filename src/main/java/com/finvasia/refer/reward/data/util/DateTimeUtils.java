@@ -11,21 +11,25 @@ import java.util.concurrent.TimeUnit;
 import org.springframework.stereotype.Component;
 
 @Component
-public class ReferAndRewardDateTimeUtils {
+public class DateTimeUtils {
 
     private final LoggerUtils loggerUtils;
 
-    public ReferAndRewardDateTimeUtils(LoggerUtils loggerUtils) {
+    public DateTimeUtils(LoggerUtils loggerUtils) {
         this.loggerUtils = loggerUtils;
     }
 
-    public static boolean isExpiredRewards(Date currentDate, Date expiryDate) {
-        return currentDate.after(expiryDate);
+    public  boolean isExpiredRewards(Date currentDate, Date expiryDate) {
+
+        if(Objects.nonNull(expiryDate)){
+            return currentDate.after(expiryDate);
+        }
+       return false;
     }
 
     public  long getRemainingDays(Date currentDate, Date expiryDate) {
 
-        if(Objects.nonNull(expiryDate)){
+        if(Objects.isNull(expiryDate)){
             return 0;
         }
         try {

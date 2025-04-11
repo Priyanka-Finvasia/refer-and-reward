@@ -14,7 +14,7 @@ import com.finvasia.refer.reward.data.dto.DashboardSummary;
 import com.finvasia.refer.reward.data.dto.ReferRewardDashboardResponse;
 import com.finvasia.refer.reward.data.dto.RewardListRequest;
 import com.finvasia.refer.reward.data.model.UserProfile;
-import com.finvasia.refer.reward.data.util.ReferAndRewardDateTimeUtils;
+import com.finvasia.refer.reward.data.util.DateTimeUtils;
 import java.math.BigDecimal;
 import java.util.Collections;
 import java.util.Date;
@@ -37,10 +37,10 @@ public class ReferAndRewardDashboardService {
     private final LoggerUtils loggerUtils;
 
     private final PropertiesConfig propertiesConfig;
-    private final ReferAndRewardDateTimeUtils referAndRewardDateTimeUtils;
+    private final DateTimeUtils referAndRewardDateTimeUtils;
 
     public ReferAndRewardDashboardService(ReferAndRewardRepository referAndRewardRepository, UserProfile userProfile,LoggerUtils loggerUtils,PropertiesConfig propertiesConfig,
-        ReferAndRewardDateTimeUtils referAndRewardDateTimeUtils) {
+        DateTimeUtils referAndRewardDateTimeUtils) {
         this.referAndRewardRepository = referAndRewardRepository;
         this.userProfile = userProfile;
         this.loggerUtils = loggerUtils;
@@ -145,7 +145,7 @@ public class ReferAndRewardDashboardService {
 
         long daysLeft = referAndRewardDateTimeUtils.getRemainingDays(current, expiry);
 
-        boolean  isExpired = ReferAndRewardDateTimeUtils.isExpiredRewards(current, expiry);
+        boolean  isExpired = referAndRewardDateTimeUtils.isExpiredRewards(current, expiry);
 
         referRewardDashboardResponse.setExpired(isExpired);
 
