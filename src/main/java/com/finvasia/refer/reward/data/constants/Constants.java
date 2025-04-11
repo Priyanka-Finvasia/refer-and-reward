@@ -1,13 +1,12 @@
 package com.finvasia.refer.reward.data.constants;
 
-import com.amazonaws.services.dynamodbv2.xspec.S;
-
 public interface Constants {
 
     final class ReferAndRewardDataServiceApi {
 
         private ReferAndRewardDataServiceApi() {
         }
+
 
         public static final String API_PREFIX = "/api";
 
@@ -21,34 +20,32 @@ public interface Constants {
 
         public static final String GET_DOWN_TIME_FLAG = "/getDownTimeFlag";
 
+        public static final String UNLOCK_REWARDS= "/unlock-rewards";
+
+
     }
 
 
     final class AuthenticationServiceApi {
 
-        private AuthenticationServiceApi() {
-        }
-
         public static final String API_PREFIX = "/api";
         public static final String GET_AUTH_TOKEN = "/get-auth-token";
+        private AuthenticationServiceApi() {
+        }
     }
 
     final class EarnAndBurnServiceApi {
 
-        private EarnAndBurnServiceApi() {
-        }
-
         public static final String API_PREFIX = "/api";
         public static final String BALANCE_CHECK = "/balance-check";
         public static final String BURN_COIN_INITIATE_ORDER = "/initiate-order";
-
         public static final String EARN_COIN = "/earn-coin";
+
+        private EarnAndBurnServiceApi() {
+        }
     }
 
     final class StringConstants {
-
-        private StringConstants() {
-        }
 
         public static final String CUSTOMER_REGISTER = "Customer Register";
         public static final String TRANSACTION_PROCESS = "Transaction Process";
@@ -60,51 +57,62 @@ public interface Constants {
         public static final String HMAC_SHA_256 = "HmacSHA256";
         public static final String SHA_256 = "SHA-256";
         public static final String AES_GCM_NO_PADDING = "AES/GCM/NoPadding";
-
         public static final String AES = "AES";
-        public static final double AMOUNT= 1;
-
-        public static final String BURN_COIN_CONFIRM_ORDER_SUCCESS="The transaction has been completed successfully.";
-
+        public static final double AMOUNT = 1;
+        public static final String BURN_COIN_CONFIRM_ORDER_SUCCESS = "The transaction has been completed successfully.";
         public static final String NARRATION = "Get Ready to Hop On for Jumpp Employee Engagement Activity!";
         public static final String REPORT_IDENTIFIER_1 = "Campaign_2";
         public static final String REPORT_IDENTIFIER_2 = "Campaign_2_Day1";
         public static final int POINT_VALIDITY = 12;
         public static final String DATE_FORMATTER = "ddMMMuuuu";
         public static final String TIME_FORMATTER = "HH:mm:ss";
+
+        public static final String BOOST = "Boost";
+        public static final String CASH_BACK ="Cashback";
+        public static final String POINT = "POINT";
+        public static final String PAGE_NUMBER_VALIDATION = "Page number is required or must be numeric";
+        public static final String PAGE_SIZE_VALIDATION = "Page size is required or must be numeric";
+
+        private StringConstants() {
+        }
+
+        public static final boolean UNLOCK_REWARD = true;
+
     }
 
     final class RegexpPattern {
 
+        public static final String MOBILE_PATTERN = "^\\d{10}$";
+        public static final String ALPHA_PATTERN = "^[a-zA-Z0-9 ,.]{1,120}$";
+        public static final String AMOUNT_PATTERN = "^(\\d{1,18})(\\.\\d{1,2})?$";
+        public static final String NUMERIC_REGEX_PATTER = "^[0-9]+$";
+        public static final String ID_PATTERN = "^[0-9]+$";
         private RegexpPattern() {
         }
 
-        public static final String MOBILE_PATTERN = "^\\d{10}$";
-
-        public static final String ALPHA_PATTERN = "^[a-zA-Z0-9 ,.]{1,120}$";
-
-
-        public static final String AMOUNT_PATTERN = "^(\\d{1,18})(\\.\\d{1,2})?$";
     }
 
 
     final class MockApiUrlMapping {
 
-        private MockApiUrlMapping() {
-        }
-
         public static final String API_PREFIX = "/api";
         public static final String API_MOCK = "/mock";
+        private MockApiUrlMapping() {
+        }
     }
 
     final class ResponseMessageConstants {
 
+        public static final String RESPONSE_SUCCESS = "Success";
+        public static final String RESPONSE_FAILURE = "Failure";
+        public static final String PROCESS_START_SUCCESS = "Request Accepted Successfully";
         private ResponseMessageConstants() {
         }
-
-        public static final String RESPONSE_SUCCESS = "Success";
-        public static final String PROCESS_START_SUCCESS = "Request Accepted Successfully";
     }
 
+    final class DashBoardServiceApi {
+        public static final String API_PREFIX = "/api";
+        public static final String REWARD_LIST = "/reward-list";
+    }
 
 }
