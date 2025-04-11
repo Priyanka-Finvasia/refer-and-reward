@@ -19,7 +19,7 @@ public interface Constants {
 
         public static final String GET_DOWN_TIME_FLAG = "/getDownTimeFlag";
 
-        public static final String UNLOCK_REWARD= "/unlock-rewards";
+        public static final String UNLOCK_REWARDS= "/unlock-rewards";
 
     }
 
@@ -86,6 +86,8 @@ public interface Constants {
 
 
         public static final String AMOUNT_PATTERN = "^(\\d{1,18})(\\.\\d{1,2})?$";
+
+        public static final String ID_PATTERN = "^[0-9]+$";
     }
 
 

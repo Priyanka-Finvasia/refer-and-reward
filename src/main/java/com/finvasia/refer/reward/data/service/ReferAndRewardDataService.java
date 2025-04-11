@@ -526,7 +526,7 @@ public class ReferAndRewardDataService {
     }
 
     @Transactional
-    public int getUnlockRewards(String referRewardsId) {
+    public int unlockRewards(String referRewardsId) {
         ReferAndReward referAndRewards = referAndRewardRepository.findById(
             Long.valueOf(referRewardsId)).orElseThrow(() -> new ValidationException(
             ReferAndRewardDataServiceErrorMessageCodeEnum.NO_REWARD_FOUND));
@@ -536,15 +536,14 @@ public class ReferAndRewardDataService {
             loggerUtils) : referAndRewards.getExpiryDate();
 
         boolean isExpiredRewards = isExpiredRewards(new Date(), rewardExpiredDate);
-        boolean isRedeemed = isExpiredRewards ? false : true;
+        boolean isRedeemed = !isExpiredRewards;
 
         loggerUtils.printLogStatement(LogLevelEnum.DEBUG,
-            "getUnlockRewards :: for the id {} ",
-            referAndRewards.getId());
+            "unlockRewardById :: Processing reward ID: {}", referAndRewards.getId());
 
         int result = referAndRewardRepository.updateRewardStatusById(StringConstants.UNLOCK_REWARD,
             isRedeemed, referAndRewards.getId());
-        
+
         if (result > 0) {
             loggerUtils.printLogStatement(LogLevelEnum.INFO,
                 "User UnlockRewardStatus updated for the Mobile number :: {} and count ::  {} ",

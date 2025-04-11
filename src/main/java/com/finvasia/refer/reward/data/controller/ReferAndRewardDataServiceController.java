@@ -1,5 +1,6 @@
 package com.finvasia.refer.reward.data.controller;
 
+import static com.finvasia.refer.reward.data.constants.Constants.RegexpPattern.ID_PATTERN;
 import static com.finvasia.refer.reward.data.constants.Constants.ResponseMessageConstants.RESPONSE_FAILURE;
 import static com.finvasia.refer.reward.data.constants.Constants.ResponseMessageConstants.RESPONSE_SUCCESS;
 
@@ -79,12 +80,12 @@ public class ReferAndRewardDataServiceController extends GenericController {
                 httpServletRequest);
     }
 
-    @GetMapping(ReferAndRewardDataServiceApi.UNLOCK_REWARD)
+    @GetMapping(ReferAndRewardDataServiceApi.UNLOCK_REWARDS)
     public ResponseEntity<ResponseBO<StringMessageResponse>> getUnlockingRewardList(@RequestParam("refer-rewards-id")
-    @Pattern(regexp = "^[0-9]+$", message = "ID must be numeric") @NotBlank(message = "refer-rewards-id cannot be empty")
+    @Pattern(regexp = ID_PATTERN, message = "ID must be numeric") @NotBlank(message = "refer-rewards-id cannot be empty")
     String referRewardsId, HttpServletRequest httpServletRequest){
 
-        String result =  referAndRewardDataService.getUnlockRewards(
+        String result =  referAndRewardDataService.unlockRewards(
             referRewardsId) >0 ? RESPONSE_SUCCESS : RESPONSE_FAILURE;
 
         return sendResponse(StringMessageResponse.builder()

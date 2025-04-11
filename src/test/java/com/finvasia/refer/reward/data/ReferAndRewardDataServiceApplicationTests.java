@@ -338,7 +338,7 @@ class ReferAndRewardDataServiceApplicationTests {
         ReferAndReward referAndReward = referAndRewardRequestMock.getMockEntity();
         when(referAndRewardRepository.findById(Long.valueOf(VALID_REFER_REWARD_ID)))
             .thenReturn(Optional.of(referAndReward));
-        int result = referAndRewardDataService.getUnlockRewards(VALID_REFER_REWARD_ID);
+        int result = referAndRewardDataService.unlockRewards(VALID_REFER_REWARD_ID);
 
         assertEquals(0, result);
         assertEquals(false, referAndReward.isUnlockRewardStatus());
@@ -352,7 +352,7 @@ class ReferAndRewardDataServiceApplicationTests {
             .thenReturn(referAndReward);
 
         ValidationException exception = assertThrows(ValidationException.class,
-            () -> referAndRewardDataService.getUnlockRewards(INVALID_REFER_REWARD_ID));
+            () -> referAndRewardDataService.unlockRewards(INVALID_REFER_REWARD_ID));
 
         assertEquals(ReferAndRewardDataServiceErrorMessageCodeEnum.NO_REWARD_FOUND.getMessage(), exception.getMessage());
         verify(referAndRewardRepository, never()).save(ArgumentMatchers.any());

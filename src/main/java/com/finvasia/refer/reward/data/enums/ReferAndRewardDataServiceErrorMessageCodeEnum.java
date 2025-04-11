@@ -21,7 +21,7 @@ public enum ReferAndRewardDataServiceErrorMessageCodeEnum implements ErrorMessag
         90080019),
 
     HMAC_EXCEPTION_SIGNATURE("Unexpected error occurred while generating HMAC signature", 90080020),
-    NO_REWARD_FOUND("No Reward Found", 90080021);
+    NO_REWARD_FOUND("You have not earned any rewards yet.", 90080021);
 
     private final String message;
     private final int code;
