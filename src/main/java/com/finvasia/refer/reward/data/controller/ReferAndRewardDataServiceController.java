@@ -47,24 +47,17 @@ public class ReferAndRewardDataServiceController extends GenericController {
     public ResponseEntity<ResponseBO<Object>> processCustomer(
             @Valid @NotNull @RequestBody CustomerReferAndRewardRequest customerReferAndRewardRequest,
             HttpServletRequest httpServletRequest) {
-        asyncService.processCustomerAsync(
-                customerReferAndRewardRequest);
-        return sendResponse(StringMessageResponse.builder()
-                        .message(ResponseMessageConstants.PROCESS_START_SUCCESS)
-                        .build()
-                , ResponseMessageConstants.RESPONSE_SUCCESS,
-                httpServletRequest);
+        asyncService.processCustomerAsync(customerReferAndRewardRequest);
+        return sendResponse(StringMessageResponse.builder().message(ResponseMessageConstants.PROCESS_START_SUCCESS).build()
+                , ResponseMessageConstants.RESPONSE_SUCCESS,httpServletRequest);
     }
 
     @PostMapping(ReferAndRewardDataServiceApi.API_PROCESS_TRANSACTION)
     public ResponseEntity<ResponseBO<Object>> processTransaction(
             @Valid @NotNull @RequestBody CustomerTransactionRequest customerTransactionRequest,
             HttpServletRequest httpServletRequest) {
-        asyncService.processTransactionAsync(
-                customerTransactionRequest);
-        return sendResponse(StringMessageResponse.builder()
-                        .message(ResponseMessageConstants.PROCESS_START_SUCCESS)
-                        .build(), ResponseMessageConstants.RESPONSE_SUCCESS,
+        asyncService.processTransactionAsync(customerTransactionRequest);
+        return sendResponse(StringMessageResponse.builder().message(ResponseMessageConstants.PROCESS_START_SUCCESS).build(), ResponseMessageConstants.RESPONSE_SUCCESS,
                 httpServletRequest);
     }
 

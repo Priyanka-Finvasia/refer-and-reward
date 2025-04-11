@@ -54,9 +54,7 @@ public class EarnCoinApiService {
                 .pointValidity(Constants.StringConstants.POINT_VALIDITY)
                 .activityId(randomNumberUtility.getRandomNumberGenerate()).build();
 
-        CommonReferAndRewardResponse commonReferAndRewardResponse = referAndRewardDataService.makeApiCall(
-                referAndRewardEarnCoinRequest, mobileNumber,
-                propertiesConfig.getEarnCoinReferAndRewardApiUrl());
+        CommonReferAndRewardResponse commonReferAndRewardResponse = referAndRewardDataService.makeApiCall(referAndRewardEarnCoinRequest, mobileNumber, propertiesConfig.getEarnCoinReferAndRewardApiUrl());
 
         handleEarnCoinReferAndRewardResponse(commonReferAndRewardResponse, mobileNumber);
 
