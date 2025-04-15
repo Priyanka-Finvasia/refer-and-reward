@@ -1,6 +1,7 @@
 package com.finvasia.refer.reward.data.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import java.math.BigDecimal;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -21,4 +22,5 @@ public class ReferRewardDashboardResponse {
     private boolean isExpired;
     private String message;
     private String dayToExpire;
+    private BigDecimal currencyValue;
 }

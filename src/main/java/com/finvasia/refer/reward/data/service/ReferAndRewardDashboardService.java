@@ -20,6 +20,7 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -81,6 +82,8 @@ public class ReferAndRewardDashboardService {
                 referRewardDashboardResponse.setRewardEventType(referAndReward.getEventType());
 
                 referRewardDashboardResponse.setRewardUnlock(referAndReward.isUnlockRewardStatus());
+
+                referRewardDashboardResponse.setCurrencyValue(Objects.nonNull(referAndReward.getCurrencyValue()) ? referAndReward.getCurrencyValue() : BigDecimal.ZERO);
 
                 if (isPointReward(referAndReward.getRewardType())) {
 
