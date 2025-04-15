@@ -70,7 +70,7 @@ public class ReferAndRewardDashboardService {
 
         List<ReferAndReward> rewardsList = referAndRewards.getContent();
 
-        loggerUtils.printLogStatement(LogLevelEnum.INFO, "mobile_number :: {} :: Reward List size: {} :: ", rewardsList.size(),mobileNumber);
+        loggerUtils.printLogStatement(LogLevelEnum.INFO, "mobile_number :: {} :: Reward List size: {} :: ",mobileNumber,rewardsList.size());
 
         List<ReferRewardDashboardResponse> referRewardDashboardResponseList = rewardsList.stream() .map(referAndReward -> {
 

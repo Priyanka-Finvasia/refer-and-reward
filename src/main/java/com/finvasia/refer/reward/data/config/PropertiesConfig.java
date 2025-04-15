@@ -68,10 +68,17 @@ public class PropertiesConfig {
     private final String rewardsExpiredMaxDay;
     private final String earnCashbackMessageDetails;
     private final String earnBoostMessageDetails;
+
+
     private final Set<String> referAndRewardBillPaymentTransactionCriteria;
     private final Set<String> referAndRewardBillPaymentCategoryType;
     private final String referAndRewardBillPaymentAmountCriteriaByCategoryType;
     private final List<String> eventType;
+   private final String rewardBillPaymentInsuranceAmountCritea;
+   private final String rewardBillPaymentAmountCriteria;
+    private final String  impsCriteria;
+    private final String  rtgsCriteria ;
+    private final String  neftCriteria ;
     public PropertiesConfig(AwsSecretManagerUtil awsSecretManagerUtil,
         @Value("${fv.timestamp.buffer.count}") int fvTimestampBuffer,
         @Value("${hash.digest.secret.key}") String hashDigestSecretKey,
@@ -121,23 +128,30 @@ public class PropertiesConfig {
         @Value("${burn.coin.initiate.order.api.url}") String burnCoinInitiateOrderApiUrl,
         @Value("${burn.coin.confirm.order.api.url}") String burnCoinConfirmOrderApiUrl,
         @Value("${earn.coin.refer.and.reward.api.url}") String earnCoinReferAndRewardApiUrl,
-       @Value("${rewards.expired.max.day}") String rewardsExpiredMaxDay,
+        @Value("${rewards.expired.max.day}") String rewardsExpiredMaxDay,
         @Value("${earn.cashback.message.details}") String earnCashbackMessageDetails,
         @Value("${earn.boost.message.details}")String earnBoostMessageDetails,
         @Value("#{'${refer.and.reward.bill.payment.transaction.criteria}'.split(',')}") Set<String> referAndRewardBillPaymentTransactionCriteria,
         @Value("#{'${refer.and.reward.bill.payment.category.type}'.split(',')}") Set<String> referAndRewardBillPaymentCategoryType,
         @Value("${refer.and.reward.bill.payment.amount.criteria.by.category.type}") String referAndRewardBillPaymentAmountCriteriaByCategoryType,
-        @Value("${event.type}") List<String> eventType) {
+        @Value("${event.type}") List<String> eventType,
+        @Value("${reward.bill.payment.insurance.amount.criteria}") String rewardBillPaymentInsuranceAmountCriter,
+        @Value("${reward.bill.payment.amount.criteria}")String rewardBillPaymentAmountCriteria,
 
+        @Value("${reward.bank.imps.amount.criteria}") String impsCriteria,
+        @Value("${reward.bank.rtgs.amount.criteria}") String rtgsCriteria,
+        @Value("${reward.bank.neft.amount.criteria}") String neftCriteria) {
         super();
 
         this.awsSecretManagerUtil = awsSecretManagerUtil;
         this.burnCoinProgramCode = burnCoinProgramCode;
         this.burnCoinCustomerIdentificationMethod = burnCoinCustomerIdentificationMethod;
         this.burnCoinBalanceApiUrl = burnCoinBalanceApiUrl;
-        this.rewardsExpiredMaxDay = rewardsExpiredMaxDay;
         this.earnCashbackMessageDetails = earnCashbackMessageDetails;
         this.earnBoostMessageDetails = earnBoostMessageDetails;
+
+
+
 
         /*
          * Call AwsSecretManagerUtil's getSecretsByEnvironment() to get the data from
@@ -213,5 +227,12 @@ public class PropertiesConfig {
         this.referAndRewardBillPaymentCategoryType = referAndRewardBillPaymentCategoryType;
         this.referAndRewardBillPaymentAmountCriteriaByCategoryType = referAndRewardBillPaymentAmountCriteriaByCategoryType;
         this.eventType = eventType;
+        this.rewardsExpiredMaxDay = rewardsExpiredMaxDay;
+        this.rewardBillPaymentInsuranceAmountCritea = rewardBillPaymentInsuranceAmountCriter;
+        this.rewardBillPaymentAmountCriteria = rewardBillPaymentAmountCriteria;
+        this.impsCriteria = impsCriteria;
+        this.rtgsCriteria = rtgsCriteria;
+        this.neftCriteria = neftCriteria;
+
     }
 }

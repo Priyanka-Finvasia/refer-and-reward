@@ -90,6 +90,7 @@ public class WebConfiguration implements WebMvcConfigurer {
         List<String> apiPaths = new ArrayList<>();
         apiPaths.add(AuthenticationServiceApi.API_PREFIX + AuthenticationServiceApi.GET_AUTH_TOKEN);
         apiPaths.add(DashBoardServiceApi.API_PREFIX + DashBoardServiceApi.REWARD_LIST);
+        apiPaths.add(ReferAndRewardDataServiceApi.API_PREFIX + ReferAndRewardDataServiceApi.UNLOCK_REWARDS);
         return apiPaths;
     }
 

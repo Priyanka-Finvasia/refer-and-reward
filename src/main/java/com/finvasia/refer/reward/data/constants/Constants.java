@@ -4,15 +4,24 @@ public interface Constants {
 
     final class ReferAndRewardDataServiceApi {
 
-        public static final String API_PREFIX = "/api";
-        public static final String API_PROCESS_CUSTOMER = "/process-customer";
-        public static final String API_PROCESS_TRANSACTION = "/process-transaction";
-        public static final String API_PROCESS_EVENT = "/process-event";
-        public static final String SET_DOWN_TIME_FLAG = "/setDownTimeFlag";
-        public static final String GET_DOWN_TIME_FLAG = "/getDownTimeFlag";
-
         private ReferAndRewardDataServiceApi() {
         }
+
+
+        public static final String API_PREFIX = "/api";
+
+        public static final String API_PROCESS_CUSTOMER = "/process-customer";
+
+        public static final String API_PROCESS_TRANSACTION = "/process-transaction";
+
+        public static final String API_PROCESS_EVENT = "/process-event";
+
+        public static final String SET_DOWN_TIME_FLAG = "/setDownTimeFlag";
+
+        public static final String GET_DOWN_TIME_FLAG = "/getDownTimeFlag";
+
+        public static final String UNLOCK_REWARDS= "/unlock-rewards";
+
 
     }
 
@@ -57,6 +66,7 @@ public interface Constants {
         public static final int POINT_VALIDITY = 12;
         public static final String DATE_FORMATTER = "ddMMMuuuu";
         public static final String TIME_FORMATTER = "HH:mm:ss";
+
         public static final String BOOST = "Boost";
         public static final String CASH_BACK ="Cashback";
         public static final String POINT = "POINT";
@@ -65,6 +75,9 @@ public interface Constants {
 
         private StringConstants() {
         }
+
+        public static final boolean UNLOCK_REWARD = true;
+
     }
 
     final class RegexpPattern {
@@ -73,9 +86,10 @@ public interface Constants {
         public static final String ALPHA_PATTERN = "^[a-zA-Z0-9 ,.]{1,120}$";
         public static final String AMOUNT_PATTERN = "^(\\d{1,18})(\\.\\d{1,2})?$";
         public static final String NUMERIC_REGEX_PATTER = "^[0-9]+$";
-
+        public static final String ID_PATTERN = "^[0-9]+$";
         private RegexpPattern() {
         }
+
     }
 
 
@@ -90,6 +104,7 @@ public interface Constants {
     final class ResponseMessageConstants {
 
         public static final String RESPONSE_SUCCESS = "Success";
+        public static final String RESPONSE_FAILURE = "Failure";
         public static final String PROCESS_START_SUCCESS = "Request Accepted Successfully";
         private ResponseMessageConstants() {
         }

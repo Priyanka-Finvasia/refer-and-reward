@@ -25,7 +25,7 @@ public class InternalApiService {
             checkBbpsRewardEligibility(rewardEventRequest,rewardEventResponse);
             checkBankRewarEligibility(rewardEventRequest,rewardEventResponse);
             checkAccountAggregatoryRewarEligibility(rewardEventRequest,rewardEventResponse);
-            checOnboardingRewarEligibility(rewardEventRequest,rewardEventResponse);
+            checkOnboardingRewarEligibility(rewardEventRequest,rewardEventResponse);
 
         }
         rewardEventResponse.setEventType(rewardEventRequest.getEventType());
@@ -33,7 +33,7 @@ public class InternalApiService {
         return rewardEventResponse;
     }
 
-    private void checOnboardingRewarEligibility(RewardEventRequest rewardEventRequest, RewardEventResponse rewardEventResponse) {
+    private void checkOnboardingRewarEligibility(RewardEventRequest rewardEventRequest, RewardEventResponse rewardEventResponse) {
     }
 
     private void checkAccountAggregatoryRewarEligibility(RewardEventRequest rewardEventRequest, RewardEventResponse rewardEventResponse) {
@@ -42,19 +42,36 @@ public class InternalApiService {
     private void checkBankRewarEligibility(RewardEventRequest rewardEventRequest, RewardEventResponse rewardEventResponse) {
         if(rewardEventRequest.getModuleType().equalsIgnoreCase("Bank")){
 
+            Double amountCriteria = Double.parseDouble(propertiesConfig.getReferAndRewardBillPaymentAmountCriteriaByCategoryType());
 
+            if(rewardEventRequest.getTransactionSubType().equalsIgnoreCase("IMPS") && amountCriteria>Double.parseDouble(propertiesConfig.getImpsCriteria())){
+
+                rewardEventResponse.setRewardEligible(true);
+
+            }if(rewardEventRequest.getTransactionSubType().equalsIgnoreCase("RTGS") && amountCriteria>Double.parseDouble(propertiesConfig.getRtgsCriteria())){
+
+                rewardEventResponse.setRewardEligible(true);
+
+            }if(rewardEventRequest.getTransactionSubType().equalsIgnoreCase("NEFT") && amountCriteria>Double.parseDouble(propertiesConfig.getNeftCriteria())){
+
+                rewardEventResponse.setRewardEligible(true);
+            }
         }
     }
 
     private void checkBbpsRewardEligibility(RewardEventRequest rewardEventRequest,
         RewardEventResponse rewardEventResponse) {
+
         if (rewardEventRequest.getModuleType().equalsIgnoreCase("BBPS")) {
 
-            if ( propertiesConfig.getEventType().contains(rewardEventRequest.getEventType()) &&
-                Double.parseDouble(propertiesConfig.getReferAndRewardBillPaymentAmountCriteriaByCategoryType()) > rewardEventRequest.getTransactionAmount()) {
+            Double amountCriteria = Double.parseDouble(propertiesConfig.getReferAndRewardBillPaymentAmountCriteriaByCategoryType()) ;
 
-                rewardEventResponse.setRewardEligible(true);
-
+            if ( propertiesConfig.getEventType().contains(rewardEventRequest.getEventType()) && amountCriteria > rewardEventRequest.getTransactionAmount()) {
+                    if(rewardEventRequest.getTransactionSubType().equalsIgnoreCase("insurance") && amountCriteria>Double.parseDouble(propertiesConfig.getRewardBillPaymentInsuranceAmountCritea())){
+                        rewardEventResponse.setRewardEligible(true);
+                    }else if(amountCriteria > Double.parseDouble(propertiesConfig.getRewardBillPaymentAmountCriteria())){
+                        rewardEventResponse.setRewardEligible(true);
+                    }
             }else {
 
                 int totalTransaction = referAndRewardRepository.getTotalNumberOfTransactionByEventTypeAndTransactionSubType(rewardEventRequest.getEventType(),"Bill_Payment")+1;
