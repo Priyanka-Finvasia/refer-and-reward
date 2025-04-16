@@ -6,6 +6,7 @@ import com.finvasia.refer.reward.data.constants.Constants;
 import com.finvasia.refer.reward.data.constants.Constants.AuthenticationServiceApi;
 import com.finvasia.refer.reward.data.constants.Constants.DashBoardServiceApi;
 import com.finvasia.refer.reward.data.constants.Constants.EarnAndBurnServiceApi;
+import com.finvasia.refer.reward.data.constants.Constants.InternalApi;
 import com.finvasia.refer.reward.data.constants.Constants.ReferAndRewardDataServiceApi;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
@@ -83,6 +84,7 @@ public class WebConfiguration implements WebMvcConfigurer {
         apiPaths.add(EarnAndBurnServiceApi.API_PREFIX + EarnAndBurnServiceApi.BALANCE_CHECK);
         apiPaths.add(EarnAndBurnServiceApi.API_PREFIX + EarnAndBurnServiceApi.BURN_COIN_INITIATE_ORDER);
         apiPaths.add(EarnAndBurnServiceApi.API_PREFIX + EarnAndBurnServiceApi.EARN_COIN);
+        apiPaths.add(InternalApi.API_PREFIX + InternalApi.CHECK_REWARD_ELIGIBLITIES);
         return apiPaths;
     }
 

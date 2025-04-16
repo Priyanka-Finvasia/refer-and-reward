@@ -298,6 +298,7 @@ public class ReferAndRewardDataService {
 
         saveReferAndReward(commonReferAndRewardResponse, mobileNumber, eventProcess, requestId,
                 handleExceptionCase, request, noNeedToSave);
+
     }
 
 
@@ -320,12 +321,12 @@ public class ReferAndRewardDataService {
         referAndReward.setMobileNumber(mobileNumber);
         referAndReward.setRequestId(requestId);
         referAndReward.setRequestType(requestType);
-
+        String notificationEventType =  null;
         // Determine request type and set fields accordingly
         if (request instanceof CustomerReferAndRewardRequest customerRequest) {
             referAndReward.setCustomerName(customerRequest.getCustomerName());
             referAndReward.setEventType(customerRequest.getEventType());
-
+            notificationEventType = customerRequest.getEventType();
         } else if (request instanceof CustomerTransactionRequest transactionRequest) {
             referAndReward.setTransactionAmount(
                     String.valueOf(transactionRequest.getTransactionAmount()));
@@ -333,12 +334,13 @@ public class ReferAndRewardDataService {
             referAndReward.setTransactionSubType(transactionRequest.getTransactionSubType());
             referAndReward.setTransactionId(transactionRequest.getTransactionId());
             referAndReward.setEventType(transactionRequest.getEventType());
-
+            notificationEventType = transactionRequest.getEventType();
         } else if (request instanceof CustomerEventRequest eventRequest) {
             referAndReward.setActivityId(eventRequest.getActivityId());
             referAndReward.setEventType(eventRequest.getEventType());
             referAndReward.setFipId(eventRequest.getFipId());
             referAndReward.setAccountNumber(eventRequest.getAccountNumber());
+            notificationEventType = eventRequest.getEventType();
         } else {
             loggerUtils.printLogStatement(LogLevelEnum.WARN, "Unknown request type received: {}",
                     request.getClass().getName());
@@ -373,8 +375,20 @@ public class ReferAndRewardDataService {
         loggerUtils.printLogStatement(LogLevelEnum.INFO,
                 "Refer and Reward record saved successfully for mobileNumber={}, requestId={}",
                 mobileNumber, requestId);
+        if(StringConstants.SA_AA.equalsIgnoreCase(notificationEventType )&& requestType.equalsIgnoreCase("Event Process")){
+            sendNotificationToUserIfBankAccount3BankAccountLinked(referAndReward);
+        }
 
         return referAndReward;
+    }
+
+    private void sendNotificationToUserIfBankAccount3BankAccountLinked(ReferAndReward referAndReward) {
+
+//        int totalBankAccountLinkedWithAA = referAndRewardRepository.countTotalNumberOfBankAccountLinkedWithAAByMobileNumber(referAndReward.getMobileNumber(),StringConstants.SA_AA,"Event Process");
+//
+//        if(totalBankAccountLinkedWithAA >=3){
+//
+//        }
     }
 
 

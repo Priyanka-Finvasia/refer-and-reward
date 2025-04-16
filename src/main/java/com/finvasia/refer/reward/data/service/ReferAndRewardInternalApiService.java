@@ -1,0 +1,128 @@
+package com.finvasia.refer.reward.data.service;
+
+import com.finvasia.common.enums.LogLevelEnum;
+import com.finvasia.common.logging.LoggerUtils;
+import com.finvasia.nbdb.repository.ReferAndRewardRepository;
+import com.finvasia.refer.reward.data.config.PropertiesConfig;
+import com.finvasia.refer.reward.data.constants.Constants.StringConstants;
+import com.finvasia.refer.reward.data.dto.RewardEventRequest;
+import com.finvasia.refer.reward.data.dto.RewardEventResponse;
+import com.finvasia.refer.reward.data.enums.BbpsTransactionSubType;
+import com.finvasia.refer.reward.data.enums.TransactionSubType;
+import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
+
+@Service
+public class ReferAndRewardInternalApiService {
+
+    private final PropertiesConfig propertiesConfig;
+
+    private final ReferAndRewardRepository referAndRewardRepository;
+
+    private final LoggerUtils loggerUtils;
+
+    public ReferAndRewardInternalApiService(PropertiesConfig propertiesConfig,
+        ReferAndRewardRepository referAndRewardRepository, LoggerUtils loggerUtils) {
+        this.propertiesConfig = propertiesConfig;
+        this.referAndRewardRepository = referAndRewardRepository;
+        this.loggerUtils = loggerUtils;
+    }
+
+    public RewardEventResponse checkRewardEligibility(RewardEventRequest rewardEventRequest) {
+        RewardEventResponse rewardEventResponse = new RewardEventResponse();
+        if (StringUtils.hasText(rewardEventRequest.getModuleType())) {
+            checkBbpsRewardEligibility(rewardEventRequest, rewardEventResponse);
+            checkBankRewardEligibility(rewardEventRequest, rewardEventResponse);
+        }
+        return rewardEventResponse;
+    }
+
+    private void checkBankRewardEligibility(RewardEventRequest rewardEventRequest,
+        RewardEventResponse rewardEventResponse) {
+
+        if (!StringConstants.BANK.equalsIgnoreCase(rewardEventRequest.getModuleType())) {
+            return;
+        }
+
+        String transactionSubTypeStr = rewardEventRequest.getTransactionSubType();
+
+        String eventType = rewardEventRequest.getEventType();
+
+        String mobileNumber = rewardEventRequest.getMobileNumber();
+
+        TransactionSubType.fromString(transactionSubTypeStr).ifPresent(transactionSubType -> {
+
+            double subtypeCriteria = transactionSubType.getCriteria(propertiesConfig);
+
+            double transactionAmount = rewardEventRequest.getTransactionAmount();
+
+            int totalTransactions = referAndRewardRepository.getTotalNumberOfTransactionByEventTypeAndTransactionSubTypeAndMobileNumber(eventType, transactionSubType.name(), mobileNumber);
+
+            boolean isPayingEdition = StringConstants.PAYEE_EDITION_EVENT_TYPE.equalsIgnoreCase(eventType);
+
+            if (totalTransactions == 0 && (isPayingEdition || transactionAmount >= subtypeCriteria)) {
+
+                rewardEventResponse.setRewardEligible(true);
+            }
+        });
+    }
+
+    private void checkBbpsRewardEligibility(RewardEventRequest rewardEventRequest,
+        RewardEventResponse rewardEventResponse) {
+
+        if (!StringConstants.BBPS.equalsIgnoreCase(rewardEventRequest.getModuleType())) {
+            return;
+        }
+
+        String eventType = rewardEventRequest.getEventType();
+
+        String transactionSubType = rewardEventRequest.getTransactionSubType();
+
+        String mobileNumber = rewardEventRequest.getMobileNumber();
+
+        double transactionAmount = rewardEventRequest.getTransactionAmount();
+
+        boolean isEventTypeEligible = propertiesConfig.getEventType().contains(eventType);
+
+        boolean isSubTypeEligible = propertiesConfig.getReferAndRewardBillPaymentCategoryType().contains(transactionSubType);
+
+        loggerUtils.printLogStatement(LogLevelEnum.INFO, "isEventTypeEligible :: {}", isEventTypeEligible);
+
+        loggerUtils.printLogStatement(LogLevelEnum.INFO, "transactionSubType :: {}", transactionSubType);
+
+        if (isEventTypeEligible && isSubTypeEligible) {
+
+            double criteria = getCriteriaBySubType(transactionSubType);
+
+            loggerUtils.printLogStatement(LogLevelEnum.INFO, "Criteria for category :: {}: trasaction amount :: {}", transactionSubType, criteria);
+
+            setRewardIneligiblesIfMatchCriteria(transactionAmount, criteria, rewardEventResponse);
+        } else {
+            int totalTransaction = referAndRewardRepository.getTotalNumberOfTransactionByEventTypeAndTransactionSubTypeAndMobileNumber(eventType, transactionSubType, mobileNumber) + 1;
+
+            loggerUtils.printLogStatement(LogLevelEnum.INFO, "Total Transaction Count for {}: {}", mobileNumber, totalTransaction);
+
+            if (propertiesConfig.getReferAndRewardBillPaymentTransactionCriteria().contains(totalTransaction)) {
+                rewardEventResponse.setRewardEligible(true);
+                loggerUtils.printLogStatement(LogLevelEnum.INFO, "User eligible via transaction count rule.");
+            }
+        }
+    }
+
+    private double getCriteriaBySubType(String transactionSubType) {
+        BbpsTransactionSubType bbpsTransactionSubType = BbpsTransactionSubType.fromString(transactionSubType);
+
+        return switch (bbpsTransactionSubType) {
+            case INSURANCE -> Double.parseDouble(propertiesConfig.getRewardBillPaymentInsuranceAmountCritea());
+            case CLUB, HOUSING, EDUCATION_FEES, HOSPITAL -> Double.parseDouble(propertiesConfig.getRewardBillPaymentAmountCriteria());
+        };
+    }
+
+    private void setRewardIneligiblesIfMatchCriteria(double amountCriteria, double insuranceCriteria,RewardEventResponse rewardEventResponse) {
+        if (amountCriteria >= insuranceCriteria) {
+            rewardEventResponse.setRewardEligible(true);
+        }
+    }
+}
+
+
