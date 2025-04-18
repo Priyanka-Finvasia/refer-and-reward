@@ -23,6 +23,11 @@ public enum TransactionSubType {
         public double getCriteria(PropertiesConfig config) {
             return Double.parseDouble(config.getNeftCriteria());
         }
+    }, PAYEE_ADDITION {
+        @Override
+        public double getCriteria(PropertiesConfig config) {
+            return 0.0;
+        }
     };
 
     public abstract double getCriteria(PropertiesConfig config);

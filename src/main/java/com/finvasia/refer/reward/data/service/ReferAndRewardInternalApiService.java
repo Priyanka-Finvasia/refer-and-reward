@@ -9,6 +9,8 @@ import com.finvasia.refer.reward.data.dto.RewardEventRequest;
 import com.finvasia.refer.reward.data.dto.RewardEventResponse;
 import com.finvasia.refer.reward.data.enums.BbpsTransactionSubType;
 import com.finvasia.refer.reward.data.enums.TransactionSubType;
+import java.math.BigDecimal;
+import java.util.Objects;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
@@ -54,9 +56,15 @@ public class ReferAndRewardInternalApiService {
 
             double subtypeCriteria = transactionSubType.getCriteria(propertiesConfig);
 
-            double transactionAmount = rewardEventRequest.getTransactionAmount();
+            double transactionAmount = Objects.nonNull(rewardEventRequest.getTransactionAmount()) ? rewardEventRequest.getTransactionAmount() : 0.0;
 
-            int totalTransactions = referAndRewardRepository.getTotalNumberOfTransactionByEventTypeAndTransactionSubTypeAndMobileNumber(eventType, transactionSubType.name(), mobileNumber);
+            String transactionType = null;
+            if(!rewardEventRequest.getTransactionSubType().equalsIgnoreCase("Payee_addition")){
+                transactionType = rewardEventRequest.getTransactionSubType().toUpperCase()+"_Transfer";
+            }
+
+            int totalTransactions = referAndRewardRepository.countTransactionsWithAmountGreaterThanOrEqual(eventType,transactionType ,mobileNumber,
+                BigDecimal.valueOf(transactionAmount));
 
             boolean isPayingEdition = StringConstants.PAYEE_EDITION_EVENT_TYPE.equalsIgnoreCase(eventType);
 
@@ -82,7 +90,7 @@ public class ReferAndRewardInternalApiService {
 
         double transactionAmount = rewardEventRequest.getTransactionAmount();
 
-        boolean isEventTypeEligible = propertiesConfig.getEventType().contains(eventType);
+        boolean isEventTypeEligible = propertiesConfig.getEventType().contains(eventType.toUpperCase());
 
         boolean isSubTypeEligible = propertiesConfig.getReferAndRewardBillPaymentCategoryType().contains(transactionSubType);
 
@@ -98,12 +106,13 @@ public class ReferAndRewardInternalApiService {
 
             setRewardIneligiblesIfMatchCriteria(transactionAmount, criteria, rewardEventResponse);
         } else {
-            int totalTransaction = referAndRewardRepository.getTotalNumberOfTransactionByEventTypeAndTransactionSubTypeAndMobileNumber(eventType, transactionSubType, mobileNumber) + 1;
-
+            int totalTransaction = referAndRewardRepository.getTotalNumberOfTransactionByEventTypeAndTransactionTypeAndMobileNumber(eventType, StringConstants.BBPS_TRANSACTION_TYPE, mobileNumber);
+            totalTransaction += 1;
             loggerUtils.printLogStatement(LogLevelEnum.INFO, "Total Transaction Count for {}: {}", mobileNumber, totalTransaction);
+            if (propertiesConfig.getReferAndRewardBillPaymentTransactionCriteria().contains(totalTransaction+"")) {
 
-            if (propertiesConfig.getReferAndRewardBillPaymentTransactionCriteria().contains(totalTransaction)) {
                 rewardEventResponse.setRewardEligible(true);
+
                 loggerUtils.printLogStatement(LogLevelEnum.INFO, "User eligible via transaction count rule.");
             }
         }
