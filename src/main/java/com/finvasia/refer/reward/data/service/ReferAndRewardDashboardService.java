@@ -51,7 +51,7 @@ public class ReferAndRewardDashboardService {
 
     public DashboardResponse getReferAndRewardList(RewardListRequest rewardListRequest) {
 
-        int pageNumber = Math.max(Integer.parseInt(rewardListRequest.getPageNumber()) - 1, 0);
+        int pageNumber = Integer.parseInt(rewardListRequest.getPageNumber());
         int pageSize = Integer.parseInt(rewardListRequest.getPageSize());
 
         DashboardSummary dashboardSummary = getDashboardSummary();

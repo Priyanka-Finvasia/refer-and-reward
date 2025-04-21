@@ -71,7 +71,7 @@ public interface Constants {
         public static final String CASH_BACK ="Cashback";
         public static final String POINT = "POINT";
         public static final String PAGE_NUMBER_VALIDATION = "Page number is required or must be numeric";
-        public static final String PAGE_SIZE_VALIDATION = "Page size is required or must be numeric";
+        public static final String PAGE_SIZE_VALIDATION = "Page size is required or must be numeric and default page size is 10";
 
         private StringConstants() {
         }
