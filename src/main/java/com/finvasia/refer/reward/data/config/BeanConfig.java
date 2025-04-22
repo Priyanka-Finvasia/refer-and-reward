@@ -1,6 +1,9 @@
 package com.finvasia.refer.reward.data.config;
 
+import com.amazonaws.services.sqs.AmazonSQS;
+import com.amazonaws.services.sqs.AmazonSQSClientBuilder;
 import com.zaxxer.hikari.HikariDataSource;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.jdbc.DataSourceBuilder;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -18,7 +21,10 @@ public class BeanConfig {
         super();
         this.propertiesConfig = propertiesConfig;
     }
-
+    @Bean
+    AmazonSQS getAmazonSQS(@Value("${aws.region}") String region) {
+        return AmazonSQSClientBuilder.standard().withRegion(region).build();
+    }
     @Bean
     DataSource getDataSource() {
         DataSourceBuilder<?> dataSourceBuilder = DataSourceBuilder.create();

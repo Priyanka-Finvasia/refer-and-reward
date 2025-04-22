@@ -128,7 +128,7 @@ class ReferAndRewardDataServiceApplicationTests {
         encryptDecryptUtil = new EncryptDecryptUtil(loggerUtils, propertiesConfig);
         referAndRewardDataService = new ReferAndRewardDataService(loggerUtils, propertiesConfig,
                 converter, gson, restUtils, encryptDecryptUtil, referAndRewardRepository,
-                randomNumberUtility, staticConfig,referAndRewardDateTimeUtils);
+                randomNumberUtility, staticConfig,referAndRewardDateTimeUtils, webEngageEventUtils);
         ReflectionTestUtils.setField(referAndRewardDataService, "propertiesConfig",
                 propertiesConfig);
         ReflectionTestUtils.setField(referAndRewardDataService, "restUtils", restUtils);

@@ -20,6 +20,7 @@ import com.finvasia.refer.reward.data.dto.CustomerReferAndRewardRequest;
 import com.finvasia.refer.reward.data.dto.CustomerTransactionRequest;
 import com.finvasia.refer.reward.data.dto.TransactionRequest;
 import com.finvasia.refer.reward.data.enums.ReferAndRewardDataServiceErrorMessageCodeEnum;
+import com.finvasia.refer.reward.data.enums.WebEngageEventType;
 import com.finvasia.refer.reward.data.model.EventRequest;
 import com.finvasia.refer.reward.data.model.Payload;
 import com.finvasia.refer.reward.data.model.Reward;
@@ -27,6 +28,7 @@ import com.finvasia.refer.reward.data.util.Converter;
 import com.finvasia.refer.reward.data.util.DateTimeUtils;
 import com.finvasia.refer.reward.data.util.EncryptDecryptUtil;
 import com.finvasia.refer.reward.data.util.RandomNumberUtility;
+import com.finvasia.refer.reward.data.util.WebEngageEventUtils;
 import com.google.gson.Gson;
 import jakarta.transaction.Transactional;
 import java.util.Collections;
@@ -41,6 +43,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.retry.annotation.Backoff;
 import org.springframework.retry.annotation.Retryable;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpServerErrorException;
 
@@ -58,13 +61,14 @@ public class ReferAndRewardDataService {
 
     private final StaticConfig staticConfig;
     private final DateTimeUtils dateTimeUtils;
+    private final WebEngageEventUtils webEngageEventUtils;
 
     public ReferAndRewardDataService(LoggerUtils loggerUtils, PropertiesConfig propertiesConfig,
                                      Converter converter, Gson gson, RestUtils restUtils, EncryptDecryptUtil encryptDecryptUtil,
                                      ReferAndRewardRepository referAndRewardRepository,
                                      RandomNumberUtility randomNumberUtility, StaticConfig staticConfig,
-        DateTimeUtils dateTimeUtils
-        ) {
+        DateTimeUtils dateTimeUtils,
+        WebEngageEventUtils webEngageEventUtils) {
         super();
         this.loggerUtils = loggerUtils;
         this.propertiesConfig = propertiesConfig;
@@ -76,6 +80,7 @@ public class ReferAndRewardDataService {
         this.randomNumberUtility = randomNumberUtility;
         this.staticConfig = staticConfig;
         this.dateTimeUtils = dateTimeUtils;
+        this.webEngageEventUtils = webEngageEventUtils;
     }
 
     @Retryable(retryFor = {HttpClientErrorException.class,
@@ -282,9 +287,7 @@ public class ReferAndRewardDataService {
 
             if (StringConstants.HTTP_SUCCESS.equals(responseCode)) {
                 loggerUtils.printLogStatement(LogLevelEnum.INFO,
-                        "SUCCESS response received for mobileNumber={}, success Response={}",
-                        mobileNumber,
-                        commonReferAndRewardResponse);
+                        "SUCCESS response received for mobileNumber={}, success Response={}", mobileNumber, commonReferAndRewardResponse);
             } else {
                 String failureReason = commonReferAndRewardResponse.getPayload() != null
                         ? commonReferAndRewardResponse.getPayload().getFailureReason()
@@ -298,7 +301,6 @@ public class ReferAndRewardDataService {
 
         saveReferAndReward(commonReferAndRewardResponse, mobileNumber, eventProcess, requestId,
                 handleExceptionCase, request, noNeedToSave);
-
     }
 
 
@@ -321,12 +323,12 @@ public class ReferAndRewardDataService {
         referAndReward.setMobileNumber(mobileNumber);
         referAndReward.setRequestId(requestId);
         referAndReward.setRequestType(requestType);
-        String notificationEventType =  null;
+
         // Determine request type and set fields accordingly
         if (request instanceof CustomerReferAndRewardRequest customerRequest) {
             referAndReward.setCustomerName(customerRequest.getCustomerName());
             referAndReward.setEventType(customerRequest.getEventType());
-            notificationEventType = customerRequest.getEventType();
+
         } else if (request instanceof CustomerTransactionRequest transactionRequest) {
             referAndReward.setTransactionAmount(
                     String.valueOf(transactionRequest.getTransactionAmount()));
@@ -334,13 +336,12 @@ public class ReferAndRewardDataService {
             referAndReward.setTransactionSubType(transactionRequest.getTransactionSubType());
             referAndReward.setTransactionId(transactionRequest.getTransactionId());
             referAndReward.setEventType(transactionRequest.getEventType());
-            notificationEventType = transactionRequest.getEventType();
+
         } else if (request instanceof CustomerEventRequest eventRequest) {
             referAndReward.setActivityId(eventRequest.getActivityId());
             referAndReward.setEventType(eventRequest.getEventType());
             referAndReward.setFipId(eventRequest.getFipId());
             referAndReward.setAccountNumber(eventRequest.getAccountNumber());
-            notificationEventType = eventRequest.getEventType();
         } else {
             loggerUtils.printLogStatement(LogLevelEnum.WARN, "Unknown request type received: {}",
                     request.getClass().getName());
@@ -368,29 +369,36 @@ public class ReferAndRewardDataService {
             // Set retry eligibility based on handleExceptionCase flag
             referAndReward.setEligibleForRetry(handleExceptionCase);
         }
-
         // Save the entity
         referAndRewardRepository.save(referAndReward);
-
+        sendWebEngageEvent(referAndReward);
         loggerUtils.printLogStatement(LogLevelEnum.INFO,
                 "Refer and Reward record saved successfully for mobileNumber={}, requestId={}",
                 mobileNumber, requestId);
-        if(StringConstants.SA_AA.equalsIgnoreCase(notificationEventType )&& requestType.equalsIgnoreCase("Event Process")){
-            sendNotificationToUserIfBankAccount3BankAccountLinked(referAndReward);
-        }
 
         return referAndReward;
     }
 
-    private void sendNotificationToUserIfBankAccount3BankAccountLinked(ReferAndReward referAndReward) {
+    private void sendWebEngageEvent(ReferAndReward referAndReward) {
 
-//        int totalBankAccountLinkedWithAA = referAndRewardRepository.countTotalNumberOfBankAccountLinkedWithAAByMobileNumber(referAndReward.getMobileNumber(),StringConstants.SA_AA,"Event Process");
-//
-//        if(totalBankAccountLinkedWithAA >=3){
-//
-//        }
+        String eventType = referAndReward.getEventType();
+
+        String mobileNumber = referAndReward.getMobileNumber();
+
+        if(!StringUtils.hasText(eventType) || !StringUtils.hasText(mobileNumber)){
+            return;
+        }
+
+        WebEngageEventType webEngageEventType = WebEngageEventType.fromString(referAndReward.getEventType());
+
+        if(Objects.isNull(webEngageEventType)) return;
+
+        switch (webEngageEventType){
+            case ONBOARDING -> webEngageEventUtils.sendOnboardingEvent(mobileNumber);
+            case SA_AGGREGATOR -> webEngageEventUtils.checkAndSendAggregatorEvent(mobileNumber);
+            case FULL_KYC_COMPLETION ->webEngageEventUtils.sendLkycCompletionEvent(mobileNumber);
+        }
     }
-
 
     private String decryptAndVerifyResponse(String bodyValue) {
         String decryptedResponse = encryptDecryptUtil.decryption(bodyValue,

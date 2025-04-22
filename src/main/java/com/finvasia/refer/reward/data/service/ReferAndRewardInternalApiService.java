@@ -32,19 +32,21 @@ public class ReferAndRewardInternalApiService {
 
     public RewardEventResponse checkRewardEligibility(RewardEventRequest rewardEventRequest) {
         RewardEventResponse rewardEventResponse = new RewardEventResponse();
-        if (StringUtils.hasText(rewardEventRequest.getModuleType())) {
+        if (StringConstants.BBPS.equalsIgnoreCase(rewardEventRequest.getModuleType())) {
+
             checkBbpsRewardEligibility(rewardEventRequest, rewardEventResponse);
+
+        }else if(StringConstants.BANK.equalsIgnoreCase(rewardEventRequest.getModuleType())){
+
             checkBankRewardEligibility(rewardEventRequest, rewardEventResponse);
         }
+
         return rewardEventResponse;
     }
 
     private void checkBankRewardEligibility(RewardEventRequest rewardEventRequest,
         RewardEventResponse rewardEventResponse) {
 
-        if (!StringConstants.BANK.equalsIgnoreCase(rewardEventRequest.getModuleType())) {
-            return;
-        }
 
         String transactionSubTypeStr = rewardEventRequest.getTransactionSubType();
 
@@ -77,11 +79,6 @@ public class ReferAndRewardInternalApiService {
 
     private void checkBbpsRewardEligibility(RewardEventRequest rewardEventRequest,
         RewardEventResponse rewardEventResponse) {
-
-        if (!StringConstants.BBPS.equalsIgnoreCase(rewardEventRequest.getModuleType())) {
-            return;
-        }
-
         String eventType = rewardEventRequest.getEventType();
 
         String transactionSubType = rewardEventRequest.getTransactionSubType();
@@ -96,9 +93,9 @@ public class ReferAndRewardInternalApiService {
 
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "isEventTypeEligible :: {}", isEventTypeEligible);
 
-        loggerUtils.printLogStatement(LogLevelEnum.INFO, "transactionSubType :: {}", transactionSubType);
-
         if (isEventTypeEligible && isSubTypeEligible) {
+
+            loggerUtils.printLogStatement(LogLevelEnum.INFO, "transactionSubType :: {}", transactionSubType);
 
             double criteria = getCriteriaBySubType(transactionSubType);
 
