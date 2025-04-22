@@ -1,5 +1,7 @@
 package com.finvasia.refer.reward.data.service;
 
+import static com.finvasia.refer.reward.data.constants.Constants.RegexpPattern.ID_PATTERN;
+
 import com.finvasia.common.enums.LogLevelEnum;
 import com.finvasia.common.exceptions.ExpectationFailedException;
 import com.finvasia.common.exceptions.GenericException;
@@ -35,6 +37,7 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Objects;
+import java.util.regex.Pattern;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -540,6 +543,8 @@ public class ReferAndRewardDataService {
 
     @Transactional
     public int unlockRewards(String referRewardsId) {
+
+        ValidateRreferRewardsId(referRewardsId);
         ReferAndReward referAndRewards = referAndRewardRepository.findById(
             Long.valueOf(referRewardsId)).orElseThrow(() -> new ValidationException(
             ReferAndRewardDataServiceErrorMessageCodeEnum.NO_REWARD_FOUND));
@@ -563,5 +568,12 @@ public class ReferAndRewardDataService {
                 referAndRewards.getMobileNumber(), result);
         }
         return result;
+    }
+
+    private void ValidateRreferRewardsId(String referRewardsId) {
+        if (referRewardsId == null || !Pattern.matches(ID_PATTERN, referRewardsId)) {
+            throw new ValidationException(
+                ReferAndRewardDataServiceErrorMessageCodeEnum.REFER_REWARD_ID_NUMERIC);
+        }
     }
 }
