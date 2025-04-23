@@ -8,7 +8,6 @@ import com.finvasia.refer.reward.data.config.PropertiesConfig;
 import com.finvasia.refer.reward.data.constants.Constants.StringConstants;
 import com.finvasia.refer.reward.data.dto.RewardEventRequest;
 import com.finvasia.refer.reward.data.dto.RewardEventResponse;
-import com.finvasia.refer.reward.data.enums.BbpsTransactionSubType;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import java.math.BigDecimal;
@@ -104,6 +103,12 @@ public class RewardEligibilityService {
 
         Map<String,Object> paymentTypeCriteria = (Map<String, Object>) rewardCriteriaMap.get(rewardEventRequest.getModuleType());
 
+        if(CollectionUtils.isEmpty(paymentTypeCriteria)){
+
+            loggerUtils.printLogStatement(LogLevelEnum.INFO, "No Record Found in Refer And Reward S3 File");
+
+            return new RewardEventResponse(false);
+        }
         boolean isCategoryExist = paymentTypeCriteria.containsKey(transactionSubType);
 
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "isEventTypeEligible :: {}", isCategoryExist);
@@ -114,11 +119,10 @@ public class RewardEligibilityService {
 
             String eligibleAmount = (String) paymentTypeCriteria.get(transactionSubType);
 
-            double paymentAmountCriteria = getRewardEligibilityAmountByTransactionSubType(transactionSubType,eligibleAmount);
 
-            loggerUtils.printLogStatement(LogLevelEnum.INFO, "Criteria for category :: {}: trasaction amount :: {}", transactionSubType, paymentAmountCriteria);
+            loggerUtils.printLogStatement(LogLevelEnum.INFO, "Criteria for category :: {}: trasaction amount :: {}", transactionSubType, eligibleAmount);
 
-             boolean isEligible = isRewardEligibleByAmount(rewardEventRequest.getTransactionAmount(), paymentAmountCriteria);
+             boolean isEligible = isRewardEligibleByAmount(rewardEventRequest.getTransactionAmount(), eligibleAmount);
 
             if(isEligible){
 
@@ -150,25 +154,18 @@ public class RewardEligibilityService {
         return  transactionCriteria.contains(String.valueOf(totalTransaction));
     }
 
-    private double getRewardEligibilityAmountByTransactionSubType(String transactionSubType, String eligibleAmount) {
 
-        BbpsTransactionSubType bbpsTransactionSubType = BbpsTransactionSubType.fromString(transactionSubType);
 
-        return switch (bbpsTransactionSubType) {
-
-            case CLUB, HOUSING, EDUCATION_FEES, HOSPITAL,INSURANCE -> Double.parseDouble(eligibleAmount);
-        };
-    }
-
-    private boolean isRewardEligibleByAmount(double amountCriteria, double insuranceCriteria) {
-    return amountCriteria >= insuranceCriteria;
+    private boolean isRewardEligibleByAmount(double amountCriteria, String eligibleAmount) {
+    return amountCriteria >= Double.parseDouble(eligibleAmount);
     }
 
     public Map<String,Object> readReferAndRewardFileFromS3() {
         String rewardString = nbFileUtilityUtils.callFileUtilityAndGetFileAsBase64(propertiesConfig.getFileUtilityApiUrl(), propertiesConfig.getReferAndRewardFileUrl());
         byte[] decodedBytes = Base64.getDecoder().decode(rewardString);
         String decodedString = new String(decodedBytes);
-      return gson.fromJson(decodedString, new TypeToken<Map<String, Object>>(){}.getType());
+        rewardCriteriaMap = gson.fromJson(decodedString, new TypeToken<Map<String, Object>>(){}.getType());
+        return rewardCriteriaMap;
     }
 }
 
