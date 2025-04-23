@@ -11,10 +11,7 @@ import com.finvasia.refer.reward.data.dto.RewardEventRequest;
 import com.finvasia.refer.reward.data.dto.RewardEventResponse;
 import com.finvasia.refer.reward.data.mockObjects.MockReferAndRewardEventRequest;
 import java.math.BigDecimal;
-import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
-import java.util.Optional;
 
 import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
@@ -35,7 +32,7 @@ class ReferAndRewardInternalApiServiceTest {
     private LoggerUtils loggerUtils;
 
     @InjectMocks
-    private ReferAndRewardInternalApiService referAndRewardInternalApiService;
+    private RewardEligibilityService referAndRewardInternalApiService;
     private MockReferAndRewardEventRequest mockRefeAndRewardEventRequest;
     @BeforeEach
     void setUp() {
@@ -117,13 +114,13 @@ class ReferAndRewardInternalApiServiceTest {
         RewardEventRequest rewardEventRequest = mockRefeAndRewardEventRequest.getBankEventRequest();
         rewardEventRequest.setTransactionAmount(1000.0);
         when(propertiesConfig.getImpsCriteria()).thenReturn("500.0");
-        when(referAndRewardRepository.countTransactionsWithAmountGreaterThanOrEqual(
+        when(referAndRewardRepository.countTransactionsHavingAmountGreaterThanOrEqual(
             "BANK_TRANSFER", "IMPS_Transfer", "9876543210", BigDecimal.valueOf(1000.0))).thenReturn(0);
 
         RewardEventResponse response = referAndRewardInternalApiService.checkRewardEligibility(rewardEventRequest);
 
         assertTrue(response.isRewardEligible());
-        verify(referAndRewardRepository, times(1)).countTransactionsWithAmountGreaterThanOrEqual(
+        verify(referAndRewardRepository, times(1)).countTransactionsHavingAmountGreaterThanOrEqual(
             "BANK_TRANSFER", "IMPS_Transfer", "9876543210", BigDecimal.valueOf(1000.0));
     }
 
@@ -134,13 +131,13 @@ class ReferAndRewardInternalApiServiceTest {
         rewardEventRequest.setTransactionAmount(200.0);
 
         when(propertiesConfig.getNeftCriteria()).thenReturn("500.0");
-        when(referAndRewardRepository.countTransactionsWithAmountGreaterThanOrEqual(
+        when(referAndRewardRepository.countTransactionsHavingAmountGreaterThanOrEqual(
             "BANK_TRANSFER", "NEFT_Transfer", "9876543210", BigDecimal.valueOf(200.0))).thenReturn(0);
 
         RewardEventResponse response = referAndRewardInternalApiService.checkRewardEligibility(rewardEventRequest);
 
         assertFalse(response.isRewardEligible());
-        verify(referAndRewardRepository, times(1)).countTransactionsWithAmountGreaterThanOrEqual(
+        verify(referAndRewardRepository, times(1)).countTransactionsHavingAmountGreaterThanOrEqual(
             "BANK_TRANSFER", "NEFT_Transfer", "9876543210", BigDecimal.valueOf(200.0));
     }
 
@@ -151,13 +148,13 @@ class ReferAndRewardInternalApiServiceTest {
         rewardEventRequest.setTransactionAmount(1500.0);
 
         when(propertiesConfig.getRtgsCriteria()).thenReturn("1000.0");
-        when(referAndRewardRepository.countTransactionsWithAmountGreaterThanOrEqual(
+        when(referAndRewardRepository.countTransactionsHavingAmountGreaterThanOrEqual(
             "BANK_TRANSFER", "RTGS_Transfer", "9876543210", BigDecimal.valueOf(1500.0))).thenReturn(1);
 
         RewardEventResponse response = referAndRewardInternalApiService.checkRewardEligibility(rewardEventRequest);
 
         assertFalse(response.isRewardEligible());
-        verify(referAndRewardRepository, times(1)).countTransactionsWithAmountGreaterThanOrEqual(
+        verify(referAndRewardRepository, times(1)).countTransactionsHavingAmountGreaterThanOrEqual(
             "BANK_TRANSFER", "RTGS_Transfer", "9876543210", BigDecimal.valueOf(1500.0));
     }
 
@@ -168,13 +165,13 @@ class ReferAndRewardInternalApiServiceTest {
         rewardEventRequest.setTransactionSubType("Payee_addition");
         rewardEventRequest.setTransactionAmount(null);
 
-        when(referAndRewardRepository.countTransactionsWithAmountGreaterThanOrEqual(
+        when(referAndRewardRepository.countTransactionsHavingAmountGreaterThanOrEqual(
             StringConstants.PAYEE_EDITION_EVENT_TYPE, null, "9876543210", BigDecimal.valueOf(0.0))).thenReturn(0);
 
         RewardEventResponse response = referAndRewardInternalApiService.checkRewardEligibility(rewardEventRequest);
 
         assertTrue(response.isRewardEligible());
-        verify(referAndRewardRepository, times(1)).countTransactionsWithAmountGreaterThanOrEqual(
+        verify(referAndRewardRepository, times(1)).countTransactionsHavingAmountGreaterThanOrEqual(
             StringConstants.PAYEE_EDITION_EVENT_TYPE, null, "9876543210", BigDecimal.valueOf(0.0));
     }
 
@@ -185,13 +182,13 @@ class ReferAndRewardInternalApiServiceTest {
         rewardEventRequest.setTransactionSubType("Payee_addition");
         rewardEventRequest.setTransactionAmount(null); // Amount is not relevant for payee addition
 
-        when(referAndRewardRepository.countTransactionsWithAmountGreaterThanOrEqual(
+        when(referAndRewardRepository.countTransactionsHavingAmountGreaterThanOrEqual(
             StringConstants.PAYEE_EDITION_EVENT_TYPE, null, "9876543210", BigDecimal.valueOf(0.0))).thenReturn(1);
 
         RewardEventResponse response = referAndRewardInternalApiService.checkRewardEligibility(rewardEventRequest);
 
         assertFalse(response.isRewardEligible());
-        verify(referAndRewardRepository, times(1)).countTransactionsWithAmountGreaterThanOrEqual(
+        verify(referAndRewardRepository, times(1)).countTransactionsHavingAmountGreaterThanOrEqual(
             StringConstants.PAYEE_EDITION_EVENT_TYPE, null, "9876543210", BigDecimal.valueOf(0.0));
     }
 

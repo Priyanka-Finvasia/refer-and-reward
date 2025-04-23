@@ -385,11 +385,9 @@ public class ReferAndRewardDataService {
 
     private void sendWebEngageEvent(ReferAndReward referAndReward) {
 
-        String eventType = referAndReward.getEventType();
-
         String mobileNumber = referAndReward.getMobileNumber();
 
-        if(!StringUtils.hasText(eventType) || !StringUtils.hasText(mobileNumber)){
+        if(!StringUtils.hasText(referAndReward.getEventType()) || !StringUtils.hasText(mobileNumber)){
             return;
         }
 

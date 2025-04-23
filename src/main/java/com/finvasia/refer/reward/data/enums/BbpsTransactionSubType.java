@@ -1,11 +1,7 @@
 package com.finvasia.refer.reward.data.enums;
 
 public enum BbpsTransactionSubType {
-    INSURANCE,
-    EDUCATION_FEES,
-    HOSPITAL,
-    HOUSING,
-    CLUB;
+    INSURANCE, EDUCATION_FEES, HOSPITAL, HOUSING, CLUB;
 
     public static BbpsTransactionSubType fromString(String input) {
         if (input == null) return null;

@@ -11,6 +11,7 @@ import com.finvasia.nbdb.repository.ReferAndRewardRepository;
 import com.finvasia.refer.reward.data.config.PropertiesConfig;
 import com.finvasia.refer.reward.data.constants.Constants.StringConstants;
 import com.finvasia.refer.reward.data.enums.WebEngageEventType;
+import com.finvasia.refer.reward.data.service.RewardEligibilityService;
 import com.google.gson.Gson;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -41,16 +42,23 @@ public class WebEngageEventUtils {
 
     private final ReferAndRewardRepository referAndRewardRepository;
 
+    private final RewardEligibilityService rewardEligibilityService;
+    Map<String,Object> rewardMap;
     public WebEngageEventUtils(LoggerUtils loggerUtils, PropertiesConfig propertiesConfig,
         RestUtils restUtils, Gson gson, AwsSqsUtility awsSqsUtility,
-        ReferAndRewardRepository referAndRewardRepository) {
+        ReferAndRewardRepository referAndRewardRepository,
+        RewardEligibilityService rewardEligibilityService) {
         this.loggerUtils = loggerUtils;
         this.propertiesConfig = propertiesConfig;
         this.restUtils = restUtils;
         this.gson = gson;
         this.awsSqsUtility = awsSqsUtility;
         this.referAndRewardRepository = referAndRewardRepository;
+        this.rewardEligibilityService = rewardEligibilityService;
+         rewardMap = rewardEligibilityService.readReferAndRewardFileFromS3();
     }
+
+
 
     public void senWebEngageEvent(String mobileNumber,String title) {
 
@@ -150,15 +158,16 @@ public class WebEngageEventUtils {
     }
 
     public void sendOnboardingEvent(String mobileNumber) {
-         senWebEngageEvent(mobileNumber, propertiesConfig.getOnboardingWebEngageEventTitle());
+
+         senWebEngageEvent(mobileNumber, (String) rewardMap.get("onboardingTitle"));
     }
 
-    public void checkAndSendAggregatorEvent(String mobileNumber) {
+    public void checkAndSendAggregatorEvent(String mobileNumber)     {
         int linkedAccounts = referAndRewardRepository.countTotalNumberOfBankAccountLinked(
             mobileNumber, WebEngageEventType.SA_AGGREGATOR.getValue());
-
-        if (linkedAccounts == propertiesConfig.getMiniMumBankAccountLinked()) {
-            senWebEngageEvent(mobileNumber, propertiesConfig.getAccountAggregatorWebEngageEventTitle());
+            int mimiMumBankAccountLinked = (int) rewardMap.get("bankAccountsLinked");
+        if (linkedAccounts >= mimiMumBankAccountLinked) {
+            senWebEngageEvent(mobileNumber, (String) rewardMap.get("accountAggregatorTitle"));
         }
     }
     public void sendLkycCompletionEvent(String mobileNumber) {
@@ -178,8 +187,8 @@ public class WebEngageEventUtils {
         
         long fkycCompletedWithIn = ChronoUnit.MONTHS.between(onBoardingCreatedOn, fkyCreatedOn);
 
-        if (fkycCompletedWithIn <= propertiesConfig.getFkycCompletedWithInMonth()) {
-             senWebEngageEvent(mobileNumber,propertiesConfig.getFkycWebEngageEventTitle());
+        if (fkycCompletedWithIn <= (long) rewardMap.get("monthsAllowedForLkycCompletion")) {
+             senWebEngageEvent(mobileNumber, (String) rewardMap.get("lkycTitle"));
         }
     }
 }
