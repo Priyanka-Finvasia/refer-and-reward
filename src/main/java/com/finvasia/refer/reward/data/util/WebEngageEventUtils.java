@@ -5,6 +5,7 @@ import com.finvasia.common.enums.InternalApiHeadersEnum;
 import com.finvasia.common.enums.LogLevelEnum;
 import com.finvasia.common.logging.LoggerUtils;
 import com.finvasia.common.model.webEngage.WebEngageEventRequest;
+import com.finvasia.common.utils.DateUtils;
 import com.finvasia.common.utils.RestUtils;
 import com.finvasia.nbdb.model.ReferAndReward.LkycEventData;
 import com.finvasia.nbdb.repository.ReferAndRewardRepository;
@@ -178,7 +179,7 @@ public class WebEngageEventUtils {
             || lkycEventData.getOnboardingDate() == null)
             return;
 
-        DateTimeFormatter formatter = new DateTimeFormatterBuilder().appendPattern(StringConstants.STANDERD_DATE_FORMATE)
+        DateTimeFormatter formatter = new DateTimeFormatterBuilder().appendPattern(DateUtils.DEFAULT_FORMAT)
             .optionalStart().appendFraction(ChronoField.NANO_OF_SECOND, 1, 9, true).optionalEnd().toFormatter();
 
         LocalDateTime onBoardingCreatedOn = DateTimeUtils.convertDateToLocalDate(lkycEventData.getOnboardingDate().toString(),formatter);

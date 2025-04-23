@@ -74,7 +74,6 @@ public interface Constants {
         public static final String PAGE_SIZE_VALIDATION = "Page size is required or must be numeric and default page size is 10";
 
         public static final Object CONGRATULATION_MESSAGE = "Congratulation!";
-        public static final String STANDERD_DATE_FORMATE = "yyyy-MM-dd HH:mm:ss";
         public static final String PAYEE_EDITION_EVENT_TYPE = "Payee_addition";
         public static final String SA_AA = "SA_Aggregator";
         public static final String BBPS = "BBPS";
