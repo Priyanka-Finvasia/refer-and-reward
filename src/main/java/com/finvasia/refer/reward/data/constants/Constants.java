@@ -72,6 +72,7 @@ public interface Constants {
         public static final String POINT = "POINT";
         public static final String PAGE_NUMBER_VALIDATION = "Page number is required or must be numeric";
         public static final String PAGE_SIZE_VALIDATION = "Page size is required or must be numeric and default page size is 10";
+
         public static final Object CONGRATULATION_MESSAGE = "Congratulation!";
         public static final String STANDERD_DATE_FORMATE = "yyyy-MM-dd HH:mm:ss";
         public static final String PAYEE_EDITION_EVENT_TYPE = "Payee_Edition";
@@ -79,6 +80,7 @@ public interface Constants {
         public static final String BBPS = "BBPS";
         public static final String BANK = "BANK";
         public static final String BBPS_TRANSACTION_TYPE = "BBPS_Payment";
+
         private StringConstants() {
         }
 
