@@ -11,4 +11,5 @@ public class RewardEventRequest {
     private String transactionSubType;
     private String mobileNumber;
     private Double transactionAmount;
+    private String transactionId;
 }

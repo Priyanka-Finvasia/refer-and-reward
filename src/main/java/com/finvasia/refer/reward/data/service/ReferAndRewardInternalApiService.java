@@ -12,7 +12,6 @@ import com.finvasia.refer.reward.data.enums.TransactionSubType;
 import java.math.BigDecimal;
 import java.util.Objects;
 import org.springframework.stereotype.Service;
-import org.springframework.util.StringUtils;
 
 @Service
 public class ReferAndRewardInternalApiService {
@@ -80,20 +79,16 @@ public class ReferAndRewardInternalApiService {
     private void checkBbpsRewardEligibility(RewardEventRequest rewardEventRequest,
         RewardEventResponse rewardEventResponse) {
         String eventType = rewardEventRequest.getEventType();
-
         String transactionSubType = rewardEventRequest.getTransactionSubType();
 
         String mobileNumber = rewardEventRequest.getMobileNumber();
 
         double transactionAmount = rewardEventRequest.getTransactionAmount();
-
-        boolean isEventTypeEligible = propertiesConfig.getEventType().contains(eventType.toUpperCase());
-
         boolean isSubTypeEligible = propertiesConfig.getReferAndRewardBillPaymentCategoryType().contains(transactionSubType);
 
-        loggerUtils.printLogStatement(LogLevelEnum.INFO, "isEventTypeEligible :: {}", isEventTypeEligible);
+        loggerUtils.printLogStatement(LogLevelEnum.INFO, "isEventTypeEligible :: {}", isSubTypeEligible);
 
-        if (isEventTypeEligible && isSubTypeEligible) {
+        if (isSubTypeEligible) {
 
             loggerUtils.printLogStatement(LogLevelEnum.INFO, "transactionSubType :: {}", transactionSubType);
 
@@ -102,16 +97,25 @@ public class ReferAndRewardInternalApiService {
             loggerUtils.printLogStatement(LogLevelEnum.INFO, "Criteria for category :: {}: trasaction amount :: {}", transactionSubType, criteria);
 
             setRewardIneligiblesIfMatchCriteria(transactionAmount, criteria, rewardEventResponse);
+            checkRewardEligibilityWithBbpsCountCriteria(eventType,mobileNumber,rewardEventResponse);
         } else {
-            int totalTransaction = referAndRewardRepository.getTotalNumberOfTransactionByEventTypeAndTransactionTypeAndMobileNumber(eventType, StringConstants.BBPS_TRANSACTION_TYPE, mobileNumber);
-            totalTransaction += 1;
-            loggerUtils.printLogStatement(LogLevelEnum.INFO, "Total Transaction Count for {}: {}", mobileNumber, totalTransaction);
-            if (propertiesConfig.getReferAndRewardBillPaymentTransactionCriteria().contains(totalTransaction+"")) {
+           checkRewardEligibilityWithBbpsCountCriteria(eventType,mobileNumber,rewardEventResponse);
+        }
+    }
 
-                rewardEventResponse.setRewardEligible(true);
+    private void checkRewardEligibilityWithBbpsCountCriteria(String eventType, String mobileNumber,
+        RewardEventResponse rewardEventResponse) {
+        int totalTransaction = referAndRewardRepository.getTotalNumberOfTransactionByEventTypeAndTransactionTypeAndMobileNumber(eventType, StringConstants.BBPS_TRANSACTION_TYPE, mobileNumber);
 
-                loggerUtils.printLogStatement(LogLevelEnum.INFO, "User eligible via transaction count rule.");
-            }
+        totalTransaction += 1;
+
+        loggerUtils.printLogStatement(LogLevelEnum.INFO, "Total Transaction Count for {}: {}", mobileNumber, totalTransaction);
+
+        if (propertiesConfig.getReferAndRewardBillPaymentTransactionCriteria().contains(totalTransaction+"")) {
+
+            rewardEventResponse.setRewardEligible(true);
+
+            loggerUtils.printLogStatement(LogLevelEnum.INFO, "User eligible via transaction count rule.");
         }
     }
 

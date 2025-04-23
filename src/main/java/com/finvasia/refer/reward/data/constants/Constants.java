@@ -124,7 +124,7 @@ public interface Constants {
     final class InternalApi{
 
         public static final String API_PREFIX = "/api";
-        public static final String CHECK_REWARD_ELIGIBLITIES = "/check-reward-eligibles";
+        public static final String CHECK_REWARD_ELIGIBLITIES = "/check-reward-eligibilities";
     }
 
 }
