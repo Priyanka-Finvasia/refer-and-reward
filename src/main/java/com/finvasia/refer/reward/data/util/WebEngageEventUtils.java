@@ -49,7 +49,7 @@ public class WebEngageEventUtils {
     public WebEngageEventUtils(LoggerUtils loggerUtils, PropertiesConfig propertiesConfig,
         RestUtils restUtils, Gson gson, AwsSqsUtility awsSqsUtility,
         ReferAndRewardRepository referAndRewardRepository,
-       @Qualifier Map<String, Object> referAndRewardFileMap) {
+       @Qualifier("referAndRewardFileMap")  Map<String, Object> referAndRewardFileMap) {
         this.loggerUtils = loggerUtils;
         this.propertiesConfig = propertiesConfig;
         this.restUtils = restUtils;
@@ -163,12 +163,12 @@ public class WebEngageEventUtils {
     }
 
     public void checkAndSendAggregatorEvent(String mobileNumber)     {
-        int linkedAccounts = referAndRewardRepository.countTotalNumberOfBankAccountLinked(
+        int linkedAccounts = referAndRewardRepository.countByEventTypeAndMobileNumber(
             mobileNumber, WebEngageEventType.SA_AGGREGATOR.getValue());
 
-            int mimiMumBankAccountLinked = (int) referAndRewardFileMap.get("bankAccountsLinked");
+            String mimiMumBankAccountLinked = (String) referAndRewardFileMap.get("bankAccountsLinked");
 
-        if (linkedAccounts >= mimiMumBankAccountLinked) {
+        if (linkedAccounts >= Integer.parseInt(mimiMumBankAccountLinked)) {
             senWebEngageEvent(mobileNumber, (String) referAndRewardFileMap.get("accountAggregatorTitle"));
         }
     }
@@ -189,7 +189,10 @@ public class WebEngageEventUtils {
 
         long fkycCompletedWithIn = ChronoUnit.MONTHS.between(onBoardingCreatedOn, fkyCreatedOn);
 
-        if (fkycCompletedWithIn <= (long) referAndRewardFileMap.get("monthsAllowedForLkycCompletion")) {
+        String lkycCompletionMonthDuration = (String) referAndRewardFileMap.get("monthsAllowedForLkycCompletion");
+
+        if (fkycCompletedWithIn <= Long.parseLong(lkycCompletionMonthDuration) ) {
+
              senWebEngageEvent(mobileNumber, (String) referAndRewardFileMap.get("lkycTitle"));
         }
     }

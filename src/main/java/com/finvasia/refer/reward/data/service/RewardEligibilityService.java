@@ -148,7 +148,7 @@ public class RewardEligibilityService {
 
     private boolean checkBbpsTransactionCountEligibility(RewardEventRequest rewardEventRequest, Map<String, Object> paymentTypeCriteria) {
 
-        int totalTransaction = referAndRewardRepository.getTotalNumberOfTransactionByEventTypeAndTransactionTypeAndMobileNumber(rewardEventRequest.getEventType(), StringConstants.BBPS_TRANSACTION_TYPE, rewardEventRequest.getMobileNumber());
+        int totalTransaction = referAndRewardRepository.countByEventTypeAndTransactionTypeAndMobileNumber(rewardEventRequest.getEventType(), StringConstants.BBPS_TRANSACTION_TYPE, rewardEventRequest.getMobileNumber());
 
         totalTransaction += 1;
 
@@ -171,5 +171,6 @@ public class RewardEligibilityService {
         byte[] decodedBytes = Base64.getDecoder().decode(rewardString);
         String decodedString = new String(decodedBytes);
         referAndRewardFileMap =  gson.fromJson(decodedString, new TypeToken<Map<String, Object>>() {}.getType());
+        loggerUtils.printLogStatement(LogLevelEnum.INFO, "file Data  :: : {}", referAndRewardFileMap);
     }
 }
