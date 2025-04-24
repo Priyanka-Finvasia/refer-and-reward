@@ -10,6 +10,7 @@ import com.finvasia.refer.reward.data.service.RewardEligibilityService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -35,7 +36,7 @@ public class RewardEligibilityController extends GenericController {
         return sendResponse(dashboardResponse, ResponseMessageConstants.RESPONSE_SUCCESS,httpServletRequest);
     }
 
-    @PostMapping(RewardEligibilityApi.REFRESH_REFER_AND_REWARD_FILE)
+    @GetMapping(RewardEligibilityApi.REFRESH_REFER_AND_REWARD_FILE)
     public ResponseEntity<ResponseBO<RewardEventResponse>> refreshRewardFile(HttpServletRequest httpServletRequest){
 
        rewardEligibilityService.refreshRewardFile();
