@@ -2,7 +2,7 @@ package com.finvasia.refer.reward.data.controller;
 
 import com.finvasia.common.controller.GenericController;
 import com.finvasia.common.dto.ResponseBO;
-import com.finvasia.refer.reward.data.constants.Constants.InternalApi;
+import com.finvasia.refer.reward.data.constants.Constants.RewardEligibilityApi;
 import com.finvasia.refer.reward.data.constants.Constants.ResponseMessageConstants;
 import com.finvasia.refer.reward.data.dto.RewardEventRequest;
 import com.finvasia.refer.reward.data.dto.RewardEventResponse;
@@ -16,22 +16,30 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping(InternalApi.API_PREFIX)
+@RequestMapping(RewardEligibilityApi.API_PREFIX)
 public class RewardEligibilityController extends GenericController {
 
-    private final RewardEligibilityService internalApiService;
+    private final RewardEligibilityService rewardEligibilityService;
 
     public RewardEligibilityController(
         RewardEligibilityService internalApiService) {
-        this.internalApiService = internalApiService;
+        this.rewardEligibilityService = internalApiService;
     }
 
-    @PostMapping(InternalApi.CHECK_REWARD_ELIGIBLITIES)
+    @PostMapping(RewardEligibilityApi.CHECK_REWARD_ELIGIBLITIES)
     public ResponseEntity<ResponseBO<RewardEventResponse>> checkRewardEligibility(@Valid @RequestBody RewardEventRequest rewardEventRequest,
         HttpServletRequest httpServletRequest){
 
-        RewardEventResponse dashboardResponse = internalApiService.checkRewardEligibility(rewardEventRequest);
+        RewardEventResponse dashboardResponse = rewardEligibilityService.checkRewardEligibility(rewardEventRequest);
 
         return sendResponse(dashboardResponse, ResponseMessageConstants.RESPONSE_SUCCESS,httpServletRequest);
+    }
+
+    @PostMapping(RewardEligibilityApi.REFRESH_REFER_AND_REWARD_FILE)
+    public ResponseEntity<ResponseBO<RewardEventResponse>> refreshRewardFile(HttpServletRequest httpServletRequest){
+
+       rewardEligibilityService.refreshRewardFile();
+
+        return sendResponse(null, ResponseMessageConstants.RESPONSE_SUCCESS,httpServletRequest);
     }
 }

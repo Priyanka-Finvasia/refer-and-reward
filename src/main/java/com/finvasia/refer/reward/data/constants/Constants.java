@@ -122,10 +122,11 @@ public interface Constants {
         public static final String REWARD_LIST = "/reward-list";
     }
 
-    final class InternalApi{
+    final class RewardEligibilityApi {
 
         public static final String API_PREFIX = "/api";
         public static final String CHECK_REWARD_ELIGIBLITIES = "/check-reward-eligibilities";
+        public static final String REFRESH_REFER_AND_REWARD_FILE = "/refresh-file";
     }
 
 }

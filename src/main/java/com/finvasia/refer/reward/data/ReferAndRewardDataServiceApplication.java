@@ -22,15 +22,9 @@ import org.springframework.scheduling.annotation.EnableScheduling;
     @Server(url = "/refer-and-reward")}, info = @Info(title = "Refer And Reward Support Data Service APIs", description = "Refer And Reward Data Service APIs Information"))
 @EnableScheduling
 @EnableRetry
-public class ReferAndRewardDataServiceApplication implements CommandLineRunner {
+public class ReferAndRewardDataServiceApplication {
 
-    @Autowired private RewardEligibilityService rewardEligibilityService;
     public static void main(String[] args) {
         SpringApplication.run(ReferAndRewardDataServiceApplication.class, args);
-    }
-
-    @Override
-    public void run(String... args) throws Exception {
-        rewardEligibilityService.readReferAndRewardFileFromS3();
     }
 }

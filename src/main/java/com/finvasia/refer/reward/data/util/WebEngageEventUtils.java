@@ -23,6 +23,7 @@ import java.time.temporal.ChronoField;
 import java.time.temporal.ChronoUnit;
 import java.util.HashMap;
 import java.util.Map;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.scheduling.annotation.Async;
@@ -43,20 +44,20 @@ public class WebEngageEventUtils {
 
     private final ReferAndRewardRepository referAndRewardRepository;
 
-    private final RewardEligibilityService rewardEligibilityService;
-    Map<String,Object> rewardMap;
+
+    private final Map<String, Object> referAndRewardFileMap;
     public WebEngageEventUtils(LoggerUtils loggerUtils, PropertiesConfig propertiesConfig,
         RestUtils restUtils, Gson gson, AwsSqsUtility awsSqsUtility,
         ReferAndRewardRepository referAndRewardRepository,
-        RewardEligibilityService rewardEligibilityService) {
+       @Qualifier Map<String, Object> referAndRewardFileMap) {
         this.loggerUtils = loggerUtils;
         this.propertiesConfig = propertiesConfig;
         this.restUtils = restUtils;
         this.gson = gson;
         this.awsSqsUtility = awsSqsUtility;
         this.referAndRewardRepository = referAndRewardRepository;
-        this.rewardEligibilityService = rewardEligibilityService;
-         rewardMap = rewardEligibilityService.readReferAndRewardFileFromS3();
+
+        this.referAndRewardFileMap = referAndRewardFileMap;
     }
 
 
@@ -67,8 +68,6 @@ public class WebEngageEventUtils {
             Map<String, Object> webEngageEventData = new HashMap<>();
             webEngageEventData.put("message", StringConstants.CONGRATULATION_MESSAGE);
             webEngageEventData.put("title",title);
-
-            // set category and account number and billerId
 
             DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern(
                 com.finvasia.common.constants.Constants.CommonConstants.WEB_ENGAGE_EVENT_TIME_DATE_FORMAT);
@@ -160,15 +159,17 @@ public class WebEngageEventUtils {
 
     public void sendOnboardingEvent(String mobileNumber) {
 
-         senWebEngageEvent(mobileNumber, (String) rewardMap.get("onboardingTitle"));
+         senWebEngageEvent(mobileNumber, (String) referAndRewardFileMap.get("onboardingTitle"));
     }
 
     public void checkAndSendAggregatorEvent(String mobileNumber)     {
         int linkedAccounts = referAndRewardRepository.countTotalNumberOfBankAccountLinked(
             mobileNumber, WebEngageEventType.SA_AGGREGATOR.getValue());
-            int mimiMumBankAccountLinked = (int) rewardMap.get("bankAccountsLinked");
+
+            int mimiMumBankAccountLinked = (int) referAndRewardFileMap.get("bankAccountsLinked");
+
         if (linkedAccounts >= mimiMumBankAccountLinked) {
-            senWebEngageEvent(mobileNumber, (String) rewardMap.get("accountAggregatorTitle"));
+            senWebEngageEvent(mobileNumber, (String) referAndRewardFileMap.get("accountAggregatorTitle"));
         }
     }
     public void sendLkycCompletionEvent(String mobileNumber) {
@@ -183,13 +184,13 @@ public class WebEngageEventUtils {
             .optionalStart().appendFraction(ChronoField.NANO_OF_SECOND, 1, 9, true).optionalEnd().toFormatter();
 
         LocalDateTime onBoardingCreatedOn = DateTimeUtils.convertDateToLocalDate(lkycEventData.getOnboardingDate().toString(),formatter);
-        
+
         LocalDateTime fkyCreatedOn = DateTimeUtils.convertDateToLocalDate(lkycEventData.getFullKycDate().toString(), formatter);
-        
+
         long fkycCompletedWithIn = ChronoUnit.MONTHS.between(onBoardingCreatedOn, fkyCreatedOn);
 
-        if (fkycCompletedWithIn <= (long) rewardMap.get("monthsAllowedForLkycCompletion")) {
-             senWebEngageEvent(mobileNumber, (String) rewardMap.get("lkycTitle"));
+        if (fkycCompletedWithIn <= (long) referAndRewardFileMap.get("monthsAllowedForLkycCompletion")) {
+             senWebEngageEvent(mobileNumber, (String) referAndRewardFileMap.get("lkycTitle"));
         }
     }
 }

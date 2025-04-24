@@ -387,14 +387,13 @@ public class ReferAndRewardDataService {
 
         String mobileNumber = referAndReward.getMobileNumber();
 
-        if(!StringUtils.hasText(referAndReward.getEventType()) || !StringUtils.hasText(mobileNumber)){
-            return;
-        }
-
         WebEngageEventType webEngageEventType = WebEngageEventType.fromString(referAndReward.getEventType());
 
-        if(Objects.isNull(webEngageEventType)) return;
-
+        if(Objects.isNull(webEngageEventType)){
+            loggerUtils.printLogStatement(LogLevelEnum.INFO,"No webEngageEventType found ");
+            return;
+        }
+        loggerUtils.printLogStatement(LogLevelEnum.INFO,"sending webEngageEvent :: {} ",webEngageEventType);
         switch (webEngageEventType){
             case ONBOARDING -> webEngageEventUtils.sendOnboardingEvent(mobileNumber);
             case SA_AGGREGATOR -> webEngageEventUtils.checkAndSendAggregatorEvent(mobileNumber);

@@ -14,33 +14,37 @@ import java.math.BigDecimal;
 import java.util.Base64;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
+import java.util.Optional;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
 @Service
 public class RewardEligibilityService {
 
-    private final PropertiesConfig propertiesConfig;
 
     private final ReferAndRewardRepository referAndRewardRepository;
 
     private final LoggerUtils loggerUtils;
 
+    private Map<String, Object> referAndRewardFileMap;
+
+    private final NbFileUtilityUtils nbFileUtilityUtils;
+
     private final Gson gson;
 
-    private  final NbFileUtilityUtils nbFileUtilityUtils;
+    private final PropertiesConfig propertiesConfig;
 
-    Map<String,Object> rewardCriteriaMap;
+    public RewardEligibilityService( ReferAndRewardRepository referAndRewardRepository, LoggerUtils loggerUtils,@Qualifier("referAndRewardFileMap") Map<String, Object> referAndRewardFileMap,
+        NbFileUtilityUtils nbFileUtilityUtils, Gson gson, PropertiesConfig propertiesConfig) {
 
-    public RewardEligibilityService(PropertiesConfig propertiesConfig,
-        ReferAndRewardRepository referAndRewardRepository, LoggerUtils loggerUtils,
-        Gson gson, NbFileUtilityUtils nbFileUtilityUtils) {
-        this.propertiesConfig = propertiesConfig;
         this.referAndRewardRepository = referAndRewardRepository;
         this.loggerUtils = loggerUtils;
-        this.gson = gson;
+
+        this.referAndRewardFileMap = referAndRewardFileMap;
         this.nbFileUtilityUtils = nbFileUtilityUtils;
+        this.gson = gson;
+        this.propertiesConfig = propertiesConfig;
     }
 
     public RewardEventResponse checkRewardEligibility(RewardEventRequest rewardEventRequest) {
@@ -60,15 +64,16 @@ public class RewardEligibilityService {
     private RewardEventResponse checkBankRewardEligibility(RewardEventRequest rewardEventRequest) {
 
 
-            Map<String,String> criteriaMap = (Map<String, String>) rewardCriteriaMap.get(rewardEventRequest.getModuleType());
+            Map<String,String> criteriaMap = (Map<String, String>) referAndRewardFileMap.get(rewardEventRequest.getModuleType());
 
-            double transactionAmount = Objects.nonNull(rewardEventRequest.getTransactionAmount()) ? rewardEventRequest.getTransactionAmount() : 0.0;
+            double transactionAmount = Optional.ofNullable(rewardEventRequest.getTransactionAmount()).orElse(0.0);
+
 
             String transactionType = null;
 
             if(!rewardEventRequest.getTransactionSubType().equalsIgnoreCase(StringConstants.PAYEE_EDITION_EVENT_TYPE)){
 
-                transactionType = rewardEventRequest.getTransactionSubType().toUpperCase()+"_Transfer";
+                transactionType = rewardEventRequest.getTransactionSubType();
 
             }
 
@@ -101,7 +106,7 @@ public class RewardEligibilityService {
 
         String transactionSubType = rewardEventRequest.getTransactionSubType();
 
-        Map<String,Object> paymentTypeCriteria = (Map<String, Object>) rewardCriteriaMap.get(rewardEventRequest.getModuleType());
+        Map<String,Object> paymentTypeCriteria = (Map<String, Object>) referAndRewardFileMap.get(rewardEventRequest.getModuleType());
 
         if(CollectionUtils.isEmpty(paymentTypeCriteria)){
 
@@ -111,7 +116,7 @@ public class RewardEligibilityService {
         }
         boolean isCategoryExist = paymentTypeCriteria.containsKey(transactionSubType);
 
-        loggerUtils.printLogStatement(LogLevelEnum.INFO, "isEventTypeEligible :: {}", isCategoryExist);
+        loggerUtils.printLogStatement(LogLevelEnum.INFO, "isCategoryExist :: {}", isCategoryExist);
 
         if (isCategoryExist) {
 
@@ -119,8 +124,7 @@ public class RewardEligibilityService {
 
             String eligibleAmount = (String) paymentTypeCriteria.get(transactionSubType);
 
-
-            loggerUtils.printLogStatement(LogLevelEnum.INFO, "Criteria for category :: {}: trasaction amount :: {}", transactionSubType, eligibleAmount);
+            loggerUtils.printLogStatement(LogLevelEnum.INFO, "Criteria for category :: {}: transaction amount :: {}", transactionSubType, eligibleAmount);
 
              boolean isEligible = isRewardEligibleByAmount(rewardEventRequest.getTransactionAmount(), eligibleAmount);
 
@@ -130,12 +134,14 @@ public class RewardEligibilityService {
 
             }else{
 
-                loggerUtils.printLogStatement(LogLevelEnum.INFO, "No Reward Eligible By Amount  : {}", isEligible);
+                loggerUtils.printLogStatement(LogLevelEnum.INFO, "No Reward Eligible By Amount ");
 
             }
 
         }
         boolean isRewardEligible = checkBbpsTransactionCountEligibility(rewardEventRequest,paymentTypeCriteria);
+
+        loggerUtils.printLogStatement(LogLevelEnum.INFO, "isRewardEligible by TransactionCount :: {} ",isRewardEligible);
 
         return new RewardEventResponse(isRewardEligible);
     }
@@ -148,25 +154,21 @@ public class RewardEligibilityService {
 
         List<String> transactionCriteria = (List<String>) paymentTypeCriteria.get("BillPayments");
 
-        loggerUtils.printLogStatement(LogLevelEnum.INFO, "Transaction count retrieved for reward eligibility: {}", totalTransaction);
+        loggerUtils.printLogStatement(LogLevelEnum.INFO, "Total Transaction : {}", totalTransaction);
 
 
         return  transactionCriteria.contains(String.valueOf(totalTransaction));
     }
 
-
-
     private boolean isRewardEligibleByAmount(double amountCriteria, String eligibleAmount) {
     return amountCriteria >= Double.parseDouble(eligibleAmount);
     }
 
-    public Map<String,Object> readReferAndRewardFileFromS3() {
-        String rewardString = nbFileUtilityUtils.callFileUtilityAndGetFileAsBase64(propertiesConfig.getFileUtilityApiUrl(), propertiesConfig.getReferAndRewardFileUrl());
+    public void refreshRewardFile() {
+        String rewardString = nbFileUtilityUtils.callFileUtilityAndGetFileAsBase64( propertiesConfig.getFileUtilityApiUrl(),  propertiesConfig.getReferAndRewardFileUrl()
+        );
         byte[] decodedBytes = Base64.getDecoder().decode(rewardString);
         String decodedString = new String(decodedBytes);
-        rewardCriteriaMap = gson.fromJson(decodedString, new TypeToken<Map<String, Object>>(){}.getType());
-        return rewardCriteriaMap;
+        referAndRewardFileMap =  gson.fromJson(decodedString, new TypeToken<Map<String, Object>>() {}.getType());
     }
 }
-
-
