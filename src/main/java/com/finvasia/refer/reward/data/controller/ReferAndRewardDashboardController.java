@@ -22,16 +22,16 @@ import org.springframework.web.bind.annotation.RestController;
 @Validated
 public class ReferAndRewardDashboardController extends GenericController {
 
-    private final ReferAndRewardDashboardService dashbardService;
+    private final ReferAndRewardDashboardService dashboardService;
 
-    public ReferAndRewardDashboardController(ReferAndRewardDashboardService dashbardService) {
-        this.dashbardService = dashbardService;
+    public ReferAndRewardDashboardController(ReferAndRewardDashboardService dashboardService) {
+        this.dashboardService = dashboardService;
     }
 
     @PostMapping(DashBoardServiceApi.REWARD_LIST)
     public ResponseEntity<ResponseBO<DashboardResponse>> getReferAndRewardList(@Valid  @RequestBody RewardListRequest rewardListRequest, HttpServletRequest httpServletRequest){
 
-        DashboardResponse dashboardResponse = dashbardService.getReferAndRewardList(rewardListRequest);
+        DashboardResponse dashboardResponse = dashboardService.getReferAndRewardList(rewardListRequest);
 
         return sendResponse(dashboardResponse, ResponseMessageConstants.RESPONSE_SUCCESS,httpServletRequest);
     }
