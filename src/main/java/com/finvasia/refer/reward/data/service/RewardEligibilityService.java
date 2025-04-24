@@ -161,12 +161,13 @@ public class RewardEligibilityService {
     }
 
     private boolean isRewardEligibleByAmount(double amountCriteria, String eligibleAmount) {
+
     return amountCriteria >= Double.parseDouble(eligibleAmount);
+
     }
 
     public void refreshRewardFile() {
-        String rewardString = nbFileUtilityUtils.callFileUtilityAndGetFileAsBase64( propertiesConfig.getFileUtilityApiUrl(),  propertiesConfig.getReferAndRewardFileUrl()
-        );
+        String rewardString = nbFileUtilityUtils.callFileUtilityAndGetFileAsBase64( propertiesConfig.getFileUtilityApiUrl(),  propertiesConfig.getReferAndRewardFileUrl() );
         byte[] decodedBytes = Base64.getDecoder().decode(rewardString);
         String decodedString = new String(decodedBytes);
         referAndRewardFileMap =  gson.fromJson(decodedString, new TypeToken<Map<String, Object>>() {}.getType());
