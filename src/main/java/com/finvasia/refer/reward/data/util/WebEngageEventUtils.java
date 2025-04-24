@@ -12,7 +12,6 @@ import com.finvasia.nbdb.repository.ReferAndRewardRepository;
 import com.finvasia.refer.reward.data.config.PropertiesConfig;
 import com.finvasia.refer.reward.data.constants.Constants.StringConstants;
 import com.finvasia.refer.reward.data.enums.WebEngageEventType;
-import com.finvasia.refer.reward.data.service.RewardEligibilityService;
 import com.google.gson.Gson;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -56,7 +55,6 @@ public class WebEngageEventUtils {
         this.gson = gson;
         this.awsSqsUtility = awsSqsUtility;
         this.referAndRewardRepository = referAndRewardRepository;
-
         this.referAndRewardFileMap = referAndRewardFileMap;
     }
 
