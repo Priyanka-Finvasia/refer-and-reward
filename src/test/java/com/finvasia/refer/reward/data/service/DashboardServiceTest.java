@@ -39,7 +39,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.domain.Sort.Direction;
 
 @ExtendWith(MockitoExtension.class)
-class DashbardServiceTest {
+class DashboardServiceTest {
 
     @Mock
     private ReferAndRewardRepository referAndRewardRepository;
