@@ -73,6 +73,13 @@ public interface Constants {
         public static final String PAGE_NUMBER_VALIDATION = "Page number is required or must be numeric";
         public static final String PAGE_SIZE_VALIDATION = "Page size is required or must be numeric and default page size is 10";
 
+        public static final Object CONGRATULATION_MESSAGE = "Congratulation!";
+        public static final String PAYEE_EDITION_EVENT_TYPE = "Payee_addition";
+        public static final String SA_AA = "SA_Aggregator";
+        public static final String BBPS = "BBPS";
+        public static final String BANK = "BANK";
+        public static final String BBPS_TRANSACTION_TYPE = "BBPS_Payment";
+
         private StringConstants() {
         }
 
@@ -113,6 +120,13 @@ public interface Constants {
     final class DashBoardServiceApi {
         public static final String API_PREFIX = "/api";
         public static final String REWARD_LIST = "/reward-list";
+    }
+
+    final class RewardEligibilityApi {
+
+        public static final String API_PREFIX = "/api";
+        public static final String CHECK_REWARD_ELIGIBLITIES = "/check-reward-eligibilities";
+        public static final String REFRESH_REFER_AND_REWARD_FILE = "/refresh-file";
     }
 
 }

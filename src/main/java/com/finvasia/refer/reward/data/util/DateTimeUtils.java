@@ -4,7 +4,9 @@ import com.finvasia.common.enums.LogLevelEnum;
 import com.finvasia.common.logging.LoggerUtils;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.Date;
 import java.util.Objects;
 import java.util.concurrent.TimeUnit;
@@ -17,6 +19,10 @@ public class DateTimeUtils {
 
     public DateTimeUtils(LoggerUtils loggerUtils) {
         this.loggerUtils = loggerUtils;
+    }
+
+    public static LocalDateTime convertDateToLocalDate(String date, DateTimeFormatter formatter) {
+        return LocalDateTime.parse(date, formatter);
     }
 
     public  boolean isExpiredRewards(Date currentDate, Date expiryDate) {

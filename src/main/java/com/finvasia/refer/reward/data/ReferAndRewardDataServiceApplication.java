@@ -24,5 +24,4 @@ public class ReferAndRewardDataServiceApplication {
     public static void main(String[] args) {
         SpringApplication.run(ReferAndRewardDataServiceApplication.class, args);
     }
-
 }

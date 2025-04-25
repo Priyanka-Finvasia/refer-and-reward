@@ -3,7 +3,7 @@ package com.finvasia.refer.reward.data.service;
 import com.finvasia.common.enums.LogLevelEnum;
 import com.finvasia.common.logging.LoggerUtils;
 import com.finvasia.nbdb.entity.ReferAndReward;
-import com.finvasia.nbdb.model.ReferAndRewardSummary;
+import com.finvasia.nbdb.model.ReferAndReward.ReferAndRewardSummary;
 import com.finvasia.nbdb.repository.ReferAndRewardRepository;
 
 import com.finvasia.refer.reward.data.config.PropertiesConfig;

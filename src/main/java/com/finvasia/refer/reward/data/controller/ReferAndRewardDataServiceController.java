@@ -17,7 +17,6 @@ import com.finvasia.refer.reward.data.service.ReferAndRewardDataService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import org.springframework.http.ResponseEntity;
@@ -76,7 +75,7 @@ public class ReferAndRewardDataServiceController extends GenericController {
 
     @GetMapping(ReferAndRewardDataServiceApi.UNLOCK_REWARDS)
     public ResponseEntity<ResponseBO<StringMessageResponse>> unlockRewards(@RequestParam("refer-rewards-id")
-    @NotEmpty(message = "refer-rewards-id cannot be empty")
+    @Pattern(regexp = ID_PATTERN, message = "refer-rewards-id must be numeric") @NotBlank(message = "refer-rewards-id cannot be empty")
     String referRewardsId, HttpServletRequest httpServletRequest){
 
         String result =  referAndRewardDataService.unlockRewards(

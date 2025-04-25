@@ -1,12 +1,11 @@
 package com.finvasia.refer.reward.data.config;
 
 import com.finvasia.common.utils.AwsSecretManagerUtil;
+import java.util.Map;
 import lombok.Getter;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cloud.context.config.annotation.RefreshScope;
 import org.springframework.context.annotation.Configuration;
-
-import java.util.Map;
 
 @Configuration
 @Getter
@@ -56,7 +55,7 @@ public class PropertiesConfig {
     private final String burnApiClientKey;
     private final String burnApiEncryptionKey;
     private final String burnApiSubClientId;
-    private final String burnCoinBalanceApiUrl; 
+    private final String burnCoinBalanceApiUrl;
     private final String burnCoinInitiateOrderApiUrl;
     private final String burnCoinConfirmOrderApiUrl;
     private final String burnCoinProgramCode;
@@ -66,6 +65,12 @@ public class PropertiesConfig {
     private final String rewardsExpiredMaxDay;
     private final String earnCashbackMessageDetails;
     private final String earnBoostMessageDetails;
+    private final String webEngageEventsApiUrl;
+    private final int webEngageMaxRetryAttempts;
+    private final String webEngageFailedEventsSqsBaseUrl;
+    private final String webEngageFailedEventsQueueName;
+    private final String fileUtilityApiUrl;
+    public final String referAndRewardFileUrl;
 
     public PropertiesConfig(AwsSecretManagerUtil awsSecretManagerUtil,
         @Value("${fv.timestamp.buffer.count}") int fvTimestampBuffer,
@@ -118,7 +123,13 @@ public class PropertiesConfig {
         @Value("${earn.coin.refer.and.reward.api.url}") String earnCoinReferAndRewardApiUrl,
         @Value("${rewards.expired.max.day}") String rewardsExpiredMaxDay,
         @Value("${earn.cashback.message.details}") String earnCashbackMessageDetails,
-        @Value("${earn.boost.message.details}")String earnBoostMessageDetails) {
+        @Value("${earn.boost.message.details}")String earnBoostMessageDetails,
+        @Value("${web.engage.events.api.url}") String webEngageEventsApiUrl,
+        @Value("${web.engage.max.retry.attempts}") int webEngageMaxRetryAttempts,
+        @Value("${web.engage.failed.events.sqs.base.url}") String webEngageFailedEventsSqsBaseUrl,
+        @Value("${web.engage.failed.events.sqs.queue.name}") String webEngageFailedEventsQueueName,
+        @Value("${file.utility.api.url}") String fileUtilityApiUrl,
+        @Value("${refer.reward.file.url}") String referAndRewardFileUrl) {
         super();
 
         this.awsSecretManagerUtil = awsSecretManagerUtil;
@@ -200,5 +211,11 @@ public class PropertiesConfig {
         this.burnCoinConfirmOrderApiUrl = burnCoinConfirmOrderApiUrl;
         this.earnCoinReferAndRewardApiUrl = earnCoinReferAndRewardApiUrl;
         this.rewardsExpiredMaxDay = rewardsExpiredMaxDay;
+        this.webEngageEventsApiUrl = webEngageEventsApiUrl;
+        this.webEngageMaxRetryAttempts = webEngageMaxRetryAttempts;
+        this.webEngageFailedEventsSqsBaseUrl = webEngageFailedEventsSqsBaseUrl;
+        this.webEngageFailedEventsQueueName = webEngageFailedEventsQueueName;
+        this.fileUtilityApiUrl = fileUtilityApiUrl;
+        this.referAndRewardFileUrl = referAndRewardFileUrl;
     }
 }
