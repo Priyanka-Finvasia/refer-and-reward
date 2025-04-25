@@ -65,7 +65,7 @@ class RewardEligibilityServiceTest {
         RewardEventRequest request = mockReferAndRewardEventRequest.getRewardEventRequest();
         request.setTransactionSubType("Insurance");
         referAndRewardFileMap.put(StringConstants.BBPS, mockReferAndRewardEventRequest.getMockBbpsCriteria());
-        when(referAndRewardRepository.getTotalNumberOfTransactionByEventTypeAndTransactionTypeAndMobileNumber(anyString(), anyString(), anyString()))
+        when(referAndRewardRepository.countByEventTypeAndTransactionTypeAndMobileNumber(anyString(), anyString(), anyString()))
             .thenReturn(0);
         Method method = RewardEligibilityService.class.getDeclaredMethod("isRewardEligibleByAmount", double.class, String.class);
         method.setAccessible(true);
@@ -81,7 +81,7 @@ class RewardEligibilityServiceTest {
         request.setTransactionAmount(4000.00);
         request.setTransactionSubType("Insurance");
         referAndRewardFileMap.put(StringConstants.BBPS, mockReferAndRewardEventRequest.getMockBbpsCriteria());
-        when(referAndRewardRepository.getTotalNumberOfTransactionByEventTypeAndTransactionTypeAndMobileNumber(anyString(), anyString(), anyString()))
+        when(referAndRewardRepository.countByEventTypeAndTransactionTypeAndMobileNumber(anyString(), anyString(), anyString()))
             .thenReturn(2);
         Method method = RewardEligibilityService.class.getDeclaredMethod("isRewardEligibleByAmount", double.class, String.class);
         method.setAccessible(true);
@@ -98,7 +98,7 @@ class RewardEligibilityServiceTest {
         request.setTransactionAmount(4000.00);
         request.setTransactionSubType("Insurance");
         referAndRewardFileMap.put(StringConstants.BBPS, mockReferAndRewardEventRequest.getMockBbpsCriteria());
-        when(referAndRewardRepository.getTotalNumberOfTransactionByEventTypeAndTransactionTypeAndMobileNumber(anyString(), anyString(), anyString()))
+        when(referAndRewardRepository.countByEventTypeAndTransactionTypeAndMobileNumber(anyString(), anyString(), anyString()))
             .thenReturn(0);
         Method method = RewardEligibilityService.class.getDeclaredMethod("isRewardEligibleByAmount", double.class, String.class);
         method.setAccessible(true);
@@ -115,7 +115,7 @@ class RewardEligibilityServiceTest {
         request.setTransactionAmount(5000.00);
         request.setTransactionSubType("Housing");
         referAndRewardFileMap.put(StringConstants.BBPS, mockReferAndRewardEventRequest.getMockBbpsCriteria());
-        when(referAndRewardRepository.getTotalNumberOfTransactionByEventTypeAndTransactionTypeAndMobileNumber(anyString(), anyString(), anyString()))
+        when(referAndRewardRepository.countByEventTypeAndTransactionTypeAndMobileNumber(anyString(), anyString(), anyString()))
             .thenReturn(0);
         Method method = RewardEligibilityService.class.getDeclaredMethod("isRewardEligibleByAmount", double.class, String.class);
         method.setAccessible(true);
@@ -131,7 +131,7 @@ class RewardEligibilityServiceTest {
         request.setTransactionAmount(4000.00);
         request.setTransactionSubType("Housing");
         referAndRewardFileMap.put(StringConstants.BBPS, mockReferAndRewardEventRequest.getMockBbpsCriteria());
-        when(referAndRewardRepository.getTotalNumberOfTransactionByEventTypeAndTransactionTypeAndMobileNumber(anyString(), anyString(), anyString()))
+        when(referAndRewardRepository.countByEventTypeAndTransactionTypeAndMobileNumber(anyString(), anyString(), anyString()))
             .thenReturn(2);
         Method method = RewardEligibilityService.class.getDeclaredMethod("isRewardEligibleByAmount", double.class, String.class);
         method.setAccessible(true);
@@ -148,7 +148,7 @@ class RewardEligibilityServiceTest {
         request.setTransactionAmount(4000.00);
         request.setTransactionSubType("Housing");
         referAndRewardFileMap.put(StringConstants.BBPS, mockReferAndRewardEventRequest.getMockBbpsCriteria());
-        when(referAndRewardRepository.getTotalNumberOfTransactionByEventTypeAndTransactionTypeAndMobileNumber(anyString(), anyString(), anyString()))
+        when(referAndRewardRepository.countByEventTypeAndTransactionTypeAndMobileNumber(anyString(), anyString(), anyString()))
             .thenReturn(0);
         Method method = RewardEligibilityService.class.getDeclaredMethod("isRewardEligibleByAmount", double.class, String.class);
         method.setAccessible(true);
