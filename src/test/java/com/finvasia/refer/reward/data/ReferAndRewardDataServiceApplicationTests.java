@@ -30,6 +30,7 @@ import com.finvasia.refer.reward.data.util.Converter;
 import com.finvasia.refer.reward.data.util.DateTimeUtils;
 import com.finvasia.refer.reward.data.util.EncryptDecryptUtil;
 import com.finvasia.refer.reward.data.util.RandomNumberUtility;
+import com.finvasia.refer.reward.data.util.WebEngageEventUtils;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import java.util.Optional;
@@ -115,7 +116,7 @@ class ReferAndRewardDataServiceApplicationTests {
     private static final String RESPONSE_SUCCESS = "Success";
     @Mock
     private DateTimeUtils referAndRewardDateTimeUtils;
-
+    private WebEngageEventUtils webEngageEventUtils;
     @BeforeEach
     void init() {
         referAndRewardRequestMock = new ReferAndRewardRequestMock();
@@ -128,7 +129,7 @@ class ReferAndRewardDataServiceApplicationTests {
         encryptDecryptUtil = new EncryptDecryptUtil(loggerUtils, propertiesConfig);
         referAndRewardDataService = new ReferAndRewardDataService(loggerUtils, propertiesConfig,
                 converter, gson, restUtils, encryptDecryptUtil, referAndRewardRepository,
-                randomNumberUtility, staticConfig,referAndRewardDateTimeUtils);
+                randomNumberUtility, staticConfig,referAndRewardDateTimeUtils, webEngageEventUtils);
         ReflectionTestUtils.setField(referAndRewardDataService, "propertiesConfig",
                 propertiesConfig);
         ReflectionTestUtils.setField(referAndRewardDataService, "restUtils", restUtils);

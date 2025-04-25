@@ -39,7 +39,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.domain.Sort.Direction;
 
 @ExtendWith(MockitoExtension.class)
-class DashbardServiceTest {
+class DashboardServiceTest {
 
     @Mock
     private ReferAndRewardRepository referAndRewardRepository;
@@ -51,7 +51,7 @@ class DashbardServiceTest {
     @Mock private LoggerUtils loggerUtils;
 
     @InjectMocks
-    private ReferAndRewardDashboardService dashbardService;
+    private ReferAndRewardDashboardService dashboardService;
 
     @Mock private DateTimeUtils referAndRewardDateTimeUtils;
 
@@ -78,8 +78,8 @@ class DashbardServiceTest {
         when(userProfile.getMobileNumber()).thenReturn("7347001585");
         Method method = ReferAndRewardDashboardService.class.getDeclaredMethod("getDashboardSummary");
         method.setAccessible(true);
-        method.invoke(dashbardService);
-        DashboardResponse response = dashbardService.getReferAndRewardList(rewardListRequest);
+        method.invoke(dashboardService);
+        DashboardResponse response = dashboardService.getReferAndRewardList(rewardListRequest);
         assertNotNull(response);
         assertFalse(response.getReferRewoardList().isEmpty());
         assertEquals(1, response.getReferRewoardList().size());
@@ -94,8 +94,8 @@ class DashbardServiceTest {
         when(userProfile.getMobileNumber()).thenReturn("7347001585");
         Method method = ReferAndRewardDashboardService.class.getDeclaredMethod("getDashboardSummary");
         method.setAccessible(true);
-        method.invoke(dashbardService);
-        DashboardResponse response = dashbardService.getReferAndRewardList(rewardListRequest);
+        method.invoke(dashboardService);
+        DashboardResponse response = dashboardService.getReferAndRewardList(rewardListRequest);
 
         assertNotNull(response);
         assertTrue(response.getReferRewoardList().isEmpty());
@@ -112,7 +112,7 @@ class DashbardServiceTest {
         Method method = ReferAndRewardDashboardService.class.getDeclaredMethod("updateRewardExpiryDetails",
             ReferRewardDashboardResponse.class, ReferAndReward.class);
         method.setAccessible(true);
-        method.invoke(dashbardService, response, reward);
+        method.invoke(dashboardService, response, reward);
         assertEquals("0", response.getDayToExpire());
     }
 
@@ -128,7 +128,7 @@ class DashbardServiceTest {
             Method method = ReferAndRewardDashboardService.class.getDeclaredMethod("updateRewardExpiryDetails",
                 ReferRewardDashboardResponse.class, ReferAndReward.class);
             method.setAccessible(true);
-            method.invoke(dashbardService, response, reward);
+            method.invoke(dashboardService, response, reward);
 
             assertFalse(response.isExpired());
             assertEquals("5", response.getDayToExpire());
@@ -148,7 +148,7 @@ class DashbardServiceTest {
             Method method = ReferAndRewardDashboardService.class.getDeclaredMethod("updateRewardExpiryDetails",
                 ReferRewardDashboardResponse.class, ReferAndReward.class);
             method.setAccessible(true);
-            method.invoke(dashbardService, response, reward);
+            method.invoke(dashboardService, response, reward);
 
             assertFalse(response.isExpired());
             assertEquals("5", response.getDayToExpire());
