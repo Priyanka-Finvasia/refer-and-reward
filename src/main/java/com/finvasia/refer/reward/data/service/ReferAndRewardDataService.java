@@ -1,11 +1,14 @@
 package com.finvasia.refer.reward.data.service;
 
+import static com.finvasia.refer.reward.data.constants.Constants.RegexpPattern.ID_PATTERN;
+
 import com.finvasia.common.enums.LogLevelEnum;
 import com.finvasia.common.exceptions.ExpectationFailedException;
 import com.finvasia.common.exceptions.GenericException;
 import com.finvasia.common.exceptions.ValidationException;
 import com.finvasia.common.logging.LoggerUtils;
 import com.finvasia.common.utils.RestUtils;
+
 import com.finvasia.nbdb.entity.ReferAndReward;
 import com.finvasia.nbdb.repository.ReferAndRewardRepository;
 import com.finvasia.refer.reward.data.config.PropertiesConfig;
@@ -20,13 +23,22 @@ import com.finvasia.refer.reward.data.dto.CustomerReferAndRewardRequest;
 import com.finvasia.refer.reward.data.dto.CustomerTransactionRequest;
 import com.finvasia.refer.reward.data.dto.TransactionRequest;
 import com.finvasia.refer.reward.data.enums.ReferAndRewardDataServiceErrorMessageCodeEnum;
+import com.finvasia.refer.reward.data.enums.WebEngageEventType;
 import com.finvasia.refer.reward.data.model.EventRequest;
 import com.finvasia.refer.reward.data.model.Payload;
 import com.finvasia.refer.reward.data.model.Reward;
 import com.finvasia.refer.reward.data.util.Converter;
+import com.finvasia.refer.reward.data.util.DateTimeUtils;
 import com.finvasia.refer.reward.data.util.EncryptDecryptUtil;
 import com.finvasia.refer.reward.data.util.RandomNumberUtility;
+import com.finvasia.refer.reward.data.util.WebEngageEventUtils;
 import com.google.gson.Gson;
+import jakarta.transaction.Transactional;
+import java.util.Collections;
+import java.util.Date;
+import java.util.List;
+import java.util.Objects;
+import java.util.regex.Pattern;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -35,11 +47,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.retry.annotation.Backoff;
 import org.springframework.retry.annotation.Retryable;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpServerErrorException;
-
-import java.util.Collections;
-import java.util.List;
 
 @Service
 public class ReferAndRewardDataService {
@@ -54,11 +64,15 @@ public class ReferAndRewardDataService {
     private final RandomNumberUtility randomNumberUtility;
 
     private final StaticConfig staticConfig;
+    private final DateTimeUtils dateTimeUtils;
+    private final WebEngageEventUtils webEngageEventUtils;
 
     public ReferAndRewardDataService(LoggerUtils loggerUtils, PropertiesConfig propertiesConfig,
                                      Converter converter, Gson gson, RestUtils restUtils, EncryptDecryptUtil encryptDecryptUtil,
                                      ReferAndRewardRepository referAndRewardRepository,
-                                     RandomNumberUtility randomNumberUtility, StaticConfig staticConfig) {
+                                     RandomNumberUtility randomNumberUtility, StaticConfig staticConfig,
+        DateTimeUtils dateTimeUtils,
+        WebEngageEventUtils webEngageEventUtils) {
         super();
         this.loggerUtils = loggerUtils;
         this.propertiesConfig = propertiesConfig;
@@ -69,15 +83,16 @@ public class ReferAndRewardDataService {
         this.referAndRewardRepository = referAndRewardRepository;
         this.randomNumberUtility = randomNumberUtility;
         this.staticConfig = staticConfig;
+        this.dateTimeUtils = dateTimeUtils;
+        this.webEngageEventUtils = webEngageEventUtils;
     }
 
     @Retryable(retryFor = {HttpClientErrorException.class,
             HttpServerErrorException.class}, maxAttempts = 3, backoff = @Backoff(delay = 500))
-    public void processCustomerRequest(
-            CustomerReferAndRewardRequest customerReferAndRewardRequest) {
+    public void processCustomerRequest(CustomerReferAndRewardRequest customerReferAndRewardRequest) {
         String eventType = customerReferAndRewardRequest.getEventType();
         String mobileNumber = customerReferAndRewardRequest.getMobileNumber();
-        String requestId = null;
+        String requestId;
         boolean noNeedToSave = false;
         if (customerReferAndRewardRequest.getRequestId() == null) {
             // Check if the customer has already been processed
@@ -90,17 +105,13 @@ public class ReferAndRewardDataService {
         }
 
         // Create the customer profile request
-        CustomerProfileRequest customerProfileRequest = createCustomerProfileRequest(
-                customerReferAndRewardRequest, requestId, mobileNumber);
+        CustomerProfileRequest customerProfileRequest = createCustomerProfileRequest(customerReferAndRewardRequest, requestId, mobileNumber);
 
         // Make the API call and handle response (either success or failure)
-        CommonReferAndRewardResponse commonReferAndRewardResponse = makeApiCall(
-                customerProfileRequest, mobileNumber,
-                propertiesConfig.getReferAndRewardProcessCustomerApiUrl());
+        CommonReferAndRewardResponse commonReferAndRewardResponse = makeApiCall(customerProfileRequest, mobileNumber,propertiesConfig.getReferAndRewardProcessCustomerApiUrl());
 
         // Handle the response after API call (success or failure)
-        handleReferAndRewardResponse(commonReferAndRewardResponse, mobileNumber,
-                customerReferAndRewardRequest, requestId, StringConstants.CUSTOMER_REGISTER,
+        handleReferAndRewardResponse(commonReferAndRewardResponse, mobileNumber,customerReferAndRewardRequest, requestId, StringConstants.CUSTOMER_REGISTER,
                 commonReferAndRewardResponse == null, noNeedToSave);
     }
 
@@ -280,9 +291,7 @@ public class ReferAndRewardDataService {
 
             if (StringConstants.HTTP_SUCCESS.equals(responseCode)) {
                 loggerUtils.printLogStatement(LogLevelEnum.INFO,
-                        "SUCCESS response received for mobileNumber={}, success Response={}",
-                        mobileNumber,
-                        commonReferAndRewardResponse);
+                        "SUCCESS response received for mobileNumber={}, success Response={}", mobileNumber, commonReferAndRewardResponse);
             } else {
                 String failureReason = commonReferAndRewardResponse.getPayload() != null
                         ? commonReferAndRewardResponse.getPayload().getFailureReason()
@@ -351,10 +360,8 @@ public class ReferAndRewardDataService {
                 Reward reward = payload.getRewards().get(0);
 
                 referAndReward.setDenomination(reward.getDenomination());
-                referAndReward.setAccrualDate(
-                        converter.convertRewardReferDate(reward.getAccrualDate()));
-                referAndReward.setExpiryDate(
-                        converter.convertRewardReferDate(reward.getExpiryDate()));
+                referAndReward.setAccrualDate(converter.convertRewardReferDate(reward.getAccrualDate()));
+                referAndReward.setExpiryDate(converter.convertRewardReferDate(reward.getExpiryDate()));
                 referAndReward.setPointStatus(reward.getPointStatus());
                 referAndReward.setOfferId(reward.getOfferId());
                 referAndReward.setRewardType(reward.getKind());
@@ -366,10 +373,9 @@ public class ReferAndRewardDataService {
             // Set retry eligibility based on handleExceptionCase flag
             referAndReward.setEligibleForRetry(handleExceptionCase);
         }
-
         // Save the entity
         referAndRewardRepository.save(referAndReward);
-
+        sendWebEngageEvent(referAndReward);
         loggerUtils.printLogStatement(LogLevelEnum.INFO,
                 "Refer and Reward record saved successfully for mobileNumber={}, requestId={}",
                 mobileNumber, requestId);
@@ -377,6 +383,23 @@ public class ReferAndRewardDataService {
         return referAndReward;
     }
 
+    private void sendWebEngageEvent(ReferAndReward referAndReward) {
+
+        String mobileNumber = referAndReward.getMobileNumber();
+
+        WebEngageEventType webEngageEventType = WebEngageEventType.fromString(referAndReward.getEventType());
+
+        if(Objects.isNull(webEngageEventType)){
+            loggerUtils.printLogStatement(LogLevelEnum.INFO,"No webEngageEventType found ");
+            return;
+        }
+        loggerUtils.printLogStatement(LogLevelEnum.INFO,"sending webEngageEvent :: {} ",webEngageEventType);
+        switch (webEngageEventType){
+            case ONBOARDING -> webEngageEventUtils.sendOnboardingEvent(mobileNumber);
+            case SA_AGGREGATOR -> webEngageEventUtils.checkAndSendAggregatorEvent(mobileNumber);
+            case FULL_KYC_COMPLETION ->webEngageEventUtils.sendLkycCompletionEvent(mobileNumber);
+        }
+    }
 
     private String decryptAndVerifyResponse(String bodyValue) {
         String decryptedResponse = encryptDecryptUtil.decryption(bodyValue,
@@ -516,4 +539,39 @@ public class ReferAndRewardDataService {
         return new HttpEntity<>(finalRequestBody, apiHeaders);
     }
 
+    @Transactional
+    public int unlockRewards(String referRewardsId) {
+
+        ValidateRreferRewardsId(referRewardsId);
+        ReferAndReward referAndRewards = referAndRewardRepository.findById(
+            Long.valueOf(referRewardsId)).orElseThrow(() -> new ValidationException(
+            ReferAndRewardDataServiceErrorMessageCodeEnum.NO_REWARD_FOUND));
+
+        Date rewardExpiredDate = Objects.isNull(referAndRewards.getExpiryDate())
+            ? dateTimeUtils.getExpireDateIfNull(referAndRewards.getCreatedOn(),
+            loggerUtils, propertiesConfig.getRewardsExpiredMaxDay()) :  referAndRewards.getExpiryDate();
+
+        boolean isExpiredRewards = dateTimeUtils.isExpiredRewards(new Date(), rewardExpiredDate);
+        boolean isRedeemed = !isExpiredRewards;
+
+        loggerUtils.printLogStatement(LogLevelEnum.DEBUG,
+            "unlockRewardById :: Processing reward ID: {}", referAndRewards.getId());
+
+        int result = referAndRewardRepository.updateRewardStatusById(StringConstants.UNLOCK_REWARD,
+            isRedeemed, referAndRewards.getId());
+
+        if (result > 0) {
+            loggerUtils.printLogStatement(LogLevelEnum.INFO,
+                "User UnlockRewardStatus updated for the Mobile number :: {} and count ::  {} ",
+                referAndRewards.getMobileNumber(), result);
+        }
+        return result;
+    }
+
+    private void ValidateRreferRewardsId(String referRewardsId) {
+        if (referRewardsId == null || !Pattern.matches(ID_PATTERN, referRewardsId)) {
+            throw new ValidationException(
+                ReferAndRewardDataServiceErrorMessageCodeEnum.REFER_REWARD_ID_NUMERIC);
+        }
+    }
 }

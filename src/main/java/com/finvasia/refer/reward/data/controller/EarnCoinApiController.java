@@ -32,12 +32,9 @@ public class EarnCoinApiController extends GenericController {
 
     @PostMapping(EarnAndBurnServiceApi.EARN_COIN)
     public ResponseEntity<ResponseBO<EarnCoinApiResponse>> earnCoin(
-            @Valid @NotNull @RequestBody EarnCoinApiRequest earnCoinApiRequest,
-            HttpServletRequest httpServletRequest) {
-        EarnCoinApiResponse earnCoinApiResponse = earnCoinApiService.earnCoin(
-                earnCoinApiRequest);
-        return sendResponse(earnCoinApiResponse
-                , ResponseMessageConstants.RESPONSE_SUCCESS,
+            @Valid @NotNull @RequestBody EarnCoinApiRequest earnCoinApiRequest, HttpServletRequest httpServletRequest) {
+        EarnCoinApiResponse earnCoinApiResponse = earnCoinApiService.earnCoin(earnCoinApiRequest);
+        return sendResponse(earnCoinApiResponse, ResponseMessageConstants.RESPONSE_SUCCESS,
                 httpServletRequest);
     }
 

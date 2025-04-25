@@ -1,24 +1,38 @@
 package com.finvasia.refer.reward.data.config;
 
+import com.amazonaws.services.sqs.AmazonSQS;
+import com.amazonaws.services.sqs.AmazonSQSClientBuilder;
+import com.finvasia.common.utils.NbFileUtilityUtils;
+import com.google.gson.Gson;
+import com.google.gson.reflect.TypeToken;
 import com.zaxxer.hikari.HikariDataSource;
+import java.util.Base64;
+import java.util.Map;
+import javax.sql.DataSource;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.jdbc.DataSourceBuilder;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
-
-import javax.sql.DataSource;
 
 
 @Configuration
 public class BeanConfig {
 
     private final PropertiesConfig propertiesConfig;
-
-    public BeanConfig(PropertiesConfig propertiesConfig) {
+    private final NbFileUtilityUtils nbFileUtilityUtils;
+    private final Gson gson;
+    public BeanConfig(PropertiesConfig propertiesConfig, NbFileUtilityUtils nbFileUtilityUtils,
+        Gson gson) {
         super();
         this.propertiesConfig = propertiesConfig;
+        this.nbFileUtilityUtils = nbFileUtilityUtils;
+        this.gson = gson;
     }
-
+    @Bean
+    AmazonSQS getAmazonSQS(@Value("${aws.region}") String region) {
+        return AmazonSQSClientBuilder.standard().withRegion(region).build();
+    }
     @Bean
     DataSource getDataSource() {
         DataSourceBuilder<?> dataSourceBuilder = DataSourceBuilder.create();
@@ -50,5 +64,14 @@ public class BeanConfig {
 
         return new TransactionAwareDataSourceProxy(dataSource);
     }
-
+    @Bean(name = "referAndRewardFileMap")
+    public Map<String, Object> referAndRewardFileMap() {
+        String rewardString = nbFileUtilityUtils.callFileUtilityAndGetFileAsBase64(
+            propertiesConfig.getFileUtilityApiUrl(),
+            propertiesConfig.getReferAndRewardFileUrl()
+        );
+        byte[] decodedBytes = Base64.getDecoder().decode(rewardString);
+        String decodedString = new String(decodedBytes);
+        return gson.fromJson(decodedString, new TypeToken<Map<String, Object>>() {}.getType());
+    }
 }

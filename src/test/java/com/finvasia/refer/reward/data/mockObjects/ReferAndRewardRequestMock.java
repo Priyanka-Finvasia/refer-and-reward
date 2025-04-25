@@ -1,5 +1,6 @@
 package com.finvasia.refer.reward.data.mockObjects;
 
+import com.finvasia.nbdb.entity.ReferAndReward;
 import com.finvasia.refer.reward.data.dto.AuthTokenRequest;
 import com.finvasia.refer.reward.data.dto.AuthTokenResponse;
 import com.finvasia.refer.reward.data.dto.CustomerEventRequest;
@@ -8,6 +9,7 @@ import com.finvasia.refer.reward.data.dto.CustomerReferAndRewardRequest;
 import com.finvasia.refer.reward.data.dto.CustomerTransactionRequest;
 import com.finvasia.refer.reward.data.dto.TransactionRequest;
 import com.finvasia.refer.reward.data.model.EventRequest;
+import java.util.Date;
 
 public class ReferAndRewardRequestMock {
 
@@ -82,6 +84,10 @@ public class ReferAndRewardRequestMock {
         transactionRequest.setTransactionId("324hqs***");
         transactionRequest.setProduct("Bill_Payment");
         return transactionRequest;
+    }
+
+    public ReferAndReward getMockEntity(){
+        return ReferAndReward.builder().id(Long.valueOf(1)).pointStatus("ACTIVE").expiryDate(new Date()).build();
     }
 
 }
