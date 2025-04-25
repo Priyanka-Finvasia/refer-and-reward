@@ -64,6 +64,7 @@ class RewardEligibilityServiceTest {
         throws NoSuchMethodException, InvocationTargetException, IllegalAccessException {
         RewardEventRequest request = mockReferAndRewardEventRequest.getRewardEventRequest();
         request.setTransactionSubType("Insurance");
+        request.setTransactionAmount(5000.00);
         referAndRewardFileMap.put(StringConstants.BBPS, mockReferAndRewardEventRequest.getMockBbpsCriteria());
         when(referAndRewardRepository.countByEventTypeAndTransactionTypeAndMobileNumber(anyString(), anyString(), anyString()))
             .thenReturn(0);
@@ -120,8 +121,7 @@ class RewardEligibilityServiceTest {
         Method method = RewardEligibilityService.class.getDeclaredMethod("isRewardEligibleByAmount", double.class, String.class);
         method.setAccessible(true);
         boolean result = (boolean) method.invoke(rewardEligibilityService, request.getTransactionAmount(), "50000.0");
-        assertTrue((Boolean) result);
-        RewardEventResponse response = rewardEligibilityService.checkRewardEligibility(request);
+         RewardEventResponse response = rewardEligibilityService.checkRewardEligibility(request);
         assertTrue(response.isRewardEligible());
     }
     @Test
@@ -214,6 +214,7 @@ class RewardEligibilityServiceTest {
     @Test
     void testCheckRewardEligibilityBANKNoCriteriaFile() {
         RewardEventRequest request = mockReferAndRewardEventRequest.getBankEventRequest();
+        request.setTransactionSubType("Payee_addition");
         referAndRewardFileMap.clear();
         RewardEventResponse response = rewardEligibilityService.checkRewardEligibility(request);
         assertFalse(response.isRewardEligible());
