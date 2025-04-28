@@ -56,9 +56,27 @@ public class RewardEligibilityService {
         }else if(StringConstants.BANK.equalsIgnoreCase(rewardEventRequest.getModuleType())){
 
            return checkBankRewardEligibility(rewardEventRequest);
+
+        }else if(StringConstants.ONBOARDING.equalsIgnoreCase(rewardEventRequest.getModuleType())){
+
+            return checkOnboardRewardEligibility(rewardEventRequest);
         }
 
         return new RewardEventResponse();
+    }
+
+    private RewardEventResponse checkOnboardRewardEligibility(RewardEventRequest rewardEventRequest) {
+
+        boolean isRewardEligible = referAndRewardRepository.existsByMobileNumberAndEventType(rewardEventRequest.getMobileNumber(),rewardEventRequest.getEventType());
+
+        loggerUtils.printLogStatement(LogLevelEnum.INFO, "isRewardEligible :: {} ",isRewardEligible);
+
+        RewardEventResponse rewardEventResponse = new RewardEventResponse();
+
+        rewardEventResponse.setRewardEligible(isRewardEligible);
+
+        return rewardEventResponse;
+
     }
 
     private RewardEventResponse checkBankRewardEligibility(RewardEventRequest rewardEventRequest) {

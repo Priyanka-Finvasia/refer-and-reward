@@ -79,6 +79,7 @@ public interface Constants {
         public static final String BBPS = "BBPS";
         public static final String BANK = "BANK";
         public static final String BBPS_TRANSACTION_TYPE = "BBPS_Payment";
+        public static final String ONBOARDING = "ONBOARDING";
 
         private StringConstants() {
         }

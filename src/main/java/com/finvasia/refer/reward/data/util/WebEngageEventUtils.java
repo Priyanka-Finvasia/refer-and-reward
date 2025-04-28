@@ -155,10 +155,7 @@ public class WebEngageEventUtils {
         return header;
     }
 
-    public void sendOnboardingEvent(String mobileNumber) {
 
-         senWebEngageEvent(mobileNumber, (String) referAndRewardFileMap.get("onboardingTitle"));
-    }
 
     public void checkAndSendAggregatorEvent(String mobileNumber)     {
         int linkedAccounts = referAndRewardRepository.countByEventTypeAndMobileNumber(
