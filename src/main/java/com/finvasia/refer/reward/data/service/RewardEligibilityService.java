@@ -67,13 +67,16 @@ public class RewardEligibilityService {
 
     private RewardEventResponse checkOnboardRewardEligibility(RewardEventRequest rewardEventRequest) {
 
-        boolean isRewardEligible = referAndRewardRepository.existsByMobileNumberAndEventType(rewardEventRequest.getMobileNumber(),rewardEventRequest.getEventType());
+        int isRewardEligible = referAndRewardRepository.countByEventTypeAndMobileNumber(rewardEventRequest.getMobileNumber(),rewardEventRequest.getEventType());
 
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "isRewardEligible :: {} ",isRewardEligible);
 
         RewardEventResponse rewardEventResponse = new RewardEventResponse();
+        if(isRewardEligible>0){
 
-        rewardEventResponse.setRewardEligible(isRewardEligible);
+            rewardEventResponse.setRewardEligible(true);
+        }
+
 
         return rewardEventResponse;
 
