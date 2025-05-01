@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -39,14 +40,15 @@ public class ReferAndRewardDashboardService {
 
     private final PropertiesConfig propertiesConfig;
     private final DateTimeUtils referAndRewardDateTimeUtils;
-
+    private Map<String,Object> referAndRewardFileMap;
     public ReferAndRewardDashboardService(ReferAndRewardRepository referAndRewardRepository, UserProfile userProfile,LoggerUtils loggerUtils,PropertiesConfig propertiesConfig,
-        DateTimeUtils referAndRewardDateTimeUtils) {
+        DateTimeUtils referAndRewardDateTimeUtils, @Qualifier("referAndRewardFileMap") Map<String, Object> referAndRewardFileMap) {
         this.referAndRewardRepository = referAndRewardRepository;
         this.userProfile = userProfile;
         this.loggerUtils = loggerUtils;
         this.propertiesConfig = propertiesConfig;
         this.referAndRewardDateTimeUtils = referAndRewardDateTimeUtils;
+        this.referAndRewardFileMap = referAndRewardFileMap;
     }
 
     public DashboardResponse getReferAndRewardList(RewardListRequest rewardListRequest) {
@@ -72,7 +74,7 @@ public class ReferAndRewardDashboardService {
         List<ReferAndReward> rewardsList = referAndRewards.getContent();
 
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "mobile_number :: {} :: Reward List size: {} :: ",mobileNumber,rewardsList.size());
-
+        Map<String,Object> rewardMessageDetailsMap =  referAndRewardFileMap;
         List<ReferRewardDashboardResponse> referRewardDashboardResponseList = rewardsList.stream() .map(referAndReward -> {
 
                 ReferRewardDashboardResponse referRewardDashboardResponse = new ReferRewardDashboardResponse();
@@ -88,14 +90,14 @@ public class ReferAndRewardDashboardService {
                 if (isPointReward(referAndReward.getRewardType())) {
 
                     referRewardDashboardResponse.setRewardType(StringConstants.BOOST);
-
-                    referRewardDashboardResponse.setMessage(propertiesConfig.getEarnBoostMessageDetails());
+                    String earnBoostMessage = (String) rewardMessageDetailsMap.get("boostMessage");
+                    referRewardDashboardResponse.setMessage(earnBoostMessage);
 
                 } else {
 
                     referRewardDashboardResponse.setRewardType(StringConstants.CASH_BACK);
-
-                    referRewardDashboardResponse.setMessage(propertiesConfig.getEarnCashbackMessageDetails());
+                    String cashBackMessage = (String) rewardMessageDetailsMap.get("cashBackMessage");
+                    referRewardDashboardResponse.setMessage(cashBackMessage);
                 }
 
                 updateRewardExpiryDetails(referRewardDashboardResponse, referAndReward);

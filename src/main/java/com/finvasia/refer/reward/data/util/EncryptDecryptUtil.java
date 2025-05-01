@@ -7,6 +7,8 @@ import com.finvasia.refer.reward.data.constants.Constants.StringConstants;
 import jakarta.xml.bind.DatatypeConverter;
 import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.util.Arrays;
 import javax.crypto.Cipher;
@@ -252,5 +254,11 @@ public class EncryptDecryptUtil {
            loggerUtils.printLogStatement(LogLevelEnum.ERROR,"Error during decryption: {}", ex);
         }
         return decryptedString;
+    }
+
+    public String getHashPayload(String hashPayloadString) throws NoSuchAlgorithmException {
+        MessageDigest digest = MessageDigest.getInstance("SHA-256");
+        byte[] hash = digest.digest(hashPayloadString.getBytes(StandardCharsets.UTF_8));
+        return java.util.Base64.getEncoder().encodeToString(hash);
     }
 }

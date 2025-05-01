@@ -50,6 +50,7 @@ public class PropertiesConfig {
     private final String ssoTokenClientKey;
     private final String ssoResponseEncryptionKey;
     private final String ssoAuthTokenApiUrl;
+
     private final String burnApiClientId;
     private final String burnApiClientSecret;
     private final String burnApiClientKey;
@@ -63,15 +64,13 @@ public class PropertiesConfig {
     private final String burnCoinOtp;
     private final String earnCoinReferAndRewardApiUrl;
     private final String rewardsExpiredMaxDay;
-    private final String earnCashbackMessageDetails;
-    private final String earnBoostMessageDetails;
     private final String webEngageEventsApiUrl;
     private final int webEngageMaxRetryAttempts;
     private final String webEngageFailedEventsSqsBaseUrl;
     private final String webEngageFailedEventsQueueName;
     private final String fileUtilityApiUrl;
     public final String referAndRewardFileUrl;
-
+    private final String statementApiUrl;
     public PropertiesConfig(AwsSecretManagerUtil awsSecretManagerUtil,
         @Value("${fv.timestamp.buffer.count}") int fvTimestampBuffer,
         @Value("${hash.digest.secret.key}") String hashDigestSecretKey,
@@ -122,22 +121,20 @@ public class PropertiesConfig {
         @Value("${burn.coin.confirm.order.api.url}") String burnCoinConfirmOrderApiUrl,
         @Value("${earn.coin.refer.and.reward.api.url}") String earnCoinReferAndRewardApiUrl,
         @Value("${rewards.expired.max.day}") String rewardsExpiredMaxDay,
-        @Value("${earn.cashback.message.details}") String earnCashbackMessageDetails,
-        @Value("${earn.boost.message.details}")String earnBoostMessageDetails,
         @Value("${web.engage.events.api.url}") String webEngageEventsApiUrl,
         @Value("${web.engage.max.retry.attempts}") int webEngageMaxRetryAttempts,
         @Value("${web.engage.failed.events.sqs.base.url}") String webEngageFailedEventsSqsBaseUrl,
         @Value("${web.engage.failed.events.sqs.queue.name}") String webEngageFailedEventsQueueName,
         @Value("${file.utility.api.url}") String fileUtilityApiUrl,
-        @Value("${refer.reward.file.url}") String referAndRewardFileUrl) {
+        @Value("${refer.reward.file.url}") String referAndRewardFileUrl,
+        @Value("${refer.reward.statement.api.url}") String statementApiUrl) {
         super();
 
         this.awsSecretManagerUtil = awsSecretManagerUtil;
         this.burnCoinProgramCode = burnCoinProgramCode;
         this.burnCoinCustomerIdentificationMethod = burnCoinCustomerIdentificationMethod;
         this.burnCoinBalanceApiUrl = burnCoinBalanceApiUrl;
-        this.earnCashbackMessageDetails = earnCashbackMessageDetails;
-        this.earnBoostMessageDetails = earnBoostMessageDetails;
+        this.statementApiUrl = statementApiUrl;
 
 
         /*

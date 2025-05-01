@@ -8,6 +8,7 @@ import com.finvasia.refer.reward.data.constants.Constants.DashBoardServiceApi;
 import com.finvasia.refer.reward.data.constants.Constants.EarnAndBurnServiceApi;
 import com.finvasia.refer.reward.data.constants.Constants.ReferAndRewardDataServiceApi;
 import com.finvasia.refer.reward.data.constants.Constants.RewardEligibilityApi;
+import com.finvasia.refer.reward.data.constants.Constants.TransactionHistoryApi;
 import java.util.ArrayList;
 import java.util.List;
 import org.springframework.context.annotation.Configuration;
@@ -83,7 +84,7 @@ public class WebConfiguration implements WebMvcConfigurer {
         apiPaths.add(EarnAndBurnServiceApi.API_PREFIX + EarnAndBurnServiceApi.BALANCE_CHECK);
         apiPaths.add(EarnAndBurnServiceApi.API_PREFIX + EarnAndBurnServiceApi.BURN_COIN_INITIATE_ORDER);
         apiPaths.add(EarnAndBurnServiceApi.API_PREFIX + EarnAndBurnServiceApi.EARN_COIN);
-        apiPaths.add(RewardEligibilityApi.API_PREFIX + RewardEligibilityApi.CHECK_REWARD_ELIGIBLITIES);
+        apiPaths.add(RewardEligibilityApi.API_PREFIX + RewardEligibilityApi.CHECK_REWARD_ELIGIBILITIES);
         return apiPaths;
     }
 
@@ -92,6 +93,7 @@ public class WebConfiguration implements WebMvcConfigurer {
         apiPaths.add(AuthenticationServiceApi.API_PREFIX + AuthenticationServiceApi.GET_AUTH_TOKEN);
         apiPaths.add(DashBoardServiceApi.API_PREFIX + DashBoardServiceApi.REWARD_LIST);
         apiPaths.add(ReferAndRewardDataServiceApi.API_PREFIX + ReferAndRewardDataServiceApi.UNLOCK_REWARDS);
+        apiPaths.add(TransactionHistoryApi.API_PREFIX + TransactionHistoryApi.GET_REWARD_TRANSACTION_HISTORY);
         return apiPaths;
     }
 

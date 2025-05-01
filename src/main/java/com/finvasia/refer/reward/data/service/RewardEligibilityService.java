@@ -76,10 +76,7 @@ public class RewardEligibilityService {
 
             rewardEventResponse.setRewardEligible(true);
         }
-
-
         return rewardEventResponse;
-
     }
 
     private RewardEventResponse checkBankRewardEligibility(RewardEventRequest rewardEventRequest) {
@@ -89,7 +86,6 @@ public class RewardEligibilityService {
 
             double transactionAmount = Optional.ofNullable(rewardEventRequest.getTransactionAmount()).orElse(0.0);
 
-
             String transactionType = null;
 
             if(!rewardEventRequest.getTransactionSubType().equalsIgnoreCase(StringConstants.PAYEE_EDITION_EVENT_TYPE)){
@@ -97,7 +93,6 @@ public class RewardEligibilityService {
                 transactionType = rewardEventRequest.getTransactionSubType();
 
             }
-
             String eventType = rewardEventRequest.getEventType();
 
             int totalTransactions = referAndRewardRepository.countTransactionsHavingAmountGreaterThanOrEqual(eventType,transactionType , rewardEventRequest.getMobileNumber(),
@@ -170,8 +165,6 @@ public class RewardEligibilityService {
     private boolean checkBbpsTransactionCountEligibility(RewardEventRequest rewardEventRequest, Map<String, Object> paymentTypeCriteria) {
 
         int totalTransaction = referAndRewardRepository.countByEventTypeAndTransactionTypeAndMobileNumber(rewardEventRequest.getEventType(), StringConstants.BBPS_TRANSACTION_TYPE, rewardEventRequest.getMobileNumber());
-
-        totalTransaction += 1;
 
         List<String> transactionCriteria = (List<String>) paymentTypeCriteria.get("BillPayments");
 

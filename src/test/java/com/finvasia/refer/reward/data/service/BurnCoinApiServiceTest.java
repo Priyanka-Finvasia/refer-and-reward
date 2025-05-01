@@ -81,7 +81,7 @@ class BurnCoinApiServiceTest{
         when(propertiesConfig.getBurnApiEncryptionKey()).thenReturn("encrption-key");
         when(propertiesConfig.getBurnApiClientSecret()).thenReturn("client-secret");
         objectMapper =new ObjectMapper();
-        converter = new Converter(objectMapper, loggerUtils);
+        converter = new Converter(objectMapper, loggerUtils, propertiesConfig);
         ReflectionTestUtils.setField(burnCoinApiService,"converter", converter);
     }
 

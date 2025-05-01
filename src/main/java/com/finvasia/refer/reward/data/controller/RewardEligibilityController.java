@@ -27,7 +27,7 @@ public class RewardEligibilityController extends GenericController {
         this.rewardEligibilityService = internalApiService;
     }
 
-    @PostMapping(RewardEligibilityApi.CHECK_REWARD_ELIGIBLITIES)
+    @PostMapping(RewardEligibilityApi.CHECK_REWARD_ELIGIBILITIES)
     public ResponseEntity<ResponseBO<RewardEventResponse>> checkRewardEligibility(@Valid @RequestBody RewardEventRequest rewardEventRequest,
         HttpServletRequest httpServletRequest){
 

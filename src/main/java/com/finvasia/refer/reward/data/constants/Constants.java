@@ -80,6 +80,10 @@ public interface Constants {
         public static final String BANK = "BANK";
         public static final String BBPS_TRANSACTION_TYPE = "BBPS_Payment";
         public static final String ONBOARDING = "ONBOARDING";
+        public static final String CLIENT_ID = "client_id";
+        public static final String ACCESS_TOKEN = "access_token";
+        public static final String USER_ID = "[USER_ID]";
+        public static final String DATE_FORMATTER_PATTERN = "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01]) ([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d$";
 
         private StringConstants() {
         }
@@ -126,8 +130,15 @@ public interface Constants {
     final class RewardEligibilityApi {
 
         public static final String API_PREFIX = "/api";
-        public static final String CHECK_REWARD_ELIGIBLITIES = "/check-reward-eligibilities";
+        public static final String CHECK_REWARD_ELIGIBILITIES = "/check-reward-eligibilities";
         public static final String REFRESH_REFER_AND_REWARD_FILE = "/refresh-file";
+    }
+
+    final class TransactionHistoryApi {
+
+        public static final String API_PREFIX = "/api";
+        public static final String GET_REWARD_TRANSACTION_HISTORY = "/get-transaction-history";
+        public static final String GET_REWARD_TRANSACTION_HISTORY_BY_DATE = "/transaction-history-by-date";
     }
 
 }
