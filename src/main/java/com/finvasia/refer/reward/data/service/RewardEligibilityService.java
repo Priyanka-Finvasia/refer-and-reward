@@ -35,7 +35,7 @@ public class RewardEligibilityService {
 
     private final PropertiesConfig propertiesConfig;
 
-    public RewardEligibilityService( ReferAndRewardRepository referAndRewardRepository, LoggerUtils loggerUtils,@Qualifier("referAndRewardFileMap") Map<String, Object> referAndRewardData,
+    public RewardEligibilityService( ReferAndRewardRepository referAndRewardRepository, LoggerUtils loggerUtils,@Qualifier("referAndRewardData") Map<String, Object> referAndRewardData,
         NbFileUtilityUtils nbFileUtilityUtils, Gson gson, PropertiesConfig propertiesConfig) {
 
         this.referAndRewardRepository = referAndRewardRepository;
