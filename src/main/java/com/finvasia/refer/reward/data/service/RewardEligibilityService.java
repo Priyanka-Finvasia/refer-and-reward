@@ -27,7 +27,7 @@ public class RewardEligibilityService {
 
     private final LoggerUtils loggerUtils;
 
-    private Map<String, Object> referAndRewardFileMap;
+    private Map<String, Object> referAndRewardData;
 
     private final NbFileUtilityUtils nbFileUtilityUtils;
 
@@ -35,13 +35,13 @@ public class RewardEligibilityService {
 
     private final PropertiesConfig propertiesConfig;
 
-    public RewardEligibilityService( ReferAndRewardRepository referAndRewardRepository, LoggerUtils loggerUtils,@Qualifier("referAndRewardFileMap") Map<String, Object> referAndRewardFileMap,
+    public RewardEligibilityService( ReferAndRewardRepository referAndRewardRepository, LoggerUtils loggerUtils,@Qualifier("referAndRewardFileMap") Map<String, Object> referAndRewardData,
         NbFileUtilityUtils nbFileUtilityUtils, Gson gson, PropertiesConfig propertiesConfig) {
 
         this.referAndRewardRepository = referAndRewardRepository;
         this.loggerUtils = loggerUtils;
 
-        this.referAndRewardFileMap = referAndRewardFileMap;
+        this.referAndRewardData = referAndRewardData;
         this.nbFileUtilityUtils = nbFileUtilityUtils;
         this.gson = gson;
         this.propertiesConfig = propertiesConfig;
@@ -82,7 +82,7 @@ public class RewardEligibilityService {
     private RewardEventResponse checkBankRewardEligibility(RewardEventRequest rewardEventRequest) {
 
 
-            Map<String,String> criteriaMap = (Map<String, String>) referAndRewardFileMap.get(rewardEventRequest.getModuleType());
+            Map<String,String> criteriaMap = (Map<String, String>) referAndRewardData.get(rewardEventRequest.getModuleType());
 
             double transactionAmount = Optional.ofNullable(rewardEventRequest.getTransactionAmount()).orElse(0.0);
 
@@ -122,7 +122,7 @@ public class RewardEligibilityService {
 
         String transactionSubType = rewardEventRequest.getTransactionSubType();
 
-        Map<String,Object> paymentTypeCriteria = (Map<String, Object>) referAndRewardFileMap.get(rewardEventRequest.getModuleType());
+        Map<String,Object> paymentTypeCriteria = (Map<String, Object>) referAndRewardData.get(rewardEventRequest.getModuleType());
 
         if(CollectionUtils.isEmpty(paymentTypeCriteria)){
 
@@ -184,7 +184,7 @@ public class RewardEligibilityService {
         String rewardString = nbFileUtilityUtils.callFileUtilityAndGetFileAsBase64( propertiesConfig.getFileUtilityApiUrl(),  propertiesConfig.getReferAndRewardFileUrl() );
         byte[] decodedBytes = Base64.getDecoder().decode(rewardString);
         String decodedString = new String(decodedBytes);
-        referAndRewardFileMap =  gson.fromJson(decodedString, new TypeToken<Map<String, Object>>() {}.getType());
-        loggerUtils.printLogStatement(LogLevelEnum.INFO, "file Data  :: : {}", referAndRewardFileMap);
+        referAndRewardData =  gson.fromJson(decodedString, new TypeToken<Map<String, Object>>() {}.getType());
+        loggerUtils.printLogStatement(LogLevelEnum.INFO, "file Data  :: : {}", referAndRewardData);
     }
 }

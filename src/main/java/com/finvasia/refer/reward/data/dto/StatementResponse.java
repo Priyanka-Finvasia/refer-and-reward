@@ -5,7 +5,7 @@ import lombok.Data;
 
 @Data
 public class StatementResponse {
-    private long timestamp;
+    private Long timestamp;
     private String description;
     private String type;
     private int points;

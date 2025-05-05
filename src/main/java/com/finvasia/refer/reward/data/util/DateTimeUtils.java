@@ -1,7 +1,10 @@
 package com.finvasia.refer.reward.data.util;
 
 import com.finvasia.common.enums.LogLevelEnum;
+import com.finvasia.common.exceptions.BadRequestException;
+import com.finvasia.common.exceptions.ValidationException;
 import com.finvasia.common.logging.LoggerUtils;
+import com.finvasia.refer.reward.data.constants.Constants.StringConstants;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
@@ -11,6 +14,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.Date;
 import java.util.Objects;
 import java.util.concurrent.TimeUnit;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
@@ -42,6 +46,15 @@ public class DateTimeUtils {
             return null;
         } catch (ParseException e) {
             return null;
+        }
+    }
+
+    public static void isDateValid(String startDate) {
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+        try{
+            LocalDateTime.parse(startDate,formatter);
+        }catch (Exception exception){
+            throw new ValidationException("Invalid date format : date format should be  yyyy-MM-dd HH:mm:ss");
         }
     }
 

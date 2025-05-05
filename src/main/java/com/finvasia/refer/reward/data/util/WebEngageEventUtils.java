@@ -72,18 +72,18 @@ public class WebEngageEventUtils {
             ZonedDateTime eventDateTime = ZonedDateTime.now(ZoneId.of(
                 com.finvasia.common.constants.Constants.CommonConstants.WEB_ENGAGE_INDIAN_ZONE_ID));
 
-            WebEngageEventRequest dueBillEventRequest = WebEngageEventRequest.builder()
-                .userId(mobileNumber).eventName("ReferAndReward")
+            WebEngageEventRequest webEngageEventRequest = WebEngageEventRequest.builder()
+                .userId(mobileNumber).eventName("Rewards")
                 .eventTime(eventDateTime.format(dateTimeFormatter)).eventData(webEngageEventData)
                 .build();
 
             loggerUtils.printLogStatement(LogLevelEnum.DEBUG,
-                "triggering due bill webEngageEvent {}", dueBillEventRequest);
+                "triggering due bill webEngageEvent {}", webEngageEventRequest);
 
-            sendEventToWebEngage(propertiesConfig.getWebEngageEventsApiUrl(), dueBillEventRequest,
+            sendEventToWebEngage(propertiesConfig.getWebEngageEventsApiUrl(), webEngageEventRequest,
                 prepareHttpHeaderForInternalAPI());
             loggerUtils.printLogStatement(LogLevelEnum.DEBUG,
-                "triggered successfully due bill webEngageEvent {}", dueBillEventRequest);
+                "triggered successfully due bill webEngageEvent {}", webEngageEventRequest);
 
         } catch (Exception e) {
             loggerUtils.printExceptionLogStatement(LogLevelEnum.ERROR,

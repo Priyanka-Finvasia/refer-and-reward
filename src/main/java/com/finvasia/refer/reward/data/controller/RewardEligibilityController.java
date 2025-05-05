@@ -37,10 +37,7 @@ public class RewardEligibilityController extends GenericController {
     }
 
     @GetMapping(RewardEligibilityApi.REFRESH_REFER_AND_REWARD_FILE)
-    public ResponseEntity<ResponseBO<RewardEventResponse>> refreshRewardFile(HttpServletRequest httpServletRequest){
-
+    public void refreshRewardFile(HttpServletRequest httpServletRequest){
        rewardEligibilityService.refreshRewardFile();
-
-        return sendResponse(null, ResponseMessageConstants.RESPONSE_SUCCESS,httpServletRequest);
     }
 }

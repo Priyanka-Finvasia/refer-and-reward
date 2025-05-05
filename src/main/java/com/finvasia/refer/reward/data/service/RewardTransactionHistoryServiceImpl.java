@@ -1,9 +1,6 @@
 package com.finvasia.refer.reward.data.service;
 
-import static com.finvasia.refer.reward.data.enums.ReferAndRewardDataServiceErrorMessageCodeEnum.HMAC_EXCEPTION_SIGNATURE;
-
 import com.finvasia.common.enums.LogLevelEnum;
-import com.finvasia.common.exceptions.ValidationException;
 import com.finvasia.common.logging.LoggerUtils;
 import com.finvasia.common.utils.RestUtils;
 import com.finvasia.refer.reward.data.config.PropertiesConfig;
@@ -17,16 +14,13 @@ import com.finvasia.refer.reward.data.model.UserProfile;
 import com.finvasia.refer.reward.data.util.Converter;
 import com.finvasia.refer.reward.data.util.DateTimeUtils;
 import com.finvasia.refer.reward.data.util.EncryptDecryptUtil;
+import com.finvasia.refer.reward.data.util.ValidationUtil;
 import com.google.gson.Gson;
 import jakarta.servlet.http.HttpServletRequest;
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
-import java.time.Instant;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.UUID;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -35,7 +29,7 @@ import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
 @Service
-public class TransactionHistoryServiceImpl implements TransactionHistoryService{
+public class RewardTransactionHistoryServiceImpl implements RewardTransactionHistoryService {
 
     private final EncryptDecryptUtil encryptDecryptUtil;
     private final Converter converter;
@@ -44,9 +38,10 @@ public class TransactionHistoryServiceImpl implements TransactionHistoryService{
     private final RestUtils restUtils;
     private final Gson gson;
     private final UserProfile userProfile;
-    public TransactionHistoryServiceImpl(EncryptDecryptUtil encryptDecryptUtil, Converter converter,
+    private final ValidationUtil validationUtil;
+    public RewardTransactionHistoryServiceImpl(EncryptDecryptUtil encryptDecryptUtil, Converter converter,
         PropertiesConfig propertiesConfig, LoggerUtils loggerUtils, RestUtils restUtils, Gson gson,
-        UserProfile userProfile) {
+        UserProfile userProfile, ValidationUtil validationUtil) {
         this.encryptDecryptUtil = encryptDecryptUtil;
 
         this.converter = converter;
@@ -55,10 +50,13 @@ public class TransactionHistoryServiceImpl implements TransactionHistoryService{
         this.restUtils = restUtils;
         this.gson = gson;
         this.userProfile = userProfile;
+        this.validationUtil = validationUtil;
     }
 
     @Override
-    public RewardTransactionHistory getTransactionHistory(TransactionHistoryRequest transactionHistoryRequest, HttpServletRequest httpServletRequest) {
+    public RewardTransactionHistory getRewardTransactionHistory(TransactionHistoryRequest transactionHistoryRequest, HttpServletRequest httpServletRequest) {
+
+        validationUtil.validateTransactionHistoryRequestData(transactionHistoryRequest);
 
         String payload = "";
         String signAuth = converter.generateHmacSignature(payload,propertiesConfig.getSsoAccessTokenApiUrl(),HttpMethod.POST.toString());
@@ -106,27 +104,30 @@ public class TransactionHistoryServiceImpl implements TransactionHistoryService{
         if(Objects.nonNull(transactionHistoryResponse) && transactionHistoryResponse.isSuccess()){
 
             List<StatementResponse> statementResponseList = transactionHistoryResponse.getStatementResponses().stream().map(statement ->{
-                    statement.setTransactionDate(DateTimeUtils.convertTimeStampToLocalDateTime(statement.getTimestamp())); return statement;
+                    statement.setTransactionDate(DateTimeUtils.convertTimeStampToLocalDateTime(statement.getTimestamp()));
+                    statement.setTimestamp(null);
+                    return statement;
                 }).toList();
 
             if(!CollectionUtils.isEmpty(statementResponseList)){
                 rewardTransactionHistory.setBoostList(statementResponseList);
                 return rewardTransactionHistory;
             }
-            rewardTransactionHistory.setBoostList(Collections.emptyList());
         }
-
+        rewardTransactionHistory.setBoostList(Collections.emptyList());
         return rewardTransactionHistory;
     }
 
-    private String getStatementApiUrl(TransactionHistoryRequest transactionHistoryRequest) {
+
+
+
+    String getStatementApiUrl(TransactionHistoryRequest transactionHistoryRequest) {
         String baseApiUrl =  propertiesConfig.getStatementApiUrl().replace(StringConstants.USER_ID,userProfile.getMobileNumber());
 
             boolean hasStartDate = StringUtils.hasText(transactionHistoryRequest.getStartDate());
             boolean hasEndDate = StringUtils.hasText(transactionHistoryRequest.getEndDate());
 
-            if(hasStartDate || hasEndDate){
-
+            if(hasStartDate && hasEndDate){
             String startDateTimeStamp = DateTimeUtils.convertStringDateToTimeStamp(transactionHistoryRequest.getStartDate());
 
             String endDateTimeStamp = DateTimeUtils.convertStringDateToTimeStamp(transactionHistoryRequest.getEndDate());

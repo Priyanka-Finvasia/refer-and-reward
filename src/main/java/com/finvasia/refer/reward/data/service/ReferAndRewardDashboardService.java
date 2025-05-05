@@ -17,6 +17,7 @@ import com.finvasia.refer.reward.data.model.UserProfile;
 import com.finvasia.refer.reward.data.util.DateTimeUtils;
 import java.math.BigDecimal;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
@@ -40,15 +41,15 @@ public class ReferAndRewardDashboardService {
 
     private final PropertiesConfig propertiesConfig;
     private final DateTimeUtils referAndRewardDateTimeUtils;
-    private Map<String,Object> referAndRewardFileMap;
+    private Map<String,Object> referAndRewardData;
     public ReferAndRewardDashboardService(ReferAndRewardRepository referAndRewardRepository, UserProfile userProfile,LoggerUtils loggerUtils,PropertiesConfig propertiesConfig,
-        DateTimeUtils referAndRewardDateTimeUtils, @Qualifier("referAndRewardFileMap") Map<String, Object> referAndRewardFileMap) {
+        DateTimeUtils referAndRewardDateTimeUtils, @Qualifier("referAndRewardData") Map<String, Object> referAndRewardData) {
         this.referAndRewardRepository = referAndRewardRepository;
         this.userProfile = userProfile;
         this.loggerUtils = loggerUtils;
         this.propertiesConfig = propertiesConfig;
         this.referAndRewardDateTimeUtils = referAndRewardDateTimeUtils;
-        this.referAndRewardFileMap = referAndRewardFileMap;
+        this.referAndRewardData = referAndRewardData;
     }
 
     public DashboardResponse getReferAndRewardList(RewardListRequest rewardListRequest) {
@@ -74,7 +75,7 @@ public class ReferAndRewardDashboardService {
         List<ReferAndReward> rewardsList = referAndRewards.getContent();
 
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "mobile_number :: {} :: Reward List size: {} :: ",mobileNumber,rewardsList.size());
-        Map<String,Object> rewardMessageDetailsMap =  referAndRewardFileMap;
+        Map<String,Object> rewardMessageDetailsMap =  referAndRewardData;
         List<ReferRewardDashboardResponse> referRewardDashboardResponseList = rewardsList.stream() .map(referAndReward -> {
 
                 ReferRewardDashboardResponse referRewardDashboardResponse = new ReferRewardDashboardResponse();
@@ -103,7 +104,7 @@ public class ReferAndRewardDashboardService {
                 updateRewardExpiryDetails(referRewardDashboardResponse, referAndReward);
 
                 return referRewardDashboardResponse;
-            }).toList();
+            }).sorted(Comparator.comparing(ReferRewardDashboardResponse::isRewardUnlock)).toList();
 
         return new DashboardResponse(dashboardSummary, referRewardDashboardResponseList);
     }
