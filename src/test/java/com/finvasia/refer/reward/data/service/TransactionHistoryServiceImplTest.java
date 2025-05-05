@@ -57,8 +57,10 @@ class RewardTransactionHistoryServiceImplTest {
         httpServletRequest = mock(HttpServletRequest.class);
         ValidationUtil validationUtil = mock(ValidationUtil.class);
         Converter converterUtil = mock(Converter.class);
-        transactionHistoryService = new RewardTransactionHistoryServiceImpl(encryptDecryptUtil, converter, propertiesConfig, loggerUtils, restUtils, gson, userProfile,
-            validationUtil, converterUtil);
+        HmacSignatureService hmacSignatureService = mock(HmacSignatureService.class);
+        transactionHistoryService = new RewardTransactionHistoryServiceImpl(encryptDecryptUtil, converter, propertiesConfig, loggerUtils, restUtils,
+            userProfile,
+            validationUtil, converterUtil, hmacSignatureService);
 
         when(propertiesConfig.getSsoAccessTokenApiUrl()).thenReturn("sso/token");
         when(propertiesConfig.getSsoTokenClientId()).thenReturn("testClientId");

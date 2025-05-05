@@ -17,10 +17,12 @@ import com.finvasia.refer.reward.data.util.EncryptDecryptUtil;
 import com.finvasia.refer.reward.data.util.ValidationUtil;
 import com.google.gson.Gson;
 import jakarta.servlet.http.HttpServletRequest;
+import java.time.Instant;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.UUID;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -36,23 +38,25 @@ public class RewardTransactionHistoryServiceImpl implements RewardTransactionHis
     private final PropertiesConfig propertiesConfig;
     private final LoggerUtils loggerUtils;
     private final RestUtils restUtils;
-    private final Gson gson;
     private final UserProfile userProfile;
     private final ValidationUtil validationUtil;
     private final Converter converterUtil;
+    private final HmacSignatureService hmacSignatureService;
     public RewardTransactionHistoryServiceImpl(EncryptDecryptUtil encryptDecryptUtil, Converter converter,
-        PropertiesConfig propertiesConfig, LoggerUtils loggerUtils, RestUtils restUtils, Gson gson,
-        UserProfile userProfile, ValidationUtil validationUtil, Converter converterUtil) {
+        PropertiesConfig propertiesConfig, LoggerUtils loggerUtils, RestUtils restUtils,
+        UserProfile userProfile, ValidationUtil validationUtil, Converter converterUtil,
+        HmacSignatureService hmacSignatureService) {
         this.encryptDecryptUtil = encryptDecryptUtil;
 
         this.converter = converter;
         this.propertiesConfig = propertiesConfig;
         this.loggerUtils = loggerUtils;
         this.restUtils = restUtils;
-        this.gson = gson;
+
         this.userProfile = userProfile;
         this.validationUtil = validationUtil;
         this.converterUtil = converterUtil;
+        this.hmacSignatureService = hmacSignatureService;
     }
 
     @Override
@@ -61,7 +65,12 @@ public class RewardTransactionHistoryServiceImpl implements RewardTransactionHis
         validationUtil.validateTransactionHistoryRequestData(transactionHistoryRequest);
 
         String payload = "";
-        String signAuth = converter.generateHmacSignature(payload,propertiesConfig.getSsoAccessTokenApiUrl(),HttpMethod.POST.toString());
+        String nonce = UUID.randomUUID().toString();
+        long unixTimestamp = Instant.now().getEpochSecond(); // Unix time
+
+        String signAuth = hmacSignatureService.generateHmacSignature(
+            HttpMethod.POST.toString(), nonce, unixTimestamp, propertiesConfig.getSsoAccessTokenApiUrl(), StringConstants.PAYLOAD
+        );
         String clientId = propertiesConfig.getSsoTokenClientId();
 
         HttpHeaders headers = new HttpHeaders();
@@ -146,6 +155,4 @@ public class RewardTransactionHistoryServiceImpl implements RewardTransactionHis
         }
         return baseApiUrl;
     }
-
-
 }

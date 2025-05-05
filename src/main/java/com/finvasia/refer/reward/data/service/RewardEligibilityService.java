@@ -9,8 +9,6 @@ import com.finvasia.refer.reward.data.constants.Constants.StringConstants;
 import com.finvasia.refer.reward.data.dto.RewardEventRequest;
 import com.finvasia.refer.reward.data.dto.RewardEventResponse;
 import com.finvasia.refer.reward.data.util.Converter;
-import com.google.gson.Gson;
-import com.google.gson.reflect.TypeToken;
 import java.math.BigDecimal;
 import java.util.Base64;
 import java.util.List;
@@ -34,7 +32,7 @@ public class RewardEligibilityService {
     private final Converter convertUtils;
 
     public RewardEligibilityService( ReferAndRewardRepository referAndRewardRepository, LoggerUtils loggerUtils,@Qualifier("referAndRewardData") Map<String, Object> referAndRewardData,
-        NbFileUtilityUtils nbFileUtilityUtils, Gson gson, PropertiesConfig propertiesConfig,
+        NbFileUtilityUtils nbFileUtilityUtils, PropertiesConfig propertiesConfig,
         Converter convertUtils) {
 
         this.referAndRewardRepository = referAndRewardRepository;
