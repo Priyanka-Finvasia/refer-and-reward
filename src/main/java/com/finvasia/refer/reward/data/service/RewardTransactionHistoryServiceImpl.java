@@ -39,9 +39,10 @@ public class RewardTransactionHistoryServiceImpl implements RewardTransactionHis
     private final Gson gson;
     private final UserProfile userProfile;
     private final ValidationUtil validationUtil;
+    private final Converter converterUtil;
     public RewardTransactionHistoryServiceImpl(EncryptDecryptUtil encryptDecryptUtil, Converter converter,
         PropertiesConfig propertiesConfig, LoggerUtils loggerUtils, RestUtils restUtils, Gson gson,
-        UserProfile userProfile, ValidationUtil validationUtil) {
+        UserProfile userProfile, ValidationUtil validationUtil, Converter converterUtil) {
         this.encryptDecryptUtil = encryptDecryptUtil;
 
         this.converter = converter;
@@ -51,6 +52,7 @@ public class RewardTransactionHistoryServiceImpl implements RewardTransactionHis
         this.gson = gson;
         this.userProfile = userProfile;
         this.validationUtil = validationUtil;
+        this.converterUtil = converterUtil;
     }
 
     @Override
@@ -71,7 +73,7 @@ public class RewardTransactionHistoryServiceImpl implements RewardTransactionHis
          String response = restUtils.callRestApi(HttpMethod.POST, propertiesConfig.getSsoAccessTokenApiUrl(),headers, entity,ReferAndRewardDataServiceErrorMessageCodeEnum.INTERNAL_SERVICE_ERROR);
 
         String decryptedData = encryptDecryptUtil.decryptionSsoResponse(response,propertiesConfig.getSsoResponseEncryptionKey().getBytes());
-        Map<String,Object> responseMap = gson.fromJson(decryptedData,Map.class);
+        Map<String,Object> responseMap =  converterUtil.convertStringToJson(decryptedData);
 
         String apiUrl = getStatementApiUrl(transactionHistoryRequest);
         Map<String,Object> dataMap = (Map<String, Object>) responseMap.get("Data");
@@ -95,7 +97,7 @@ public class RewardTransactionHistoryServiceImpl implements RewardTransactionHis
         String decryptionSsoResponse = encryptDecryptUtil.decryptionSsoResponse(statementResponse,propertiesConfig.getSsoResponseEncryptionKey().getBytes());
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "statement decrypted response: {}", decryptionSsoResponse);
 
-        TransactionHistoryResponse transactionHistoryResponse = gson.fromJson(decryptionSsoResponse,TransactionHistoryResponse.class);
+        TransactionHistoryResponse transactionHistoryResponse = converterUtil.convertJsonToObject(decryptionSsoResponse,TransactionHistoryResponse.class);
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "transactionHistoryResponse : {}", transactionHistoryResponse);
 
         RewardTransactionHistory rewardTransactionHistory = new RewardTransactionHistory();

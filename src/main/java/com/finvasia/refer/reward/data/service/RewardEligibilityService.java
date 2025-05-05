@@ -8,6 +8,7 @@ import com.finvasia.refer.reward.data.config.PropertiesConfig;
 import com.finvasia.refer.reward.data.constants.Constants.StringConstants;
 import com.finvasia.refer.reward.data.dto.RewardEventRequest;
 import com.finvasia.refer.reward.data.dto.RewardEventResponse;
+import com.finvasia.refer.reward.data.util.Converter;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import java.math.BigDecimal;
@@ -26,25 +27,24 @@ public class RewardEligibilityService {
     private final ReferAndRewardRepository referAndRewardRepository;
 
     private final LoggerUtils loggerUtils;
-
     private Map<String, Object> referAndRewardData;
 
     private final NbFileUtilityUtils nbFileUtilityUtils;
-
-    private final Gson gson;
-
     private final PropertiesConfig propertiesConfig;
+    private final Converter convertUtils;
 
     public RewardEligibilityService( ReferAndRewardRepository referAndRewardRepository, LoggerUtils loggerUtils,@Qualifier("referAndRewardData") Map<String, Object> referAndRewardData,
-        NbFileUtilityUtils nbFileUtilityUtils, Gson gson, PropertiesConfig propertiesConfig) {
+        NbFileUtilityUtils nbFileUtilityUtils, Gson gson, PropertiesConfig propertiesConfig,
+        Converter convertUtils) {
 
         this.referAndRewardRepository = referAndRewardRepository;
         this.loggerUtils = loggerUtils;
 
         this.referAndRewardData = referAndRewardData;
         this.nbFileUtilityUtils = nbFileUtilityUtils;
-        this.gson = gson;
         this.propertiesConfig = propertiesConfig;
+
+        this.convertUtils = convertUtils;
     }
 
     public RewardEventResponse checkRewardEligibility(RewardEventRequest rewardEventRequest) {
@@ -184,7 +184,7 @@ public class RewardEligibilityService {
         String rewardString = nbFileUtilityUtils.callFileUtilityAndGetFileAsBase64( propertiesConfig.getFileUtilityApiUrl(),  propertiesConfig.getReferAndRewardFileUrl() );
         byte[] decodedBytes = Base64.getDecoder().decode(rewardString);
         String decodedString = new String(decodedBytes);
-        referAndRewardData =  gson.fromJson(decodedString, new TypeToken<Map<String, Object>>() {}.getType());
+        referAndRewardData =  convertUtils.convertStringToJson(decodedString);
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "file Data : {}", referAndRewardData);
     }
 }

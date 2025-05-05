@@ -125,7 +125,7 @@ class ReferAndRewardDataServiceApplicationTests {
         staticConfig = new StaticConfig();
 
         objectMapper = new ObjectMapper();
-        converter = new Converter(objectMapper, loggerUtils, propertiesConfig);
+        converter = new Converter(objectMapper, loggerUtils, propertiesConfig, gson);
         encryptDecryptUtil = new EncryptDecryptUtil(loggerUtils, propertiesConfig);
         referAndRewardDataService = new ReferAndRewardDataService(loggerUtils, propertiesConfig,
                 converter, gson, restUtils, encryptDecryptUtil, referAndRewardRepository,

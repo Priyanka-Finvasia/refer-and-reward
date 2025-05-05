@@ -11,6 +11,8 @@ import com.finvasia.common.logging.LoggerUtils;
 import com.finvasia.refer.reward.data.config.PropertiesConfig;
 import com.finvasia.refer.reward.data.constants.Constants.StringConstants;
 import com.finvasia.refer.reward.data.enums.ReferAndRewardDataServiceErrorMessageCodeEnum;
+import com.google.gson.Gson;
+import com.google.gson.reflect.TypeToken;
 import jakarta.servlet.http.HttpServletRequest;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
@@ -21,6 +23,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Base64;
 import java.util.Date;
+import java.util.Map;
 import java.util.UUID;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
@@ -33,12 +36,14 @@ public class Converter {
     private final ObjectMapper objectMapper;
     private final LoggerUtils loggerUtils;
     private final PropertiesConfig propertiesConfig;
+    private final Gson gson;
     public Converter(ObjectMapper objectMapper, LoggerUtils loggerUtils,
-        PropertiesConfig propertiesConfig) {
+        PropertiesConfig propertiesConfig, Gson gson) {
         super();
         this.objectMapper = objectMapper;
         this.loggerUtils = loggerUtils;
         this.propertiesConfig = propertiesConfig;
+        this.gson = gson;
     }
 
     public <T> T convertJsonToObject(String content, Class<T> type) {
@@ -148,6 +153,10 @@ public class Converter {
         } catch (Exception exception) {
             throw new ValidationException(HMAC_EXCEPTION_SIGNATURE);
         }
+    }
+
+    public Map<String, Object> convertStringToJson(String decodedString) {
+       return gson.fromJson(decodedString, new TypeToken<Map<String, Object>>() {}.getType());
     }
 }
 

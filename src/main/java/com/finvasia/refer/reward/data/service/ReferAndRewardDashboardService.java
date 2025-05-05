@@ -67,14 +67,14 @@ public class ReferAndRewardDashboardService {
 
         if(referAndRewards.isEmpty()){
 
-            loggerUtils.printLogStatement(LogLevelEnum.INFO, " No Rewards found : mobile_number :: {} ", mobileNumber);
+            loggerUtils.printLogStatement(LogLevelEnum.INFO, " No Rewards found : mobile_number: {} ", mobileNumber);
 
           return new DashboardResponse(dashboardSummary, Collections.emptyList());
         }
 
         List<ReferAndReward> rewardsList = referAndRewards.getContent();
 
-        loggerUtils.printLogStatement(LogLevelEnum.INFO, "mobile_number :: {} :: Reward List size: {} :: ",mobileNumber,rewardsList.size());
+        loggerUtils.printLogStatement(LogLevelEnum.INFO, "mobile_number: {}: Reward List size: {}: ",mobileNumber,rewardsList.size());
         Map<String,Object> rewardMessageDetailsMap =  referAndRewardData;
         List<ReferRewardDashboardResponse> referRewardDashboardResponseList = rewardsList.stream() .map(referAndReward -> {
 
@@ -108,13 +108,13 @@ public class ReferAndRewardDashboardService {
 
     private DashboardSummary getDashboardSummary() {
 
-        loggerUtils.printLogStatement(LogLevelEnum.INFO, "Dashboard Summary :: start");
+        loggerUtils.printLogStatement(LogLevelEnum.INFO, "Dashboard Summary: start");
 
         List<ReferAndRewardSummary> referAndRewardSummaries = referAndRewardRepository.findByMobileNumberAndIsUnlockRewardStatusAndIsRedeemed(userProfile.getMobileNumber());
 
         if(CollectionUtils.isEmpty(referAndRewardSummaries)){
 
-            loggerUtils.printLogStatement(LogLevelEnum.INFO, "No Summary Found ::");
+            loggerUtils.printLogStatement(LogLevelEnum.INFO, "No Summary Found by mobile_number : {} ",userProfile.getMobileNumber());
 
             return new DashboardSummary(BigDecimal.ZERO,BigDecimal.ZERO);
 
@@ -132,7 +132,7 @@ public class ReferAndRewardDashboardService {
 
         BigDecimal cashback =  referAndRewardSummaryMap.getOrDefault(StringConstants.CASH_BACK,BigDecimal.ZERO);
 
-        loggerUtils.printLogStatement(LogLevelEnum.INFO, "unlockedBoost :: {} ::  cashback :: {}",unlockedBoost,cashback);
+        loggerUtils.printLogStatement(LogLevelEnum.INFO, "unlockedBoost: {} | cashback: {}",unlockedBoost,cashback);
 
         return new DashboardSummary(unlockedBoost,cashback);
     }
