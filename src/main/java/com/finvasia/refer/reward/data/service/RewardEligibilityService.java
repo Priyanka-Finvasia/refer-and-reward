@@ -69,7 +69,7 @@ public class RewardEligibilityService {
 
         int isRewardEligible = referAndRewardRepository.countByEventTypeAndMobileNumber(rewardEventRequest.getMobileNumber(),rewardEventRequest.getEventType());
 
-        loggerUtils.printLogStatement(LogLevelEnum.INFO, "isRewardEligible :: {} ",isRewardEligible);
+        loggerUtils.printLogStatement(LogLevelEnum.INFO, "isRewardEligible: {} ",isRewardEligible);
 
         RewardEventResponse rewardEventResponse = new RewardEventResponse();
         if(isRewardEligible>0){
@@ -100,7 +100,7 @@ public class RewardEligibilityService {
 
             boolean isPayingEdition = StringConstants.PAYEE_EDITION_EVENT_TYPE.equalsIgnoreCase(eventType);
 
-            loggerUtils.printLogStatement(LogLevelEnum.INFO, "isPayingEdition :: {} ",isPayingEdition);
+            loggerUtils.printLogStatement(LogLevelEnum.INFO, "isPayingEdition: {} ",isPayingEdition);
 
             RewardEventResponse rewardEventResponse = new RewardEventResponse();
 
@@ -132,15 +132,15 @@ public class RewardEligibilityService {
         }
         boolean isCategoryExist = paymentTypeCriteria.containsKey(transactionSubType);
 
-        loggerUtils.printLogStatement(LogLevelEnum.INFO, "isCategoryExist :: {}", isCategoryExist);
+        loggerUtils.printLogStatement(LogLevelEnum.INFO, "isCategoryExist: {}", isCategoryExist);
 
         if (isCategoryExist) {
 
-            loggerUtils.printLogStatement(LogLevelEnum.INFO, "transactionSubType :: {}", transactionSubType);
+            loggerUtils.printLogStatement(LogLevelEnum.INFO, "transactionSubType: {}", transactionSubType);
 
             String eligibleAmount = (String) paymentTypeCriteria.get(transactionSubType);
 
-            loggerUtils.printLogStatement(LogLevelEnum.INFO, "Criteria for category :: {}: transaction amount :: {}", transactionSubType, eligibleAmount);
+            loggerUtils.printLogStatement(LogLevelEnum.INFO, "Criteria for category: {}  | transaction amount: {}", transactionSubType, eligibleAmount);
 
              boolean isEligible = isRewardEligibleByAmount(rewardEventRequest.getTransactionAmount(), eligibleAmount);
 
@@ -157,7 +157,7 @@ public class RewardEligibilityService {
         }
         boolean isRewardEligible = checkBbpsTransactionCountEligibility(rewardEventRequest,paymentTypeCriteria);
 
-        loggerUtils.printLogStatement(LogLevelEnum.INFO, "isRewardEligible by TransactionCount :: {} ",isRewardEligible);
+        loggerUtils.printLogStatement(LogLevelEnum.INFO, "isRewardEligible by TransactionCount: {} ",isRewardEligible);
 
         return new RewardEventResponse(isRewardEligible);
     }
@@ -185,6 +185,6 @@ public class RewardEligibilityService {
         byte[] decodedBytes = Base64.getDecoder().decode(rewardString);
         String decodedString = new String(decodedBytes);
         referAndRewardData =  gson.fromJson(decodedString, new TypeToken<Map<String, Object>>() {}.getType());
-        loggerUtils.printLogStatement(LogLevelEnum.INFO, "file Data  :: : {}", referAndRewardData);
+        loggerUtils.printLogStatement(LogLevelEnum.INFO, "file Data : {}", referAndRewardData);
     }
 }

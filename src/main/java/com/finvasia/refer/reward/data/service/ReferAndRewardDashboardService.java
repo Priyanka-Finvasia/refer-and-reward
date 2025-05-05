@@ -87,20 +87,17 @@ public class ReferAndRewardDashboardService {
                 referRewardDashboardResponse.setRewardUnlock(referAndReward.isUnlockRewardStatus());
 
                 referRewardDashboardResponse.setCurrencyValue(Objects.nonNull(referAndReward.getCurrencyValue()) ? referAndReward.getCurrencyValue() : BigDecimal.ZERO);
-
+            String earnBoostMessage =null;
                 if (isPointReward(referAndReward.getRewardType())) {
-
                     referRewardDashboardResponse.setRewardType(StringConstants.BOOST);
-                    String earnBoostMessage = (String) rewardMessageDetailsMap.get("boostMessage");
-                    referRewardDashboardResponse.setMessage(earnBoostMessage);
-
+                      earnBoostMessage = (String) rewardMessageDetailsMap.get("boostMessage");
                 } else {
 
                     referRewardDashboardResponse.setRewardType(StringConstants.CASH_BACK);
-                    String cashBackMessage = (String) rewardMessageDetailsMap.get("cashBackMessage");
-                    referRewardDashboardResponse.setMessage(cashBackMessage);
-                }
+                    earnBoostMessage = (String) rewardMessageDetailsMap.get("cashBackMessage");
 
+                }
+                referRewardDashboardResponse.setMessage(earnBoostMessage);
                 updateRewardExpiryDetails(referRewardDashboardResponse, referAndReward);
 
                 return referRewardDashboardResponse;
@@ -117,7 +114,7 @@ public class ReferAndRewardDashboardService {
 
         if(CollectionUtils.isEmpty(referAndRewardSummaries)){
 
-            loggerUtils.printLogStatement(LogLevelEnum.INFO, "No Summary Found :: BootPoint :: {} and CashBack :: {} ",0,0);
+            loggerUtils.printLogStatement(LogLevelEnum.INFO, "No Summary Found ::");
 
             return new DashboardSummary(BigDecimal.ZERO,BigDecimal.ZERO);
 
