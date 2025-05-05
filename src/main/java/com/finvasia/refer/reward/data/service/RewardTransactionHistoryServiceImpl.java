@@ -42,10 +42,11 @@ public class RewardTransactionHistoryServiceImpl implements RewardTransactionHis
     private final ValidationUtil validationUtil;
     private final Converter converterUtil;
     private final HmacSignatureService hmacSignatureService;
+    private final Gson gson;
     public RewardTransactionHistoryServiceImpl(EncryptDecryptUtil encryptDecryptUtil, Converter converter,
         PropertiesConfig propertiesConfig, LoggerUtils loggerUtils, RestUtils restUtils,
         UserProfile userProfile, ValidationUtil validationUtil, Converter converterUtil,
-        HmacSignatureService hmacSignatureService) {
+        HmacSignatureService hmacSignatureService, Gson gson) {
         this.encryptDecryptUtil = encryptDecryptUtil;
 
         this.converter = converter;
@@ -57,6 +58,7 @@ public class RewardTransactionHistoryServiceImpl implements RewardTransactionHis
         this.validationUtil = validationUtil;
         this.converterUtil = converterUtil;
         this.hmacSignatureService = hmacSignatureService;
+        this.gson = gson;
     }
 
     @Override
@@ -106,7 +108,7 @@ public class RewardTransactionHistoryServiceImpl implements RewardTransactionHis
         String decryptionSsoResponse = encryptDecryptUtil.decryptionSsoResponse(statementResponse,propertiesConfig.getSsoResponseEncryptionKey().getBytes());
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "statement decrypted response: {}", decryptionSsoResponse);
 
-        TransactionHistoryResponse transactionHistoryResponse = converterUtil.convertJsonToObject(decryptionSsoResponse,TransactionHistoryResponse.class);
+        TransactionHistoryResponse transactionHistoryResponse = gson.fromJson(decryptionSsoResponse,TransactionHistoryResponse.class);
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "transactionHistoryResponse : {}", transactionHistoryResponse);
 
         RewardTransactionHistory rewardTransactionHistory = new RewardTransactionHistory();
@@ -145,10 +147,7 @@ public class RewardTransactionHistoryServiceImpl implements RewardTransactionHis
 
             loggerUtils.printLogStatement(LogLevelEnum.INFO, "converted startDateTimeStamp : {} and endDateTimeStamp :: {} ", startDateTimeStamp,endDateTimeStamp);
 
-            StringBuilder apiUrlBuilder = new StringBuilder(baseApiUrl).append("?");
-
-            String statementByDateApiUrl = apiUrlBuilder.append("start=").append(startDateTimeStamp).append("&end=").append(endDateTimeStamp).append("&offset=").append(transactionHistoryRequest.getPageNumber()).append("&limit=").append(transactionHistoryRequest.getPageSize()).toString();
-
+            String statementByDateApiUrl = String.format( "%s?start=%s&end=%s&offset=%s&limit=%s", baseApiUrl, startDateTimeStamp, endDateTimeStamp, transactionHistoryRequest.getPageNumber(), transactionHistoryRequest.getPageSize());
             loggerUtils.printLogStatement(LogLevelEnum.INFO, "statementByDateApiUrl :: {} } ", statementByDateApiUrl);
 
             return statementByDateApiUrl;
