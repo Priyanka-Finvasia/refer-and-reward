@@ -74,7 +74,7 @@ public class WebEngageEventUtils {
                 com.finvasia.common.constants.Constants.CommonConstants.WEB_ENGAGE_INDIAN_ZONE_ID));
 
             WebEngageEventRequest webEngageEventRequest = WebEngageEventRequest.builder()
-                .userId(mobileNumber).eventName("ReferAndReward")
+                .userId(mobileNumber).eventName("Rewards")
                 .eventTime(eventDateTime.format(dateTimeFormatter)).eventData(webEngageEventData).module(ModuleNameEnum.REFER_AND_REWARD.getValue())
                 .build();
 
