@@ -27,6 +27,7 @@ import com.finvasia.refer.reward.data.mockObjects.MockBurnCoinApiResponse;
 import com.finvasia.refer.reward.data.util.Converter;
 import com.finvasia.refer.reward.data.util.EncryptDecryptUtil;
 import com.finvasia.refer.reward.data.util.RandomNumberUtility;
+import com.google.gson.Gson;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -68,7 +69,7 @@ class BurnCoinApiServiceTest{
     private MockBurnCoinApiResponse mockBurnCoinApiResponse;
 
      private ObjectMapper objectMapper;
-
+    @Mock  Gson gson;
     @BeforeEach
     void setUp() {
 
@@ -81,7 +82,7 @@ class BurnCoinApiServiceTest{
         when(propertiesConfig.getBurnApiEncryptionKey()).thenReturn("encrption-key");
         when(propertiesConfig.getBurnApiClientSecret()).thenReturn("client-secret");
         objectMapper =new ObjectMapper();
-        converter = new Converter(objectMapper, loggerUtils);
+        converter = new Converter(objectMapper, loggerUtils, propertiesConfig, gson);
         ReflectionTestUtils.setField(burnCoinApiService,"converter", converter);
     }
 

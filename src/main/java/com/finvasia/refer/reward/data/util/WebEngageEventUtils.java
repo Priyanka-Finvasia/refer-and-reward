@@ -49,7 +49,7 @@ public class WebEngageEventUtils {
     public WebEngageEventUtils(LoggerUtils loggerUtils, PropertiesConfig propertiesConfig,
         RestUtils restUtils, Gson gson, AwsSqsUtility awsSqsUtility,
         ReferAndRewardRepository referAndRewardRepository,
-       @Qualifier("referAndRewardFileMap")  Map<String, Object> referAndRewardFileMap) {
+       @Qualifier("referAndRewardData")  Map<String, Object> referAndRewardFileMap) {
         this.loggerUtils = loggerUtils;
         this.propertiesConfig = propertiesConfig;
         this.restUtils = restUtils;
@@ -73,18 +73,18 @@ public class WebEngageEventUtils {
             ZonedDateTime eventDateTime = ZonedDateTime.now(ZoneId.of(
                 com.finvasia.common.constants.Constants.CommonConstants.WEB_ENGAGE_INDIAN_ZONE_ID));
 
-            WebEngageEventRequest dueBillEventRequest = WebEngageEventRequest.builder()
+            WebEngageEventRequest webEngageEventRequest = WebEngageEventRequest.builder()
                 .userId(mobileNumber).eventName("ReferAndReward")
                 .eventTime(eventDateTime.format(dateTimeFormatter)).eventData(webEngageEventData).module(ModuleNameEnum.REFER_AND_REWARD.getValue())
                 .build();
 
             loggerUtils.printLogStatement(LogLevelEnum.DEBUG,
-                "triggering due bill webEngageEvent {}", dueBillEventRequest);
+                "triggering due bill webEngageEvent {}", webEngageEventRequest);
 
-            sendEventToWebEngage(propertiesConfig.getWebEngageEventsApiUrl(), dueBillEventRequest,
+            sendEventToWebEngage(propertiesConfig.getWebEngageEventsApiUrl(), webEngageEventRequest,
                 prepareHttpHeaderForInternalAPI());
             loggerUtils.printLogStatement(LogLevelEnum.DEBUG,
-                "triggered successfully due bill webEngageEvent {}", dueBillEventRequest);
+                "triggered successfully due bill webEngageEvent {}", webEngageEventRequest);
 
         } catch (Exception e) {
             loggerUtils.printExceptionLogStatement(LogLevelEnum.ERROR,
@@ -156,10 +156,7 @@ public class WebEngageEventUtils {
         return header;
     }
 
-    public void sendOnboardingEvent(String mobileNumber) {
 
-         senWebEngageEvent(mobileNumber, (String) referAndRewardFileMap.get("onboardingTitle"));
-    }
 
     public void checkAndSendAggregatorEvent(String mobileNumber)     {
         int linkedAccounts = referAndRewardRepository.countByEventTypeAndMobileNumber(
