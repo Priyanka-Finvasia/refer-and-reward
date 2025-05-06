@@ -27,7 +27,7 @@ public class RewardEligibilityController extends GenericController {
         this.rewardEligibilityService = internalApiService;
     }
 
-    @PostMapping(RewardEligibilityApi.CHECK_REWARD_ELIGIBLITIES)
+    @PostMapping(RewardEligibilityApi.CHECK_REWARD_ELIGIBILITIES)
     public ResponseEntity<ResponseBO<RewardEventResponse>> checkRewardEligibility(@Valid @RequestBody RewardEventRequest rewardEventRequest,
         HttpServletRequest httpServletRequest){
 
@@ -37,10 +37,7 @@ public class RewardEligibilityController extends GenericController {
     }
 
     @GetMapping(RewardEligibilityApi.REFRESH_REFER_AND_REWARD_FILE)
-    public ResponseEntity<ResponseBO<RewardEventResponse>> refreshRewardFile(HttpServletRequest httpServletRequest){
-
+    public void refreshRewardFile(HttpServletRequest httpServletRequest){
        rewardEligibilityService.refreshRewardFile();
-
-        return sendResponse(null, ResponseMessageConstants.RESPONSE_SUCCESS,httpServletRequest);
     }
 }
