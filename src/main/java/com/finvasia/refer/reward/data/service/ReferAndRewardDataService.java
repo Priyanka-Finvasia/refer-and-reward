@@ -395,7 +395,6 @@ public class ReferAndRewardDataService {
         }
         loggerUtils.printLogStatement(LogLevelEnum.INFO,"sending webEngageEvent :: {} ",webEngageEventType);
         switch (webEngageEventType){
-            case ONBOARDING -> webEngageEventUtils.sendOnboardingEvent(mobileNumber);
             case SA_AGGREGATOR -> webEngageEventUtils.checkAndSendAggregatorEvent(mobileNumber);
             case FULL_KYC_COMPLETION ->webEngageEventUtils.sendLkycCompletionEvent(mobileNumber);
         }

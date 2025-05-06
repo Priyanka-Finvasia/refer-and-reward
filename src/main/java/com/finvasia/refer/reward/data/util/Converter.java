@@ -1,29 +1,49 @@
 package com.finvasia.refer.reward.data.util;
 
+import static com.finvasia.refer.reward.data.enums.ReferAndRewardDataServiceErrorMessageCodeEnum.HMAC_EXCEPTION_SIGNATURE;
+
 import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.finvasia.common.enums.LogLevelEnum;
 import com.finvasia.common.exceptions.GenericException;
+import com.finvasia.common.exceptions.ValidationException;
 import com.finvasia.common.logging.LoggerUtils;
+import com.finvasia.refer.reward.data.config.PropertiesConfig;
+import com.finvasia.refer.reward.data.constants.Constants.StringConstants;
 import com.finvasia.refer.reward.data.enums.ReferAndRewardDataServiceErrorMessageCodeEnum;
+import com.google.gson.Gson;
+import com.google.gson.reflect.TypeToken;
+import jakarta.servlet.http.HttpServletRequest;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Base64;
 import java.util.Date;
+import java.util.Map;
+import java.util.UUID;
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
 import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
 
 @Component
 public class Converter {
 
     private final ObjectMapper objectMapper;
     private final LoggerUtils loggerUtils;
-
-    public Converter(ObjectMapper objectMapper, LoggerUtils loggerUtils) {
+    private final PropertiesConfig propertiesConfig;
+    private final Gson gson;
+    public Converter(ObjectMapper objectMapper, LoggerUtils loggerUtils,
+        PropertiesConfig propertiesConfig, Gson gson) {
         super();
         this.objectMapper = objectMapper;
         this.loggerUtils = loggerUtils;
+        this.propertiesConfig = propertiesConfig;
+        this.gson = gson;
     }
 
     public <T> T convertJsonToObject(String content, Class<T> type) {
@@ -72,14 +92,71 @@ public class Converter {
     }
 
 
-    public JsonNode getJalue(String decryptedResponse){
+    public String getHmaSHA256(String rawHmaString, String referAndRewardClientSecret) {
         try {
-            return  objectMapper.readTree(decryptedResponse);
-        } catch (JsonProcessingException e) {
-            throw new RuntimeException(e);
+            Mac sha256Hmac = Mac.getInstance(StringConstants.HMAC_SHA_256);
+            SecretKeySpec secretKey = new SecretKeySpec(referAndRewardClientSecret.getBytes(StandardCharsets.UTF_8),
+                StringConstants.HMAC_SHA_256);
+            sha256Hmac.init(secretKey);
+            byte[] hash = sha256Hmac.doFinal(rawHmaString.getBytes(StandardCharsets.UTF_8));
+            return Base64.getEncoder().encodeToString(hash);
+        } catch (Exception e) {
+            loggerUtils.printLogStatement(LogLevelEnum.ERROR,
+                "ERROR: unable to hmacSha256  due to {}", e);
         }
-
+        return null;
     }
 
+    public String getUserIpAddrress(HttpServletRequest httpServletRequest) {
+            String ip = httpServletRequest.getHeader("X-Forwarded-For");
+            if (ip != null && !ip.isEmpty() && !"unknown".equalsIgnoreCase(ip)) {
+                // In case of multiple IPs, first is client
+                return ip.split(",")[0].trim();
+            }
+            ip = httpServletRequest.getHeader("Proxy-Client-IP");
+            if (ip != null && !ip.isEmpty() && !"unknown".equalsIgnoreCase(ip)) {
+                return ip;
+            }
+            ip = httpServletRequest.getHeader("WL-Proxy-Client-IP");
+            if (ip != null && !ip.isEmpty() && !"unknown".equalsIgnoreCase(ip)) {
+                return ip;
+            }
+            return httpServletRequest.getRemoteAddr();
+        }
+
+    public String generateHmacSignature(String payload, String requestUri, String methodType) {
+
+        String nonce = UUID.randomUUID().toString();
+        long timestamp = Instant.now().getEpochSecond();
+
+        try {
+
+            String hashBody = StringUtils.hasText(payload) ? payload : "";
+
+            String encodedUri = URLEncoder.encode(requestUri, StandardCharsets.UTF_8.toString()).toLowerCase();
+
+            loggerUtils.printLogStatement(LogLevelEnum.INFO, "Encoded Request URI: {}", encodedUri);
+
+                String rawHmaString = String.join("|", propertiesConfig.getSsoTokenClientId(), methodType, encodedUri, nonce, String.valueOf(timestamp), hashBody);
+
+            loggerUtils.printLogStatement(LogLevelEnum.INFO, "HMAC Raw String: {}", rawHmaString);
+
+            String signature = getHmaSHA256(rawHmaString, propertiesConfig.getSsoTokenClientSecret());
+            loggerUtils.printLogStatement(LogLevelEnum.INFO, "Signature: {}", signature);
+
+            String signAuth = String.join(":", propertiesConfig.getSsoTokenClientKey(), signature,
+                nonce, String.valueOf(timestamp));
+            loggerUtils.printLogStatement(LogLevelEnum.INFO, "Sign Auth: {}", signAuth);
+
+            return signAuth;
+
+        } catch (Exception exception) {
+            throw new ValidationException(HMAC_EXCEPTION_SIGNATURE);
+        }
+    }
+
+    public Map<String, Object> convertStringToJson(String decodedString) {
+       return gson.fromJson(decodedString, new TypeToken<Map<String, Object>>() {}.getType());
+    }
 }
 

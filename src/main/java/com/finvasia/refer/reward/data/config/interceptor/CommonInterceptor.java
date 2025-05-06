@@ -9,6 +9,7 @@ import com.finvasia.refer.reward.data.constants.Constants;
 import com.finvasia.refer.reward.data.constants.Constants.DashBoardServiceApi;
 import com.finvasia.refer.reward.data.constants.Constants.RewardEligibilityApi;
 import com.finvasia.refer.reward.data.constants.Constants.ReferAndRewardDataServiceApi;
+import com.finvasia.refer.reward.data.constants.Constants.TransactionHistoryApi;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
@@ -71,6 +72,7 @@ public class CommonInterceptor implements HandlerInterceptor {
 		fields.addAll(Arrays.asList(Constants.EarnAndBurnServiceApi.class.getFields()));
 		fields.addAll(Arrays.asList(DashBoardServiceApi.class.getFields()));
 		fields.addAll(Arrays.asList(RewardEligibilityApi.class.getFields()));
+		fields.addAll(Arrays.asList(TransactionHistoryApi.class.getFields()));
 		InterceptorUtils.validateField(fields, requestURI);
 	}
 
