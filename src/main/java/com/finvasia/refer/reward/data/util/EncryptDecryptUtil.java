@@ -255,10 +255,4 @@ public class EncryptDecryptUtil {
         }
         return decryptedString;
     }
-
-    public String getHashPayload(String hashPayloadString) throws NoSuchAlgorithmException {
-        MessageDigest digest = MessageDigest.getInstance("SHA-256");
-        byte[] hash = digest.digest(hashPayloadString.getBytes(StandardCharsets.UTF_8));
-        return java.util.Base64.getEncoder().encodeToString(hash);
-    }
 }
