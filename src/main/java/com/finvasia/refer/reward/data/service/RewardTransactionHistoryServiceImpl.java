@@ -40,12 +40,12 @@ public class RewardTransactionHistoryServiceImpl implements RewardTransactionHis
     private final RestUtils restUtils;
     private final UserProfile userProfile;
     private final ValidationUtil validationUtil;
-    private final Converter converterUtil;
+
     private final HmacSignatureService hmacSignatureService;
     private final Gson gson;
     public RewardTransactionHistoryServiceImpl(EncryptDecryptUtil encryptDecryptUtil, Converter converter,
         PropertiesConfig propertiesConfig, LoggerUtils loggerUtils, RestUtils restUtils,
-        UserProfile userProfile, ValidationUtil validationUtil, Converter converterUtil,
+        UserProfile userProfile, ValidationUtil validationUtil,
         HmacSignatureService hmacSignatureService, Gson gson) {
         this.encryptDecryptUtil = encryptDecryptUtil;
 
@@ -56,7 +56,7 @@ public class RewardTransactionHistoryServiceImpl implements RewardTransactionHis
 
         this.userProfile = userProfile;
         this.validationUtil = validationUtil;
-        this.converterUtil = converterUtil;
+
         this.hmacSignatureService = hmacSignatureService;
         this.gson = gson;
     }
@@ -73,35 +73,18 @@ public class RewardTransactionHistoryServiceImpl implements RewardTransactionHis
         String signAuth = hmacSignatureService.generateHmacSignature(
             HttpMethod.POST.toString(), nonce, unixTimestamp, propertiesConfig.getSsoAccessTokenApiUrl(), StringConstants.PAYLOAD
         );
-        String clientId = propertiesConfig.getSsoTokenClientId();
-
-        HttpHeaders headers = new HttpHeaders();
-        headers.set(StringConstants.CLIENT_ID,clientId);
-        headers.set(StringConstants.SIGN_AUTH, signAuth);
-
-        HttpEntity<String> entity = new HttpEntity<>(headers);
-
-         String response = restUtils.callRestApi(HttpMethod.POST, propertiesConfig.getSsoAccessTokenApiUrl(),headers, entity,ReferAndRewardDataServiceErrorMessageCodeEnum.INTERNAL_SERVICE_ERROR);
-
-        String decryptedData = encryptDecryptUtil.decryptionSsoResponse(response,propertiesConfig.getSsoResponseEncryptionKey().getBytes());
-        Map<String,Object> responseMap =  converterUtil.convertStringToJson(decryptedData);
+        String accessToken = hmacSignatureService.getAccessToken(signAuth);
 
         String apiUrl = getStatementApiUrl(transactionHistoryRequest);
-        Map<String,Object> dataMap = (Map<String, Object>) responseMap.get("Data");
-
-        String accessToken = (String) dataMap.get(StringConstants.ACCESS_TOKEN);
        String statementAuth = converter.generateHmacSignature(payload,apiUrl,HttpMethod.GET.toString());
 
-       String encryptedRequest = encryptDecryptUtil.encryptionSsoRequest("",propertiesConfig.getSsoResponseEncryptionKey().getBytes());
+       String encryptedRequest = encryptDecryptUtil.encryptionSsoRequest(payload,propertiesConfig.getSsoResponseEncryptionKey().getBytes());
         String userIpAddress = converter.getUserIpAddrress(httpServletRequest);
 
-        HttpHeaders headersBalance = new HttpHeaders();
-        headersBalance.set(StringConstants.CLIENT_ID, clientId);
-        headersBalance.set(StringConstants.SIGN_AUTH, statementAuth);
-        headersBalance.set("Authorization", "Bearer " + accessToken);
-        headersBalance.add("user_ip", userIpAddress);
+        HttpHeaders httpHeaders = hmacSignatureService.preparedHeader(statementAuth,accessToken);
+        httpHeaders.add("user_ip", userIpAddress);
 
-        HttpEntity<String> httpEntity = new HttpEntity<>(encryptedRequest, headersBalance);
+        HttpEntity<String> httpEntity = new HttpEntity<>(encryptedRequest, httpHeaders);
 
         String statementResponse = restUtils.callRestApi(HttpMethod.GET, apiUrl,httpEntity.getHeaders(), httpEntity,ReferAndRewardDataServiceErrorMessageCodeEnum.INTERNAL_SERVICE_ERROR);
 
@@ -147,7 +130,8 @@ public class RewardTransactionHistoryServiceImpl implements RewardTransactionHis
 
             loggerUtils.printLogStatement(LogLevelEnum.INFO, "converted startDateTimeStamp : {} and endDateTimeStamp :: {} ", startDateTimeStamp,endDateTimeStamp);
 
-            String statementByDateApiUrl = String.format( "%s?start=%s&end=%s&offset=%s&limit=%s", baseApiUrl, startDateTimeStamp, endDateTimeStamp, transactionHistoryRequest.getPageNumber(), transactionHistoryRequest.getPageSize());
+            String statementByDateApiUrl = String.format( StringConstants.STATEMENT_API_FORMAT, baseApiUrl, startDateTimeStamp, endDateTimeStamp, transactionHistoryRequest.getPageNumber(), transactionHistoryRequest.getPageSize());
+
             loggerUtils.printLogStatement(LogLevelEnum.INFO, "statementByDateApiUrl :: {} } ", statementByDateApiUrl);
 
             return statementByDateApiUrl;

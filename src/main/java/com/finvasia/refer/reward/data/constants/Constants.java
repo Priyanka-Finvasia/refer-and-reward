@@ -83,6 +83,7 @@ public interface Constants {
         public static final String CLIENT_ID = "client_id";
         public static final String ACCESS_TOKEN = "access_token";
         public static final String USER_ID = "[USER_ID]";
+        public static final String STATEMENT_API_FORMAT = "%s?start=%s&end=%s&offset=%s&limit=%s";
 
 
         private StringConstants() {
