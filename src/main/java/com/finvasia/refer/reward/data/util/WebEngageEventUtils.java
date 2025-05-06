@@ -48,7 +48,7 @@ public class WebEngageEventUtils {
     public WebEngageEventUtils(LoggerUtils loggerUtils, PropertiesConfig propertiesConfig,
         RestUtils restUtils, Gson gson, AwsSqsUtility awsSqsUtility,
         ReferAndRewardRepository referAndRewardRepository,
-       @Qualifier("referAndRewardFileMap")  Map<String, Object> referAndRewardFileMap) {
+       @Qualifier("referAndRewardData")  Map<String, Object> referAndRewardFileMap) {
         this.loggerUtils = loggerUtils;
         this.propertiesConfig = propertiesConfig;
         this.restUtils = restUtils;
