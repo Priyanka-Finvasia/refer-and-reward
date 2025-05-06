@@ -51,7 +51,7 @@ class RewardEligibilityServiceTest {
         MockitoAnnotations.openMocks(this);
         referAndRewardFileMap = new HashMap<>();
         try {
-            java.lang.reflect.Field field = RewardEligibilityService.class.getDeclaredField("referAndRewardFileMap");
+            java.lang.reflect.Field field = RewardEligibilityService.class.getDeclaredField("referAndRewardData");
             field.setAccessible(true);
             field.set(rewardEligibilityService, referAndRewardFileMap);
         } catch (NoSuchFieldException | IllegalAccessException e) {

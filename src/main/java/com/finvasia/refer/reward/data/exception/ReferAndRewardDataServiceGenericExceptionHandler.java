@@ -24,10 +24,15 @@ public class ReferAndRewardDataServiceGenericExceptionHandler extends GenericExc
 
         loggerUtils.printExceptionLogStatement(LogLevelEnum.ERROR, "MethodArgumentNotValidException : {}", exception);
         Set<String> seenFields = new HashSet<>();
-        List<ErrorBO> errors =  exception.getBindingResult().getFieldErrors()
-            .stream().filter(fieldError -> seenFields.add(fieldError.getField()))
-            .map(fieldError -> new ErrorBO(fieldError.getDefaultMessage(),ErrorMessageCodeEnum.INVALID_REQUEST_BODY_PARAMETER.getCode())).toList();
-
+        List<ErrorBO> errors = exception.getBindingResult().getFieldErrors().stream()
+            .filter(fieldError -> seenFields.add(fieldError.getField()))
+            .map(fieldError -> {
+                ErrorBO errorBO =  new ErrorBO();
+                errorBO.setErrorMessage(fieldError.getDefaultMessage());
+                errorBO.setErrorCode(ErrorMessageCodeEnum.INVALID_REQUEST_BODY_PARAMETER.getCode());
+                return errorBO;
+            })
+            .toList();
         return genericController.sendFailure(null, errors, HttpStatus.BAD_REQUEST.value(), request);
     }
 

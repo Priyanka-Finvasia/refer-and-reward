@@ -64,8 +64,8 @@ public class BeanConfig {
 
         return new TransactionAwareDataSourceProxy(dataSource);
     }
-    @Bean(name = "referAndRewardFileMap")
-    public Map<String, Object> referAndRewardFileMap() {
+    @Bean(name = "referAndRewardData")
+    public Map<String, Object> referAndRewardData() {
         String rewardString = nbFileUtilityUtils.callFileUtilityAndGetFileAsBase64(
             propertiesConfig.getFileUtilityApiUrl(),
             propertiesConfig.getReferAndRewardFileUrl()
