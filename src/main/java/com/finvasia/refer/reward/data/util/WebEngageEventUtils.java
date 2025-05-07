@@ -3,6 +3,7 @@ package com.finvasia.refer.reward.data.util;
 import com.finvasia.common.enums.ErrorMessageCodeEnum;
 import com.finvasia.common.enums.InternalApiHeadersEnum;
 import com.finvasia.common.enums.LogLevelEnum;
+import com.finvasia.common.enums.ModuleNameEnum;
 import com.finvasia.common.logging.LoggerUtils;
 import com.finvasia.common.model.webEngage.WebEngageEventRequest;
 import com.finvasia.common.utils.DateUtils;
@@ -74,7 +75,7 @@ public class WebEngageEventUtils {
 
             WebEngageEventRequest webEngageEventRequest = WebEngageEventRequest.builder()
                 .userId(mobileNumber).eventName("Rewards")
-                .eventTime(eventDateTime.format(dateTimeFormatter)).eventData(webEngageEventData)
+                .eventTime(eventDateTime.format(dateTimeFormatter)).eventData(webEngageEventData).module(ModuleNameEnum.REFER_AND_REWARD.getValue())
                 .build();
 
             loggerUtils.printLogStatement(LogLevelEnum.DEBUG,

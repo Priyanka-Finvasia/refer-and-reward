@@ -36,4 +36,12 @@ public class ReferAndRewardDataServiceGenericExceptionHandler extends GenericExc
         return genericController.sendFailure(null, errors, HttpStatus.BAD_REQUEST.value(), request);
     }
 
+    @ExceptionHandler(NumberFormatException.class)
+    public
+    ResponseEntity  <ResponseBO<Object>> handleIllegalArgumentException(NumberFormatException exception, HttpServletRequest request) {
+        loggerUtils.printExceptionLogStatement(LogLevelEnum.ERROR, "MethodArgumentNotValidException : {}", exception);
+        List<ErrorBO> errors = List.of(new ErrorBO(ErrorMessageCodeEnum.INVALID_REQUEST_BODY.getMessage(), ErrorMessageCodeEnum.INVALID_REQUEST_BODY.getCode()));
+        return genericController.sendFailure(null, errors, HttpStatus.BAD_REQUEST.value(), request);
+    }
+
 }
