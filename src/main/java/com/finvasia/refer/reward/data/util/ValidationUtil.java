@@ -33,7 +33,7 @@ public class ValidationUtil {
         }
         if (StringUtils.hasText(transactionHistoryRequest.getEndDate())) {
 
-            String endDate = transactionHistoryRequest.getStartDate();
+            String endDate = transactionHistoryRequest.getEndDate();
 
             loggerUtils.printLogStatement(LogLevelEnum.INFO,"end Date :: {}",endDate);
 
