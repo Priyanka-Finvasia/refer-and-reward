@@ -160,7 +160,7 @@ public class WebEngageEventUtils {
 
     public void checkAndSendAggregatorEvent(String mobileNumber)     {
         int linkedAccounts = referAndRewardRepository.countByEventTypeAndMobileNumber(
-            mobileNumber, WebEngageEventType.SA_AGGREGATOR.getValue());
+            WebEngageEventType.SA_AGGREGATOR.getValue(), mobileNumber);
 
             String mimiMumBankAccountLinked = (String) referAndRewardFileMap.get("bankAccountsLinked");
 
