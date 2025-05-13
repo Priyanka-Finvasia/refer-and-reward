@@ -66,6 +66,7 @@ public interface Constants {
         public static final int POINT_VALIDITY = 12;
         public static final String DATE_FORMATTER = "ddMMMuuuu";
         public static final String TIME_FORMATTER = "HH:mm:ss";
+        public static final String GAMING = "Gaming";
 
         public static final String BOOST = "Boost";
         public static final String CASH_BACK ="Cashback";
@@ -75,7 +76,6 @@ public interface Constants {
 
         public static final Object CONGRATULATION_MESSAGE = "Congratulation!";
         public static final String PAYEE_EDITION_EVENT_TYPE = "Payee_addition";
-        public static final String SA_AA = "SA_Aggregator";
         public static final String BBPS = "BBPS";
         public static final String BANK = "BANK";
         public static final String BBPS_TRANSACTION_TYPE = "BBPS_Payment";
@@ -100,6 +100,7 @@ public interface Constants {
         public static final String AMOUNT_PATTERN = "^(\\d{1,18})(\\.\\d{1,2})?$";
         public static final String NUMERIC_REGEX_PATTER = "^[0-9]+$";
         public static final String ID_PATTERN = "^[0-9]+$";
+        public static final String PAGE_PATTERN = "^\\d+$";
         private RegexpPattern() {
         }
 

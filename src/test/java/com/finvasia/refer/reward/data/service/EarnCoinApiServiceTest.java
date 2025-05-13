@@ -1,15 +1,21 @@
 package com.finvasia.refer.reward.data.service;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.finvasia.common.enums.LogLevelEnum;
 import com.finvasia.common.exceptions.ExpectationFailedException;
 import com.finvasia.common.logging.LoggerUtils;
+import com.finvasia.nbdb.repository.ReferAndRewardRepository;
 import com.finvasia.refer.reward.data.config.PropertiesConfig;
 import com.finvasia.refer.reward.data.dto.CommonReferAndRewardResponse;
 import com.finvasia.refer.reward.data.dto.EarnCoinApiRequest;
 import com.finvasia.refer.reward.data.dto.EarnCoinApiResponse;
+import com.finvasia.refer.reward.data.util.Converter;
 import com.finvasia.refer.reward.data.util.RandomNumberUtility;
+import com.google.gson.Gson;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mock;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
@@ -21,6 +27,13 @@ class EarnCoinApiServiceTest {
     private PropertiesConfig propertiesConfig;
     private RandomNumberUtility randomNumberUtility;
     private ReferAndRewardDataService referAndRewardDataService;
+    @Mock
+    private ReferAndRewardRepository referAndRewardRepository;
+    @Mock
+    private Converter converter;
+    private ObjectMapper objectMapper;
+    @Mock
+    Gson gson;
 
     @BeforeEach
     void setUp() {
@@ -28,7 +41,9 @@ class EarnCoinApiServiceTest {
         propertiesConfig = mock(PropertiesConfig.class);
         randomNumberUtility = mock(RandomNumberUtility.class);
         referAndRewardDataService = mock(ReferAndRewardDataService.class);
-        earnCoinApiService = new EarnCoinApiService(loggerUtils, propertiesConfig, randomNumberUtility, referAndRewardDataService);
+        objectMapper = new ObjectMapper();
+        converter = new Converter(objectMapper, loggerUtils, gson);
+        earnCoinApiService = new EarnCoinApiService(loggerUtils, propertiesConfig, randomNumberUtility, referAndRewardDataService, referAndRewardRepository, converter);
     }
 
     @Test
@@ -84,24 +99,23 @@ class EarnCoinApiServiceTest {
 
         int score = 50;
 
-        int result = earnCoinApiService.calculateScoreWithRewards(score);
+        int result = converter.calculateScoreWithRewards(score);
 
         assertEquals(75, result); // 50 + (50 * 50 / 100)
     }
 
     @Test
     void testGetExtraRewardPercentage() {
-        // Act & Assert
-        assertEquals(10, earnCoinApiService.getExtraRewardPercentage(5));
-        assertEquals(20, earnCoinApiService.getExtraRewardPercentage(15));
-        assertEquals(30, earnCoinApiService.getExtraRewardPercentage(25));
-        assertEquals(40, earnCoinApiService.getExtraRewardPercentage(35));
-        assertEquals(50, earnCoinApiService.getExtraRewardPercentage(45));
-        assertEquals(60, earnCoinApiService.getExtraRewardPercentage(55));
-        assertEquals(70, earnCoinApiService.getExtraRewardPercentage(65));
-        assertEquals(80, earnCoinApiService.getExtraRewardPercentage(75));
-        assertEquals(90, earnCoinApiService.getExtraRewardPercentage(85));
-        assertEquals(100, earnCoinApiService.getExtraRewardPercentage(95));
-        assertEquals(0, earnCoinApiService.getExtraRewardPercentage(101));
+        assertEquals(10, converter.getExtraRewardPercentage(5));
+        assertEquals(20, converter.getExtraRewardPercentage(15));
+        assertEquals(30, converter.getExtraRewardPercentage(25));
+        assertEquals(40, converter.getExtraRewardPercentage(35));
+        assertEquals(50, converter.getExtraRewardPercentage(45));
+        assertEquals(60, converter.getExtraRewardPercentage(55));
+        assertEquals(70, converter.getExtraRewardPercentage(65));
+        assertEquals(80, converter.getExtraRewardPercentage(75));
+        assertEquals(90, converter.getExtraRewardPercentage(85));
+        assertEquals(100, converter.getExtraRewardPercentage(95));
+        assertEquals(0, converter.getExtraRewardPercentage(101));
     }
 }
