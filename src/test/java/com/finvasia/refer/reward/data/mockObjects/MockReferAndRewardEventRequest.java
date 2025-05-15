@@ -35,8 +35,8 @@ public class MockReferAndRewardEventRequest {
 
     public Map<String, Object> getMockBbpsCriteria() {
         Map<String, Object> bbpsCriteria = new HashMap<>();
-        bbpsCriteria.put("Insurance", "5000");
-        bbpsCriteria.put("Housing", "50000");
+        bbpsCriteria.put("Insurance", "5000.00");
+        bbpsCriteria.put("Housing", "3000");
         bbpsCriteria.put("Club", "50000");
         bbpsCriteria.put("Education_Fees", "50000");
         bbpsCriteria.put("BillPayments", List.of("1","2"));
