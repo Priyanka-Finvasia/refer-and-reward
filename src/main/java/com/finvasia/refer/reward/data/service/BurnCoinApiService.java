@@ -21,6 +21,7 @@ import com.finvasia.refer.reward.data.util.RandomNumberUtility;
 
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
+import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 
@@ -30,6 +31,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.util.CollectionUtils;
 
 @Service
 public class BurnCoinApiService {
@@ -164,7 +166,7 @@ public class BurnCoinApiService {
                     return BURN_COIN_CONFIRM_ORDER_SUCCESS;
                 } else {
                     loggerUtils.printLogStatement(LogLevelEnum.ERROR,
-                            "Failed to get balance: mobileNumber={}, reason={}", mobileNumber, initiateOrderResponse.getMessage());
+                            "Failed to initiate order for mobileNumber={}, reason={}", mobileNumber, initiateOrderResponse.getMessage());
                 }
             }
 
@@ -194,7 +196,7 @@ public class BurnCoinApiService {
             return confirmOrderResponse.getData();
         } else {
             loggerUtils.printLogStatement(LogLevelEnum.ERROR,
-                    "Failed to get balance: mobileNumber={}, reason={}", mobileNumber, confirmOrderResponse);
+                    "Failed to confirm order for mobileNumber={}, reason={}", mobileNumber, confirmOrderResponse);
         }
         throw new ValidationException(ReferAndRewardDataServiceErrorMessageCodeEnum.SOMETHING_WENT_WRONG);
     }
@@ -251,7 +253,7 @@ public class BurnCoinApiService {
 
             List<String> receivedSignAuthHeader = responseEntity.getHeaders()
                     .get(StringConstants.SIGN_AUTH);
-            if (receivedSignAuthHeader != null && !receivedSignAuthHeader.isEmpty()) {
+            if (!CollectionUtils.isEmpty(receivedSignAuthHeader)) {
                 String receivedSignAuth = receivedSignAuthHeader.get(0);
 
                 if (createdSignAuth.equals(receivedSignAuth)) {
