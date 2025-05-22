@@ -23,16 +23,15 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class TransactionHistoryController extends GenericController {
 
-    private final RewardTransactionHistoryService transactionHistoryService;
+    private final RewardTransactionHistoryService rewardTransactionHistoryService;
 
     @PostMapping(TransactionHistoryApi.GET_REWARD_TRANSACTION_HISTORY)
-    public ResponseEntity<ResponseBO<RewardTransactionHistory>> getTransactionHistory(@RequestBody @Valid TransactionHistoryRequest transactionHistoryRequest, HttpServletRequest httpServletRequest){
+    public ResponseEntity<ResponseBO<RewardTransactionHistory>> getRewardTransactionHistory(@RequestBody @Valid TransactionHistoryRequest transactionHistoryRequest, HttpServletRequest httpServletRequest) {
 
-        RewardTransactionHistory transactionHistoryResponse = transactionHistoryService.getRewardTransactionHistory(transactionHistoryRequest,httpServletRequest);
+        RewardTransactionHistory transactionHistoryResponse = rewardTransactionHistoryService.getRewardTransactionHistory(transactionHistoryRequest, httpServletRequest);
 
-        return sendResponse(transactionHistoryResponse, Constants.ResponseMessageConstants.RESPONSE_SUCCESS,httpServletRequest);
+        return sendResponse(transactionHistoryResponse, Constants.ResponseMessageConstants.RESPONSE_SUCCESS, httpServletRequest);
     }
-
 
 
 }
