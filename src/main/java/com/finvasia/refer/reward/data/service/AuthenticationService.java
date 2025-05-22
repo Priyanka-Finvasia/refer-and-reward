@@ -20,7 +20,6 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
-
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -52,43 +51,42 @@ public class AuthenticationService {
 
     public AccessTokenResponse getAuthToken(HttpServletRequest httpServletRequest) {
 
-        // Generate a unique nonce and get the current Unix timestamp
-        String nonce = UUID.randomUUID().toString();
-        long unixTimestamp = Instant.now().getEpochSecond();
 
-        // Retrieve required properties from the configuration
+        String clientId = propertiesConfig.getSsoTokenClientId();
+
+        String clientSecret = propertiesConfig.getSsoTokenClientSecret();
+
+        String clientIKey = propertiesConfig.getSsoTokenClientKey();
+
         String requestUri = propertiesConfig.getSsoAccessTokenApiUrl();
 
-        // Generate HMAC signature for the request
+        String nonce = UUID.randomUUID().toString();
+
+        long unixTimestamp = Instant.now().getEpochSecond();
+
         String signAuth = hmacSignatureService.generateHmacSignature(
-                StringConstants.HTTP_METHOD, nonce, unixTimestamp, requestUri, StringConstants.PAYLOAD
+                StringConstants.HTTP_METHOD, nonce, unixTimestamp, requestUri, StringConstants.PAYLOAD,clientId,clientSecret,clientIKey
         );
 
-        // Call the integration API to get the SSO authentication response
         SsoTokenResponse ssoAuthTokenResponse = (SsoTokenResponse) callIntegrationApi(
                 nonce, unixTimestamp, requestUri, StringConstants.PAYLOAD, signAuth,
                 SsoTokenResponse.class, null, null
         );
 
         if (ssoAuthTokenResponse != null) {
-            // Log the access token received from the SSO authentication response
+
             loggerUtils.printLogStatement(LogLevelEnum.INFO,
                     ssoAuthTokenResponse.getData().getAccessToken());
 
-            // Construct the SSO token URL using the mobile number from the user profile
             String ssoTokenUrl =
                     propertiesConfig.getSsoAuthTokenApiUrl() + userProfile.getMobileNumber();
 
-            // Generate HMAC signature for the SSO token request
             String ssoSignAuth = hmacSignatureService.generateHmacSignature(
-                    StringConstants.HTTP_METHOD, nonce, unixTimestamp, ssoTokenUrl,
-                    StringConstants.PAYLOAD
+                    StringConstants.HTTP_METHOD, nonce, unixTimestamp, ssoTokenUrl, StringConstants.PAYLOAD,clientId,clientSecret,clientIKey
             );
 
-            // Retrieve the client's IP address from the HTTP servlet request
             String ipAddress = getRemoteAddr(httpServletRequest);
 
-            // Call the integration API to get the SSO token response
             SsoTokenResponse ssoAccessTokenFinalResponse = (SsoTokenResponse) callIntegrationApi(
                     nonce, unixTimestamp, ssoTokenUrl, StringConstants.PAYLOAD, ssoSignAuth,
                     SsoTokenResponse.class,
@@ -100,7 +98,6 @@ public class AuthenticationService {
             }
 
             if (ssoAccessTokenFinalResponse != null && ssoAccessTokenFinalResponse.getData() != null) {
-                // Log the SSO token received from the SSO token response
                 loggerUtils.printLogStatement(LogLevelEnum.INFO,
                         ssoAccessTokenFinalResponse.getData().getSsoToken());
                 SsoAuthTokenResponse ssoAccessToken = ssoAccessTokenFinalResponse.getData();
@@ -110,51 +107,43 @@ public class AuthenticationService {
             }
         }
 
-        throw new ValidationException(ReferAndRewardDataServiceErrorMessageCodeEnum.NO_DATA_FOUND);
+        throw new ValidationException(ReferAndRewardDataServiceErrorMessageCodeEnum.SOMETHING_WENT_WRONG);
     }
 
     public Object callIntegrationApi(String nonce, long unixTimestamp, String apiUrl,
                                      String requestBody, String signAuth, Class<?> responseClass,
                                      String ssoSignAuthToken, String ipAddress) {
-        // Prepare HTTP entity with appropriate headers and body
+
         HttpEntity<String> httpEntity = prepareHttpEntityForAPI(requestBody, signAuth,
                 ssoSignAuthToken, ipAddress);
 
-        // Log API call initiation
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "Calling integration API at: {}", apiUrl);
 
-        // Make the API call and retrieve the response
         ResponseEntity<String> responseEntity = restUtils.callRestApiGetResponseEntity(
                 HttpMethod.POST, apiUrl, httpEntity.getHeaders(), httpEntity.getBody(),
                 ReferAndRewardDataServiceErrorMessageCodeEnum.INTERNAL_SERVICE_ERROR
         );
 
-        // Log complete response from the integration API
         loggerUtils.printLogStatement(LogLevelEnum.INFO,
                 "Complete response from integration API: {}", responseEntity);
 
-        // Handle successful response (2xx status codes)
         if (responseEntity.getStatusCode().is2xxSuccessful()) {
             String responseBody = responseEntity.getBody();
 
-            // Validate presence of response body
             if (responseBody == null) {
                 loggerUtils.printLogStatement(LogLevelEnum.INFO, "Empty response from vendor");
                 throw new ValidationException(
                         ReferAndRewardDataServiceErrorMessageCodeEnum.NO_DATA_FOUND);
             }
 
-            // Decrypt the response from the vendor
-            String decryptedResponse = encryptDecryptUtil.decryptionSsoResponse(
+            String decryptedResponse = encryptDecryptUtil.decryptAESGCM(
                     responseBody, propertiesConfig.getSsoResponseEncryptionKey().getBytes()
             );
 
-            // Verify signature
             String createdSignAuth = hmacSignatureService.generateHmacSignature(
-                    StringConstants.HTTP_SUCCESS, nonce, unixTimestamp, apiUrl, decryptedResponse
+                    StringConstants.HTTP_SUCCESS, nonce, unixTimestamp, apiUrl, decryptedResponse,propertiesConfig.getSsoTokenClientId(),propertiesConfig.getSsoTokenClientSecret(),propertiesConfig.getSsoTokenClientKey()
             );
 
-            // Verify received signature
             List<String> receivedSignAuthHeader = responseEntity.getHeaders()
                     .get(StringConstants.SIGN_AUTH);
             if (receivedSignAuthHeader != null && !receivedSignAuthHeader.isEmpty()) {
@@ -172,10 +161,8 @@ public class AuthenticationService {
             loggerUtils.printLogStatement(LogLevelEnum.INFO, "Decrypted Response Body: {}",
                     decryptedResponse);
 
-            // Convert JSON response to specified response class
             return converter.convertJsonToObject(decryptedResponse, responseClass);
         } else {
-            // Handle unsuccessful API call
             loggerUtils.printLogStatement(LogLevelEnum.ERROR,
                     "Error calling integration API at: {}. Status code: {}", apiUrl,
                     responseEntity.getStatusCode());
@@ -186,24 +173,19 @@ public class AuthenticationService {
 
     private HttpEntity<String> prepareHttpEntityForAPI(String requestBody, String signAuth,
                                                        String ssoSignAuthToken, String ipAddress) {
-        // Set up headers
         HttpHeaders headers = new HttpHeaders();
-        headers.set("client_id", propertiesConfig.getSsoTokenClientId());
-        headers.set("sign_auth", signAuth);
+        headers.set(StringConstants.CLIENT_ID, propertiesConfig.getSsoTokenClientId());
+        headers.set(StringConstants.SIGN_AUTH, signAuth);
 
-        // Add Authorization and user_ip headers if ssoSignAuthToken is provided
         if (ssoSignAuthToken != null) {
-            headers.add("Authorization", "Bearer " + ssoSignAuthToken);
+            headers.add(HttpHeaders.AUTHORIZATION, "Bearer " + ssoSignAuthToken);
             headers.add("user_ip", ipAddress);
         }
 
-        // Set content type to application/json
         headers.setContentType(MediaType.APPLICATION_JSON);
 
-        // Create request entity with headers and payload
         HttpEntity<String> httpEntity = new HttpEntity<>(requestBody, headers);
 
-        // Log the HTTP entity creation
         loggerUtils.printLogStatement(LogLevelEnum.DEBUG, "Prepared HttpEntity for API call: {}",
                 httpEntity);
 

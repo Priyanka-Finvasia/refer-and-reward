@@ -21,10 +21,13 @@ import com.finvasia.refer.reward.data.dto.RewardListRequest;
 import com.finvasia.refer.reward.data.mockObjects.DashboardMockResponse;
 import com.finvasia.refer.reward.data.model.UserProfile;
 import com.finvasia.refer.reward.data.util.DateTimeUtils;
+
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.Map;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -48,17 +51,20 @@ class DashboardServiceTest {
     private UserProfile userProfile;
     @Mock
     private PropertiesConfig propertiesConfig;
-    @Mock private LoggerUtils loggerUtils;
+    @Mock
+    private LoggerUtils loggerUtils;
 
     @InjectMocks
     private ReferAndRewardDashboardService dashboardService;
 
-    @Mock private DateTimeUtils referAndRewardDateTimeUtils;
-
+    @Mock
+    private DateTimeUtils referAndRewardDateTimeUtils;
     private RewardListRequest rewardListRequest;
     private Page<ReferAndReward> referAndRewardsPage;
-
     private DashboardMockResponse dashboardMockResponse;
+
+    @Mock
+    Map<String,Object> referAndRewardData;
 
     @BeforeEach
     void setUp() {
@@ -67,14 +73,14 @@ class DashboardServiceTest {
         rewardListRequest.setPageSize("10");
         dashboardMockResponse = new DashboardMockResponse();
         referAndRewardsPage = new PageImpl<>(dashboardMockResponse.getRewardsList(),
-            PageRequest.of(0, 10, Sort.by(Direction.DESC, "id")), 1);
+                PageRequest.of(0, 10, Sort.by(Direction.DESC, "id")), 1);
     }
 
     @Test
     void getReferAndRewardListSuccess()
-        throws NoSuchMethodException, InvocationTargetException, IllegalAccessException {
+            throws NoSuchMethodException, InvocationTargetException, IllegalAccessException {
         when(referAndRewardRepository.findByMobileNumber(anyString(),
-            any(Pageable.class))).thenReturn(referAndRewardsPage);
+                any(Pageable.class))).thenReturn(referAndRewardsPage);
         when(userProfile.getMobileNumber()).thenReturn("7347001585");
         Method method = ReferAndRewardDashboardService.class.getDeclaredMethod("getDashboardSummary");
         method.setAccessible(true);
@@ -87,9 +93,9 @@ class DashboardServiceTest {
 
     @Test
     void getReferAndRewardListEmptyList()
-        throws NoSuchMethodException, InvocationTargetException, IllegalAccessException {
+            throws NoSuchMethodException, InvocationTargetException, IllegalAccessException {
         Page<ReferAndReward> emptyPage = new PageImpl<>(new ArrayList<>(),
-            PageRequest.of(0, 10, Sort.by(Direction.DESC, "id")), 0);
+                PageRequest.of(0, 10, Sort.by(Direction.DESC, "id")), 0);
         when(referAndRewardRepository.findByMobileNumber(anyString(), any(Pageable.class))).thenReturn(emptyPage);
         when(userProfile.getMobileNumber()).thenReturn("7347001585");
         Method method = ReferAndRewardDashboardService.class.getDeclaredMethod("getDashboardSummary");
@@ -100,17 +106,17 @@ class DashboardServiceTest {
         assertNotNull(response);
         assertTrue(response.getReferRewoardList().isEmpty());
         verify(referAndRewardRepository, times(1)).findByMobileNumber(anyString(),
-            any(Pageable.class));
+                any(Pageable.class));
     }
 
     @Test
     void updateRewardDetailsIfExpired()
-        throws NoSuchMethodException, InvocationTargetException, IllegalAccessException {
+            throws NoSuchMethodException, InvocationTargetException, IllegalAccessException {
         ReferRewardDashboardResponse response = new ReferRewardDashboardResponse();
         ReferAndReward reward = new ReferAndReward();
         reward.setExpiryDate(new Date(System.currentTimeMillis() - 86400000));
         Method method = ReferAndRewardDashboardService.class.getDeclaredMethod("updateRewardExpiryDetails",
-            ReferRewardDashboardResponse.class, ReferAndReward.class);
+                ReferRewardDashboardResponse.class, ReferAndReward.class);
         method.setAccessible(true);
         method.invoke(dashboardService, response, reward);
         assertEquals("0", response.getDayToExpire());
@@ -118,39 +124,40 @@ class DashboardServiceTest {
 
     @Test
     void updateRewardExpiryDetailsExpiredDateIsNotNull()
-        throws NoSuchMethodException, InvocationTargetException, IllegalAccessException {
+            throws NoSuchMethodException, InvocationTargetException, IllegalAccessException {
         ReferRewardDashboardResponse response = new ReferRewardDashboardResponse();
         ReferAndReward reward = new ReferAndReward();
         reward.setExpiryDate(new Date(System.currentTimeMillis() + 86400000));
-         when( referAndRewardDateTimeUtils.getRemainingDays(any(Date.class), any(Date.class))) .thenReturn(5L);
-         when(referAndRewardDateTimeUtils.isExpiredRewards(any(Date.class), any(Date.class))).thenReturn(false);
+        when(referAndRewardDateTimeUtils.getRemainingDays(any(Date.class), any(Date.class))).thenReturn(5L);
+        when(referAndRewardDateTimeUtils.isExpiredRewards(any(Date.class), any(Date.class))).thenReturn(false);
 
-            Method method = ReferAndRewardDashboardService.class.getDeclaredMethod("updateRewardExpiryDetails",
+        Method method = ReferAndRewardDashboardService.class.getDeclaredMethod("updateRewardExpiryDetails",
                 ReferRewardDashboardResponse.class, ReferAndReward.class);
-            method.setAccessible(true);
-            method.invoke(dashboardService, response, reward);
+        method.setAccessible(true);
+        method.invoke(dashboardService, response, reward);
 
-            assertFalse(response.isExpired());
-            assertEquals("5", response.getDayToExpire());
-        }
+        assertFalse(response.isExpired());
+        assertEquals("5", response.getDayToExpire());
+    }
+
     @Test
     void updateRewardExpiryDetailsRewardEpireDateIsNull()
-        throws NoSuchMethodException, InvocationTargetException, IllegalAccessException {
+            throws NoSuchMethodException, InvocationTargetException, IllegalAccessException {
         ReferRewardDashboardResponse response = new ReferRewardDashboardResponse();
         ReferAndReward reward = new ReferAndReward();
         reward.setCreatedOn(new Date());
         when(referAndRewardDateTimeUtils.getRemainingDays(any(Date.class), isNull()))
-            .thenReturn(5L);
+                .thenReturn(5L);
 
         when(referAndRewardDateTimeUtils.isExpiredRewards(any(Date.class), isNull()))
-            .thenReturn(false);
+                .thenReturn(false);
 
-            Method method = ReferAndRewardDashboardService.class.getDeclaredMethod("updateRewardExpiryDetails",
+        Method method = ReferAndRewardDashboardService.class.getDeclaredMethod("updateRewardExpiryDetails",
                 ReferRewardDashboardResponse.class, ReferAndReward.class);
-            method.setAccessible(true);
-            method.invoke(dashboardService, response, reward);
+        method.setAccessible(true);
+        method.invoke(dashboardService, response, reward);
 
-            assertFalse(response.isExpired());
-            assertEquals("5", response.getDayToExpire());
-        }
+        assertFalse(response.isExpired());
+        assertEquals("5", response.getDayToExpire());
     }
+}
