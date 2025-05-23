@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.finvasia.common.enums.LogLevelEnum;
 import com.finvasia.common.exceptions.ExpectationFailedException;
 import com.finvasia.common.logging.LoggerUtils;
+import com.finvasia.nbdb.repository.ReferAndRewardRepository;
 import com.finvasia.nbdb.repository.RewardTransactionDetailRepository;
 import com.finvasia.refer.reward.data.config.PropertiesConfig;
 import com.finvasia.refer.reward.data.dto.CommonReferAndRewardResponse;
@@ -27,6 +28,7 @@ class EarnCoinApiServiceTest {
     private PropertiesConfig propertiesConfig;
     private RandomNumberUtility randomNumberUtility;
     private ReferAndRewardDataService referAndRewardDataService;
+    @Mock private ReferAndRewardRepository referAndRewardRepository;
     @Mock
     private Converter converter;
     private ObjectMapper objectMapper;

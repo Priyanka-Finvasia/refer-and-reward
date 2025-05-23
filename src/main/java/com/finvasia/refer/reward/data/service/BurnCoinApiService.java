@@ -10,23 +10,31 @@ import com.finvasia.common.utils.RestUtils;
 import com.finvasia.nbdb.entity.ReferAndReward;
 import com.finvasia.nbdb.entity.RewardTransactionDetail;
 import com.finvasia.nbdb.repository.ReferAndRewardRepository;
-import com.finvasia.nbdb.repository.RewardTransactionDetailRepository;
 import com.finvasia.refer.reward.data.config.PropertiesConfig;
 import com.finvasia.refer.reward.data.constants.Constants;
 import com.finvasia.refer.reward.data.constants.Constants.StringConstants;
-import com.finvasia.refer.reward.data.dto.*;
+import com.finvasia.refer.reward.data.dto.BalanceApiRequest;
+import com.finvasia.refer.reward.data.dto.BalanceApiResponse;
+import com.finvasia.refer.reward.data.dto.BalanceCheckRequest;
+import com.finvasia.refer.reward.data.dto.CheckBalanceDataResponse;
+import com.finvasia.refer.reward.data.dto.CoinBurnRequest;
+import com.finvasia.refer.reward.data.dto.ConfirmDataResponse;
+import com.finvasia.refer.reward.data.dto.ConfirmOrderRequest;
+import com.finvasia.refer.reward.data.dto.ConfirmOrderResponse;
+import com.finvasia.refer.reward.data.dto.InitiateOrderRequest;
+import com.finvasia.refer.reward.data.dto.InitiateOrderResponse;
+import com.finvasia.refer.reward.data.dto.SsoTokenResponse;
 import com.finvasia.refer.reward.data.enums.CoinTransactionType;
 import com.finvasia.refer.reward.data.enums.ReferAndRewardDataServiceErrorMessageCodeEnum;
 import com.finvasia.refer.reward.data.util.Converter;
 import com.finvasia.refer.reward.data.util.EncryptDecryptUtil;
 import com.finvasia.refer.reward.data.util.RandomNumberUtility;
-
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
-
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -45,13 +53,11 @@ public class BurnCoinApiService {
     private final EncryptDecryptUtil encryptDecryptUtil;
     private final RandomNumberUtility randomNumberUtility;
     private final ReferAndRewardRepository referAndRewardRepository;
-    private final RewardTransactionDetailRepository rewardTransactionDetailRepository;
     private final HmacSignatureService hmacSignatureService;
 
     public BurnCoinApiService(LoggerUtils loggerUtils, PropertiesConfig propertiesConfig,
                               Converter converter, RestUtils restUtils, EncryptDecryptUtil encryptDecryptUtil,
-                              RandomNumberUtility randomNumberUtility, HmacSignatureService hmacSignatureService, ReferAndRewardRepository referAndRewardRepository,
-        RewardTransactionDetailRepository rewardTransactionDetailRepository) {
+                              RandomNumberUtility randomNumberUtility, HmacSignatureService hmacSignatureService, ReferAndRewardRepository referAndRewardRepository) {
         super();
         this.loggerUtils = loggerUtils;
         this.propertiesConfig = propertiesConfig;
@@ -61,7 +67,7 @@ public class BurnCoinApiService {
         this.randomNumberUtility = randomNumberUtility;
         this.hmacSignatureService = hmacSignatureService;
         this.referAndRewardRepository = referAndRewardRepository;
-        this.rewardTransactionDetailRepository = rewardTransactionDetailRepository;
+
     }
 
     public CheckBalanceDataResponse getBalanceCheck(BalanceCheckRequest balanceCheckRequest) {
@@ -160,7 +166,7 @@ public class BurnCoinApiService {
                         referAndReward.setEventType(Constants.StringConstants.GAMING);
                         referAndReward.setRequestType(Constants.StringConstants.TRANSACTION_PROCESS);
                         referAndReward.setMobileNumber(mobileNumber);
-                        referAndRewardRepository.save(referAndReward);
+
                         loggerUtils.printLogStatement(LogLevelEnum.INFO,"Reward is successfully save ::  {} ", mobileNumber);
 
                         RewardTransactionDetail rewardTransactionDetail = new RewardTransactionDetail();
@@ -171,11 +177,17 @@ public class BurnCoinApiService {
                         rewardTransactionDetail.setTransactionSubType(CoinTransactionType.BURN.getValue());
                         rewardTransactionDetail.setTransactionAmount(new BigDecimal(coinBurnRequest.getAmount()));
 
-                        rewardTransactionDetail.setRewardId(referAndReward.getId());
+                        rewardTransactionDetail.setReward(referAndReward);
 
                         rewardTransactionDetail.setTransactionId(epayId);
 
-                        rewardTransactionDetailRepository.save(rewardTransactionDetail);
+                        List<RewardTransactionDetail>  rewardTransactionDetailList = new ArrayList<>();
+
+                        rewardTransactionDetailList.add(rewardTransactionDetail);
+
+                        referAndReward.setTransactionDetailList(rewardTransactionDetailList);
+
+                        referAndRewardRepository.save(referAndReward);
 
                         loggerUtils.printLogStatement(LogLevelEnum.INFO,"rewardTransactionDetail is successfully save ::  {} ", mobileNumber);
                     }

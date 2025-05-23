@@ -76,8 +76,7 @@ public class EarnCoinApiService {
         if (Constants.StringConstants.HTTP_SUCCESS.equals(responseCode)) {
             loggerUtils.printLogStatement(LogLevelEnum.INFO, "SUCCESS response received for mobileNumber={}, success Response={}", mobileNumber, commonReferAndRewardResponse);
 
-            ReferAndReward referAndReward = referAndRewardRepository
-                .findByEventTypeAndMobileNumber(Constants.StringConstants.GAMING, mobileNumber)
+            ReferAndReward referAndReward = referAndRewardRepository.findByEventTypeAndMobileNumber(Constants.StringConstants.GAMING, mobileNumber)
                 .orElseGet(() -> {
                     ReferAndReward referAndReward1 = new ReferAndReward();
                     referAndReward1.setMobileNumber(mobileNumber);
@@ -92,7 +91,7 @@ public class EarnCoinApiService {
             rewardTransactionDetail.setTransactionType(Constants.StringConstants.GAMING);
             rewardTransactionDetail.setTransactionSubType(CoinTransactionType.EARN.getValue());
             rewardTransactionDetail.setTransactionAmount(BigDecimal.valueOf(score));
-            rewardTransactionDetail.setRewardId(referAndReward.getId());
+            rewardTransactionDetail.setReward(referAndReward);
 
             // Step 3: Enrich with Payload data
             Payload payload = commonReferAndRewardResponse.getPayload();

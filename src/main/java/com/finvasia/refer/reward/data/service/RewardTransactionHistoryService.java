@@ -3,6 +3,7 @@ package com.finvasia.refer.reward.data.service;
 import com.finvasia.common.enums.LogLevelEnum;
 import com.finvasia.common.exceptions.ValidationException;
 import com.finvasia.common.logging.LoggerUtils;
+import com.finvasia.nbdb.entity.ReferAndReward;
 import com.finvasia.nbdb.model.rr.RewardTransactionProjection;
 import com.finvasia.nbdb.repository.ReferAndRewardRepository;
 import com.finvasia.nbdb.repository.RewardTransactionDetailRepository;
@@ -19,7 +20,6 @@ import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Set;
 import java.util.stream.Collectors;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -56,7 +56,7 @@ public class RewardTransactionHistoryService {
         Pageable pageable = PageRequest.of(Integer.parseInt(transactionHistoryRequest.getPageNumber()), Integer.parseInt(transactionHistoryRequest.getPageSize()), Sort.by("id").descending());
 
 
-        Set<Long> rewardsList = referAndRewardRepository.findIdsByMobileNumber(mobileNumber);
+        List<ReferAndReward> rewardsList = referAndRewardRepository.findByMobileNumber(mobileNumber);
         if (CollectionUtils.isEmpty(rewardsList)) {
             return new RewardTransactionHistory(Collections.emptyList(), Collections.emptyList());
         }
@@ -64,7 +64,7 @@ public class RewardTransactionHistoryService {
 
         if(!StringUtils.hasText(transactionHistoryRequest.getPageNumber()) && !StringUtils.hasText(transactionHistoryRequest.getPageSize())){
 
-            transactionDetailList = rewardTransactionDetailRepository.findByRewardIdInAndIsUnlockRewardStatusTrueAndIsRedeemedTrue(rewardsList,pageable);
+            transactionDetailList = rewardTransactionDetailRepository.findByRewardInAndIsUnlockRewardStatusTrueAndIsRedeemedTrue(rewardsList,pageable);
 
         }else{
 
@@ -84,13 +84,11 @@ public class RewardTransactionHistoryService {
 
                 loggerUtils.printLogStatement(LogLevelEnum.INFO, "star_date : {} | end_date : {} ", startDate,endDate);
 
-                transactionDetailList = rewardTransactionDetailRepository.findByRewardIdInAndIsUnlockRewardStatusTrueAndIsRedeemedTrueAndCreatedOnGreaterThanEqualAndCreatedOnLessThanEqual(rewardsList,startDate,endDate,pageable);
+                transactionDetailList = rewardTransactionDetailRepository.findByRewardInAndIsUnlockRewardStatusTrueAndIsRedeemedTrueAndCreatedOnGreaterThanEqualAndCreatedOnLessThanEqual(rewardsList,startDate,endDate,pageable);
 
             }else{
-                transactionDetailList = rewardTransactionDetailRepository.findByRewardIdInAndIsUnlockRewardStatusTrueAndIsRedeemedTrue(rewardsList,pageable);
-
+                transactionDetailList = rewardTransactionDetailRepository.findByRewardInAndIsUnlockRewardStatusTrueAndIsRedeemedTrue(rewardsList,pageable);
             }
-
         }
 
         Map<Boolean,List<RewardHistoryResponse>> statementResponseMap = transactionDetailList.stream().filter(transactionDetail -> Objects.nonNull(transactionDetail.getCurrencyValue())).
@@ -136,6 +134,8 @@ public class RewardTransactionHistoryService {
             if (!value.matches(Constants.RegexpPattern.PAGE_PATTERN)) {
                 throw new ValidationException("Invalid " + label.toLowerCase() + ": should be numeric");
             }
+            return;
         }
+        throw new ValidationException("Invalid " + label.toLowerCase() + ": should be numeric");
     }
 }

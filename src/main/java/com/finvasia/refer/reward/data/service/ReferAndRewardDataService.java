@@ -116,13 +116,7 @@ public class ReferAndRewardDataService {
 
             return;
         }
-        List<RewardTransactionDetail> transactionDetailList = rewardTransactionDetailRepository.findByRewardId(referAndReward.getId());
-
-        if(CollectionUtils.isEmpty(transactionDetailList)){
-
-            return;
-        }
-        boolean alreadyProcessed = transactionDetailList.stream().anyMatch(RewardTransactionDetail::isEligibleForReferAndReward);
+        boolean alreadyProcessed = referAndReward.getTransactionDetailList().stream().anyMatch(RewardTransactionDetail::isEligibleForReferAndReward);
 
         if (alreadyProcessed) {
             throw new ExpectationFailedException(ReferAndRewardDataServiceErrorMessageCodeEnum.ALREADY_PROCESSED_CUSTOMER);
@@ -352,10 +346,11 @@ public class ReferAndRewardDataService {
 
         referAndReward.setEventType(eventType);
 
+        List<RewardTransactionDetail> transactionDetailList = new ArrayList<>();
+        transactionDetailList.add(rewardTransactionDetail);
+        referAndReward.setTransactionDetailList(transactionDetailList);
+        rewardTransactionDetail.setReward(referAndReward);
         referAndRewardRepository.save(referAndReward);
-        rewardTransactionDetail.setRewardId(referAndReward.getId());
-
-        rewardTransactionDetailRepository.save(rewardTransactionDetail);
 
         sendWebEngageEvent(referAndReward);
         loggerUtils.printLogStatement(LogLevelEnum.INFO,"Refer and Reward record saved successfully for mobileNumber={}, requestId={}", mobileNumber, requestId);

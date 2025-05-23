@@ -106,7 +106,7 @@ public class RewardEligibilityService {
                 return null;
             }
 
-            var totalTransactions = rewardTransactionDetailRepository.countByRewardIdAndTransactionSubTypeAndTransactionAmountGreaterThanEqual(referAndReward.getId(),transactionType,
+            var totalTransactions = rewardTransactionDetailRepository.countByRewardAndTransactionSubTypeAndTransactionAmountGreaterThanEqual(referAndReward,transactionType,
                 BigDecimal.valueOf(transactionAmount));
 
             var isPayingEdition = StringConstants.PAYEE_EDITION_EVENT_TYPE.equalsIgnoreCase(eventType);

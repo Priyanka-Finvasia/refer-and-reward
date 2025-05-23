@@ -86,8 +86,8 @@ public class ReferAndRewardRequestMock {
         return transactionRequest;
     }
 
-    public ReferAndReward getMockEntity(){
-        return ReferAndReward.builder().id(Long.valueOf(1)).pointStatus("ACTIVE").expiryDate(new Date()).build();
-    }
+//    public ReferAndReward getMockEntity(){
+//        return ReferAndReward.builder().id(Long.valueOf(1)).pointStatus("ACTIVE").expiryDate(new Date()).build();
+//    }
 
 }
