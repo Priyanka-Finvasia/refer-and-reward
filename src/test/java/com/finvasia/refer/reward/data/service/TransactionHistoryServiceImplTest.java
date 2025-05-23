@@ -9,6 +9,8 @@ import static org.mockito.Mockito.when;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.finvasia.common.logging.LoggerUtils;
 import com.finvasia.common.utils.RestUtils;
+import com.finvasia.nbdb.repository.ReferAndRewardRepository;
+import com.finvasia.nbdb.repository.RewardTransactionDetailRepository;
 import com.finvasia.refer.reward.data.config.PropertiesConfig;
 import com.finvasia.refer.reward.data.dto.RewardTransactionHistory;
 import com.finvasia.refer.reward.data.dto.TransactionHistoryRequest;
@@ -21,6 +23,7 @@ import com.google.gson.Gson;
 import jakarta.servlet.http.HttpServletRequest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mock;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -39,7 +42,10 @@ class RewardTransactionHistoryServiceImplTest {
     private HmacSignatureService hmacSignatureService;
     private Converter converterUtil;
     private ObjectMapper objectMapper;
-
+    @Mock
+    private RewardTransactionDetailRepository rewardTransactionDetailRepository;
+    @Mock
+    private ReferAndRewardRepository referAndRewardRepository;
     @BeforeEach
     void setUp() {
         encryptDecryptUtil = mock(EncryptDecryptUtil.class);
@@ -51,10 +57,9 @@ class RewardTransactionHistoryServiceImplTest {
         objectMapper = mock(ObjectMapper.class);
         httpServletRequest = mock(HttpServletRequest.class);
         converterUtil = new Converter(objectMapper, loggerUtils, gson);
-        hmacSignatureService = new HmacSignatureService(loggerUtils, propertiesConfig, restUtils, encryptDecryptUtil, converterUtil);
-        rewardTransactionHistoryService = new RewardTransactionHistoryService(encryptDecryptUtil, converterUtil, propertiesConfig, loggerUtils, restUtils,
-                userProfile
-                , hmacSignatureService);
+
+        rewardTransactionHistoryService = new RewardTransactionHistoryService(loggerUtils,
+            userProfile, rewardTransactionDetailRepository, referAndRewardRepository);
 
         when(propertiesConfig.getSsoAccessTokenApiUrl()).thenReturn("sso/token");
         when(propertiesConfig.getSsoTokenClientId()).thenReturn("testClientId");
@@ -76,7 +81,7 @@ class RewardTransactionHistoryServiceImplTest {
         when(encryptDecryptUtil.decryptAESGCM("encryptedStatementResponse", "testEncryptionKey".getBytes())).thenReturn(transactionHistoryResponseMock.getDecryptedResponse());
         when(gson.fromJson(transactionHistoryResponseMock.getDecryptedResponse(), TransactionHistoryResponse.class)).thenReturn(transactionHistoryResponseMock.transactionHistoryResponse());
 
-        RewardTransactionHistory result = rewardTransactionHistoryService.getRewardTransactionHistory(request, httpServletRequest);
+        RewardTransactionHistory result = rewardTransactionHistoryService.getRewardTransactionHistory(request);
 
         assertEquals(0, result.getBoostList().size());
 

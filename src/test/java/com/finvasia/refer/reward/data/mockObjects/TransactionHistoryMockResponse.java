@@ -1,6 +1,6 @@
 package com.finvasia.refer.reward.data.mockObjects;
 
-import com.finvasia.refer.reward.data.dto.StatementResponse;
+import com.finvasia.refer.reward.data.dto.RewardHistoryResponse;
 import com.finvasia.refer.reward.data.dto.TransactionHistoryRequest;
 import com.finvasia.refer.reward.data.dto.TransactionHistoryResponse;
 import java.util.HashMap;
@@ -10,7 +10,7 @@ import java.util.Map;
 public class TransactionHistoryMockResponse {
 
     public TransactionHistoryResponse transactionHistoryResponse(){
-        StatementResponse mockStatement = new StatementResponse();
+        RewardHistoryResponse mockStatement = new RewardHistoryResponse();
         mockStatement.setTimestamp(System.currentTimeMillis());
         mockStatement.setDescription("Order reward points credited");
         mockStatement.setType("CREDIT");
@@ -18,7 +18,7 @@ public class TransactionHistoryMockResponse {
         mockStatement.setOrderId("ORD123456789");
         mockStatement.setTransactionDate("2025-05-01T10:15:30Z");
         TransactionHistoryResponse transactionHistoryResponse = new TransactionHistoryResponse();
-        List<StatementResponse> mockStatements = List.of(mockStatement);
+        List<RewardHistoryResponse> mockStatements = List.of(mockStatement);
         transactionHistoryResponse.setStatementResponses(mockStatements);
         return transactionHistoryResponse;
     }

@@ -5,6 +5,7 @@ import com.finvasia.common.enums.LogLevelEnum;
 import com.finvasia.common.exceptions.ExpectationFailedException;
 import com.finvasia.common.logging.LoggerUtils;
 import com.finvasia.nbdb.repository.ReferAndRewardRepository;
+import com.finvasia.nbdb.repository.RewardTransactionDetailRepository;
 import com.finvasia.refer.reward.data.config.PropertiesConfig;
 import com.finvasia.refer.reward.data.dto.CommonReferAndRewardResponse;
 import com.finvasia.refer.reward.data.dto.EarnCoinApiRequest;
@@ -28,13 +29,12 @@ class EarnCoinApiServiceTest {
     private RandomNumberUtility randomNumberUtility;
     private ReferAndRewardDataService referAndRewardDataService;
     @Mock
-    private ReferAndRewardRepository referAndRewardRepository;
-    @Mock
     private Converter converter;
     private ObjectMapper objectMapper;
     @Mock
     Gson gson;
-
+    @Mock
+    private RewardTransactionDetailRepository rewardTransactionDetailRepository;
     @BeforeEach
     void setUp() {
         loggerUtils = mock(LoggerUtils.class);
@@ -43,7 +43,7 @@ class EarnCoinApiServiceTest {
         referAndRewardDataService = mock(ReferAndRewardDataService.class);
         objectMapper = new ObjectMapper();
         converter = new Converter(objectMapper, loggerUtils, gson);
-        earnCoinApiService = new EarnCoinApiService(loggerUtils, propertiesConfig, randomNumberUtility, referAndRewardDataService, referAndRewardRepository, converter);
+        earnCoinApiService = new EarnCoinApiService(loggerUtils, propertiesConfig, randomNumberUtility, referAndRewardDataService, rewardTransactionDetailRepository, converter);
     }
 
     @Test

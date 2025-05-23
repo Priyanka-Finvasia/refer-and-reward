@@ -28,10 +28,9 @@ public class TransactionHistoryController extends GenericController {
     @PostMapping(TransactionHistoryApi.GET_REWARD_TRANSACTION_HISTORY)
     public ResponseEntity<ResponseBO<RewardTransactionHistory>> getRewardTransactionHistory(@RequestBody @Valid TransactionHistoryRequest transactionHistoryRequest, HttpServletRequest httpServletRequest) {
 
-        RewardTransactionHistory transactionHistoryResponse = rewardTransactionHistoryService.getRewardTransactionHistory(transactionHistoryRequest, httpServletRequest);
+        RewardTransactionHistory transactionHistoryResponse = rewardTransactionHistoryService.getRewardTransactionHistory(transactionHistoryRequest);
 
         return sendResponse(transactionHistoryResponse, Constants.ResponseMessageConstants.RESPONSE_SUCCESS, httpServletRequest);
     }
-
 
 }

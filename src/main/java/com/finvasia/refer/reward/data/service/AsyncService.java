@@ -20,8 +20,7 @@ public class AsyncService {
     @Async
     public void processCustomerAsync(
             CustomerReferAndRewardRequest customerReferAndRewardRequest) {
-        referAndRewardDataService.processCustomerRequest(
-                customerReferAndRewardRequest);
+        referAndRewardDataService.processCustomerRequest(customerReferAndRewardRequest);
     }
 
     @Async
