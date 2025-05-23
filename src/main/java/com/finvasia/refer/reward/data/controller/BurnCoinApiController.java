@@ -27,8 +27,7 @@ public class BurnCoinApiController extends GenericController {
 
     private final BurnCoinApiService burnCoinApiService;
 
-    public BurnCoinApiController(
-            BurnCoinApiService burnCoinApiService) {
+    public BurnCoinApiController(BurnCoinApiService burnCoinApiService) {
         this.burnCoinApiService = burnCoinApiService;
     }
 

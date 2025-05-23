@@ -5,10 +5,8 @@ import com.finvasia.common.exceptions.ValidationException;
 import com.finvasia.common.logging.LoggerUtils;
 import com.finvasia.nbdb.entity.ReferAndReward;
 import com.finvasia.nbdb.entity.RewardTransactionDetail;
-import com.finvasia.nbdb.model.rr.ReferAndRewardSummary;
 import com.finvasia.nbdb.repository.ReferAndRewardRepository;
 import com.finvasia.nbdb.repository.RewardTransactionDetailRepository;
-import com.finvasia.refer.reward.data.config.PropertiesConfig;
 import com.finvasia.refer.reward.data.constants.Constants.StringConstants;
 import com.finvasia.refer.reward.data.dto.DashboardResponse;
 import com.finvasia.refer.reward.data.dto.DashboardSummary;
@@ -27,7 +25,6 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -42,19 +39,17 @@ public class ReferAndRewardDashboardService {
     private final UserProfile userProfile;
     private final LoggerUtils loggerUtils;
     private final DateTimeUtils dateTimeUtils;
-    private final PropertiesConfig propertiesConfig;
     private final DateTimeUtils referAndRewardDateTimeUtils;
     private Map<String,Object> referAndRewardData;
     public ReferAndRewardDashboardService(ReferAndRewardRepository referAndRewardRepository,
         RewardTransactionDetailRepository rewardTransactionDetailRepository, UserProfile userProfile,LoggerUtils loggerUtils,
-        DateTimeUtils dateTimeUtils, PropertiesConfig propertiesConfig,
+        DateTimeUtils dateTimeUtils,
         DateTimeUtils referAndRewardDateTimeUtils, @Qualifier("referAndRewardData") Map<String, Object> referAndRewardData) {
         this.referAndRewardRepository = referAndRewardRepository;
         this.rewardTransactionDetailRepository = rewardTransactionDetailRepository;
         this.userProfile = userProfile;
         this.loggerUtils = loggerUtils;
         this.dateTimeUtils = dateTimeUtils;
-        this.propertiesConfig = propertiesConfig;
         this.referAndRewardDateTimeUtils = referAndRewardDateTimeUtils;
         this.referAndRewardData = referAndRewardData;
     }
@@ -100,8 +95,7 @@ public class ReferAndRewardDashboardService {
         int start = Integer.parseInt(rewardListRequest.getPageNumber()) * Integer.parseInt(rewardListRequest.getPageSize());
         int end = Math.min(start + Integer.parseInt(rewardListRequest.getPageSize()), referRewardDashboardResponseList.size());
 
-        List<ReferRewardDashboardResponse> referRewardDashboardResponseList1 = referRewardDashboardResponseList.subList(start, end).stream().sorted(Comparator.comparing(ReferRewardDashboardResponse::getReferRewardsId).reversed()).collect(
-            Collectors.toList());
+        List<ReferRewardDashboardResponse> referRewardDashboardResponseList1 = referRewardDashboardResponseList.subList(start, end).stream().sorted(Comparator.comparing(ReferRewardDashboardResponse::getReferRewardsId).reversed()).toList();
 
         return new DashboardResponse(dashboardSummary, referRewardDashboardResponseList1);
     }

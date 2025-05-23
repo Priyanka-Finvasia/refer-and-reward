@@ -8,8 +8,6 @@ import com.finvasia.common.controller.GenericController;
 import com.finvasia.common.dto.ResponseBO;
 import com.finvasia.refer.reward.data.constants.Constants.DashBoardServiceApi;
 import com.finvasia.refer.reward.data.constants.Constants.ReferAndRewardDataServiceApi;
-import com.finvasia.refer.reward.data.constants.Constants.ResponseMessageConstants;
-
 import com.finvasia.refer.reward.data.dto.DashboardResponse;
 import com.finvasia.refer.reward.data.dto.RewardListRequest;
 import com.finvasia.refer.reward.data.dto.StringMessageResponse;
@@ -58,5 +56,4 @@ public class ReferAndRewardDashboardController extends GenericController {
 
         return sendResponse(StringMessageResponse.builder().message(result).build(), RESPONSE_SUCCESS,httpServletRequest);
     }
-
 }

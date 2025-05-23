@@ -15,7 +15,7 @@ public class TransactionHistoryMockResponse {
         mockStatement.setDescription("Order reward points credited");
         mockStatement.setType("CREDIT");
         mockStatement.setPoints(100);
-        mockStatement.setOrderId("ORD123456789");
+
         mockStatement.setTransactionDate("2025-05-01T10:15:30Z");
         TransactionHistoryResponse transactionHistoryResponse = new TransactionHistoryResponse();
         List<RewardHistoryResponse> mockStatements = List.of(mockStatement);

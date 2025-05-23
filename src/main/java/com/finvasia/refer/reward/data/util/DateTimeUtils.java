@@ -114,7 +114,6 @@ public class DateTimeUtils {
     }
 
     public String getFormatsDate(Date expireDate) {
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
         return sdf.format(expireDate);
     }
 }

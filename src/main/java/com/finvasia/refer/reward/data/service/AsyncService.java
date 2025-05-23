@@ -25,13 +25,11 @@ public class AsyncService {
 
     @Async
     public void processTransactionAsync(CustomerTransactionRequest customerTransactionRequest) {
-        referAndRewardDataService.processTransactionRequest(
-                customerTransactionRequest);
+        referAndRewardDataService.processTransactionRequest(customerTransactionRequest);
     }
 
     @Async
     public void processEventAsync(CustomerEventRequest customerEventRequest) {
-        referAndRewardDataService.processEventRequest(
-                customerEventRequest);
+        referAndRewardDataService.processEventRequest(customerEventRequest);
     }
 }

@@ -3,20 +3,16 @@ package com.finvasia.refer.reward.data.service;
 import com.finvasia.common.enums.LogLevelEnum;
 import com.finvasia.common.exceptions.ValidationException;
 import com.finvasia.common.logging.LoggerUtils;
-import com.finvasia.common.utils.RestUtils;
 import com.finvasia.nbdb.model.rr.RewardTransactionProjection;
 import com.finvasia.nbdb.repository.ReferAndRewardRepository;
 import com.finvasia.nbdb.repository.RewardTransactionDetailRepository;
-import com.finvasia.refer.reward.data.config.PropertiesConfig;
 import com.finvasia.refer.reward.data.constants.Constants;
 import com.finvasia.refer.reward.data.constants.Constants.StringConstants;
 import com.finvasia.refer.reward.data.dto.RewardHistoryResponse;
 import com.finvasia.refer.reward.data.dto.RewardTransactionHistory;
 import com.finvasia.refer.reward.data.dto.TransactionHistoryRequest;
 import com.finvasia.refer.reward.data.model.UserProfile;
-import com.finvasia.refer.reward.data.util.Converter;
 import com.finvasia.refer.reward.data.util.DateTimeUtils;
-import com.finvasia.refer.reward.data.util.EncryptDecryptUtil;
 import java.util.AbstractMap;
 import java.util.Collections;
 import java.util.Date;
@@ -66,7 +62,7 @@ public class RewardTransactionHistoryService {
         }
         List<RewardTransactionProjection> transactionDetailList;
 
-        if(Objects.nonNull(transactionHistoryRequest) && !StringUtils.hasText(transactionHistoryRequest.getPageNumber()) && !StringUtils.hasText(transactionHistoryRequest.getPageSize())){
+        if(!StringUtils.hasText(transactionHistoryRequest.getPageNumber()) && !StringUtils.hasText(transactionHistoryRequest.getPageSize())){
 
             transactionDetailList = rewardTransactionDetailRepository.findByRewardIdInAndIsUnlockRewardStatusTrueAndIsRedeemedTrue(rewardsList,pageable);
 
