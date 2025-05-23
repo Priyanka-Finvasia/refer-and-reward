@@ -5,6 +5,7 @@ import com.finvasia.common.exceptions.ExpectationFailedException;
 import com.finvasia.common.logging.LoggerUtils;
 import com.finvasia.nbdb.entity.ReferAndReward;
 import com.finvasia.nbdb.entity.RewardTransactionDetail;
+import com.finvasia.nbdb.repository.ReferAndRewardRepository;
 import com.finvasia.nbdb.repository.RewardTransactionDetailRepository;
 import com.finvasia.refer.reward.data.config.PropertiesConfig;
 import com.finvasia.refer.reward.data.constants.Constants;
@@ -34,15 +35,18 @@ public class EarnCoinApiService {
     private final ReferAndRewardDataService referAndRewardDataService;
 
     private final RewardTransactionDetailRepository rewardTransactionDetailRepository;
+    private final ReferAndRewardRepository referAndRewardRepository;
     private final Converter converter;
 
-    public EarnCoinApiService(LoggerUtils loggerUtils, PropertiesConfig propertiesConfig, RandomNumberUtility randomNumberUtility, ReferAndRewardDataService referAndRewardDataService,  RewardTransactionDetailRepository rewardTransactionDetailRepository, Converter converter) {
+    public EarnCoinApiService(LoggerUtils loggerUtils, PropertiesConfig propertiesConfig, RandomNumberUtility randomNumberUtility, ReferAndRewardDataService referAndRewardDataService,  RewardTransactionDetailRepository rewardTransactionDetailRepository,
+        ReferAndRewardRepository referAndRewardRepository, Converter converter) {
         super();
         this.loggerUtils = loggerUtils;
         this.propertiesConfig = propertiesConfig;
         this.randomNumberUtility = randomNumberUtility;
         this.referAndRewardDataService = referAndRewardDataService;
         this.rewardTransactionDetailRepository = rewardTransactionDetailRepository;
+        this.referAndRewardRepository = referAndRewardRepository;
         this.converter = converter;
     }
 
@@ -80,7 +84,7 @@ public class EarnCoinApiService {
             referAndReward.setRequestType(Constants.StringConstants.TRANSACTION_PROCESS);
             rewardTransactionDetail.setTransactionAmount(BigDecimal.valueOf(score));
             referAndReward.setMobileNumber(mobileNumber);
-
+            referAndRewardRepository.save(referAndReward);
             Payload payload = commonReferAndRewardResponse.getPayload();
 
             if (payload != null && payload.getRewards() != null && !payload.getRewards().isEmpty()) {
