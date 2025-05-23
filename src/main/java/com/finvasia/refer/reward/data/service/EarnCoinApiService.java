@@ -24,6 +24,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
+import java.util.Optional;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -75,18 +76,26 @@ public class EarnCoinApiService {
         if (Constants.StringConstants.HTTP_SUCCESS.equals(responseCode)) {
             loggerUtils.printLogStatement(LogLevelEnum.INFO, "SUCCESS response received for mobileNumber={}, success Response={}", mobileNumber, commonReferAndRewardResponse);
 
-            ReferAndReward referAndReward = new ReferAndReward();
+            ReferAndReward referAndReward = referAndRewardRepository
+                .findByEventTypeAndMobileNumber(Constants.StringConstants.GAMING, mobileNumber)
+                .orElseGet(() -> {
+                    ReferAndReward referAndReward1 = new ReferAndReward();
+                    referAndReward1.setMobileNumber(mobileNumber);
+                    referAndReward1.setEventType(Constants.StringConstants.GAMING);
+                    referAndReward1.setRequestType(Constants.StringConstants.TRANSACTION_PROCESS);
+                    return referAndRewardRepository.save(referAndReward1);
+                });
+
+            // Step 2: Prepare RewardTransactionDetail
             RewardTransactionDetail rewardTransactionDetail = new RewardTransactionDetail();
             rewardTransactionDetail.setActivityId(referAndRewardEarnCoinRequest.getRequestId());
-            referAndReward.setEventType(Constants.StringConstants.GAMING);
             rewardTransactionDetail.setTransactionType(Constants.StringConstants.GAMING);
             rewardTransactionDetail.setTransactionSubType(CoinTransactionType.EARN.getValue());
-            referAndReward.setRequestType(Constants.StringConstants.TRANSACTION_PROCESS);
             rewardTransactionDetail.setTransactionAmount(BigDecimal.valueOf(score));
-            referAndReward.setMobileNumber(mobileNumber);
-            referAndRewardRepository.save(referAndReward);
-            Payload payload = commonReferAndRewardResponse.getPayload();
+            rewardTransactionDetail.setRewardId(referAndReward.getId());
 
+            // Step 3: Enrich with Payload data
+            Payload payload = commonReferAndRewardResponse.getPayload();
             if (payload != null && payload.getRewards() != null && !payload.getRewards().isEmpty()) {
                 Reward reward = payload.getRewards().get(0);
                 rewardTransactionDetail.setDenomination(reward.getDenomination());
@@ -97,7 +106,7 @@ public class EarnCoinApiService {
                 rewardTransactionDetail.setRewardType(reward.getKind());
                 rewardTransactionDetail.setCurrency(reward.getCurrency());
                 rewardTransactionDetail.setCurrencyValue(reward.getCurrencyValue());
-                rewardTransactionDetail.setRewardId(referAndReward.getId());
+
                 rewardTransactionDetailRepository.save(rewardTransactionDetail);
             }
 
