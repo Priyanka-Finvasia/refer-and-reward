@@ -8,7 +8,6 @@ import com.finvasia.nbdb.entity.RewardTransactionDetail;
 import com.finvasia.nbdb.model.rr.ReferAndRewardSummary;
 import com.finvasia.nbdb.repository.ReferAndRewardRepository;
 import com.finvasia.nbdb.repository.RewardTransactionDetailRepository;
-import com.finvasia.refer.reward.data.config.PropertiesConfig;
 import com.finvasia.refer.reward.data.constants.Constants.StringConstants;
 import com.finvasia.refer.reward.data.dto.DashboardResponse;
 import com.finvasia.refer.reward.data.dto.DashboardSummary;
@@ -40,19 +39,20 @@ public class ReferAndRewardDashboardService {
     private final UserProfile userProfile;
     private final LoggerUtils loggerUtils;
     private final DateTimeUtils dateTimeUtils;
-    private final PropertiesConfig propertiesConfig;
+
+
     private final DateTimeUtils referAndRewardDateTimeUtils;
     private Map<String,Object> referAndRewardData;
     public ReferAndRewardDashboardService(ReferAndRewardRepository referAndRewardRepository,
         RewardTransactionDetailRepository rewardTransactionDetailRepository, UserProfile userProfile,LoggerUtils loggerUtils,
-        DateTimeUtils dateTimeUtils, PropertiesConfig propertiesConfig,
+        DateTimeUtils dateTimeUtils,
         DateTimeUtils referAndRewardDateTimeUtils, @Qualifier("referAndRewardData") Map<String, Object> referAndRewardData) {
         this.referAndRewardRepository = referAndRewardRepository;
         this.rewardTransactionDetailRepository = rewardTransactionDetailRepository;
         this.userProfile = userProfile;
         this.loggerUtils = loggerUtils;
         this.dateTimeUtils = dateTimeUtils;
-        this.propertiesConfig = propertiesConfig;
+
         this.referAndRewardDateTimeUtils = referAndRewardDateTimeUtils;
         this.referAndRewardData = referAndRewardData;
     }
