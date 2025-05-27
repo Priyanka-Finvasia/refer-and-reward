@@ -506,6 +506,4 @@ public class ReferAndRewardDataService {
 
         return new HttpEntity<>(finalRequestBody, apiHeaders);
     }
-
-
 }

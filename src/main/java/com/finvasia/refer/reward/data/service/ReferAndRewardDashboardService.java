@@ -74,7 +74,6 @@ public class ReferAndRewardDashboardService {
 
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "mobile_number: {}: Reward List size: {}: ",mobileNumber,rewardsList.size());
 
-        var transactionDetailsList = rewardTransactionDetailRepository.findByRewardInAndIsUnlockRewardStatusTrueAndIsRedeemedTrueAndIsEligibleForRetryFalse(rewardsList);
         Map<String,Object> rewardMessageDetailsMap =  referAndRewardData;
 
         List<ReferRewardDashboardResponse> referRewardDashboardResponseList = rewardsList.stream().flatMap(referAndReward -> {
@@ -99,9 +98,7 @@ public class ReferAndRewardDashboardService {
         int start = Integer.parseInt(rewardListRequest.getPageNumber()) * Integer.parseInt(rewardListRequest.getPageSize());
         int end = Math.min(start + Integer.parseInt(rewardListRequest.getPageSize()), referRewardDashboardResponseList.size());
 
-        List<ReferRewardDashboardResponse> referRewardDashboardResponseList1 = referRewardDashboardResponseList.subList(start, end).stream().sorted(Comparator.comparing(ReferRewardDashboardResponse::getReferRewardsId).reversed()).collect(
-            Collectors.toList());
-
+        List<ReferRewardDashboardResponse> referRewardDashboardResponseList1 = referRewardDashboardResponseList.subList(start, end).stream().sorted(Comparator.comparing(ReferRewardDashboardResponse::getReferRewardsId).reversed()).toList();
         return new DashboardResponse(dashboardSummary, referRewardDashboardResponseList1);
     }
 
