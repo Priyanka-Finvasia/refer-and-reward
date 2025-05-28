@@ -75,7 +75,7 @@ public class RewardEligibilityService {
 
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "isRewardEligible: {} ",isRewardEligible);
 
-        var rewardEventResponse = new RewardEventResponse();
+        RewardEventResponse rewardEventResponse = new RewardEventResponse();
         if(isRewardEligible>0){
 
             rewardEventResponse.setRewardEligible(true);
@@ -88,7 +88,8 @@ public class RewardEligibilityService {
 
             Map<String,String> criteriaMap = (Map<String, String>) referAndRewardData.get(rewardEventRequest.getModuleType());
 
-            var transactionAmount = Optional.ofNullable(rewardEventRequest.getTransactionAmount()).orElse(0.0);
+        Double transactionAmount = Optional.ofNullable(rewardEventRequest.getTransactionAmount())
+            .orElse(0.0);
 
             String transactionType = null;
 
@@ -97,23 +98,23 @@ public class RewardEligibilityService {
                 transactionType = rewardEventRequest.getTransactionSubType();
 
             }
-            var eventType = rewardEventRequest.getEventType();
+            String eventType = rewardEventRequest.getEventType();
 
-            var  referAndReward = referAndRewardRepository.findByEventTypeAndMobileNumber(eventType,rewardEventRequest.getMobileNumber()).orElse(null);
+        ReferAndReward  referAndReward = referAndRewardRepository.findByEventTypeAndMobileNumber(eventType,rewardEventRequest.getMobileNumber()).orElse(null);
 
             if(Objects.isNull(referAndReward)){
 
                 return null;
             }
 
-            var totalTransactions = rewardTransactionDetailRepository.countByRewardAndTransactionSubTypeAndTransactionAmountGreaterThanEqual(referAndReward,transactionType,
+            int totalTransactions = rewardTransactionDetailRepository.countByRewardAndTransactionSubTypeAndTransactionAmountGreaterThanEqual(referAndReward,transactionType,
                 BigDecimal.valueOf(transactionAmount));
 
-            var isPayingEdition = StringConstants.PAYEE_EDITION_EVENT_TYPE.equalsIgnoreCase(eventType);
+            boolean isPayingEdition = StringConstants.PAYEE_EDITION_EVENT_TYPE.equalsIgnoreCase(eventType);
 
             loggerUtils.printLogStatement(LogLevelEnum.INFO, "isPayingEdition: {} ",isPayingEdition);
 
-            var rewardEventResponse = new RewardEventResponse();
+        RewardEventResponse rewardEventResponse = new RewardEventResponse();
 
             if(!CollectionUtils.isEmpty(criteriaMap)){
                 String transactionSubTypeAmount = criteriaMap.get(rewardEventRequest.getTransactionSubType());
@@ -130,8 +131,7 @@ public class RewardEligibilityService {
 
     private RewardEventResponse checkBbpsRewardEligibility(RewardEventRequest rewardEventRequest) {
 
-
-        var transactionSubType = rewardEventRequest.getTransactionSubType();
+        String transactionSubType = rewardEventRequest.getTransactionSubType();
 
         Map<String,Object> paymentTypeCriteria = (Map<String, Object>) referAndRewardData.get(rewardEventRequest.getModuleType());
 
@@ -153,7 +153,7 @@ public class RewardEligibilityService {
 
             loggerUtils.printLogStatement(LogLevelEnum.INFO, "Criteria for category: {}  | transaction amount: {}", transactionSubType, eligibleAmount);
 
-             var isEligible = isRewardEligibleByAmount(rewardEventRequest.getTransactionAmount(), eligibleAmount);
+             boolean isEligible = isRewardEligibleByAmount(rewardEventRequest.getTransactionAmount(), eligibleAmount);
 
             if(isEligible){
 
@@ -164,9 +164,8 @@ public class RewardEligibilityService {
                 loggerUtils.printLogStatement(LogLevelEnum.INFO, "No Reward Eligible By Amount ");
 
             }
-
         }
-        var isRewardEligible = checkBbpsTransactionCountEligibility(rewardEventRequest,paymentTypeCriteria);
+        boolean isRewardEligible = checkBbpsTransactionCountEligibility(rewardEventRequest,paymentTypeCriteria);
 
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "isRewardEligible by TransactionCount: {} ",isRewardEligible);
 
@@ -184,9 +183,9 @@ public class RewardEligibilityService {
             return false;
         }
 
-        var totalTransaction = rewardTransactionDetailRepository.countByRewardIdAndTransactionType(referAndReward.getId(), StringConstants.BBPS_TRANSACTION_TYPE);
+        int totalTransaction = rewardTransactionDetailRepository.countByRewardIdAndTransactionType(referAndReward.getId(), StringConstants.BBPS_TRANSACTION_TYPE);
 
-        var transactionCriteria = (List<String>) paymentTypeCriteria.get("BillPayments");
+        List<String> transactionCriteria = (List<String>) paymentTypeCriteria.get("BillPayments");
 
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "Total Transaction : {}", totalTransaction);
 

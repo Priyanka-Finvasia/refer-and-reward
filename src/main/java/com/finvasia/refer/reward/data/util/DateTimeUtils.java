@@ -3,9 +3,7 @@ package com.finvasia.refer.reward.data.util;
 import com.finvasia.common.enums.LogLevelEnum;
 import com.finvasia.common.exceptions.ValidationException;
 import com.finvasia.common.logging.LoggerUtils;
-
 import com.finvasia.refer.reward.data.config.PropertiesConfig;
-import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -15,16 +13,14 @@ import java.time.format.DateTimeFormatter;
 import java.util.Date;
 import java.util.Objects;
 import java.util.concurrent.TimeUnit;
-
 import org.springframework.stereotype.Component;
-import org.springframework.util.StringUtils;
 
 @Component
 public class DateTimeUtils {
 
     private final LoggerUtils loggerUtils;
     private final PropertiesConfig propertiesConfig;
-    static SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+    SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
     static DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
     public DateTimeUtils(LoggerUtils loggerUtils, PropertiesConfig propertiesConfig) {
         this.loggerUtils = loggerUtils;
@@ -33,22 +29,6 @@ public class DateTimeUtils {
 
     public static LocalDateTime convertDateToLocalDate(String date, DateTimeFormatter formatter) {
         return LocalDateTime.parse(date, formatter);
-    }
-
-    public static String convertTimeStampToLocalDateTime(long timestamp) {
-        return sdf.format(new Date(timestamp));
-    }
-
-    public static String convertStringDateToTimeStamp(String startDate) {
-        try {
-            if (StringUtils.hasText(startDate)) {
-                Date date = sdf.parse(startDate);
-                return String.valueOf(date.getTime());
-            }
-            return null;
-        } catch (ParseException e) {
-            return null;
-        }
     }
 
     public static void isDateValid(String startDate) {
@@ -98,7 +78,7 @@ public class DateTimeUtils {
 
             LocalDate createdLocalDate = createdOn.toInstant().atZone(ZoneId.systemDefault()) .toLocalDate();
 
-            LocalDate expiryLocalDate = createdLocalDate.plusDays(Integer.parseInt(propertiesConfig.getRewardsExpiredMaxDay()));
+            LocalDate expiryLocalDate = createdLocalDate.plusDays(propertiesConfig.getRewardsExpiredMaxDay());
 
             Date expireDate = Date.from(expiryLocalDate.atStartOfDay(ZoneId.systemDefault()).toInstant());
 
@@ -107,8 +87,7 @@ public class DateTimeUtils {
             return expireDate;
 
         } catch (Exception exception) {
-            loggerUtils.printExceptionLogStatement(LogLevelEnum.INFO,
-                    "Failed to convert the date format :: {} ", exception);
+            loggerUtils.printExceptionLogStatement(LogLevelEnum.INFO, "Failed to convert the date format :: {} ", exception);
         }
         return null;
     }
