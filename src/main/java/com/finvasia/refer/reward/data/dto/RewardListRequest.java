@@ -21,7 +21,7 @@ public class RewardListRequest {
     private String pageNumber;
 
     @NotBlank(message = StringConstants.PAGE_SIZE_VALIDATION)
-    @Min(value = 10, message = StringConstants.PAGE_SIZE_VALIDATION)
+    @Min(value = 0, message = StringConstants.PAGE_SIZE_VALIDATION)
     @JsonProperty("page_size")
     private String pageSize;
 }
