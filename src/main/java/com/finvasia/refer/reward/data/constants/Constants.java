@@ -84,6 +84,7 @@ public interface Constants {
         public static final String ACCESS_TOKEN = "access_token";
         public static final String USER_ID = "[USER_ID]";
         public static final String STATEMENT_API_FORMAT = "%s?start=%s&end=%s&offset=%s&limit=%s";
+        public static final String TPAP = "TPAP";
 
 
         private StringConstants() {
