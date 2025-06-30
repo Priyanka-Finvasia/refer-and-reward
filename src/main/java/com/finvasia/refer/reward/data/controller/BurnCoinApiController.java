@@ -27,32 +27,20 @@ public class BurnCoinApiController extends GenericController {
 
     private final BurnCoinApiService burnCoinApiService;
 
-    public BurnCoinApiController(
-            BurnCoinApiService burnCoinApiService) {
+    public BurnCoinApiController(BurnCoinApiService burnCoinApiService) {
         this.burnCoinApiService = burnCoinApiService;
     }
 
     @PostMapping(EarnAndBurnServiceApi.BALANCE_CHECK)
-    public ResponseEntity<ResponseBO<CheckBalanceDataResponse>> checkBalance(
-            @Valid @NotNull @RequestBody BalanceCheckRequest balanceCheckRequest,
-            HttpServletRequest httpServletRequest) {
-        CheckBalanceDataResponse checkBalanceDataResponse = burnCoinApiService.getBalanceCheck(
-                balanceCheckRequest);
-        return sendResponse(checkBalanceDataResponse
-                , ResponseMessageConstants.RESPONSE_SUCCESS,
-                httpServletRequest);
+    public ResponseEntity<ResponseBO<CheckBalanceDataResponse>> checkBalance( @Valid @NotNull @RequestBody BalanceCheckRequest balanceCheckRequest,HttpServletRequest httpServletRequest) {
+        CheckBalanceDataResponse checkBalanceDataResponse = burnCoinApiService.getBalanceCheck(balanceCheckRequest);
+        return sendResponse(checkBalanceDataResponse,ResponseMessageConstants.RESPONSE_SUCCESS,httpServletRequest);
     }
 
     @PostMapping(EarnAndBurnServiceApi.BURN_COIN_INITIATE_ORDER)
-    public ResponseEntity<ResponseBO<Object>> initiateOrder(
-            @Valid @NotNull @RequestBody CoinBurnRequest coinBurnRequest,
-            HttpServletRequest httpServletRequest) {
-        String response = burnCoinApiService.initiateAndConfirmOrder(
-                coinBurnRequest);
-        return sendResponse(StringMessageResponse.builder()
-                        .message(response)
-                        .build(), ResponseMessageConstants.RESPONSE_SUCCESS,
-                httpServletRequest);
+    public ResponseEntity<ResponseBO<Object>> initiateOrder(@Valid @NotNull @RequestBody CoinBurnRequest coinBurnRequest,HttpServletRequest httpServletRequest) {
+        String response = burnCoinApiService.initiateAndConfirmOrder(coinBurnRequest);
+        return sendResponse(StringMessageResponse.builder().message(response).build(), ResponseMessageConstants.RESPONSE_SUCCESS,httpServletRequest);
     }
 }
 

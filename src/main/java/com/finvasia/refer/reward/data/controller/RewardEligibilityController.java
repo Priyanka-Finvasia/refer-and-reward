@@ -16,6 +16,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import javax.xml.bind.ValidationException;
+
 @RestController
 @RequestMapping(RewardEligibilityApi.API_PREFIX)
 public class RewardEligibilityController extends GenericController {
@@ -29,7 +31,7 @@ public class RewardEligibilityController extends GenericController {
 
     @PostMapping(RewardEligibilityApi.CHECK_REWARD_ELIGIBILITIES)
     public ResponseEntity<ResponseBO<RewardEventResponse>> checkRewardEligibility(@Valid @RequestBody RewardEventRequest rewardEventRequest,
-        HttpServletRequest httpServletRequest){
+        HttpServletRequest httpServletRequest) throws ValidationException {
 
         RewardEventResponse dashboardResponse = rewardEligibilityService.checkRewardEligibility(rewardEventRequest);
 

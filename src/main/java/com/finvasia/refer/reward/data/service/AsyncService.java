@@ -1,7 +1,5 @@
 package com.finvasia.refer.reward.data.service;
 
-import static com.finvasia.refer.reward.data.constants.Constants.ResponseMessageConstants.RESPONSE_SUCCESS;
-
 import com.finvasia.refer.reward.data.dto.CustomerEventRequest;
 import com.finvasia.refer.reward.data.dto.CustomerReferAndRewardRequest;
 import com.finvasia.refer.reward.data.dto.CustomerTransactionRequest;
@@ -20,19 +18,16 @@ public class AsyncService {
     @Async
     public void processCustomerAsync(
             CustomerReferAndRewardRequest customerReferAndRewardRequest) {
-        referAndRewardDataService.processCustomerRequest(
-                customerReferAndRewardRequest);
+        referAndRewardDataService.processCustomerRequest(customerReferAndRewardRequest);
     }
 
-    @Async
+
     public void processTransactionAsync(CustomerTransactionRequest customerTransactionRequest) {
-        referAndRewardDataService.processTransactionRequest(
-                customerTransactionRequest);
+        referAndRewardDataService.processTransactionRequest(customerTransactionRequest);
     }
 
-    @Async
+//    @Async
     public void processEventAsync(CustomerEventRequest customerEventRequest) {
-        referAndRewardDataService.processEventRequest(
-                customerEventRequest);
+        referAndRewardDataService.processEventRequest(customerEventRequest);
     }
 }

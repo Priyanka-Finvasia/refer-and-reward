@@ -16,6 +16,6 @@ public class TransactionHistoryResponse {
     private boolean success;
 
     @SerializedName("Data")
-    private List<StatementResponse> statementResponses;
+    private List<RewardHistoryResponse> statementResponses;
 
 }

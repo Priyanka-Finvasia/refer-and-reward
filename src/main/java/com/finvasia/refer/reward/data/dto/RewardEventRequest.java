@@ -7,7 +7,7 @@ import lombok.Data;
 @Data
 public class RewardEventRequest {
     @JsonProperty("mobileNumber")
-    @JsonAlias("mobile_Number")
+    @JsonAlias("mobile_number")
     private String mobileNumber;
     @JsonProperty("transactionAmount")
     @JsonAlias("transaction_amount")

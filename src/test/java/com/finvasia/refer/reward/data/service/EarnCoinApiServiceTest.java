@@ -4,17 +4,22 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.finvasia.common.enums.LogLevelEnum;
 import com.finvasia.common.exceptions.ExpectationFailedException;
 import com.finvasia.common.logging.LoggerUtils;
+import com.finvasia.nbdb.entity.ReferAndReward;
 import com.finvasia.nbdb.repository.ReferAndRewardRepository;
+import com.finvasia.nbdb.repository.RewardTransactionDetailRepository;
 import com.finvasia.refer.reward.data.config.PropertiesConfig;
 import com.finvasia.refer.reward.data.dto.CommonReferAndRewardResponse;
 import com.finvasia.refer.reward.data.dto.EarnCoinApiRequest;
 import com.finvasia.refer.reward.data.dto.EarnCoinApiResponse;
+import com.finvasia.refer.reward.data.mockObjects.MockReferAndRewardEventRequest;
 import com.finvasia.refer.reward.data.util.Converter;
 import com.finvasia.refer.reward.data.util.RandomNumberUtility;
 import com.google.gson.Gson;
+import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
+import org.mockito.MockitoAnnotations;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -29,21 +34,25 @@ class EarnCoinApiServiceTest {
     private ReferAndRewardDataService referAndRewardDataService;
     @Mock
     private ReferAndRewardRepository referAndRewardRepository;
+    @Mock RewardTransactionDetailRepository rewardTransactionDetailRepository;
     @Mock
     private Converter converter;
     private ObjectMapper objectMapper;
     @Mock
     Gson gson;
-
+    private MockReferAndRewardEventRequest mockReferAndRewardEventRequest;
     @BeforeEach
     void setUp() {
+        MockitoAnnotations.openMocks(this);
         loggerUtils = mock(LoggerUtils.class);
         propertiesConfig = mock(PropertiesConfig.class);
         randomNumberUtility = mock(RandomNumberUtility.class);
         referAndRewardDataService = mock(ReferAndRewardDataService.class);
+        mockReferAndRewardEventRequest = new MockReferAndRewardEventRequest();
         objectMapper = new ObjectMapper();
         converter = new Converter(objectMapper, loggerUtils, gson);
-        earnCoinApiService = new EarnCoinApiService(loggerUtils, propertiesConfig, randomNumberUtility, referAndRewardDataService, referAndRewardRepository, converter);
+        earnCoinApiService = new EarnCoinApiService(loggerUtils, propertiesConfig, randomNumberUtility, referAndRewardDataService, rewardTransactionDetailRepository,
+            referAndRewardRepository, converter);
     }
 
     @Test
@@ -63,7 +72,8 @@ class EarnCoinApiServiceTest {
         when(propertiesConfig.getEarnCoinReferAndRewardApiUrl()).thenReturn("http://api.url");
         when(referAndRewardDataService.makeApiCall(any(), any(), any())).thenReturn(response);
 
-        // Act
+        Optional<ReferAndReward> referAndRewardOptional = Optional.of(mockReferAndRewardEventRequest.getReferAndReward());
+        when(referAndRewardRepository.findByEventTypeAndMobileNumber(anyString(),anyString())).thenReturn(referAndRewardOptional);
         EarnCoinApiResponse apiResponse = earnCoinApiService.earnCoin(request);
 
         // Assert

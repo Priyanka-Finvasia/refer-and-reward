@@ -3,12 +3,13 @@ package com.finvasia.refer.reward.data.service;
 import com.finvasia.common.enums.LogLevelEnum;
 import com.finvasia.common.logging.LoggerUtils;
 import com.finvasia.common.utils.NbFileUtilityUtils;
+import com.finvasia.nbdb.entity.ReferAndReward;
 import com.finvasia.nbauth.service.AuthS3Service;
 import com.finvasia.nbdb.entity.User;
-import com.finvasia.nbdb.entity.UserUpiTransactions;
 import com.finvasia.nbdb.enums.UpiJourneyStatus;
 import com.finvasia.nbdb.model.ReferAndReward.P2PAndP2MCount;
 import com.finvasia.nbdb.repository.ReferAndRewardRepository;
+import com.finvasia.nbdb.repository.RewardTransactionDetailRepository;
 import com.finvasia.nbdb.repository.UserRepository;
 import com.finvasia.nbdb.repository.UserUpiTransactionsRepository;
 import com.finvasia.refer.reward.data.config.PropertiesConfig;
@@ -16,19 +17,25 @@ import com.finvasia.refer.reward.data.constants.Constants.StringConstants;
 import com.finvasia.refer.reward.data.dto.RewardEventRequest;
 import com.finvasia.refer.reward.data.dto.RewardEventResponse;
 import com.finvasia.refer.reward.data.util.Converter;
+
+import java.lang.reflect.Type;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.ZoneId;
 import java.util.Base64;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 
 import com.google.gson.Gson;
-import com.google.gson.reflect.TypeToken;
+import com.google.gson.JsonObject;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
+import org.springframework.util.StringUtils;
 
 import javax.xml.bind.ValidationException;
 
@@ -39,33 +46,37 @@ public class RewardEligibilityService {
     private final ReferAndRewardRepository referAndRewardRepository;
 
     private final LoggerUtils loggerUtils;
+
     private Map<String, Object> referAndRewardData;
 
     private final NbFileUtilityUtils nbFileUtilityUtils;
+
     private final PropertiesConfig propertiesConfig;
+
     private final Converter convertUtils;
     private UserRepository userRepository;
     private UserUpiTransactionsRepository userUpiTransactionsRepository;
     private final AuthS3Service authS3Service;
     private final Gson defaultGson;
 
+    private final RewardTransactionDetailRepository rewardTransactionDetailRepository;
+
     public RewardEligibilityService( ReferAndRewardRepository referAndRewardRepository, LoggerUtils loggerUtils,@Qualifier("referAndRewardData") Map<String, Object> referAndRewardData,
         NbFileUtilityUtils nbFileUtilityUtils, PropertiesConfig propertiesConfig,
         Converter convertUtils, UserRepository userRepository, UserUpiTransactionsRepository userUpiTransactionsRepository, AuthS3Service authS3Service,
-                                     Gson defaultGson) {
+                                     Gson defaultGson,RewardTransactionDetailRepository rewardTransactionDetailRepository) {
 
         this.referAndRewardRepository = referAndRewardRepository;
         this.loggerUtils = loggerUtils;
-
         this.referAndRewardData = referAndRewardData;
         this.nbFileUtilityUtils = nbFileUtilityUtils;
         this.propertiesConfig = propertiesConfig;
-
         this.convertUtils = convertUtils;
         this.userRepository = userRepository;
         this.userUpiTransactionsRepository = userUpiTransactionsRepository;
         this.authS3Service = authS3Service;
         this.defaultGson=defaultGson;
+        this.rewardTransactionDetailRepository = rewardTransactionDetailRepository;
     }
 
     public RewardEventResponse checkRewardEligibility(RewardEventRequest rewardEventRequest) throws ValidationException {
@@ -91,7 +102,7 @@ public class RewardEligibilityService {
 
     private RewardEventResponse checkOnboardRewardEligibility(RewardEventRequest rewardEventRequest) {
 
-        int isRewardEligible = referAndRewardRepository.countByEventTypeAndMobileNumber(rewardEventRequest.getEventType(),rewardEventRequest.getMobileNumber());
+        var isRewardEligible = referAndRewardRepository.countByEventTypeAndMobileNumber(rewardEventRequest.getEventType(),rewardEventRequest.getMobileNumber());
 
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "isRewardEligible: {} ",isRewardEligible);
 
@@ -108,7 +119,8 @@ public class RewardEligibilityService {
 
             Map<String,String> criteriaMap = (Map<String, String>) referAndRewardData.get(rewardEventRequest.getModuleType());
 
-            double transactionAmount = Optional.ofNullable(rewardEventRequest.getTransactionAmount()).orElse(0.0);
+        double transactionAmount = Optional.of(rewardEventRequest.getTransactionAmount())
+            .orElse(0.0);
 
             String transactionType = null;
 
@@ -119,18 +131,25 @@ public class RewardEligibilityService {
             }
             String eventType = rewardEventRequest.getEventType();
 
-            int totalTransactions = referAndRewardRepository.countTransactionsHavingAmountGreaterThanOrEqual(eventType,transactionType , rewardEventRequest.getMobileNumber(),
+        ReferAndReward  referAndReward = referAndRewardRepository.findByEventTypeAndMobileNumber(eventType,rewardEventRequest.getMobileNumber()).orElse(null);
+
+            if(Objects.isNull(referAndReward)){
+
+                return null;
+            }
+
+            int totalTransactions = rewardTransactionDetailRepository.countByRewardAndTransactionSubTypeAndTransactionAmountGreaterThanEqual(referAndReward,transactionType,
                 BigDecimal.valueOf(transactionAmount));
 
             boolean isPayingEdition = StringConstants.PAYEE_EDITION_EVENT_TYPE.equalsIgnoreCase(eventType);
 
             loggerUtils.printLogStatement(LogLevelEnum.INFO, "isPayingEdition: {} ",isPayingEdition);
 
-            RewardEventResponse rewardEventResponse = new RewardEventResponse();
+        RewardEventResponse rewardEventResponse = new RewardEventResponse();
 
             if(!CollectionUtils.isEmpty(criteriaMap)){
-
-                if (totalTransactions == 0 && (isPayingEdition || transactionAmount >= Double.parseDouble(criteriaMap.get(rewardEventRequest.getTransactionSubType())))) {
+                String transactionSubTypeAmount = criteriaMap.get(rewardEventRequest.getTransactionSubType());
+                if (totalTransactions == 0 && (isPayingEdition || transactionAmount >= Double.parseDouble(transactionSubTypeAmount))) {
 
                     rewardEventResponse.setRewardEligible(true);
                 }
@@ -142,7 +161,6 @@ public class RewardEligibilityService {
     }
 
     private RewardEventResponse checkBbpsRewardEligibility(RewardEventRequest rewardEventRequest) {
-
 
         String transactionSubType = rewardEventRequest.getTransactionSubType();
 
@@ -162,7 +180,7 @@ public class RewardEligibilityService {
 
             loggerUtils.printLogStatement(LogLevelEnum.INFO, "transactionSubType: {}", transactionSubType);
 
-            String eligibleAmount = (String) paymentTypeCriteria.get(transactionSubType);
+            var eligibleAmount = (String) paymentTypeCriteria.get(transactionSubType);
 
             loggerUtils.printLogStatement(LogLevelEnum.INFO, "Criteria for category: {}  | transaction amount: {}", transactionSubType, eligibleAmount);
 
@@ -177,7 +195,6 @@ public class RewardEligibilityService {
                 loggerUtils.printLogStatement(LogLevelEnum.INFO, "No Reward Eligible By Amount ");
 
             }
-
         }
         boolean isRewardEligible = checkBbpsTransactionCountEligibility(rewardEventRequest,paymentTypeCriteria);
 
@@ -188,7 +205,16 @@ public class RewardEligibilityService {
 
     private boolean checkBbpsTransactionCountEligibility(RewardEventRequest rewardEventRequest, Map<String, Object> paymentTypeCriteria) {
 
-        int totalTransaction = referAndRewardRepository.countByEventTypeAndTransactionTypeAndMobileNumber(rewardEventRequest.getEventType(), StringConstants.BBPS_TRANSACTION_TYPE, rewardEventRequest.getMobileNumber());
+        ReferAndReward referAndReward = referAndRewardRepository.findByEventTypeAndMobileNumber(rewardEventRequest.getEventType(),rewardEventRequest.getMobileNumber()).orElse(null);
+
+        if(Objects.isNull(referAndReward)){
+
+            loggerUtils.printLogStatement(LogLevelEnum.INFO, "No Reward Found By EventType : {} |  and Mobile Number  : {}", rewardEventRequest.getEventType(),rewardEventRequest.getMobileNumber());
+
+            return false;
+        }
+
+        int totalTransaction = rewardTransactionDetailRepository.countByRewardIdAndTransactionType(referAndReward.getId(), StringConstants.BBPS_TRANSACTION_TYPE);
 
         List<String> transactionCriteria = (List<String>) paymentTypeCriteria.get("BillPayments");
 
@@ -212,69 +238,68 @@ public class RewardEligibilityService {
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "file Data : {}", referAndRewardData);
     }
 
-    private RewardEventResponse checkTpapRewardEligibility(RewardEventRequest rewardEventRequest) throws ValidationException {
-        Optional<User> user =userRepository.findByMobileNumber(rewardEventRequest.getMobileNumber());
-        if(user==null || user.isEmpty())
-        {
-            throw new ValidationException("user not found", String.valueOf(user.get().getId()));
-        }
-        else {
-            LocalDateTime now = LocalDateTime.now();
-            LocalDateTime startOfMonth = now.withDayOfMonth(1).with(LocalTime.MIN);
-            if (rewardEventRequest.getEventType().equalsIgnoreCase("Successful UPI registration")) {
-                String upiJourneyStatus = user.get().getUpiJourneyStatus();
-                if (upiJourneyStatus.equals(UpiJourneyStatus.DE_REGISTERED.getStatus()) ||
-                        upiJourneyStatus.equals(UpiJourneyStatus.COMPLETED.getStatus())) {
-                    return new RewardEventResponse(false);
-                }
-            } else if (rewardEventRequest.getTransactionAmount() >= 500) {
+    private RewardEventResponse checkTpapRewardEligibility( RewardEventRequest rewardEventRequest) throws ValidationException {
+        ReferAndReward referAndReward = referAndRewardRepository.findByEventTypeAndMobileNumber(rewardEventRequest.getEventType(),rewardEventRequest.getMobileNumber()).orElse(null);
 
-                long count = referAndRewardRepository.countHighValueTxnsMonthly(user.get().getId(), startOfMonth, now);
-                long totaltransactions = count + 1;
-                if (totaltransactions == 3) {
-                    return new RewardEventResponse(true);
-                }
-            } else if (rewardEventRequest.getTransactionType().equalsIgnoreCase("P2P") || rewardEventRequest.getTransactionType().equalsIgnoreCase("P2M")) {
-                P2PAndP2MCount txnCounts=referAndRewardRepository.countP2PAndP2MThisMonth(user.get().getId(), now,startOfMonth);
-                long updatedP2pCount = txnCounts.getP2pCount();
-                long updatedP2mCount = txnCounts.getP2mCount();
+        User user = userRepository.findByMobileNumber(referAndReward.getMobileNumber())
+                .orElseThrow(() -> new ValidationException("user not found", referAndReward.getMobileNumber()));
 
-                String transactionType = rewardEventRequest.getTransactionType();
+        LocalDateTime now = LocalDateTime.now();
+        Date startDate = Date.from(now.withDayOfMonth(1).with(LocalTime.MIN).atZone(ZoneId.systemDefault()).toInstant());
+        Date endDate = Date.from(now.atZone(ZoneId.systemDefault()).toInstant());
 
-                if (transactionType.equalsIgnoreCase("P2P")) {
-                    updatedP2pCount += 1;
-                } else {
-                    updatedP2mCount += 1;
-                }
+        String eventType = referAndReward.getEventType();
+        String transactionType = rewardEventRequest.getTransactionType();
+        long rewardId = referAndReward.getId();
 
-                if ((updatedP2pCount == 3 && updatedP2mCount == 2) ||
-                        (updatedP2pCount == 2 && updatedP2mCount == 3)) {
-                    return new RewardEventResponse(true);
-                }
-            } else {
-                int totalTransaction = referAndRewardRepository.countByEventTypeAndTransactionTypeAndMobileNumber(rewardEventRequest.getEventType(), rewardEventRequest.getTransactionType(), rewardEventRequest.getMobileNumber());
 
-                String transactionCountMasterS3FilePath = propertiesConfig.referAndRewardFileUrl;
-                String fileContent = authS3Service.readDataFromS3(transactionCountMasterS3FilePath);
-
-                loggerUtils.printLogStatement(LogLevelEnum.DEBUG, "R&RS3Service :: prepareMasterData :: transactionCount-master fileContent length :: {}", fileContent.length());
-
-                List<Integer> transactionCountMasterList = defaultGson.fromJson(fileContent, new TypeToken<List<Integer>>() {
-                }.getType());
-                int finalTransactionCount = totalTransaction + 1;
-                if (transactionCountMasterList.contains(finalTransactionCount)) {
-                    return new RewardEventResponse(true);
-                }
+        if ("Successful UPI registration".equalsIgnoreCase(eventType)) {
+            String upiStatus = user.getUpiJourneyStatus();
+            if (!UpiJourneyStatus.DE_REGISTERED.getStatus().equals(upiStatus) ||
+                    !UpiJourneyStatus.COMPLETED.getStatus().equals(upiStatus)) {
+                return new RewardEventResponse(true);
             }
-            long count = referAndRewardRepository.count7thTransactionMonthly(user.get().getId(), startOfMonth, now);
-            long totalCount = count + 1;
+        }
 
-            if (totalCount == 7) {
+        boolean isP2POrP2M = "P2P".equalsIgnoreCase(transactionType) || "P2M".equalsIgnoreCase(transactionType);
+        boolean isHighValue = rewardEventRequest.getTransactionAmount() >= 500;
+
+        if (isP2POrP2M || isHighValue) {
+            int totalTxn = rewardTransactionDetailRepository.countByRewardIdAndTransactionType(rewardId, transactionType);
+            P2PAndP2MCount txnCounts = rewardTransactionDetailRepository.countP2PAndP2MThisMonth(rewardId, startDate, endDate);
+            long highValueTxnCount = rewardTransactionDetailRepository.countHighValueTxnsMonthly(rewardId, startDate, endDate);
+            long monthlyTxnCount = rewardTransactionDetailRepository.count7thTransactionMonthly(rewardId, startDate, endDate);
+
+            JsonObject transactionCountMaster = readFileFromS3AndConvertToSpecificObject(propertiesConfig.getReferAndRewardFileUrl(),JsonObject.class);
+            JsonObject eligibility = transactionCountMaster.get("TPAP").getAsJsonObject();
+
+            if (totalTxn == eligibility.get("firstP2PAndP2MTransaction").getAsInt()) {
                 return new RewardEventResponse(true);
             }
 
+            boolean comboEligible =
+                    (txnCounts.getP2pCount() == 3 && txnCounts.getP2mCount() == 2) ||
+                            (txnCounts.getP2pCount() == 2 && txnCounts.getP2mCount() == 3);
 
+            if (comboEligible || highValueTxnCount == eligibility.get("threeHighValueTransactions").getAsLong()) {
+                return new RewardEventResponse(true);
+            }
+
+            if (monthlyTxnCount == eligibility.get("seventMonthlyUpiTransaction").getAsLong()) {
+                return new RewardEventResponse(true);
+            }
         }
-        return new RewardEventResponse(true);
+
+        return new RewardEventResponse(false);
+    }
+
+    public <T> T readFileFromS3AndConvertToSpecificObject(String filePath, Type type) {
+        String fileContentJsonString = authS3Service.readDataFromS3(filePath);
+
+        if (StringUtils.hasText(fileContentJsonString)) {
+            return defaultGson.fromJson(fileContentJsonString, type);
+        }
+
+        return null;
     }
 }
