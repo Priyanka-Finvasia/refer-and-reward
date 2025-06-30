@@ -84,9 +84,10 @@ public interface Constants {
         public static final String ACCESS_TOKEN = "access_token";
         public static final String USER_ID = "[USER_ID]";
         public static final String STATEMENT_API_FORMAT = "%s?start=%s&end=%s&offset=%s&limit=%s";
-        public static final String TPAP = "TPAP";
         public static final String BURN = "Burn";
         public static final String SUB_CLIENT_ID = "sub_client_id";
+        public static final String UPI = "UPI";
+        public static final String UPI_REGISTRATION_SUCCESSFUL = "Successful UPI registration";
 
 
         private StringConstants() {
