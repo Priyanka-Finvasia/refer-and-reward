@@ -95,4 +95,18 @@ public class DateTimeUtils {
     public String getFormatsDate(Date expireDate) {
         return sdf.format(expireDate);
     }
+
+    public Date startOfmonth()
+    {
+        LocalDateTime now = LocalDateTime.now();
+        Date startDate = Date.from(now.withDayOfMonth(1).with(LocalTime.MIN).atZone(ZoneId.systemDefault()).toInstant());
+        return startDate;
+    }
+    public Date currentDate()
+    {
+        LocalDateTime now = LocalDateTime.now();
+        Date endDate = Date.from(now.atZone(ZoneId.systemDefault()).toInstant());
+        return endDate;
+    }
+
 }

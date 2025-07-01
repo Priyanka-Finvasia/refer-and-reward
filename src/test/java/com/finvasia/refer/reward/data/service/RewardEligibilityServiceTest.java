@@ -10,18 +10,16 @@ import static org.mockito.Mockito.when;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.finvasia.common.logging.LoggerUtils;
 import com.finvasia.common.utils.NbFileUtilityUtils;
-import com.finvasia.nbauth.service.AuthS3Service;
 import com.finvasia.nbdb.entity.ReferAndReward;
 import com.finvasia.nbdb.repository.ReferAndRewardRepository;
 import com.finvasia.nbdb.repository.RewardTransactionDetailRepository;
-import com.finvasia.nbdb.repository.UserRepository;
-import com.finvasia.nbdb.repository.UserUpiTransactionsRepository;
 import com.finvasia.refer.reward.data.config.PropertiesConfig;
 import com.finvasia.refer.reward.data.constants.Constants.StringConstants;
 import com.finvasia.refer.reward.data.dto.RewardEventRequest;
 import com.finvasia.refer.reward.data.dto.RewardEventResponse;
 import com.finvasia.refer.reward.data.mockObjects.MockReferAndRewardEventRequest;
 import com.finvasia.refer.reward.data.util.Converter;
+import com.finvasia.refer.reward.data.util.DateTimeUtils;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import java.lang.reflect.InvocationTargetException;
@@ -62,14 +60,7 @@ class RewardEligibilityServiceTest {
 
     private ObjectMapper objectMapper;
 
-    @Mock
-    private UserRepository userRepository;
-
-    @Mock
-    private UserUpiTransactionsRepository userUpiTransactionsRepository;
-
-    @Mock
-    private  AuthS3Service authS3Service;
+    private DateTimeUtils dateTimeUtils;
 
     @BeforeEach
     void setUp() {
@@ -78,7 +69,7 @@ class RewardEligibilityServiceTest {
         convertUtils = new Converter(objectMapper, loggerUtils, gson);
         referAndRewardFileMap = new HashMap<>();
         rewardEligibilityService = new RewardEligibilityService(referAndRewardRepository, loggerUtils, referAndRewardFileMap, nbFileUtilityUtils, propertiesConfig, convertUtils
-               ,rewardTransactionDetailRepository,authS3Service,gson,userRepository);
+               ,rewardTransactionDetailRepository,dateTimeUtils);
         try {
             java.lang.reflect.Field field = RewardEligibilityService.class.getDeclaredField("referAndRewardData");
             field.setAccessible(true);
