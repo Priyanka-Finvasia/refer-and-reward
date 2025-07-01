@@ -37,8 +37,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
-import javax.xml.bind.ValidationException;
-
 class RewardEligibilityServiceTest {
 
     @Mock
@@ -79,8 +77,8 @@ class RewardEligibilityServiceTest {
         objectMapper = new ObjectMapper();
         convertUtils = new Converter(objectMapper, loggerUtils, gson);
         referAndRewardFileMap = new HashMap<>();
-        rewardEligibilityService = new RewardEligibilityService(referAndRewardRepository, loggerUtils, referAndRewardFileMap, nbFileUtilityUtils, propertiesConfig, convertUtils,
-                userRepository,userUpiTransactionsRepository,authS3Service,gson,rewardTransactionDetailRepository);
+        rewardEligibilityService = new RewardEligibilityService(referAndRewardRepository, loggerUtils, referAndRewardFileMap, nbFileUtilityUtils, propertiesConfig, convertUtils
+               ,rewardTransactionDetailRepository,authS3Service,gson,userRepository);
         try {
             java.lang.reflect.Field field = RewardEligibilityService.class.getDeclaredField("referAndRewardData");
             field.setAccessible(true);
@@ -94,7 +92,7 @@ class RewardEligibilityServiceTest {
 
     @Test
     void testCheckRewardEligibilityBBPSEligibleByAmountForInsurance()
-            throws NoSuchMethodException, InvocationTargetException, IllegalAccessException, ValidationException {
+            throws NoSuchMethodException, InvocationTargetException, IllegalAccessException {
         RewardEventRequest request = mockReferAndRewardEventRequest.getRewardEventRequest();
         request.setTransactionSubType("Insurance");
         request.setTransactionAmount(5000.00);
@@ -111,7 +109,7 @@ class RewardEligibilityServiceTest {
 
     @Test
     void testCheckRewardEligibilityBBPSEligibleByAmountForInsuranceWithNotCriteriaMet()
-            throws NoSuchMethodException, InvocationTargetException, IllegalAccessException, ValidationException {
+            throws NoSuchMethodException, InvocationTargetException, IllegalAccessException {
         RewardEventRequest request = mockReferAndRewardEventRequest.getRewardEventRequest();
         request.setTransactionAmount(4000.00);
         request.setTransactionSubType("Insurance");
@@ -127,7 +125,7 @@ class RewardEligibilityServiceTest {
 
     @Test
     void testCheckRewardEligibilityBBPSEligibleByAmountForInsuranceWithFirstTransaction()
-            throws NoSuchMethodException, InvocationTargetException, IllegalAccessException, ValidationException {
+            throws NoSuchMethodException, InvocationTargetException, IllegalAccessException {
         RewardEventRequest request = mockReferAndRewardEventRequest.getRewardEventRequest();
         request.setTransactionAmount(6000.00);
         request.setTransactionSubType("Insurance");
@@ -143,7 +141,7 @@ class RewardEligibilityServiceTest {
 
     @Test
     void testCheckRewardEligibilityBBPSEligibleByAmountForHousing()
-            throws NoSuchMethodException, InvocationTargetException, IllegalAccessException, ValidationException {
+            throws NoSuchMethodException, InvocationTargetException, IllegalAccessException {
         RewardEventRequest request = mockReferAndRewardEventRequest.getRewardEventRequest();
         request.setTransactionAmount(5000.00);
         request.setTransactionSubType("Housing");
@@ -159,7 +157,7 @@ class RewardEligibilityServiceTest {
 
     @Test
     void testNotEligibleByAmountBBPSForHousing()
-            throws NoSuchMethodException, InvocationTargetException, IllegalAccessException, ValidationException {
+            throws NoSuchMethodException, InvocationTargetException, IllegalAccessException {
         RewardEventRequest request = mockReferAndRewardEventRequest.getRewardEventRequest();
         request.setTransactionAmount(2000.00);
         request.setTransactionSubType("Housing");
@@ -176,7 +174,7 @@ class RewardEligibilityServiceTest {
 
     @Test
     void testCheckRewardEligibilityBBPRESSEligibleByAmountForHousingWithFirstTransaction()
-            throws NoSuchMethodException, InvocationTargetException, IllegalAccessException, ValidationException {
+            throws NoSuchMethodException, InvocationTargetException, IllegalAccessException {
         RewardEventRequest request = mockReferAndRewardEventRequest.getRewardEventRequest();
         request.setTransactionAmount(4000.00);
         request.setTransactionSubType("Housing");
@@ -193,7 +191,7 @@ class RewardEligibilityServiceTest {
 
 
     @Test
-    void testCheckRewardEligibilityBBPSNoCriteriaFile() throws ValidationException {
+    void testCheckRewardEligibilityBBPSNoCriteriaFile() {
         RewardEventRequest request = mockReferAndRewardEventRequest.getRewardEventRequest();
         referAndRewardFileMap.clear();
         RewardEventResponse response = rewardEligibilityService.checkRewardEligibility(request);
@@ -202,7 +200,7 @@ class RewardEligibilityServiceTest {
 
 
     @Test
-    void testCheckRewardEligibilityBankEligible() throws ValidationException {
+    void testCheckRewardEligibilityBankEligible() {
         RewardEventRequest rewardEventRequest = mockReferAndRewardEventRequest.getBankEventRequest();
         rewardEventRequest.setTransactionSubType("IMPS_transfer");
         rewardEventRequest.setTransactionAmount(50000.00);
@@ -218,7 +216,7 @@ class RewardEligibilityServiceTest {
     }
 
     @Test
-    void testCheckRewardEligibilityBANKNotEligible() throws ValidationException {
+    void testCheckRewardEligibilityBANKNotEligible() {
         RewardEventRequest rewardEventRequest = mockReferAndRewardEventRequest.getBankEventRequest();
         rewardEventRequest.setTransactionSubType("IMPS_transfer");
         rewardEventRequest.setTransactionAmount(40000.00);
@@ -234,7 +232,7 @@ class RewardEligibilityServiceTest {
     }
 
     @Test
-    void testCheckRewardEligibilityBankPayingEdition() throws ValidationException {
+    void testCheckRewardEligibilityBankPayingEdition() {
         RewardEventRequest request = mockReferAndRewardEventRequest.getBankEventRequest();
         request.setTransactionSubType(StringConstants.PAYEE_EDITION_EVENT_TYPE);
         request.setEventType(StringConstants.PAYEE_EDITION_EVENT_TYPE);
@@ -250,7 +248,7 @@ class RewardEligibilityServiceTest {
     }
 
     @Test
-    void testCheckRewardEligibilityBANKNoCriteriaFile() throws ValidationException {
+    void testCheckRewardEligibilityBANKNoCriteriaFile() {
         RewardEventRequest request = mockReferAndRewardEventRequest.getBankEventRequest();
         request.setTransactionSubType("Payee_addition");
         referAndRewardFileMap.clear();

@@ -37,6 +37,7 @@ import com.finvasia.refer.reward.data.mockObjects.ReferAndRewardMockResponse;
 import com.finvasia.refer.reward.data.mockObjects.ReferAndRewardRequestMock;
 import com.finvasia.refer.reward.data.model.EventRequest;
 import com.finvasia.refer.reward.data.service.ReferAndRewardDataService;
+import com.finvasia.refer.reward.data.service.RewardEligibilityService;
 import com.finvasia.refer.reward.data.util.Converter;
 import com.finvasia.refer.reward.data.util.DateTimeUtils;
 import com.finvasia.refer.reward.data.util.EncryptDecryptUtil;
@@ -123,8 +124,7 @@ class ReferAndRewardDataServiceApplicationTests {
     @Mock
     private WebEngageEventUtils webEngageEventUtils;
     private MockReferAndRewardEventRequest mockReferAndRewardEventRequest;
-    private AuthS3Service authS3Service;
-    private UserRepository userRepository;
+    private RewardEligibilityService rewardEligibilityService;
     @BeforeEach
     void init() {
         referAndRewardRequestMock = new ReferAndRewardRequestMock();
@@ -137,7 +137,7 @@ class ReferAndRewardDataServiceApplicationTests {
         encryptDecryptUtil = new EncryptDecryptUtil(loggerUtils);
         referAndRewardDataService = new ReferAndRewardDataService(loggerUtils, propertiesConfig,
                 converter, restUtils, encryptDecryptUtil, referAndRewardRepository,transactionDetailRepository,
-                randomNumberUtility, staticConfig, webEngageEventUtils,authS3Service,gson,userRepository);
+                randomNumberUtility, staticConfig, webEngageEventUtils, rewardEligibilityService);
         ReflectionTestUtils.setField(referAndRewardDataService, "propertiesConfig",
                 propertiesConfig);
         ReflectionTestUtils.setField(referAndRewardDataService, "restUtils", restUtils);

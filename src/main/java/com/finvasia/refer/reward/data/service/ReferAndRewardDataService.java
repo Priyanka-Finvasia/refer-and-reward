@@ -6,14 +6,10 @@ import com.finvasia.common.exceptions.GenericException;
 import com.finvasia.common.exceptions.ValidationException;
 import com.finvasia.common.logging.LoggerUtils;
 import com.finvasia.common.utils.RestUtils;
-import com.finvasia.nbauth.service.AuthS3Service;
 import com.finvasia.nbdb.entity.ReferAndReward;
 import com.finvasia.nbdb.entity.RewardTransactionDetail;
-import com.finvasia.nbdb.entity.User;
-import com.finvasia.nbdb.enums.UpiJourneyStatus;
 import com.finvasia.nbdb.repository.ReferAndRewardRepository;
 import com.finvasia.nbdb.repository.RewardTransactionDetailRepository;
-import com.finvasia.nbdb.repository.UserRepository;
 import com.finvasia.refer.reward.data.config.PropertiesConfig;
 import com.finvasia.refer.reward.data.config.StaticConfig;
 import com.finvasia.refer.reward.data.constants.Constants.StringConstants;
@@ -37,20 +33,13 @@ import com.finvasia.refer.reward.data.util.EncryptDecryptUtil;
 import com.finvasia.refer.reward.data.util.RandomNumberUtility;
 import com.finvasia.refer.reward.data.util.WebEngageEventUtils;
 
-import java.lang.reflect.Type;
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
-import java.time.LocalTime;
-import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Date;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
-import com.google.gson.Gson;
-import com.google.gson.JsonObject;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -61,7 +50,6 @@ import org.springframework.retry.annotation.Retryable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
-import org.springframework.util.StringUtils;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpServerErrorException;
 
@@ -82,17 +70,16 @@ public class ReferAndRewardDataService {
     private final StaticConfig staticConfig;
 
     private final WebEngageEventUtils webEngageEventUtils;
-    private final AuthS3Service authS3Service;
-    private final Gson defaultGson;
-    private UserRepository userRepository;
+    private final RewardEligibilityService rewardEligibilityService;
+
 
 
 
     public ReferAndRewardDataService(LoggerUtils loggerUtils, PropertiesConfig propertiesConfig,
                                      Converter converter, RestUtils restUtils, EncryptDecryptUtil encryptDecryptUtil,
                                      ReferAndRewardRepository referAndRewardRepository,
-        RewardTransactionDetailRepository rewardTransactionDetailRepository, RandomNumberUtility randomNumberUtility, StaticConfig staticConfig,
-        WebEngageEventUtils webEngageEventUtils, AuthS3Service authS3Service, Gson defaultGson, UserRepository userRepository) {
+                                     RewardTransactionDetailRepository rewardTransactionDetailRepository, RandomNumberUtility randomNumberUtility, StaticConfig staticConfig,
+                                     WebEngageEventUtils webEngageEventUtils, RewardEligibilityService rewardEligibilityService) {
         super();
         this.loggerUtils = loggerUtils;
         this.propertiesConfig = propertiesConfig;
@@ -104,14 +91,12 @@ public class ReferAndRewardDataService {
         this.randomNumberUtility = randomNumberUtility;
         this.staticConfig = staticConfig;
         this.webEngageEventUtils = webEngageEventUtils;
-        this.authS3Service = authS3Service;
-        this.defaultGson = defaultGson;
-        this.userRepository = userRepository;
+        this.rewardEligibilityService = rewardEligibilityService;
     }
 
     @Retryable(retryFor = {HttpClientErrorException.class,
             HttpServerErrorException.class}, maxAttempts = 3, backoff = @Backoff(delay = 500))
-    public void processCustomerRequest(CustomerReferAndRewardRequest customerReferAndRewardRequest) throws javax.xml.bind.ValidationException {
+    public void processCustomerRequest(CustomerReferAndRewardRequest customerReferAndRewardRequest) {
         String eventType = customerReferAndRewardRequest.getEventType();
 
         String mobileNumber = customerReferAndRewardRequest.getMobileNumber();
@@ -184,10 +169,9 @@ public class ReferAndRewardDataService {
     }
 
 
-    public ReferAndRewardResult processTransactionRequest(CustomerTransactionRequest customerTransactionRequest) throws javax.xml.bind.ValidationException {
+    public ReferAndRewardResult processTransactionRequest(CustomerTransactionRequest customerTransactionRequest) {
         String mobileNumber = customerTransactionRequest.getMobileNumber();
         String requestId;
-        System.out.println(customerTransactionRequest);
         boolean noNeedToSave = false;
         if (customerTransactionRequest.getRequestId() == null) {
             requestId = randomNumberUtility.getRandomNumberGenerate();
@@ -199,7 +183,6 @@ public class ReferAndRewardDataService {
         TransactionRequest transactionRequest = createTransactionRequest(customerTransactionRequest,
                 requestId);
 
-        System.out.println("___"+transactionRequest);
         CommonReferAndRewardResponse commonReferAndRewardResponse = makeApiCall(transactionRequest,
                 mobileNumber, propertiesConfig.getReferAndRewardProcessTransactionApiUrl());
         ReferAndRewardResult result = handleReferAndRewardResponse(commonReferAndRewardResponse, mobileNumber,
@@ -225,7 +208,7 @@ public class ReferAndRewardDataService {
         return transactionRequest;
     }
 
-    public ReferAndRewardResult processEventRequest(CustomerEventRequest customerEventRequest) throws javax.xml.bind.ValidationException {
+    public ReferAndRewardResult processEventRequest(CustomerEventRequest customerEventRequest) {
 
         String eventType = customerEventRequest.getEventType();
         String mobileNumber = customerEventRequest.getMobileNumber();
@@ -294,7 +277,7 @@ public class ReferAndRewardDataService {
     }
 
     private ReferAndRewardResult handleReferAndRewardResponse(CommonReferAndRewardResponse commonReferAndRewardResponse, String mobileNumber,Object request, String requestId,
-            String eventProcess, boolean handleExceptionCase, boolean noNeedToSave) throws javax.xml.bind.ValidationException {
+            String eventProcess, boolean handleExceptionCase, boolean noNeedToSave) {
 
         if (commonReferAndRewardResponse != null) {
 
@@ -324,7 +307,7 @@ public class ReferAndRewardDataService {
     }
 
 
-    private ReferAndRewardResult saveReferAndReward(CommonReferAndRewardResponse commonReferAndRewardResponse, String mobileNumber, String requestType, String requestId, boolean handleExceptionCase, Object request, boolean noNeedToSave) throws javax.xml.bind.ValidationException {
+    private ReferAndRewardResult saveReferAndReward(CommonReferAndRewardResponse commonReferAndRewardResponse, String mobileNumber, String requestType, String requestId, boolean handleExceptionCase, Object request, boolean noNeedToSave) {
         RewardTransactionDetail rewardTransactionDetail;
         if (noNeedToSave) {
             rewardTransactionDetail = rewardTransactionDetailRepository.findByRequestId(requestId).orElseGet(RewardTransactionDetail::new);
@@ -401,12 +384,9 @@ public class ReferAndRewardDataService {
         sendWebEngageEvent(referAndReward);
         loggerUtils.printLogStatement(LogLevelEnum.INFO,"Refer and Reward record saved successfully for mobileNumber={}, requestId={}", mobileNumber, requestId);
 
-        if(request instanceof CustomerTransactionRequest transactionRequest) {
-            checkTpapRewardEligibility(mobileNumber, eventType,transactionRequest.getTransactionType(), Double.valueOf(transactionRequest.getTransactionAmount()));
-        }
         if(eventType.equalsIgnoreCase(UPI) || eventType.equalsIgnoreCase(UPI_REGISTRATION_SUCCESSFUL))
         {
-             eligibilityResponse = checkTpapRewardEligibility(
+             eligibilityResponse = rewardEligibilityService.checkTpapRewardEligibility(
                     mobileNumber,
                     eventType,
                     transactionType != null ? transactionType : "",
@@ -566,66 +546,4 @@ public class ReferAndRewardDataService {
         return new HttpEntity<>(finalRequestBody, apiHeaders);
     }
 
-    private RewardEventResponse checkTpapRewardEligibility(String mobileNumber, String eventType, String transactionType, Double transactionAmount ) throws javax.xml.bind.ValidationException {
-        ReferAndReward referAndReward = referAndRewardRepository.findByEventTypeAndMobileNumber(eventType,mobileNumber).orElse(null);
-
-        User user = userRepository.findByMobileNumber(referAndReward.getMobileNumber())
-                .orElseThrow(() -> new javax.xml.bind.ValidationException("user not found", referAndReward.getMobileNumber()));
-
-        LocalDateTime now = LocalDateTime.now();
-        Date startDate = Date.from(now.withDayOfMonth(1).with(LocalTime.MIN).atZone(ZoneId.systemDefault()).toInstant());
-        Date endDate = Date.from(now.atZone(ZoneId.systemDefault()).toInstant());
-
-        long rewardId = referAndReward.getId();
-
-
-        if (UPI_REGISTRATION_SUCCESSFUL.equalsIgnoreCase(eventType)) {
-            String upiStatus = user.getUpiJourneyStatus();
-            if (!UpiJourneyStatus.DE_REGISTERED.getStatus().equals(upiStatus) ||
-                    !UpiJourneyStatus.COMPLETED.getStatus().equals(upiStatus)) {
-                return new RewardEventResponse(true);
-            }
-        }
-
-        boolean isP2POrP2M = "P2P".equalsIgnoreCase(transactionType) || "P2M".equalsIgnoreCase(transactionType);
-        boolean isHighValue = transactionAmount >= 500;
-
-        if (isP2POrP2M || isHighValue) {
-            int totalTxn = rewardTransactionDetailRepository.countByRewardIdAndTransactionType(rewardId, transactionType);
-            com.finvasia.nbdb.model.ReferAndReward.P2PAndP2MCount txnCounts = rewardTransactionDetailRepository.countP2PAndP2MThisMonth(rewardId, startDate, endDate);
-            long highValueTxnCount = rewardTransactionDetailRepository.countHighValueTxnsMonthly(rewardId, startDate, endDate);
-            long monthlyTxnCount = rewardTransactionDetailRepository.count7thTransactionMonthly(rewardId, startDate, endDate);
-
-            JsonObject transactionCountMaster = readFileFromS3AndConvertToSpecificObject(propertiesConfig.getReferAndRewardFileUrl(),JsonObject.class);
-            JsonObject eligibility = transactionCountMaster.get("TPAP").getAsJsonObject();
-
-            if (totalTxn == eligibility.get("firstP2PAndP2MTransaction").getAsInt()) {
-                return new RewardEventResponse(true);
-            }
-
-            boolean comboEligible =
-                    (txnCounts.getP2pCount() == 3 && txnCounts.getP2mCount() == 2) ||
-                            (txnCounts.getP2pCount() == 2 && txnCounts.getP2mCount() == 3);
-
-            if (comboEligible || highValueTxnCount == eligibility.get("threeHighValueTransactions").getAsLong()) {
-                return new RewardEventResponse(true);
-            }
-
-            if (monthlyTxnCount == eligibility.get("seventMonthlyUpiTransaction").getAsLong()) {
-                return new RewardEventResponse(true);
-            }
-        }
-
-        return new RewardEventResponse(false);
-    }
-
-    public <T> T readFileFromS3AndConvertToSpecificObject(String filePath, Type type) {
-        String fileContentJsonString = authS3Service.readDataFromS3(filePath);
-
-        if (StringUtils.hasText(fileContentJsonString)) {
-            return defaultGson.fromJson(fileContentJsonString, type);
-        }
-
-        return null;
-    }
 }

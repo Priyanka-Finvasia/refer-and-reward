@@ -7,8 +7,6 @@ import com.finvasia.refer.reward.data.dto.ReferAndRewardResult;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
-import javax.xml.bind.ValidationException;
-
 @Service
 public class AsyncService {
 
@@ -20,16 +18,16 @@ public class AsyncService {
 
     @Async
     public void processCustomerAsync(
-            CustomerReferAndRewardRequest customerReferAndRewardRequest) throws ValidationException {
+            CustomerReferAndRewardRequest customerReferAndRewardRequest) {
         referAndRewardDataService.processCustomerRequest(customerReferAndRewardRequest);
     }
 
-    public ReferAndRewardResult processTransactionAsync(CustomerTransactionRequest customerTransactionRequest) throws ValidationException {
+    public ReferAndRewardResult processTransactionAsync(CustomerTransactionRequest customerTransactionRequest) {
         return referAndRewardDataService.processTransactionRequest(customerTransactionRequest);
 
     }
 
-    public ReferAndRewardResult processEventAsync(CustomerEventRequest customerEventRequest) throws ValidationException {
+    public ReferAndRewardResult processEventAsync(CustomerEventRequest customerEventRequest) {
         return referAndRewardDataService.processEventRequest(customerEventRequest);
     }
 }

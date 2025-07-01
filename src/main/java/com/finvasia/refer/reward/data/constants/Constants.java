@@ -88,6 +88,9 @@ public interface Constants {
         public static final String SUB_CLIENT_ID = "sub_client_id";
         public static final String UPI = "UPI";
         public static final String UPI_REGISTRATION_SUCCESSFUL = "Successful UPI registration";
+        public static final String P2P = "P2P";
+        public static final String P2M = "P2M";
+        public static final String TPAP = "TPAP";
 
 
         private StringConstants() {

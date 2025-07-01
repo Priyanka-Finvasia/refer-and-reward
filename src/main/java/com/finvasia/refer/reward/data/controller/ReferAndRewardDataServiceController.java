@@ -21,8 +21,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import javax.xml.bind.ValidationException;
-
 import static com.finvasia.refer.reward.data.constants.Constants.StringConstants.UPI;
 import static com.finvasia.refer.reward.data.constants.Constants.StringConstants.UPI_REGISTRATION_SUCCESSFUL;
 
@@ -37,7 +35,7 @@ public class ReferAndRewardDataServiceController extends GenericController {
     @PostMapping(ReferAndRewardDataServiceApi.API_PROCESS_CUSTOMER)
     public ResponseEntity<ResponseBO<Object>> processCustomer(
             @Valid @NotNull @RequestBody CustomerReferAndRewardRequest customerReferAndRewardRequest,
-            HttpServletRequest httpServletRequest) throws ValidationException {
+            HttpServletRequest httpServletRequest) {
         asyncService.processCustomerAsync(customerReferAndRewardRequest);
         return sendResponse(StringMessageResponse.builder().message(ResponseMessageConstants.PROCESS_START_SUCCESS).build()
                 , ResponseMessageConstants.RESPONSE_SUCCESS,httpServletRequest);
@@ -46,7 +44,7 @@ public class ReferAndRewardDataServiceController extends GenericController {
     @PostMapping(ReferAndRewardDataServiceApi.API_PROCESS_TRANSACTION)
     public ResponseEntity<ResponseBO<Object>> processTransaction(
             @Valid @NotNull @RequestBody CustomerTransactionRequest customerTransactionRequest,
-            HttpServletRequest httpServletRequest) throws ValidationException {
+            HttpServletRequest httpServletRequest) {
         ReferAndRewardResult referAndRewardResult = asyncService.processTransactionAsync(customerTransactionRequest);
         if (UPI.equalsIgnoreCase(customerTransactionRequest.getEventType())) {
             return sendResponse(
@@ -61,7 +59,7 @@ public class ReferAndRewardDataServiceController extends GenericController {
     @PostMapping(ReferAndRewardDataServiceApi.API_PROCESS_EVENT)
     public ResponseEntity<ResponseBO<Object>> processEvent(
             @Valid @NotNull @RequestBody CustomerEventRequest customerEventRequest,
-            HttpServletRequest httpServletRequest) throws ValidationException {
+            HttpServletRequest httpServletRequest)  {
         ReferAndRewardResult referAndRewardResult = asyncService.processEventAsync(customerEventRequest);
         if (UPI_REGISTRATION_SUCCESSFUL.equalsIgnoreCase(customerEventRequest.getEventType())) {
             return sendResponse(
