@@ -9,7 +9,7 @@ import com.finvasia.common.model.webEngage.WebEngageEventRequest;
 import com.finvasia.common.utils.AwsSqsUtils;
 import com.finvasia.common.utils.DateUtils;
 import com.finvasia.common.utils.RestUtils;
-import com.finvasia.nbdb.model.ReferAndReward.LkycEventData;
+import com.finvasia.nbdb.model.rr.LkycEventData;
 import com.finvasia.nbdb.repository.ReferAndRewardRepository;
 import com.finvasia.refer.reward.data.config.PropertiesConfig;
 import com.finvasia.refer.reward.data.constants.Constants.StringConstants;
@@ -50,9 +50,9 @@ public class WebEngageEventUtils {
     private final Map<String, Object> referAndRewardFileMap;
 
     public WebEngageEventUtils(LoggerUtils loggerUtils, PropertiesConfig propertiesConfig,
-                               RestUtils restUtils, Gson gson, AwsSqsUtils awsSqsUtils,
-                               ReferAndRewardRepository referAndRewardRepository,
-                               @Qualifier("referAndRewardData") Map<String, Object> referAndRewardFileMap) {
+            RestUtils restUtils, Gson gson, AwsSqsUtils awsSqsUtils,
+            ReferAndRewardRepository referAndRewardRepository,
+            @Qualifier("referAndRewardData") Map<String, Object> referAndRewardFileMap) {
         this.loggerUtils = loggerUtils;
         this.propertiesConfig = propertiesConfig;
         this.restUtils = restUtils;
@@ -69,7 +69,6 @@ public class WebEngageEventUtils {
             Map<String, Object> webEngageEventData = new HashMap<>();
             webEngageEventData.put("message", StringConstants.CONGRATULATION_MESSAGE);
             webEngageEventData.put("title", title);
-
             DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern(
                     com.finvasia.common.constants.Constants.CommonConstants.WEB_ENGAGE_EVENT_TIME_DATE_FORMAT);
             ZonedDateTime eventDateTime = ZonedDateTime.now(ZoneId.of(
@@ -96,7 +95,8 @@ public class WebEngageEventUtils {
 
     @Async
     public void sendEventToWebEngage(String apiUrl, WebEngageEventRequest webEngageEventRequest,
-                                     HttpHeaders httpHeaders) {
+            HttpHeaders httpHeaders) {
+
 
         loggerUtils.printLogStatement(LogLevelEnum.DEBUG,
                 "WebEngageUtils :: triggering sendEventToWebEngage {}, headers {}",
@@ -108,30 +108,25 @@ public class WebEngageEventUtils {
 
             try {
 
-                loggerUtils.printLogStatement(LogLevelEnum.DEBUG,
-                        "WebEngageUtils :: calling webEngage for {}th time, for cuid {}",
-                        retryCount + 1, webEngageEventRequest.getUserId());
 
-                restUtils.callRestApi(HttpMethod.POST, apiUrl, httpHeaders, webEngageEventRequest,
-                        ErrorMessageCodeEnum.WEBENGAGAE_CALL_FAILURE, true);
+                loggerUtils.printLogStatement(LogLevelEnum.DEBUG, "WebEngageUtils :: calling webEngage for {}th time, for cuid {}", retryCount + 1, webEngageEventRequest.getUserId());
 
-                loggerUtils.printLogStatement(LogLevelEnum.DEBUG,
-                        "WebEngageUtils :: triggered successfully sendEventToWebEngage {}");
+                restUtils.callRestApi(HttpMethod.POST, apiUrl, httpHeaders, webEngageEventRequest, ErrorMessageCodeEnum.WEBENGAGAE_CALL_FAILURE, true);
+
+                loggerUtils.printLogStatement(LogLevelEnum.DEBUG, "WebEngageUtils :: triggered successfully sendEventToWebEngage {}");
+
 
                 return;
             } catch (Exception e) {
                 retryCount++;
-                loggerUtils.printLogStatement(LogLevelEnum.ERROR,
-                        "WebEngageUtils :: exception encountered :  retryCount {}, for cuid {}",
+
+                loggerUtils.printLogStatement(LogLevelEnum.ERROR, "WebEngageUtils :: exception encountered :  retryCount {}, for cuid {}",
                         retryCount, webEngageEventRequest.getUserId());
             }
-
         }
 
         try {
-
-            loggerUtils.printLogStatement(LogLevelEnum.DEBUG,
-                    "WebEngageUtils :: calling webEngage for last time, for cuid {}", retryCount + 1,
+            loggerUtils.printLogStatement(LogLevelEnum.DEBUG, "WebEngageUtils :: calling webEngage for last time, for cuid {}", retryCount + 1,
                     webEngageEventRequest.getUserId());
 
             restUtils.callRestApi(HttpMethod.POST, apiUrl, httpHeaders, webEngageEventRequest,
