@@ -229,7 +229,7 @@ public class RewardEligibilityService {
         long rewardId = referAndReward.getId();
 
         if (UPI_REGISTRATION_SUCCESSFUL.equalsIgnoreCase(eventType)) {
-                return new RewardEventResponse(true);
+            return new RewardEventResponse(true);
         }
 
         Map<String,Object> eligibility = (Map<String, Object>) referAndRewardData.get(TPAP);
@@ -240,24 +240,36 @@ public class RewardEligibilityService {
 
         if (isP2POrP2M || highAmountTransaction) {
             int totalTxn = rewardTransactionDetailRepository.countByRewardIdAndTransactionType(rewardId, transactionType);
-            P2PAndP2MCount txnCounts = rewardTransactionDetailRepository.countP2PAndP2MThisMonth(rewardId, startDate, endDate);
-            long highAmountTxnCount = rewardTransactionDetailRepository.countHighValueTxnsMonthly(rewardId, startDate, endDate,amountCriteria);
+            P2PAndP2MCount txnCounts = rewardTransactionDetailRepository.countP2PAndP2MByMonth(rewardId, startDate, endDate);
+            long countMonthlyUpiTransactionsAboveAmount = rewardTransactionDetailRepository.countMonthlyUpiTransactionsAboveAmount(rewardId, startDate, endDate,amountCriteria);
             long monthlyTxnCount = rewardTransactionDetailRepository.count7thTransactionMonthly(rewardId, startDate, endDate);
 
             if (eligibility.get("firstP2PAndP2MTransaction") instanceof Number value &&
                     totalTxn == value.intValue()) {
+                loggerUtils.printLogStatement(LogLevelEnum.INFO, "First P2P or P2M transaction");
                 return new RewardEventResponse(true);
             }
+            Long threeP2PTransaction = (Long) eligibility.get("threeP2PTransaction");
+            Long twoP2MTransaction = (Long) eligibility.get("twoP2MTransaction");
+            Long twoP2PTransaction = (Long) eligibility.get("twoP2PTransaction");
+            Long threeP2MTransaction = (Long) eligibility.get("threeP2MTransaction");
 
             boolean comboEligible =
-                    (txnCounts.getP2pCount() == eligibility.get("threeP2PTransaction") && txnCounts.getP2mCount() == eligibility.get("twoP2MTransaction")) ||
-                            (txnCounts.getP2pCount() == eligibility.get("twoP2PTransaction") && txnCounts.getP2mCount() == eligibility.get("threeP2MTransaction"));
+                    (txnCounts.getP2pCount() == threeP2PTransaction && txnCounts.getP2mCount() == twoP2MTransaction) ||
+                            (txnCounts.getP2pCount() == twoP2PTransaction && txnCounts.getP2mCount() == threeP2MTransaction);
+            loggerUtils.printLogStatement(LogLevelEnum.INFO, "p2p and p2m transaction count :{}", txnCounts);
 
-            if (comboEligible || highAmountTxnCount == upiPerMonthHighTransactionCriteria.get("transactionCount")) {
+
+            Long upiPerMonthHighTxnCriteriaCount = upiPerMonthHighTransactionCriteria.get("transactionCount");
+            loggerUtils.printLogStatement(LogLevelEnum.INFO, "upi per month transaction criteria count :{}", upiPerMonthHighTxnCriteriaCount);
+
+            if (comboEligible || countMonthlyUpiTransactionsAboveAmount == upiPerMonthHighTxnCriteriaCount) {
                 return new RewardEventResponse(true);
             }
 
-            if (monthlyTxnCount == (Long)eligibility.get("seventMonthlyUpiTransaction")) {
+            Long seventhMonthlyUpiTransaction = (Long)eligibility.get("seventMonthlyUpiTransaction");
+            if (monthlyTxnCount == seventhMonthlyUpiTransaction) {
+                loggerUtils.printLogStatement(LogLevelEnum.INFO, "seventh monthly upi transaction");
                 return new RewardEventResponse(true);
             }
         }
