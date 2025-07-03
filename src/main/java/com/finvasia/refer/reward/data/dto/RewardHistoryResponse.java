@@ -1,15 +1,16 @@
 package com.finvasia.refer.reward.data.dto;
 
-import com.google.gson.annotations.SerializedName;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonInclude.Include;
 import lombok.Data;
 
 @Data
-public class StatementResponse {
+@JsonInclude(Include.NON_NULL)
+public class RewardHistoryResponse {
     private Long timestamp;
     private String description;
     private String type;
     private int points;
-    @SerializedName("orderId")
-    private String orderId;
     private String transactionDate;
+    private long rewardId;
 }

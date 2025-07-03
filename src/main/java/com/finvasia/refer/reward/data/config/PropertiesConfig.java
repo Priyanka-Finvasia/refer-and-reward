@@ -63,7 +63,7 @@ public class PropertiesConfig {
     private final String burnCoinCustomerIdentificationMethod;
     private final String burnCoinOtp;
     private final String earnCoinReferAndRewardApiUrl;
-    private final String rewardsExpiredMaxDay;
+    private final int rewardsExpiredMaxDay;
     private final String webEngageEventsApiUrl;
     private final int webEngageMaxRetryAttempts;
     private final String webEngageFailedEventsSqsBaseUrl;
@@ -120,7 +120,7 @@ public class PropertiesConfig {
         @Value("${burn.coin.initiate.order.api.url}") String burnCoinInitiateOrderApiUrl,
         @Value("${burn.coin.confirm.order.api.url}") String burnCoinConfirmOrderApiUrl,
         @Value("${earn.coin.refer.and.reward.api.url}") String earnCoinReferAndRewardApiUrl,
-        @Value("${rewards.expired.max.day}") String rewardsExpiredMaxDay,
+        @Value("${rewards.expired.max.day}") int rewardsExpiredMaxDay,
         @Value("${web.engage.events.api.url}") String webEngageEventsApiUrl,
         @Value("${web.engage.max.retry.attempts}") int webEngageMaxRetryAttempts,
         @Value("${web.engage.failed.events.sqs.base.url}") String webEngageFailedEventsSqsBaseUrl,

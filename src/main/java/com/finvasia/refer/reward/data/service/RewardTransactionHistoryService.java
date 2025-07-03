@@ -3,174 +3,144 @@ package com.finvasia.refer.reward.data.service;
 import com.finvasia.common.enums.LogLevelEnum;
 import com.finvasia.common.exceptions.ValidationException;
 import com.finvasia.common.logging.LoggerUtils;
-import com.finvasia.common.utils.RestUtils;
-import com.finvasia.refer.reward.data.config.PropertiesConfig;
+import com.finvasia.nbdb.entity.ReferAndReward;
+import com.finvasia.nbdb.model.rr.RewardTransactionProjection;
+import com.finvasia.nbdb.repository.ReferAndRewardRepository;
+import com.finvasia.nbdb.repository.RewardTransactionDetailRepository;
 import com.finvasia.refer.reward.data.constants.Constants;
 import com.finvasia.refer.reward.data.constants.Constants.StringConstants;
+import com.finvasia.refer.reward.data.dto.RewardHistoryResponse;
 import com.finvasia.refer.reward.data.dto.RewardTransactionHistory;
-import com.finvasia.refer.reward.data.dto.StatementResponse;
 import com.finvasia.refer.reward.data.dto.TransactionHistoryRequest;
-import com.finvasia.refer.reward.data.dto.TransactionHistoryResponse;
-import com.finvasia.refer.reward.data.enums.ReferAndRewardDataServiceErrorMessageCodeEnum;
 import com.finvasia.refer.reward.data.model.UserProfile;
-import com.finvasia.refer.reward.data.util.Converter;
 import com.finvasia.refer.reward.data.util.DateTimeUtils;
-import com.finvasia.refer.reward.data.util.EncryptDecryptUtil;
-import jakarta.servlet.http.HttpServletRequest;
-import java.time.Instant;
+import java.util.AbstractMap;
 import java.util.Collections;
+import java.util.Date;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
-import java.util.UUID;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
+import java.util.stream.Collectors;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
 @Service
 public class RewardTransactionHistoryService {
 
-    private final EncryptDecryptUtil encryptDecryptUtil;
-    private final Converter converter;
-    private final PropertiesConfig propertiesConfig;
+
     private final LoggerUtils loggerUtils;
-    private final RestUtils restUtils;
     private final UserProfile userProfile;
-    private final HmacSignatureService hmacSignatureService;
-
-    public RewardTransactionHistoryService(EncryptDecryptUtil encryptDecryptUtil, Converter converter,
-                                           PropertiesConfig propertiesConfig, LoggerUtils loggerUtils, RestUtils restUtils,
-                                           UserProfile userProfile,
-                                           HmacSignatureService hmacSignatureService) {
-        this.encryptDecryptUtil = encryptDecryptUtil;
-        this.converter = converter;
-        this.propertiesConfig = propertiesConfig;
+    private  final RewardTransactionDetailRepository rewardTransactionDetailRepository;
+    private final ReferAndRewardRepository referAndRewardRepository;
+    public RewardTransactionHistoryService(LoggerUtils loggerUtils,UserProfile userProfile, RewardTransactionDetailRepository rewardTransactionDetailRepository,
+        ReferAndRewardRepository referAndRewardRepository) {
         this.loggerUtils = loggerUtils;
-        this.restUtils = restUtils;
         this.userProfile = userProfile;
-        this.hmacSignatureService = hmacSignatureService;
+        this.rewardTransactionDetailRepository = rewardTransactionDetailRepository;
+        this.referAndRewardRepository = referAndRewardRepository;
     }
 
-    public RewardTransactionHistory getRewardTransactionHistory(TransactionHistoryRequest transactionHistoryRequest, HttpServletRequest httpServletRequest) {
+    public RewardTransactionHistory getRewardTransactionHistory(TransactionHistoryRequest transactionHistoryRequest) {
 
-        validateTransactionHistoryRequestData(transactionHistoryRequest);
+        validateDateField(transactionHistoryRequest.getStartDate(), "Start Date");
+        validateDateField(transactionHistoryRequest.getEndDate(), "End Date");
+        validateNumericField(transactionHistoryRequest.getPageSize(), "Page Size");
+        validateNumericField(transactionHistoryRequest.getPageNumber(), "Page Number");
 
-        String nonce = UUID.randomUUID().toString();
-        long timestamp = Instant.now().getEpochSecond();
-        String clientId = propertiesConfig.getSsoTokenClientId();
-        String clientSecret = propertiesConfig.getSsoTokenClientSecret();
-        String clientKey = propertiesConfig.getSsoTokenClientKey();
-        String ssoResponseEncryptionKey = propertiesConfig.getSsoResponseEncryptionKey();
+        String mobileNumber = userProfile.getMobileNumber();
 
-        String signAuth = hmacSignatureService.generateHmacSignature(
-                HttpMethod.POST.toString(), nonce, timestamp, propertiesConfig.getSsoAccessTokenApiUrl(), StringConstants.PAYLOAD, clientId, clientSecret, clientKey
-        );
+        Pageable pageable = PageRequest.of(Integer.parseInt(transactionHistoryRequest.getPageNumber()), Integer.parseInt(transactionHistoryRequest.getPageSize()), Sort.by("id").descending());
 
-        String accessToken = hmacSignatureService.getAccessToken(signAuth);
 
-        String apiUrl = getStatementApiUrl(transactionHistoryRequest);
+        List<ReferAndReward> rewardsList = referAndRewardRepository.findByMobileNumber(mobileNumber);
+        if (CollectionUtils.isEmpty(rewardsList)) {
 
-        String statementAuth = hmacSignatureService.generateHmacSignature(
-                HttpMethod.GET.toString(), nonce, timestamp, apiUrl, StringConstants.PAYLOAD, clientId, clientSecret, clientKey
-        );
+            loggerUtils.printLogStatement(LogLevelEnum.INFO, "No Reward List Found by mobileNumber : {} ",mobileNumber);
 
-        String encryptedPayload = encryptDecryptUtil.encryptAESGCM(StringConstants.PAYLOAD, ssoResponseEncryptionKey.getBytes());
+            return new RewardTransactionHistory(Collections.emptyList(), Collections.emptyList());
+        }
+        List<RewardTransactionProjection> transactionDetailList = getTransactionListByPaginationOrDateRange(transactionHistoryRequest,rewardsList,pageable);
 
-        String userIpAddress = converter.getUserIpAddress(httpServletRequest);
+        if(CollectionUtils.isEmpty(transactionDetailList)){
 
-        HttpHeaders httpHeaders = hmacSignatureService.preparedHeader(statementAuth, accessToken);
+            loggerUtils.printLogStatement(LogLevelEnum.INFO, "No Reward Transaction Found by mobileNumber : {} ",mobileNumber);
 
-        httpHeaders.add("user_ip", userIpAddress);
-
-        HttpEntity<String> httpEntity = new HttpEntity<>(encryptedPayload, httpHeaders);
-
-        String statementResponse = restUtils.callRestApi(HttpMethod.GET, apiUrl, httpEntity.getHeaders(), httpEntity, ReferAndRewardDataServiceErrorMessageCodeEnum.INTERNAL_SERVICE_ERROR);
-
-        String decryptionSsoResponse = encryptDecryptUtil.decryptAESGCM(statementResponse, ssoResponseEncryptionKey.getBytes());
-        loggerUtils.printLogStatement(LogLevelEnum.INFO, "Decrypted statement response: {}", decryptionSsoResponse);
-
-        TransactionHistoryResponse transactionHistoryResponse = converter.convertGsonToObject(decryptionSsoResponse, TransactionHistoryResponse.class);
-        loggerUtils.printLogStatement(LogLevelEnum.INFO, "Parsed TransactionHistoryResponse: {}", transactionHistoryResponse);
-
-        RewardTransactionHistory rewardTransactionHistory = new RewardTransactionHistory();
-
-        rewardTransactionHistory.setCashBackList(Collections.emptyList());
-
-        if (transactionHistoryResponse != null && transactionHistoryResponse.isSuccess()) {
-            List<StatementResponse> boostList = Optional.ofNullable(transactionHistoryResponse.getStatementResponses())
-                    .orElse(Collections.emptyList())
-                    .stream()
-                    .peek(statement -> {
-                        statement.setTransactionDate(DateTimeUtils.convertTimeStampToLocalDateTime(statement.getTimestamp()));
-                        statement.setTimestamp(null);
-                    })
-                    .toList();
-
-            rewardTransactionHistory.setBoostList(boostList);
-        } else {
-            rewardTransactionHistory.setBoostList(Collections.emptyList());
+            return new RewardTransactionHistory(Collections.emptyList(), Collections.emptyList());
         }
 
-        return rewardTransactionHistory;
+        loggerUtils.printLogStatement(LogLevelEnum.INFO, "Transaction Details List size  : {} ",transactionDetailList);
+
+        Map<Boolean,List<RewardHistoryResponse>> rewardHistoryResponseMap = getRewardHistoryResponse(transactionDetailList);
+
+        List<RewardHistoryResponse> cashBackList = rewardHistoryResponseMap.getOrDefault(true, Collections.emptyList());
+
+        List<RewardHistoryResponse> boostList = rewardHistoryResponseMap.getOrDefault(false, Collections.emptyList());
+
+        return new RewardTransactionHistory(boostList, cashBackList);
     }
 
-    public void validateTransactionHistoryRequestData(TransactionHistoryRequest request) {
-        if (Objects.isNull(request)) {
-            loggerUtils.printLogStatement(LogLevelEnum.INFO, "Empty Transaction History Request");
-            return;
-        }
+    private Map<Boolean, List<RewardHistoryResponse>> getRewardHistoryResponse(List<RewardTransactionProjection> transactionDetailList) {
+        return transactionDetailList.stream().filter(transactionDetail -> Objects.nonNull(transactionDetail.getCurrencyValue())).
+            map(transactionDetail ->{
 
-        validateDateField(request.getStartDate(), "Start Date");
-        validateDateField(request.getEndDate(), "End Date");
-        validateNumericField(request.getPageSize(), "Page Size");
-        validateNumericField(request.getPageNumber(), "Page Number");
+                RewardHistoryResponse rewardHistoryResponse = getRewardHistory(transactionDetail);
+
+                return new AbstractMap.SimpleEntry<>(StringConstants.CASH_BACK.equalsIgnoreCase(transactionDetail.getRewardType()),rewardHistoryResponse);
+
+            }).collect(Collectors.partitioningBy(Map.Entry::getKey,Collectors.mapping(Map.Entry::getValue, Collectors.toList())));
+    }
+
+    private List<RewardTransactionProjection> getTransactionListByPaginationOrDateRange( TransactionHistoryRequest transactionHistoryRequest,
+        List<ReferAndReward> rewardsList, Pageable pageable) {
+
+        if(StringUtils.hasText(transactionHistoryRequest.getStartDate()) && StringUtils.hasText(transactionHistoryRequest.getEndDate())){
+
+            Date startDate = DateTimeUtils.toStartOfDay(transactionHistoryRequest.getStartDate());
+            Date endDate = DateTimeUtils.toEndOfDay(transactionHistoryRequest.getEndDate());
+
+            loggerUtils.printLogStatement(LogLevelEnum.INFO, "star_date : {} | end_date : {} ", startDate,endDate);
+
+           return   rewardTransactionDetailRepository.findByRewardInAndIsUnlockRewardStatusTrueAndIsRedeemedTrueAndCreatedOnGreaterThanEqualAndCreatedOnLessThanEqual(rewardsList,startDate,endDate,pageable);
+
+        }
+            return rewardTransactionDetailRepository.findByRewardInAndIsUnlockRewardStatusTrueAndIsRedeemedTrue(rewardsList,pageable);
+
+    }
+
+    private RewardHistoryResponse getRewardHistory(RewardTransactionProjection transactionDetail) {
+        RewardHistoryResponse rewardHistoryResponse = new RewardHistoryResponse();
+
+        rewardHistoryResponse.setDescription(" Redemption of amount Rs. "+transactionDetail.getCurrencyValue()+" at Jumpp Mobile App");
+
+        rewardHistoryResponse.setType(StringConstants.BURN.equalsIgnoreCase(transactionDetail.getTransactionType()) ? "debit" :"credit");
+
+        rewardHistoryResponse.setPoints(transactionDetail.getCurrencyValue().intValue());
+
+        rewardHistoryResponse.setTransactionDate(transactionDetail.getCreatedOn().toString());
+
+        rewardHistoryResponse.setRewardId(transactionDetail.getId());
+        return rewardHistoryResponse;
     }
 
     private void validateDateField(String date, String label) {
         if (StringUtils.hasText(date)) {
-            loggerUtils.printLogStatement(LogLevelEnum.INFO, "{} :: {}", label, date);
+            loggerUtils.printLogStatement(LogLevelEnum.INFO, "{} : | {}", label, date);
             DateTimeUtils.isDateValid(date);
         }
     }
 
     private void validateNumericField(String value, String label) {
         if (StringUtils.hasText(value)) {
-            loggerUtils.printLogStatement(LogLevelEnum.INFO, "{} :: {}", label, value);
+            loggerUtils.printLogStatement(LogLevelEnum.INFO, "{} : | {}", label, value);
             if (!value.matches(Constants.RegexpPattern.PAGE_PATTERN)) {
                 throw new ValidationException("Invalid " + label.toLowerCase() + ": should be numeric");
             }
+            return;
         }
+        throw new ValidationException("Invalid " + label.toLowerCase() + ": should be numeric");
     }
-
-    String getStatementApiUrl(TransactionHistoryRequest request) {
-        String mobileNumber = userProfile.getMobileNumber();
-        String baseApiUrl = propertiesConfig.getStatementApiUrl()
-                .replace(StringConstants.USER_ID, mobileNumber);
-
-        if (StringUtils.hasText(request.getStartDate()) && StringUtils.hasText(request.getEndDate())) {
-            String startTimestamp = DateTimeUtils.convertStringDateToTimeStamp(request.getStartDate());
-            String endTimestamp = DateTimeUtils.convertStringDateToTimeStamp(request.getEndDate());
-
-            loggerUtils.printLogStatement(
-                    LogLevelEnum.INFO,
-                    "Converted startTimestamp: {}, endTimestamp: {}",
-                    startTimestamp, endTimestamp
-            );
-
-            String formattedUrl = String.format(
-                    StringConstants.STATEMENT_API_FORMAT,
-                    baseApiUrl, startTimestamp, endTimestamp, request.getPageNumber(), request.getPageSize()
-            );
-
-            loggerUtils.printLogStatement(LogLevelEnum.INFO, "Generated statement URL: {}", formattedUrl);
-
-            return formattedUrl;
-        }
-
-        loggerUtils.printLogStatement(LogLevelEnum.INFO, "Returning base statement URL: {}", baseApiUrl);
-        return baseApiUrl;
-    }
-
 }

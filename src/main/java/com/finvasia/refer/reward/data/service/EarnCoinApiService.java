@@ -4,7 +4,9 @@ import com.finvasia.common.enums.LogLevelEnum;
 import com.finvasia.common.exceptions.ExpectationFailedException;
 import com.finvasia.common.logging.LoggerUtils;
 import com.finvasia.nbdb.entity.ReferAndReward;
+import com.finvasia.nbdb.entity.RewardTransactionDetail;
 import com.finvasia.nbdb.repository.ReferAndRewardRepository;
+import com.finvasia.nbdb.repository.RewardTransactionDetailRepository;
 import com.finvasia.refer.reward.data.config.PropertiesConfig;
 import com.finvasia.refer.reward.data.constants.Constants;
 import com.finvasia.refer.reward.data.dto.CommonReferAndRewardResponse;
@@ -17,12 +19,12 @@ import com.finvasia.refer.reward.data.model.Payload;
 import com.finvasia.refer.reward.data.model.Reward;
 import com.finvasia.refer.reward.data.util.Converter;
 import com.finvasia.refer.reward.data.util.RandomNumberUtility;
-import org.springframework.stereotype.Service;
-
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
+import org.springframework.stereotype.Service;
 
 @Service
 public class EarnCoinApiService {
@@ -31,15 +33,19 @@ public class EarnCoinApiService {
     private final PropertiesConfig propertiesConfig;
     private final RandomNumberUtility randomNumberUtility;
     private final ReferAndRewardDataService referAndRewardDataService;
+
+    private final RewardTransactionDetailRepository rewardTransactionDetailRepository;
     private final ReferAndRewardRepository referAndRewardRepository;
     private final Converter converter;
 
-    public EarnCoinApiService(LoggerUtils loggerUtils, PropertiesConfig propertiesConfig, RandomNumberUtility randomNumberUtility, ReferAndRewardDataService referAndRewardDataService, ReferAndRewardRepository referAndRewardRepository, Converter converter) {
+    public EarnCoinApiService(LoggerUtils loggerUtils, PropertiesConfig propertiesConfig, RandomNumberUtility randomNumberUtility, ReferAndRewardDataService referAndRewardDataService,  RewardTransactionDetailRepository rewardTransactionDetailRepository,
+        ReferAndRewardRepository referAndRewardRepository, Converter converter) {
         super();
         this.loggerUtils = loggerUtils;
         this.propertiesConfig = propertiesConfig;
         this.randomNumberUtility = randomNumberUtility;
         this.referAndRewardDataService = referAndRewardDataService;
+        this.rewardTransactionDetailRepository = rewardTransactionDetailRepository;
         this.referAndRewardRepository = referAndRewardRepository;
         this.converter = converter;
     }
@@ -69,28 +75,37 @@ public class EarnCoinApiService {
         if (Constants.StringConstants.HTTP_SUCCESS.equals(responseCode)) {
             loggerUtils.printLogStatement(LogLevelEnum.INFO, "SUCCESS response received for mobileNumber={}, success Response={}", mobileNumber, commonReferAndRewardResponse);
 
-            ReferAndReward referAndReward = new ReferAndReward();
-            referAndReward.setActivityId(referAndRewardEarnCoinRequest.getRequestId());
-            referAndReward.setEventType(Constants.StringConstants.GAMING);
-            referAndReward.setTransactionType(Constants.StringConstants.GAMING);
-            referAndReward.setTransactionSubType(CoinTransactionType.EARN.getValue());
-            referAndReward.setRequestType(Constants.StringConstants.TRANSACTION_PROCESS);
-            referAndReward.setTransactionAmount(String.valueOf(score));
-            referAndReward.setMobileNumber(mobileNumber);
+            ReferAndReward referAndReward = referAndRewardRepository.findByEventTypeAndMobileNumber(Constants.StringConstants.GAMING, mobileNumber)
+                .orElseGet(() -> {
+                    ReferAndReward referAndReward1 = new ReferAndReward();
+                    referAndReward1.setMobileNumber(mobileNumber);
+                    referAndReward1.setEventType(Constants.StringConstants.GAMING);
+                    referAndReward1.setRequestType(Constants.StringConstants.TRANSACTION_PROCESS);
+                    return referAndRewardRepository.save(referAndReward1);
+                });
 
+            // Step 2: Prepare RewardTransactionDetail
+            RewardTransactionDetail rewardTransactionDetail = new RewardTransactionDetail();
+            rewardTransactionDetail.setActivityId(referAndRewardEarnCoinRequest.getRequestId());
+            rewardTransactionDetail.setTransactionType(Constants.StringConstants.GAMING);
+            rewardTransactionDetail.setTransactionSubType(CoinTransactionType.EARN.getValue());
+            rewardTransactionDetail.setTransactionAmount(BigDecimal.valueOf(score));
+            rewardTransactionDetail.setReward(referAndReward);
+
+            // Step 3: Enrich with Payload data
             Payload payload = commonReferAndRewardResponse.getPayload();
-
             if (payload != null && payload.getRewards() != null && !payload.getRewards().isEmpty()) {
                 Reward reward = payload.getRewards().get(0);
-                referAndReward.setDenomination(reward.getDenomination());
-                referAndReward.setAccrualDate(converter.convertRewardReferDate(reward.getAccrualDate()));
-                referAndReward.setExpiryDate(converter.convertRewardReferDate(reward.getExpiryDate()));
-                referAndReward.setPointStatus(reward.getPointStatus());
-                referAndReward.setOfferId(reward.getOfferId());
-                referAndReward.setRewardType(reward.getKind());
-                referAndReward.setCurrency(reward.getCurrency());
-                referAndReward.setCurrencyValue(reward.getCurrencyValue());
-                referAndRewardRepository.save(referAndReward);
+                rewardTransactionDetail.setDenomination(reward.getDenomination());
+                rewardTransactionDetail.setAccrualDate(converter.convertRewardReferDate(reward.getAccrualDate()));
+                rewardTransactionDetail.setExpiryDate(converter.convertRewardReferDate(reward.getExpiryDate()));
+                rewardTransactionDetail.setPointStatus(reward.getPointStatus());
+                rewardTransactionDetail.setOfferId(reward.getOfferId());
+                rewardTransactionDetail.setRewardType(reward.getKind());
+                rewardTransactionDetail.setCurrency(reward.getCurrency());
+                rewardTransactionDetail.setCurrencyValue(reward.getCurrencyValue());
+
+                rewardTransactionDetailRepository.save(rewardTransactionDetail);
             }
 
             return EarnCoinApiResponse.builder().message(commonReferAndRewardResponse.getMessage()).build();
