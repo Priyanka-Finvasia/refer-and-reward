@@ -387,8 +387,7 @@ public class ReferAndRewardDataService {
         if(eventType.equalsIgnoreCase(UPI) || eventType.equalsIgnoreCase(UPI_REGISTRATION_SUCCESSFUL))
         {
              eligibilityResponse = rewardEligibilityService.checkTpapRewardEligibility(
-                    mobileNumber,
-                    eventType,
+                    referAndReward,
                     transactionType != null ? transactionType : "",
                     transactionAmount
             );

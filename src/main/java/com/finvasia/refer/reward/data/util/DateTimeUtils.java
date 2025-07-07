@@ -96,7 +96,7 @@ public class DateTimeUtils {
         return sdf.format(expireDate);
     }
 
-    public Date startOfmonth()
+    public Date startOfMonth()
     {
         LocalDateTime now = LocalDateTime.now();
         Date startDate = Date.from(now.withDayOfMonth(1).with(LocalTime.MIN).atZone(ZoneId.systemDefault()).toInstant());

@@ -69,7 +69,7 @@ class RewardEligibilityServiceTest {
         convertUtils = new Converter(objectMapper, loggerUtils, gson);
         referAndRewardFileMap = new HashMap<>();
         rewardEligibilityService = new RewardEligibilityService(referAndRewardRepository, loggerUtils, referAndRewardFileMap, nbFileUtilityUtils, propertiesConfig, convertUtils
-               ,rewardTransactionDetailRepository,dateTimeUtils);
+               ,rewardTransactionDetailRepository,dateTimeUtils,gson);
         try {
             java.lang.reflect.Field field = RewardEligibilityService.class.getDeclaredField("referAndRewardData");
             field.setAccessible(true);
