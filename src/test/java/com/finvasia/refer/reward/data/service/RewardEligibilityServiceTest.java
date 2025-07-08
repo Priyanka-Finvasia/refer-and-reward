@@ -19,6 +19,7 @@ import com.finvasia.refer.reward.data.dto.RewardEventRequest;
 import com.finvasia.refer.reward.data.dto.RewardEventResponse;
 import com.finvasia.refer.reward.data.mockObjects.MockReferAndRewardEventRequest;
 import com.finvasia.refer.reward.data.util.Converter;
+import com.finvasia.refer.reward.data.util.DateTimeUtils;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import java.lang.reflect.InvocationTargetException;
@@ -59,14 +60,16 @@ class RewardEligibilityServiceTest {
 
     private ObjectMapper objectMapper;
 
+    private DateTimeUtils dateTimeUtils;
+
     @BeforeEach
     void setUp() {
         MockitoAnnotations.openMocks(this);
         objectMapper = new ObjectMapper();
         convertUtils = new Converter(objectMapper, loggerUtils, gson);
         referAndRewardFileMap = new HashMap<>();
-        rewardEligibilityService = new RewardEligibilityService(referAndRewardRepository, loggerUtils, referAndRewardFileMap, nbFileUtilityUtils, propertiesConfig, convertUtils,
-            rewardTransactionDetailRepository);
+        rewardEligibilityService = new RewardEligibilityService(referAndRewardRepository, loggerUtils, referAndRewardFileMap, nbFileUtilityUtils, propertiesConfig, convertUtils
+               ,rewardTransactionDetailRepository,dateTimeUtils,gson);
         try {
             java.lang.reflect.Field field = RewardEligibilityService.class.getDeclaredField("referAndRewardData");
             field.setAccessible(true);

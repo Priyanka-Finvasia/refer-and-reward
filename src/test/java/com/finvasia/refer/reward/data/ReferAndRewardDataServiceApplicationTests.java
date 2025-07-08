@@ -15,10 +15,12 @@ import com.finvasia.common.exceptions.ExpectationFailedException;
 import com.finvasia.common.logging.LoggerUtils;
 import com.finvasia.common.utils.AwsSecretManagerUtil;
 import com.finvasia.common.utils.RestUtils;
+import com.finvasia.nbauth.service.AuthS3Service;
 import com.finvasia.nbauth.service.AuthUserService;
 import com.finvasia.nbdb.entity.ReferAndReward;
 import com.finvasia.nbdb.repository.ReferAndRewardRepository;
 import com.finvasia.nbdb.repository.RewardTransactionDetailRepository;
+import com.finvasia.nbdb.repository.UserRepository;
 import com.finvasia.refer.reward.data.config.PropertiesConfig;
 import com.finvasia.refer.reward.data.config.StaticConfig;
 import com.finvasia.refer.reward.data.dto.AuthTokenRequest;
@@ -35,6 +37,7 @@ import com.finvasia.refer.reward.data.mockObjects.ReferAndRewardMockResponse;
 import com.finvasia.refer.reward.data.mockObjects.ReferAndRewardRequestMock;
 import com.finvasia.refer.reward.data.model.EventRequest;
 import com.finvasia.refer.reward.data.service.ReferAndRewardDataService;
+import com.finvasia.refer.reward.data.service.RewardEligibilityService;
 import com.finvasia.refer.reward.data.util.Converter;
 import com.finvasia.refer.reward.data.util.DateTimeUtils;
 import com.finvasia.refer.reward.data.util.EncryptDecryptUtil;
@@ -66,6 +69,8 @@ import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.util.ReflectionTestUtils;
 import software.amazon.awssdk.services.secretsmanager.SecretsManagerClient;
+
+import javax.xml.bind.ValidationException;
 
 @ExtendWith(MockitoExtension.class)
 @SpringBootTest
@@ -119,6 +124,7 @@ class ReferAndRewardDataServiceApplicationTests {
     @Mock
     private WebEngageEventUtils webEngageEventUtils;
     private MockReferAndRewardEventRequest mockReferAndRewardEventRequest;
+    private RewardEligibilityService rewardEligibilityService;
     @BeforeEach
     void init() {
         referAndRewardRequestMock = new ReferAndRewardRequestMock();
@@ -131,7 +137,7 @@ class ReferAndRewardDataServiceApplicationTests {
         encryptDecryptUtil = new EncryptDecryptUtil(loggerUtils);
         referAndRewardDataService = new ReferAndRewardDataService(loggerUtils, propertiesConfig,
                 converter, restUtils, encryptDecryptUtil, referAndRewardRepository,transactionDetailRepository,
-                randomNumberUtility, staticConfig, webEngageEventUtils);
+                randomNumberUtility, staticConfig, webEngageEventUtils, rewardEligibilityService);
         ReflectionTestUtils.setField(referAndRewardDataService, "propertiesConfig",
                 propertiesConfig);
         ReflectionTestUtils.setField(referAndRewardDataService, "restUtils", restUtils);
@@ -164,7 +170,7 @@ class ReferAndRewardDataServiceApplicationTests {
     }
 
     @Test
-    void processCustomerRequest() throws JsonProcessingException {
+    void processCustomerRequest() throws JsonProcessingException, ValidationException {
 
         CustomerReferAndRewardRequest customerReferAndRewardRequest = referAndRewardRequestMock.getCustomerReferAndRewardRequest();
         CommonReferAndRewardResponse commonReferAndRewardResponse = referAndRewardMockResponse.getCommonReferAndRewardResponseForCustomerProcess();
@@ -212,7 +218,7 @@ class ReferAndRewardDataServiceApplicationTests {
     }
 
     @Test
-    void processTransactionRequest() throws JsonProcessingException {
+    void processTransactionRequest() throws JsonProcessingException, ValidationException {
         CustomerTransactionRequest customerTransactionRequest = referAndRewardRequestMock.getCustomerTransactionRequest();
         CommonReferAndRewardResponse commonReferAndRewardResponse = referAndRewardMockResponse.getCommonReferAndRewardResponseForCustomerProcess();
         TransactionRequest transactionRequest = referAndRewardRequestMock.getTransactionRequest();
@@ -252,7 +258,7 @@ class ReferAndRewardDataServiceApplicationTests {
     }
 
     @Test
-    void processEventRequest() throws JsonProcessingException {
+    void processEventRequest() throws JsonProcessingException, ValidationException {
         CustomerEventRequest customerEventRequest = referAndRewardRequestMock.getCustomerEventRequest();
         CommonReferAndRewardResponse commonReferAndRewardResponse = referAndRewardMockResponse.getCommonReferAndRewardResponseForCustomerProcess();
         EventRequest eventRequest = referAndRewardRequestMock.getEventrequest();
