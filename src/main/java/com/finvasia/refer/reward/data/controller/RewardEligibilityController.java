@@ -29,7 +29,7 @@ public class RewardEligibilityController extends GenericController {
 
     @PostMapping(RewardEligibilityApi.CHECK_REWARD_ELIGIBILITIES)
     public ResponseEntity<ResponseBO<RewardEventResponse>> checkRewardEligibility(@Valid @RequestBody RewardEventRequest rewardEventRequest,
-        HttpServletRequest httpServletRequest){
+        HttpServletRequest httpServletRequest) {
 
         RewardEventResponse dashboardResponse = rewardEligibilityService.checkRewardEligibility(rewardEventRequest);
 
