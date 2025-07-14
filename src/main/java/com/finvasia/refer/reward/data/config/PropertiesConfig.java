@@ -71,6 +71,11 @@ public class PropertiesConfig {
     private final String fileUtilityApiUrl;
     public final String referAndRewardFileUrl;
     private final String statementApiUrl;
+    private final String referAndRewardCustomerActivationApiUrl;
+    private final String referAndRewardTransactionActivationApiUrl;
+    private final String referAndRewardEventActivationApiUrl;
+
+
     public PropertiesConfig(AwsSecretManagerUtil awsSecretManagerUtil,
         @Value("${fv.timestamp.buffer.count}") int fvTimestampBuffer,
         @Value("${hash.digest.secret.key}") String hashDigestSecretKey,
@@ -127,7 +132,10 @@ public class PropertiesConfig {
         @Value("${web.engage.failed.events.sqs.queue.name}") String webEngageFailedEventsQueueName,
         @Value("${file.utility.api.url}") String fileUtilityApiUrl,
         @Value("${refer.reward.file.url}") String referAndRewardFileUrl,
-        @Value("${refer.reward.statement.api.url}") String statementApiUrl) {
+        @Value("${refer.reward.statement.api.url}") String statementApiUrl,
+        @Value("${refer.and.reward.process.customer.activation.api.url}") String referAndRewardCustomerActivationApiUrl,
+        @Value("${refer.and.reward.process.transaction.activation.api.url}") String referAndRewardTransactionActivationApiUrl,
+        @Value("${refer.and.reward.process.event.activation.api.url}") String referAndRewardEventActivationApiUrl) {
         super();
 
         this.awsSecretManagerUtil = awsSecretManagerUtil;
@@ -214,5 +222,8 @@ public class PropertiesConfig {
         this.webEngageFailedEventsQueueName = webEngageFailedEventsQueueName;
         this.fileUtilityApiUrl = fileUtilityApiUrl;
         this.referAndRewardFileUrl = referAndRewardFileUrl;
+        this.referAndRewardCustomerActivationApiUrl = referAndRewardCustomerActivationApiUrl;
+        this.referAndRewardTransactionActivationApiUrl = referAndRewardTransactionActivationApiUrl;
+        this.referAndRewardEventActivationApiUrl = referAndRewardEventActivationApiUrl;
     }
 }

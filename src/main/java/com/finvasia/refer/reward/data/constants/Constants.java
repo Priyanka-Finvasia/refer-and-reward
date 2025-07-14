@@ -89,6 +89,9 @@ public interface Constants {
         public static final String P2P = "P2P";
         public static final String P2M = "P2M";
         public static final String TPAP = "TPAP";
+        public static final String ACTIVATION_SOURCE = "Scratch_Card";
+        public static final String REWARD_LIST_EMPTY = "Reward List is empty";
+        public static final String UNLOCK_REWARD_DATE_FORMATTER = "ddMMMyyyy";
 
 
         private StringConstants() {

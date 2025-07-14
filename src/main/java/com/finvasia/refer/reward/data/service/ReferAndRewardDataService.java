@@ -307,7 +307,7 @@ public class ReferAndRewardDataService {
     }
 
 
-    private ReferAndRewardResult saveReferAndReward(CommonReferAndRewardResponse commonReferAndRewardResponse, String mobileNumber, String requestType, String requestId, boolean handleExceptionCase, Object request, boolean noNeedToSave) {
+    protected ReferAndRewardResult saveReferAndReward(CommonReferAndRewardResponse commonReferAndRewardResponse, String mobileNumber, String requestType, String requestId, boolean handleExceptionCase, Object request, boolean noNeedToSave) {
         RewardTransactionDetail rewardTransactionDetail;
         if (noNeedToSave) {
             rewardTransactionDetail = rewardTransactionDetailRepository.findByRequestId(requestId).orElseGet(RewardTransactionDetail::new);
@@ -384,7 +384,7 @@ public class ReferAndRewardDataService {
         sendWebEngageEvent(referAndReward);
         loggerUtils.printLogStatement(LogLevelEnum.INFO,"Refer and Reward record saved successfully for mobileNumber={}, requestId={}", mobileNumber, requestId);
 
-        if(eventType.equalsIgnoreCase(UPI) || eventType.equalsIgnoreCase(UPI_REGISTRATION_SUCCESSFUL))
+        if(eventType!=null && (eventType.equalsIgnoreCase(UPI) || eventType.equalsIgnoreCase(UPI_REGISTRATION_SUCCESSFUL)))
         {
              eligibilityResponse = rewardEligibilityService.checkTpapRewardEligibility(
                     referAndReward,
@@ -530,6 +530,9 @@ public class ReferAndRewardDataService {
         }
 
         if (encryptedBody) {
+            loggerUtils.printLogStatement(LogLevelEnum.INFO,
+                    "Request body: {}, Headers: {}, Complete request: {}", finalRequestBody, apiHeaders,
+                    requestBody);
             String body = encryptDecryptUtil.encryption(
                     converter.convertJsonToObject(Collections.singletonMap("apiBody", requestBody)),
                     propertiesConfig.getEncryptionDecryptionSecretKeyIv(),
