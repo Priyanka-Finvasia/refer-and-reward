@@ -1,11 +1,12 @@
 package com.finvasia.refer.reward.data.config;
 
 import com.finvasia.common.utils.AwsSecretManagerUtil;
-import java.util.Map;
 import lombok.Getter;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cloud.context.config.annotation.RefreshScope;
 import org.springframework.context.annotation.Configuration;
+
+import java.util.Map;
 
 @Configuration
 @Getter
@@ -68,7 +69,6 @@ public class PropertiesConfig {
     private final int webEngageMaxRetryAttempts;
     private final String webEngageFailedEventsSqsBaseUrl;
     private final String webEngageFailedEventsQueueName;
-    private final String fileUtilityApiUrl;
     public final String referAndRewardFileUrl;
     private final String statementApiUrl;
     public PropertiesConfig(AwsSecretManagerUtil awsSecretManagerUtil,
@@ -125,7 +125,6 @@ public class PropertiesConfig {
         @Value("${web.engage.max.retry.attempts}") int webEngageMaxRetryAttempts,
         @Value("${web.engage.failed.events.sqs.base.url}") String webEngageFailedEventsSqsBaseUrl,
         @Value("${web.engage.failed.events.sqs.queue.name}") String webEngageFailedEventsQueueName,
-        @Value("${file.utility.api.url}") String fileUtilityApiUrl,
         @Value("${refer.reward.file.url}") String referAndRewardFileUrl,
         @Value("${refer.reward.statement.api.url}") String statementApiUrl) {
         super();
@@ -212,7 +211,6 @@ public class PropertiesConfig {
         this.webEngageMaxRetryAttempts = webEngageMaxRetryAttempts;
         this.webEngageFailedEventsSqsBaseUrl = webEngageFailedEventsSqsBaseUrl;
         this.webEngageFailedEventsQueueName = webEngageFailedEventsQueueName;
-        this.fileUtilityApiUrl = fileUtilityApiUrl;
         this.referAndRewardFileUrl = referAndRewardFileUrl;
     }
 }
