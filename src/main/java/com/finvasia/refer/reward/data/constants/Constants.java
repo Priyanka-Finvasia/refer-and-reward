@@ -90,8 +90,9 @@ public interface Constants {
         public static final String P2M = "P2M";
         public static final String TPAP = "TPAP";
         public static final String ACTIVATION_SOURCE = "Scratch_Card";
-        public static final String REWARD_LIST_EMPTY = "Reward List is empty";
+        public static final String REWARD_LIST_EMPTY = "No Rewards Found";
         public static final String UNLOCK_REWARD_DATE_FORMATTER = "ddMMMyyyy";
+        public static final String SUCESS_REWARDS_MESSAGE = "Congratulations!\nYou've successfully completed your task and earned {coins} coins. Keep going to unlock more rewards and boosts!";
 
 
         private StringConstants() {

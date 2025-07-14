@@ -51,8 +51,8 @@ public class ReferAndRewardDashboardController extends GenericController {
 
     String referRewardsId, HttpServletRequest httpServletRequest){
 
-        UnlockRewardResponse result =  dashboardService.unlockRewards(referRewardsId);
+        UnlockRewardResponse unlockRewardResponse =  dashboardService.unlockRewards(referRewardsId);
 
-        return sendResponse(result, RESPONSE_SUCCESS,httpServletRequest);
+        return sendResponse(unlockRewardResponse, RESPONSE_SUCCESS,httpServletRequest);
     }
 }

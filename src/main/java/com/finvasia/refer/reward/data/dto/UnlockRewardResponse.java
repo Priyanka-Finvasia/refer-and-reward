@@ -12,5 +12,5 @@ import lombok.Setter;
 public class UnlockRewardResponse {
 
     private String message;
-    private String coinsValue;
+    private int coinsValue;
 }

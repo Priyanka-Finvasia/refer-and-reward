@@ -34,6 +34,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -213,7 +214,8 @@ public class ReferAndRewardDashboardService {
 
         RewardTransactionDetail rewardTransactionDetail = rewardTransactionDetailRepository.findById(Long.valueOf(referRewardsId)).orElseThrow(() -> new ValidationException(ReferAndRewardDataServiceErrorMessageCodeEnum.NO_REWARD_FOUND));
 
-        Date rewardExpiredDate = Objects.isNull(rewardTransactionDetail.getExpiryDate()) ? dateTimeUtils.getExpireDateIfNull(rewardTransactionDetail.getCreatedOn()) : rewardTransactionDetail.getExpiryDate();
+        Date rewardExpiredDate = Optional.ofNullable(rewardTransactionDetail.getExpiryDate())
+                .orElseGet(() -> dateTimeUtils.getExpireDateIfNull(rewardTransactionDetail.getCreatedOn()));
 
         boolean isExpiredRewards = dateTimeUtils.isExpiredRewards(new Date(), rewardExpiredDate);
         boolean isRedeemed = !isExpiredRewards;
@@ -223,81 +225,75 @@ public class ReferAndRewardDashboardService {
         CommonReferAndRewardResponse commonReferAndRewardResponse = activeRewardPoints(rewardTransactionDetail);
 
         if (commonReferAndRewardResponse == null
-                || !String.valueOf(commonReferAndRewardResponse.getResponseCode()).equals(Constants.StringConstants.HTTP_SUCCESS)) {
-            unlockRewardResponse.setMessage(Constants.ResponseMessageConstants.RESPONSE_FAILURE);
-            unlockRewardResponse.setCoinsValue("0");
+                || !String.valueOf(commonReferAndRewardResponse.getResponseCode()).equals(Constants.StringConstants.HTTP_SUCCESS)
+                || commonReferAndRewardResponse.getPayload() == null || commonReferAndRewardResponse.getPayload().getRewards().isEmpty()) {
+            unlockRewardResponse.setMessage(StringConstants.REWARD_LIST_EMPTY);
             return unlockRewardResponse;
         }
-        if(commonReferAndRewardResponse.getPayload() == null || commonReferAndRewardResponse.getPayload().getRewards().isEmpty()){
-            throw new ValidationException(Constants.StringConstants.REWARD_LIST_EMPTY);
-        }
+
         Reward reward = commonReferAndRewardResponse.getPayload().getRewards().get(0);
-        updateData(rewardTransactionDetail, commonReferAndRewardResponse, isRedeemed);
+        updateActiveRewards(rewardTransactionDetail, commonReferAndRewardResponse, isRedeemed);
 
         loggerUtils.printLogStatement(LogLevelEnum.INFO,
                 "User UnlockRewardStatus updated for ID: {}", rewardTransactionDetail.getId());
 
-        unlockRewardResponse.setMessage(Constants.ResponseMessageConstants.RESPONSE_SUCCESS);
-        unlockRewardResponse.setCoinsValue(String.valueOf(reward.getDenomination()));
+        int coinsValue = reward.getDenomination().intValue();
+        String rewardsMessage = StringConstants.SUCESS_REWARDS_MESSAGE.replace("{coins}", String.valueOf(coinsValue));
+        unlockRewardResponse.setMessage(rewardsMessage);
+        unlockRewardResponse.setCoinsValue(coinsValue);
 
         return unlockRewardResponse;
     }
 
     private CommonReferAndRewardResponse activeRewardPoints(RewardTransactionDetail rewardTransactionDetail) {
         String eventType = rewardTransactionDetail.getReward().getRequestType();
-        String mobileNumber = userProfile.getMobileNumber();
-
-        ActivationPayload payload = buildActivationPayload(eventType, rewardTransactionDetail);
+        String mobileNumber = rewardTransactionDetail.getReward().getMobileNumber();
+        ActivationPayload payload = buildActivationPayload(eventType, rewardTransactionDetail, mobileNumber);
 
         return referAndRewardDataService.makeApiCall(payload.getRequest(), mobileNumber, payload.getApiUrl());
     }
 
-    private ActivationPayload buildActivationPayload(String eventType, RewardTransactionDetail rewardTransactionDetail) {
+    private ActivationPayload buildActivationPayload(String eventType, RewardTransactionDetail rewardTransactionDetail, String mobileNumber) {
         String randomId = UUID.randomUUID().toString();
-        String mobileNumber = userProfile.getMobileNumber();
+        String maskedMobile = mobileNumber.replaceAll("(\\d{2})\\d{6}(\\d{2})", "$1XXXX$2");
         String transactionDate = DateTimeFormatter.ofPattern(Constants.StringConstants.UNLOCK_REWARD_DATE_FORMATTER)
                 .withZone(ZoneId.systemDefault())
                 .format(rewardTransactionDetail.getCreatedOn().toInstant());
 
         String apiUrl;
-        PointActivationRequest request;
+        PointActivationRequest.PointActivationRequestBuilder requestBuilder = PointActivationRequest.builder()
+                .requestId(randomId)
+                .uniqueCustomerId(mobileNumber)
+                .source(StringConstants.ACTIVATION_SOURCE);
+        loggerUtils.printLogStatement(LogLevelEnum.INFO,"Request started for mobileNumber {} and eventType {} with requestId: {}",maskedMobile,eventType,randomId);
 
-        if (StringConstants.CUSTOMER_REGISTER.equals(eventType)) {
-            apiUrl = propertiesConfig.getReferAndRewardCustomerActivationApiUrl();
-            request = PointActivationRequest.builder()
-                    .requestId(randomId)
-                    .uniqueCustomerId(mobileNumber)
-                    .transactionDate(transactionDate)
-                    .source(StringConstants.ACTIVATION_SOURCE)
-                    .build();
-        } else if (StringConstants.TRANSACTION_PROCESS.equals(eventType)) {
-            apiUrl = propertiesConfig.getReferAndRewardTransactionActivationApiUrl();
-            request = PointActivationRequest.builder()
-                    .requestId(randomId)
-                    .uniqueCustomerId(mobileNumber)
-                    .transactionDate(transactionDate)
-                    .transactionId(randomId)
-                    .originalTransactionId(rewardTransactionDetail.getTransactionId())
-                    .offerId(rewardTransactionDetail.getOfferId())
-                    .source(StringConstants.ACTIVATION_SOURCE)
-                    .build();
-        } else {
-            apiUrl = propertiesConfig.getReferAndRewardEventActivationApiUrl();
-            request = PointActivationRequest.builder()
-                    .requestId(randomId)
-                    .uniqueCustomerId(mobileNumber)
-                    .activityDate(transactionDate)
-                    .activityId(randomId)
-                    .originalActivityId(rewardTransactionDetail.getActivityId())
-                    .offerId(rewardTransactionDetail.getOfferId())
-                    .source(StringConstants.ACTIVATION_SOURCE)
-                    .build();
+        switch (eventType) {
+            case StringConstants.CUSTOMER_REGISTER:
+                apiUrl = propertiesConfig.getReferAndRewardCustomerActivationApiUrl();
+                requestBuilder.transactionDate(transactionDate);
+                break;
+
+            case StringConstants.TRANSACTION_PROCESS:
+                apiUrl = propertiesConfig.getReferAndRewardTransactionActivationApiUrl();
+                requestBuilder.transactionDate(transactionDate)
+                        .transactionId(randomId)
+                        .originalTransactionId(rewardTransactionDetail.getTransactionId())
+                        .offerId(rewardTransactionDetail.getOfferId());
+                break;
+
+            default:
+                apiUrl = propertiesConfig.getReferAndRewardEventActivationApiUrl();
+                requestBuilder.activityDate(transactionDate)
+                        .activityId(randomId)
+                        .originalActivityId(rewardTransactionDetail.getActivityId())
+                        .offerId(rewardTransactionDetail.getOfferId());
+                break;
         }
 
-        return new ActivationPayload(apiUrl, request);
+        return new ActivationPayload(apiUrl, requestBuilder.build());
     }
 
-    private void updateData(RewardTransactionDetail rewardTransactionDetail, CommonReferAndRewardResponse commonReferAndRewardResponse, Boolean isRedeemed)
+    private void updateActiveRewards(RewardTransactionDetail rewardTransactionDetail, CommonReferAndRewardResponse commonReferAndRewardResponse, Boolean isRedeemed)
     {
         List<Reward> rewardList = commonReferAndRewardResponse.getPayload().getRewards();
         if(!CollectionUtils.isEmpty(rewardList))
@@ -314,6 +310,8 @@ public class ReferAndRewardDashboardService {
                 rewardTransactionDetail.setUnlockRewardStatus(StringConstants.UNLOCK_REWARD);
                 rewardTransactionDetail.setRedeemed(isRedeemed);
                 rewardTransactionDetailRepository.save(rewardTransactionDetail);
+
+                loggerUtils.printLogStatement(LogLevelEnum.INFO, "Data updated successfully for active points for rewardId {}.",rewardTransactionDetail.getId());
             });
         }
 
