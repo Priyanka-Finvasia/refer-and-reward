@@ -2,6 +2,7 @@ package com.finvasia.refer.reward.data.service;
 
 import com.finvasia.common.enums.LogLevelEnum;
 import com.finvasia.common.exceptions.ValidationException;
+import com.finvasia.common.logging.LoggerMasking;
 import com.finvasia.common.logging.LoggerUtils;
 import com.finvasia.nbdb.entity.ReferAndReward;
 import com.finvasia.nbdb.entity.RewardTransactionDetail;
@@ -246,16 +247,17 @@ public class ReferAndRewardDashboardService {
     }
 
     private CommonReferAndRewardResponse activeRewardPoints(RewardTransactionDetail rewardTransactionDetail) {
-        String eventType = rewardTransactionDetail.getReward().getRequestType();
         String mobileNumber = rewardTransactionDetail.getReward().getMobileNumber();
-        ActivationPayload payload = buildActivationPayload(eventType, rewardTransactionDetail, mobileNumber);
+        ActivationPayload payload = buildActivationPayload(rewardTransactionDetail);
 
         return referAndRewardDataService.makeApiCall(payload.getRequest(), mobileNumber, payload.getApiUrl());
     }
 
-    private ActivationPayload buildActivationPayload(String eventType, RewardTransactionDetail rewardTransactionDetail, String mobileNumber) {
+    private ActivationPayload buildActivationPayload(RewardTransactionDetail rewardTransactionDetail) {
+        String eventType = rewardTransactionDetail.getReward().getRequestType();
+        String mobileNumber = rewardTransactionDetail.getReward().getMobileNumber();
         String randomId = UUID.randomUUID().toString();
-        String maskedMobile = mobileNumber.replaceAll("(\\d{2})\\d{6}(\\d{2})", "$1XXXX$2");
+        String maskedMobile = LoggerMasking.maskData(mobileNumber);
         String transactionDate = DateTimeFormatter.ofPattern(Constants.StringConstants.UNLOCK_REWARD_DATE_FORMATTER)
                 .withZone(ZoneId.systemDefault())
                 .format(rewardTransactionDetail.getCreatedOn().toInstant());
