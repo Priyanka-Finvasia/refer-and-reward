@@ -530,6 +530,9 @@ public class ReferAndRewardDataService {
         }
 
         if (encryptedBody) {
+            loggerUtils.printLogStatement(LogLevelEnum.INFO,
+                    "Request body: {}, Headers: {}, Complete request: {}", finalRequestBody, apiHeaders,
+                    requestBody);
             String body = encryptDecryptUtil.encryption(
                     converter.convertJsonToObject(Collections.singletonMap("apiBody", requestBody)),
                     propertiesConfig.getEncryptionDecryptionSecretKeyIv(),

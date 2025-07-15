@@ -1,7 +1,6 @@
 package com.finvasia.refer.reward.data.controller;
 
 import static com.finvasia.refer.reward.data.constants.Constants.RegexpPattern.ID_PATTERN;
-import static com.finvasia.refer.reward.data.constants.Constants.ResponseMessageConstants.RESPONSE_FAILURE;
 import static com.finvasia.refer.reward.data.constants.Constants.ResponseMessageConstants.RESPONSE_SUCCESS;
 
 import com.finvasia.common.controller.GenericController;
@@ -10,7 +9,7 @@ import com.finvasia.refer.reward.data.constants.Constants.DashBoardServiceApi;
 import com.finvasia.refer.reward.data.constants.Constants.ReferAndRewardDataServiceApi;
 import com.finvasia.refer.reward.data.dto.DashboardResponse;
 import com.finvasia.refer.reward.data.dto.RewardListRequest;
-import com.finvasia.refer.reward.data.dto.StringMessageResponse;
+import com.finvasia.refer.reward.data.dto.UnlockRewardResponse;
 import com.finvasia.refer.reward.data.service.ReferAndRewardDashboardService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -46,14 +45,14 @@ public class ReferAndRewardDashboardController extends GenericController {
     }
 
     @GetMapping(ReferAndRewardDataServiceApi.UNLOCK_REWARDS)
-    public ResponseEntity<ResponseBO<StringMessageResponse>> unlockRewards(@RequestParam("refer-rewards-id")
+    public ResponseEntity<ResponseBO<UnlockRewardResponse>> unlockRewards(@RequestParam("refer-rewards-id")
 
     @Pattern(regexp = ID_PATTERN, message = "refer-rewards-id must be numeric") @NotBlank(message = "refer-rewards-id cannot be empty")
 
     String referRewardsId, HttpServletRequest httpServletRequest){
 
-        String result =  dashboardService.unlockRewards(referRewardsId) > 0 ? RESPONSE_SUCCESS : RESPONSE_FAILURE;
+        UnlockRewardResponse unlockRewardResponse =  dashboardService.unlockRewards(referRewardsId);
 
-        return sendResponse(StringMessageResponse.builder().message(result).build(), RESPONSE_SUCCESS,httpServletRequest);
+        return sendResponse(unlockRewardResponse, RESPONSE_SUCCESS,httpServletRequest);
     }
 }
