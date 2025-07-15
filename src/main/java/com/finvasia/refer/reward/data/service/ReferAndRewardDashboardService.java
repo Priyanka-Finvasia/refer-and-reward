@@ -258,9 +258,9 @@ public class ReferAndRewardDashboardService {
         String mobileNumber = rewardTransactionDetail.getReward().getMobileNumber();
         String randomId = UUID.randomUUID().toString();
         String maskedMobile = LoggerMasking.maskData(mobileNumber);
-        String transactionDate = DateTimeFormatter.ofPattern(Constants.StringConstants.UNLOCK_REWARD_DATE_FORMATTER)
-                .withZone(ZoneId.systemDefault())
-                .format(rewardTransactionDetail.getCreatedOn().toInstant());
+        String transactionDate = dateTimeUtils.formatDateWithPattern(
+                rewardTransactionDetail.getCreatedOn(),
+                Constants.StringConstants.UNLOCK_REWARD_DATE_FORMATTER);
 
         String apiUrl;
         PointActivationRequest.PointActivationRequestBuilder requestBuilder = PointActivationRequest.builder()

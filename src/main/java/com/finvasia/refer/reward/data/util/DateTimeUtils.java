@@ -109,4 +109,11 @@ public class DateTimeUtils {
         return endDate;
     }
 
+    public String formatDateWithPattern(Date date, String pattern) {
+        return DateTimeFormatter.ofPattern(pattern)
+                .withZone(ZoneId.systemDefault())
+                .format(date.toInstant());
+    }
+
+
 }
