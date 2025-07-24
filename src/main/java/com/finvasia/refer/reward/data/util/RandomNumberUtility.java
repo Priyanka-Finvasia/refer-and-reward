@@ -10,8 +10,6 @@ public class RandomNumberUtility {
     // Define the characters to be used in the random string
     private static final String CHARACTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
 
-    private static final String REFERRAL_CODE_ALLOWED_CHARACTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
-
     // Create a SecureRandom instance for generating random numbers
     private static final SecureRandom RANDOM = new SecureRandom();
 
@@ -41,7 +39,7 @@ public class RandomNumberUtility {
     public String generateReferralCode(int length) {
         StringBuilder sb = new StringBuilder(length);
         for (int i = 0; i < length; i++) {
-            sb.append(REFERRAL_CODE_ALLOWED_CHARACTERS.charAt(RANDOM.nextInt(REFERRAL_CODE_ALLOWED_CHARACTERS.length())));
+            sb.append(CHARACTERS.charAt(RANDOM.nextInt(CHARACTERS.length())));
         }
         return sb.toString();
     }

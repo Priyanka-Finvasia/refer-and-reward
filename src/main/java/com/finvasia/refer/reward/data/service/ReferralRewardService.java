@@ -69,10 +69,9 @@ public class ReferralRewardService {
             throw new ExpectationFailedException(ReferAndRewardDataServiceErrorMessageCodeEnum.REFERRAL_CODE_GENERATION_FAILED);
         }
 
-
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "ReferralRewardService :: saved referralCode to db successfully :: {}", userReferralDetailsRecord);
 
-        return GetReferralCodeResponse.builder().referralCode(uniqueReferralCode).build();
+        return new GetReferralCodeResponse(uniqueReferralCode);
     }
 
     private String generateUniqueReferralCode() {
@@ -87,7 +86,7 @@ public class ReferralRewardService {
             }
         }
 
-        loggerUtils.printLogStatement(LogLevelEnum.INFO, "Referral code generation failed after 10 retries. Possible code space exhaustion or high collision rate.");
+        loggerUtils.printLogStatement(LogLevelEnum.INFO, "Referral code generation failed after 5 retries. Possible code space exhaustion or high collision rate.");
 
         throw new ExpectationFailedException(ReferAndRewardDataServiceErrorMessageCodeEnum.REFERRAL_CODE_GENERATION_FAILED);
 
