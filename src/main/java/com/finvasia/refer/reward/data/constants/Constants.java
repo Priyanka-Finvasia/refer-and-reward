@@ -20,7 +20,7 @@ public interface Constants {
 
         public static final String GET_DOWN_TIME_FLAG = "/getDownTimeFlag";
 
-        public static final String UNLOCK_REWARDS= "/unlock-rewards";
+        public static final String UNLOCK_REWARDS = "/unlock-rewards";
 
 
     }
@@ -30,6 +30,7 @@ public interface Constants {
 
         public static final String API_PREFIX = "/api";
         public static final String GET_AUTH_TOKEN = "/get-auth-token";
+
         private AuthenticationServiceApi() {
         }
     }
@@ -69,7 +70,7 @@ public interface Constants {
         public static final String GAMING = "Gaming";
 
         public static final String BOOST = "Boost";
-        public static final String CASH_BACK ="Cashback";
+        public static final String CASH_BACK = "Cashback";
         public static final String POINT = "POINT";
         public static final String PAGE_NUMBER_VALIDATION = "Page number is required or must be numeric";
         public static final String PAGE_SIZE_VALIDATION = "Page size is required or must be numeric and default page size is 10";
@@ -110,6 +111,7 @@ public interface Constants {
         public static final String NUMERIC_REGEX_PATTER = "^[0-9]+$";
         public static final String ID_PATTERN = "^[0-9]+$";
         public static final String PAGE_PATTERN = "^\\d+$";
+
         private RegexpPattern() {
         }
 
@@ -120,6 +122,7 @@ public interface Constants {
 
         public static final String API_PREFIX = "/api";
         public static final String API_MOCK = "/mock";
+
         private MockApiUrlMapping() {
         }
     }
@@ -129,6 +132,7 @@ public interface Constants {
         public static final String RESPONSE_SUCCESS = "Success";
         public static final String RESPONSE_FAILURE = "Failure";
         public static final String PROCESS_START_SUCCESS = "Request Accepted Successfully";
+
         private ResponseMessageConstants() {
         }
     }
@@ -149,6 +153,12 @@ public interface Constants {
 
         public static final String API_PREFIX = "/api";
         public static final String GET_REWARD_TRANSACTION_HISTORY = "/get-transaction-history";
+    }
+
+    final class ReferralRewardApi {
+
+        public static final String API_PREFIX = "/api";
+        public static final String GET_REFERRAL_CODE_V1_API = "/v1/referral/get-referral-code";
     }
 
 }
