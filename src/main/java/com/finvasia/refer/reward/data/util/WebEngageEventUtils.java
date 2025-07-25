@@ -71,12 +71,9 @@ public class WebEngageEventUtils {
             loggerUtils.printLogStatement(LogLevelEnum.DEBUG,
                     "triggering due bill webEngageEvent {}", webEngageEventRequest);
 
-            String queueUrl = propertiesConfig.getWebEngageFailedEventsSqsBaseUrl() + propertiesConfig.getWebEngageFailedEventsQueueName();
-
             webEngageUtils.sendEventToWebEngageAsync(
                     webEngageEventRequest,
-                    propertiesConfig.getWebEngageEventsApiUrl(),
-                    queueUrl);
+                    propertiesConfig.getWebEngageSqsUrl());
 
             loggerUtils.printLogStatement(LogLevelEnum.DEBUG,
                     "triggered successfully due bill webEngageEvent {}", webEngageEventRequest);
