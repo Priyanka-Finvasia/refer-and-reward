@@ -76,7 +76,7 @@ public class PropertiesConfig {
     private final String referAndRewardTransactionActivationApiUrl;
     private final String referAndRewardEventActivationApiUrl;
     private final int referralCodeLength;
-    private final int referralCodeExpiresInHours;
+    private final int referralCodeExpiresInDays;
 
     public PropertiesConfig(AwsSecretManagerUtil awsSecretManagerUtil,
         @Value("${fv.timestamp.buffer.count}") int fvTimestampBuffer,
@@ -139,7 +139,7 @@ public class PropertiesConfig {
         @Value("${refer.and.reward.process.transaction.activation.api.url}") String referAndRewardTransactionActivationApiUrl,
         @Value("${refer.and.reward.process.event.activation.api.url}") String referAndRewardEventActivationApiUrl,
         @Value("${referral.code.length:8}") int referralCodeLength,
-        @Value("${referral.code.expiry.in.hours:14}") int referralCodeExpiresInHours
+        @Value("${referral.code.expiry.in.days:14}") int referralCodeExpiresInDays
     ) {
         super();
 
@@ -231,6 +231,6 @@ public class PropertiesConfig {
         this.referAndRewardTransactionActivationApiUrl = referAndRewardTransactionActivationApiUrl;
         this.referAndRewardEventActivationApiUrl = referAndRewardEventActivationApiUrl;
         this.referralCodeLength = referralCodeLength;
-        this.referralCodeExpiresInHours = referralCodeExpiresInHours;
+        this.referralCodeExpiresInDays = referralCodeExpiresInDays;
     }
 }

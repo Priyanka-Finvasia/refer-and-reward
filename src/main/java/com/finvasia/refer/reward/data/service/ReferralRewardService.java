@@ -50,7 +50,7 @@ public class ReferralRewardService {
 
         LocalDateTime referralCodeCreatedAt = LocalDateTime.now();
 
-        LocalDateTime referralCodeExpiry = referralCodeCreatedAt.plusHours(propertiesConfig.getReferralCodeExpiresInHours());
+        LocalDateTime referralCodeExpiry = referralCodeCreatedAt.plusHours(propertiesConfig.getReferralCodeExpiresInDays());
 
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "ReferralRewardService :: uniqueReferralCode :: {}, token expires at :: {}", uniqueReferralCode, referralCodeExpiry);
 

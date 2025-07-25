@@ -26,7 +26,7 @@ public class ReferralRewardController extends GenericController {
     }
 
     @GetMapping(Constants.ReferralRewardApi.GET_REFERRAL_CODE_V1_API)
-    public ResponseEntity<ResponseBO<Object>> getReferralCode(HttpServletRequest httpServletRequest) {
+    public ResponseEntity<ResponseBO<GetReferralCodeResponse>> getReferralCode(HttpServletRequest httpServletRequest) {
 
         GetReferralCodeResponse referralCode = referralRewardService.getReferralCode();
 
