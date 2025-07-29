@@ -3,6 +3,7 @@ package com.finvasia.refer.reward.data.service;
 import com.finvasia.common.enums.LogLevelEnum;
 import com.finvasia.common.exceptions.ExpectationFailedException;
 import com.finvasia.common.exceptions.GenericException;
+import com.finvasia.common.exceptions.ServiceUnavailableException;
 import com.finvasia.common.exceptions.ValidationException;
 import com.finvasia.common.logging.LoggerUtils;
 import com.finvasia.common.utils.RestUtils;
@@ -52,6 +53,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpServerErrorException;
+import org.springframework.web.client.ResourceAccessException;
 
 import static com.finvasia.refer.reward.data.constants.Constants.StringConstants.UPI;
 import static com.finvasia.refer.reward.data.constants.Constants.StringConstants.UPI_REGISTRATION_SUCCESSFUL;
@@ -458,6 +460,10 @@ public class ReferAndRewardDataService {
                     HttpMethod.POST, apiUrl, httpEntity.getHeaders(), httpEntity.getBody(),
                     ReferAndRewardDataServiceErrorMessageCodeEnum.INTERNAL_SERVICE_ERROR
             );
+        } catch (ServiceUnavailableException e) {
+            loggerUtils.printExceptionLogStatement(LogLevelEnum.ERROR,
+                    "ERROR: Timeout occurred while calling third-party API at: {}", e);
+            throw e;
         } catch (Exception e) {
             loggerUtils.printExceptionLogStatement(LogLevelEnum.ERROR,
                     "ERROR: unable to call refer and reward due to {}", e);
