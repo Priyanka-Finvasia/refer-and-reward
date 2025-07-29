@@ -453,7 +453,7 @@ public class ReferAndRewardDataService {
         HttpEntity<String> httpEntity = prepareHttpEntityForAPI(requestBody, authTokenHeaderSkip,
                 encryptedBody);
 
-        ResponseEntity<String> responseEntity;
+        ResponseEntity<String> responseEntity = null;
         try {
             responseEntity = restUtils.callRestApiGetResponseEntity(
                     HttpMethod.POST, apiUrl, httpEntity.getHeaders(), httpEntity.getBody(),
@@ -462,7 +462,6 @@ public class ReferAndRewardDataService {
         } catch (ServiceUnavailableException e) {
             loggerUtils.printExceptionLogStatement(LogLevelEnum.ERROR,
                     "ERROR: Timeout occurred while calling third-party API at: {}", e);
-            throw e;
         } catch (Exception e) {
             loggerUtils.printExceptionLogStatement(LogLevelEnum.ERROR,
                     "ERROR: unable to call refer and reward due to {}", e);
