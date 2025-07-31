@@ -1,11 +1,12 @@
 package com.finvasia.refer.reward.data.config;
 
 import com.finvasia.common.utils.AwsSecretManagerUtil;
-import java.util.Map;
 import lombok.Getter;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cloud.context.config.annotation.RefreshScope;
 import org.springframework.context.annotation.Configuration;
+
+import java.util.Map;
 
 @Configuration
 @Getter
@@ -66,7 +67,6 @@ public class PropertiesConfig {
     private final int rewardsExpiredMaxDay;
     private final String webEngageSqsUrl;
     private final int webEngageMaxRetryAttempts;
-    private final String fileUtilityApiUrl;
     public final String referAndRewardFileUrl;
     private final String statementApiUrl;
     private final String referAndRewardCustomerActivationApiUrl;
@@ -126,7 +126,6 @@ public class PropertiesConfig {
         @Value("${rewards.expired.max.day}") int rewardsExpiredMaxDay,
         @Value("${web.engage.sqs.url}") String webEngageSqsUrl,
         @Value("${web.engage.max.retry.attempts}") int webEngageMaxRetryAttempts,
-        @Value("${file.utility.api.url}") String fileUtilityApiUrl,
         @Value("${refer.reward.file.url}") String referAndRewardFileUrl,
         @Value("${refer.reward.statement.api.url}") String statementApiUrl,
         @Value("${refer.and.reward.process.customer.activation.api.url}") String referAndRewardCustomerActivationApiUrl,
@@ -214,8 +213,7 @@ public class PropertiesConfig {
         this.rewardsExpiredMaxDay = rewardsExpiredMaxDay;
         this.webEngageSqsUrl = webEngageSqsUrl;
         this.webEngageMaxRetryAttempts = webEngageMaxRetryAttempts;
-        this.fileUtilityApiUrl = fileUtilityApiUrl;
-        this.referAndRewardFileUrl = referAndRewardFileUrl;
+       this.referAndRewardFileUrl = referAndRewardFileUrl;
         this.referAndRewardCustomerActivationApiUrl = referAndRewardCustomerActivationApiUrl;
         this.referAndRewardTransactionActivationApiUrl = referAndRewardTransactionActivationApiUrl;
         this.referAndRewardEventActivationApiUrl = referAndRewardEventActivationApiUrl;

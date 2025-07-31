@@ -1,6 +1,6 @@
 package com.finvasia.refer.reward.data.config;
 
-import com.finvasia.common.utils.NbFileUtilityUtils;
+import com.finvasia.common.utils.AmazonS3Utils;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import com.zaxxer.hikari.HikariDataSource;
@@ -10,7 +10,6 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 
 import javax.sql.DataSource;
-import java.util.Base64;
 import java.util.Map;
 
 
@@ -18,14 +17,14 @@ import java.util.Map;
 public class BeanConfig {
 
     private final PropertiesConfig propertiesConfig;
-    private final NbFileUtilityUtils nbFileUtilityUtils;
+    private final AmazonS3Utils amazonS3Utils;
     private final Gson gson;
 
-    public BeanConfig(PropertiesConfig propertiesConfig, NbFileUtilityUtils nbFileUtilityUtils,
-                      Gson gson) {
+    public BeanConfig(PropertiesConfig propertiesConfig, AmazonS3Utils amazonS3Utils,
+            Gson gson) {
         super();
         this.propertiesConfig = propertiesConfig;
-        this.nbFileUtilityUtils = nbFileUtilityUtils;
+        this.amazonS3Utils = amazonS3Utils;
         this.gson = gson;
     }
 
@@ -63,13 +62,11 @@ public class BeanConfig {
 
     @Bean(name = "referAndRewardData")
     public Map<String, Object> referAndRewardData() {
-        String rewardString = nbFileUtilityUtils.callFileUtilityAndGetFileAsBase64(
-                propertiesConfig.getFileUtilityApiUrl(),
+        String rewardString = amazonS3Utils.readFileAsStringFromS3(
+                propertiesConfig.getS3BucketName(),
                 propertiesConfig.getReferAndRewardFileUrl()
         );
-        byte[] decodedBytes = Base64.getDecoder().decode(rewardString);
-        String decodedString = new String(decodedBytes);
-        return gson.fromJson(decodedString, new TypeToken<Map<String, Object>>() {
+        return gson.fromJson(rewardString, new TypeToken<Map<String, Object>>() {
         }.getType());
     }
 }

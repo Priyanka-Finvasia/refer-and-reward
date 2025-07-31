@@ -3,6 +3,7 @@ package com.finvasia.refer.reward.data.service;
 import com.finvasia.common.enums.LogLevelEnum;
 import com.finvasia.common.exceptions.ExpectationFailedException;
 import com.finvasia.common.exceptions.GenericException;
+import com.finvasia.common.exceptions.ServiceUnavailableException;
 import com.finvasia.common.exceptions.ValidationException;
 import com.finvasia.common.logging.LoggerUtils;
 import com.finvasia.common.utils.RestUtils;
@@ -452,12 +453,15 @@ public class ReferAndRewardDataService {
         HttpEntity<String> httpEntity = prepareHttpEntityForAPI(requestBody, authTokenHeaderSkip,
                 encryptedBody);
 
-        ResponseEntity<String> responseEntity;
+        ResponseEntity<String> responseEntity = null;
         try {
             responseEntity = restUtils.callRestApiGetResponseEntity(
                     HttpMethod.POST, apiUrl, httpEntity.getHeaders(), httpEntity.getBody(),
                     ReferAndRewardDataServiceErrorMessageCodeEnum.INTERNAL_SERVICE_ERROR
             );
+        } catch (ServiceUnavailableException e) {
+            loggerUtils.printExceptionLogStatement(LogLevelEnum.ERROR,
+                    "ERROR: Timeout occurred while calling third-party API at: {}", e);
         } catch (Exception e) {
             loggerUtils.printExceptionLogStatement(LogLevelEnum.ERROR,
                     "ERROR: unable to call refer and reward due to {}", e);
