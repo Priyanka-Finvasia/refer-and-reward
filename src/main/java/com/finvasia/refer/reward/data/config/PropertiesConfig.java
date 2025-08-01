@@ -44,6 +44,7 @@ public class PropertiesConfig {
     private final int dbConnectionMaxLifetime;
     private final int dbConnectionTimeout;
     private final int dbConnectionLeakThreshold;
+    private final int dbConnectionKeepaliveTime;
     private final String ssoAccessTokenApiUrl;
     private final String ssoTokenClientId;
     private final String ssoTokenClientSecret;
@@ -98,6 +99,7 @@ public class PropertiesConfig {
         @Value("${spring.datasource.hikari.max-lifetime}") int dbConnectionMaxLifetime,
         @Value("${spring.datasource.hikari.connection-timeout}") int dbConnectionTimeout,
         @Value("${spring.datasource.hikari.connection.leak.threshold}") int dbConnectionLeakThreshold,
+        @Value("${spring.datasource.hikari.keepalive-time}") int dbConnectionKeepaliveTime,
         @Value("${refer.and.reward.auth.token.api.url}") String referAndRewardAuthTokenApiUrl,
         @Value("${refer.and.reward.process.customer.api.url}") String referAndRewardProcessCustomerApiUrl,
         @Value("${refer.and.reward.process.transaction.api.url}") String referAndRewardProcessTransactionApiUrl,
@@ -158,6 +160,7 @@ public class PropertiesConfig {
         this.dbConnectionMaxLifetime = dbConnectionMaxLifetime;
         this.dbConnectionTimeout = dbConnectionTimeout;
         this.dbConnectionLeakThreshold = dbConnectionLeakThreshold;
+        this.dbConnectionKeepaliveTime = dbConnectionKeepaliveTime;
         this.fvTimestampBuffer = fvTimestampBuffer;
         this.contextPath = contextPath;
         this.springActiveProfile = springActiveProfile;
