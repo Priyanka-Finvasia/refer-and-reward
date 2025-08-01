@@ -64,10 +64,8 @@ public class PropertiesConfig {
     private final String burnCoinOtp;
     private final String earnCoinReferAndRewardApiUrl;
     private final int rewardsExpiredMaxDay;
-    private final String webEngageEventsApiUrl;
+    private final String webEngageSqsUrl;
     private final int webEngageMaxRetryAttempts;
-    private final String webEngageFailedEventsSqsBaseUrl;
-    private final String webEngageFailedEventsQueueName;
     private final String fileUtilityApiUrl;
     public final String referAndRewardFileUrl;
     private final String statementApiUrl;
@@ -126,10 +124,8 @@ public class PropertiesConfig {
         @Value("${burn.coin.confirm.order.api.url}") String burnCoinConfirmOrderApiUrl,
         @Value("${earn.coin.refer.and.reward.api.url}") String earnCoinReferAndRewardApiUrl,
         @Value("${rewards.expired.max.day}") int rewardsExpiredMaxDay,
-        @Value("${web.engage.events.api.url}") String webEngageEventsApiUrl,
+        @Value("${web.engage.sqs.url}") String webEngageSqsUrl,
         @Value("${web.engage.max.retry.attempts}") int webEngageMaxRetryAttempts,
-        @Value("${web.engage.failed.events.sqs.base.url}") String webEngageFailedEventsSqsBaseUrl,
-        @Value("${web.engage.failed.events.sqs.queue.name}") String webEngageFailedEventsQueueName,
         @Value("${file.utility.api.url}") String fileUtilityApiUrl,
         @Value("${refer.reward.file.url}") String referAndRewardFileUrl,
         @Value("${refer.reward.statement.api.url}") String statementApiUrl,
@@ -216,10 +212,8 @@ public class PropertiesConfig {
         this.burnCoinConfirmOrderApiUrl = burnCoinConfirmOrderApiUrl;
         this.earnCoinReferAndRewardApiUrl = earnCoinReferAndRewardApiUrl;
         this.rewardsExpiredMaxDay = rewardsExpiredMaxDay;
-        this.webEngageEventsApiUrl = webEngageEventsApiUrl;
+        this.webEngageSqsUrl = webEngageSqsUrl;
         this.webEngageMaxRetryAttempts = webEngageMaxRetryAttempts;
-        this.webEngageFailedEventsSqsBaseUrl = webEngageFailedEventsSqsBaseUrl;
-        this.webEngageFailedEventsQueueName = webEngageFailedEventsQueueName;
         this.fileUtilityApiUrl = fileUtilityApiUrl;
         this.referAndRewardFileUrl = referAndRewardFileUrl;
         this.referAndRewardCustomerActivationApiUrl = referAndRewardCustomerActivationApiUrl;
