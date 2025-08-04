@@ -56,6 +56,9 @@ public class BeanConfig {
         if (propertiesConfig.getDbConnectionLeakThreshold() != 0) {
             dataSource.setLeakDetectionThreshold(propertiesConfig.getDbConnectionLeakThreshold());
         }
+        if (propertiesConfig.getDbConnectionKeepaliveTime() != 0) {
+            dataSource.setKeepaliveTime(propertiesConfig.getDbConnectionKeepaliveTime());
+        }
 
         return new TransactionAwareDataSourceProxy(dataSource);
     }
