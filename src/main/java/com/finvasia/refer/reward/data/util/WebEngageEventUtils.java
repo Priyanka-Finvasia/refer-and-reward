@@ -1,24 +1,18 @@
 package com.finvasia.refer.reward.data.util;
 
-import com.finvasia.common.enums.ErrorMessageCodeEnum;
-import com.finvasia.common.enums.InternalApiHeadersEnum;
+
 import com.finvasia.common.enums.LogLevelEnum;
 import com.finvasia.common.enums.ModuleNameEnum;
 import com.finvasia.common.logging.LoggerUtils;
 import com.finvasia.common.model.webEngage.WebEngageEventRequest;
-import com.finvasia.common.utils.AwsSqsUtils;
 import com.finvasia.common.utils.DateUtils;
-import com.finvasia.common.utils.RestUtils;
+import com.finvasia.common.utils.WebEngageUtils;
 import com.finvasia.nbdb.model.rr.LkycEventData;
 import com.finvasia.nbdb.repository.ReferAndRewardRepository;
 import com.finvasia.refer.reward.data.config.PropertiesConfig;
 import com.finvasia.refer.reward.data.constants.Constants.StringConstants;
 import com.finvasia.refer.reward.data.enums.WebEngageEventType;
-import com.google.gson.Gson;
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
@@ -38,37 +32,32 @@ public class WebEngageEventUtils {
 
     private final PropertiesConfig propertiesConfig;
 
-    private final RestUtils restUtils;
-
-    private final Gson gson;
-
-    private final AwsSqsUtils awsSqsUtils;
-
     private final ReferAndRewardRepository referAndRewardRepository;
 
 
     private final Map<String, Object> referAndRewardFileMap;
 
+    private final WebEngageUtils webEngageUtils;
+
     public WebEngageEventUtils(LoggerUtils loggerUtils, PropertiesConfig propertiesConfig,
-            RestUtils restUtils, Gson gson, AwsSqsUtils awsSqsUtils,
             ReferAndRewardRepository referAndRewardRepository,
-            @Qualifier("referAndRewardData") Map<String, Object> referAndRewardFileMap) {
+            @Qualifier("referAndRewardData") Map<String, Object> referAndRewardFileMap, WebEngageUtils webEngageUtils) {
         this.loggerUtils = loggerUtils;
         this.propertiesConfig = propertiesConfig;
-        this.restUtils = restUtils;
-        this.gson = gson;
-        this.awsSqsUtils = awsSqsUtils;
         this.referAndRewardRepository = referAndRewardRepository;
         this.referAndRewardFileMap = referAndRewardFileMap;
+        this.webEngageUtils = webEngageUtils;
     }
 
 
-    public void senWebEngageEvent(String mobileNumber, String title) {
+    public void sendEventToWebEngageAndQueueOnFailure(String mobileNumber, String title) {
 
         try {
+
             Map<String, Object> webEngageEventData = new HashMap<>();
             webEngageEventData.put("message", StringConstants.CONGRATULATION_MESSAGE);
             webEngageEventData.put("title", title);
+
             DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern(
                     com.finvasia.common.constants.Constants.CommonConstants.WEB_ENGAGE_EVENT_TIME_DATE_FORMAT);
             ZonedDateTime eventDateTime = ZonedDateTime.now(ZoneId.of(
@@ -82,8 +71,10 @@ public class WebEngageEventUtils {
             loggerUtils.printLogStatement(LogLevelEnum.DEBUG,
                     "triggering due bill webEngageEvent {}", webEngageEventRequest);
 
-            sendEventToWebEngage(propertiesConfig.getWebEngageEventsApiUrl(), webEngageEventRequest,
-                    prepareHttpHeaderForInternalAPI());
+            webEngageUtils.sendCreateEventToWebEngageAsync(
+                    webEngageEventRequest,
+                    propertiesConfig.getWebEngageSqsUrl());
+
             loggerUtils.printLogStatement(LogLevelEnum.DEBUG,
                     "triggered successfully due bill webEngageEvent {}", webEngageEventRequest);
 
@@ -93,67 +84,6 @@ public class WebEngageEventUtils {
         }
     }
 
-    @Async
-    public void sendEventToWebEngage(String apiUrl, WebEngageEventRequest webEngageEventRequest,
-            HttpHeaders httpHeaders) {
-
-
-        loggerUtils.printLogStatement(LogLevelEnum.DEBUG,
-                "WebEngageUtils :: triggering sendEventToWebEngage {}, headers {}",
-                webEngageEventRequest);
-
-        int retryCount = 0;
-
-        while (retryCount < propertiesConfig.getWebEngageMaxRetryAttempts() - 1) {
-
-            try {
-
-
-                loggerUtils.printLogStatement(LogLevelEnum.DEBUG, "WebEngageUtils :: calling webEngage for {}th time, for cuid {}", retryCount + 1, webEngageEventRequest.getUserId());
-
-                restUtils.callRestApi(HttpMethod.POST, apiUrl, httpHeaders, webEngageEventRequest, ErrorMessageCodeEnum.WEBENGAGAE_CALL_FAILURE, true);
-
-                loggerUtils.printLogStatement(LogLevelEnum.DEBUG, "WebEngageUtils :: triggered successfully sendEventToWebEngage {}");
-
-
-                return;
-            } catch (Exception e) {
-                retryCount++;
-
-                loggerUtils.printLogStatement(LogLevelEnum.ERROR, "WebEngageUtils :: exception encountered :  retryCount {}, for cuid {}",
-                        retryCount, webEngageEventRequest.getUserId());
-            }
-        }
-
-        try {
-            loggerUtils.printLogStatement(LogLevelEnum.DEBUG, "WebEngageUtils :: calling webEngage for last time, for cuid {}", retryCount + 1,
-                    webEngageEventRequest.getUserId());
-
-            restUtils.callRestApi(HttpMethod.POST, apiUrl, httpHeaders, webEngageEventRequest,
-                    ErrorMessageCodeEnum.WEBENGAGAE_CALL_FAILURE, true);
-
-        } catch (Exception e) {
-            // insert event to sqs
-            String eventString = gson.toJson(webEngageEventRequest);
-            String queueUrl = propertiesConfig.getWebEngageFailedEventsSqsBaseUrl()
-                    + propertiesConfig.getWebEngageFailedEventsQueueName();
-            awsSqsUtils.sendMessageToSqs(eventString, queueUrl);
-
-        }
-    }
-
-
-    private HttpHeaders prepareHttpHeaderForInternalAPI() {
-        HttpHeaders header = new HttpHeaders();
-        header.add(InternalApiHeadersEnum.API_KEY.getHeaderName(),
-                propertiesConfig.getInternalApiKey());
-        header.add(InternalApiHeadersEnum.API_SECRET.getHeaderName(),
-                propertiesConfig.getInternalApiSecret());
-
-        return header;
-    }
-
-
     public void checkAndSendAggregatorEvent(String mobileNumber) {
         int linkedAccounts = referAndRewardRepository.countByEventTypeAndMobileNumber(
                 WebEngageEventType.SA_AGGREGATOR.getValue(), mobileNumber);
@@ -161,7 +91,7 @@ public class WebEngageEventUtils {
         String mimiMumBankAccountLinked = (String) referAndRewardFileMap.get("bankAccountsLinked");
 
         if (linkedAccounts >= Integer.parseInt(mimiMumBankAccountLinked)) {
-            senWebEngageEvent(mobileNumber, (String) referAndRewardFileMap.get("accountAggregatorTitle"));
+            sendEventToWebEngageAndQueueOnFailure(mobileNumber, (String) referAndRewardFileMap.get("accountAggregatorTitle"));
         }
     }
 
@@ -186,7 +116,7 @@ public class WebEngageEventUtils {
 
         if (fkycCompletedWithIn <= Long.parseLong(lkycCompletionMonthDuration)) {
 
-            senWebEngageEvent(mobileNumber, (String) referAndRewardFileMap.get("lkycTitle"));
+            sendEventToWebEngageAndQueueOnFailure(mobileNumber, (String) referAndRewardFileMap.get("lkycTitle"));
         }
     }
 }
