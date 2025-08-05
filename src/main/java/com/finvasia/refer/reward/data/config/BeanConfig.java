@@ -1,5 +1,6 @@
 package com.finvasia.refer.reward.data.config;
 
+import com.finvasia.common.utils.AmazonS3Utils;
 import com.finvasia.common.utils.NbFileUtilityUtils;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
@@ -10,7 +11,6 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 
 import javax.sql.DataSource;
-import java.util.Base64;
 import java.util.Map;
 
 
@@ -20,13 +20,15 @@ public class BeanConfig {
     private final PropertiesConfig propertiesConfig;
     private final NbFileUtilityUtils nbFileUtilityUtils;
     private final Gson gson;
+    private final AmazonS3Utils amazonS3Utils;
 
     public BeanConfig(PropertiesConfig propertiesConfig, NbFileUtilityUtils nbFileUtilityUtils,
-                      Gson gson) {
+            Gson gson, AmazonS3Utils amazonS3Utils) {
         super();
         this.propertiesConfig = propertiesConfig;
         this.nbFileUtilityUtils = nbFileUtilityUtils;
         this.gson = gson;
+        this.amazonS3Utils = amazonS3Utils;
     }
 
     @Bean
@@ -63,13 +65,8 @@ public class BeanConfig {
 
     @Bean(name = "referAndRewardData")
     public Map<String, Object> referAndRewardData() {
-        String rewardString = nbFileUtilityUtils.callFileUtilityAndGetFileAsBase64(
-                propertiesConfig.getFileUtilityApiUrl(),
-                propertiesConfig.getReferAndRewardFileUrl()
-        );
-        byte[] decodedBytes = Base64.getDecoder().decode(rewardString);
-        String decodedString = new String(decodedBytes);
-        return gson.fromJson(decodedString, new TypeToken<Map<String, Object>>() {
+        String rewardString = amazonS3Utils.readFileAsStringFromS3(propertiesConfig.getS3BucketName(), propertiesConfig.getReferAndRewardFileUrl());
+        return gson.fromJson(rewardString, new TypeToken<Map<String, Object>>() {
         }.getType());
     }
 }
