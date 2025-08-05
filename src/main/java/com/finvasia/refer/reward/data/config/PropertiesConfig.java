@@ -216,8 +216,7 @@ public class PropertiesConfig {
         this.rewardsExpiredMaxDay = rewardsExpiredMaxDay;
         this.webEngageSqsUrl = webEngageSqsUrl;
         this.webEngageMaxRetryAttempts = webEngageMaxRetryAttempts;
-        this.fileUtilityApiUrl = fileUtilityApiUrl;
-       this.referAndRewardFileUrl = referAndRewardFileUrl;
+        this.referAndRewardFileUrl = referAndRewardFileUrl;
         this.referAndRewardCustomerActivationApiUrl = referAndRewardCustomerActivationApiUrl;
         this.referAndRewardTransactionActivationApiUrl = referAndRewardTransactionActivationApiUrl;
         this.referAndRewardEventActivationApiUrl = referAndRewardEventActivationApiUrl;
