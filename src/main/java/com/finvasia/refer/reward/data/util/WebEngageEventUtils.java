@@ -29,26 +29,28 @@ import java.util.Map;
 public class WebEngageEventUtils {
 
     private final LoggerUtils loggerUtils;
-    private final WebEngageUtils webEngageUtils;
 
     private final PropertiesConfig propertiesConfig;
 
     private final ReferAndRewardRepository referAndRewardRepository;
 
+
     private final Map<String, Object> referAndRewardFileMap;
 
-    public WebEngageEventUtils(LoggerUtils loggerUtils, WebEngageUtils webEngageUtils,
-            PropertiesConfig propertiesConfig,
+    private final WebEngageUtils webEngageUtils;
+
+    public WebEngageEventUtils(LoggerUtils loggerUtils, PropertiesConfig propertiesConfig,
             ReferAndRewardRepository referAndRewardRepository,
-            @Qualifier("referAndRewardData") Map<String, Object> referAndRewardFileMap) {
+            @Qualifier("referAndRewardData") Map<String, Object> referAndRewardFileMap, WebEngageUtils webEngageUtils) {
         this.loggerUtils = loggerUtils;
-        this.webEngageUtils = webEngageUtils;
         this.propertiesConfig = propertiesConfig;
         this.referAndRewardRepository = referAndRewardRepository;
         this.referAndRewardFileMap = referAndRewardFileMap;
+        this.webEngageUtils = webEngageUtils;
     }
 
-    public void sendEventToWebEngageQueue(String mobileNumber, String title) {
+
+    public void sendEventToWebEngageAndQueueOnFailure(String mobileNumber, String title) {
 
         try {
 
@@ -62,11 +64,8 @@ public class WebEngageEventUtils {
                     com.finvasia.common.constants.Constants.CommonConstants.WEB_ENGAGE_INDIAN_ZONE_ID));
 
             WebEngageEventRequest webEngageEventRequest = WebEngageEventRequest.builder()
-                    .userId(mobileNumber)
-                    .eventName("Rewards")
-                    .eventTime(eventDateTime.format(dateTimeFormatter))
-                    .eventData(webEngageEventData)
-                    .module(ModuleNameEnum.REFER_AND_REWARD.getValue())
+                    .userId(mobileNumber).eventName("Rewards")
+                    .eventTime(eventDateTime.format(dateTimeFormatter)).eventData(webEngageEventData).module(ModuleNameEnum.REFER_AND_REWARD.getValue())
                     .build();
 
             loggerUtils.printLogStatement(LogLevelEnum.DEBUG,
@@ -92,7 +91,7 @@ public class WebEngageEventUtils {
         String mimiMumBankAccountLinked = (String) referAndRewardFileMap.get("bankAccountsLinked");
 
         if (linkedAccounts >= Integer.parseInt(mimiMumBankAccountLinked)) {
-            sendEventToWebEngageQueue(mobileNumber, (String) referAndRewardFileMap.get("accountAggregatorTitle"));
+            sendEventToWebEngageAndQueueOnFailure(mobileNumber, (String) referAndRewardFileMap.get("accountAggregatorTitle"));
         }
     }
 
@@ -107,11 +106,9 @@ public class WebEngageEventUtils {
         DateTimeFormatter formatter = new DateTimeFormatterBuilder().appendPattern(DateUtils.DEFAULT_FORMAT)
                 .optionalStart().appendFraction(ChronoField.NANO_OF_SECOND, 1, 9, true).optionalEnd().toFormatter();
 
-        LocalDateTime onBoardingCreatedOn = DateTimeUtils.convertDateToLocalDate(lkycEventData.getOnboardingDate()
-                .toString(), formatter);
+        LocalDateTime onBoardingCreatedOn = DateTimeUtils.convertDateToLocalDate(lkycEventData.getOnboardingDate().toString(), formatter);
 
-        LocalDateTime fkyCreatedOn = DateTimeUtils.convertDateToLocalDate(lkycEventData.getFullKycDate()
-                .toString(), formatter);
+        LocalDateTime fkyCreatedOn = DateTimeUtils.convertDateToLocalDate(lkycEventData.getFullKycDate().toString(), formatter);
 
         long fkycCompletedWithIn = ChronoUnit.MONTHS.between(onBoardingCreatedOn, fkyCreatedOn);
 
@@ -119,7 +116,7 @@ public class WebEngageEventUtils {
 
         if (fkycCompletedWithIn <= Long.parseLong(lkycCompletionMonthDuration)) {
 
-            sendEventToWebEngageQueue(mobileNumber, (String) referAndRewardFileMap.get("lkycTitle"));
+            sendEventToWebEngageAndQueueOnFailure(mobileNumber, (String) referAndRewardFileMap.get("lkycTitle"));
         }
     }
 }
