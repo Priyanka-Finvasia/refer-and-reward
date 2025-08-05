@@ -388,9 +388,12 @@ public class ReferAndRewardDataService {
         sendWebEngageEvent(referAndReward);
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "Refer and Reward record saved successfully for mobileNumber={}, requestId={}", mobileNumber, requestId);
 
-        if (eventType.equalsIgnoreCase(UPI) || eventType.equalsIgnoreCase(UPI_REGISTRATION_SUCCESSFUL)) {
+        if ((eventType.equalsIgnoreCase(UPI) || eventType.equalsIgnoreCase(UPI_REGISTRATION_SUCCESSFUL)) && !rewardTransactionDetail.isEligibleForRetry()) {
             eligibilityResponse = rewardEligibilityService.checkTpapRewardEligibility(referAndReward, transactionType != null ? transactionType : "", transactionAmount
             );
+        }
+        else{
+            eligibilityResponse.setRewardEligible(false);
         }
         return new ReferAndRewardResult(referAndReward, eligibilityResponse);
     }
