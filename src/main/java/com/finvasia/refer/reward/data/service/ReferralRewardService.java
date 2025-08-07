@@ -6,6 +6,7 @@ import com.finvasia.common.logging.LoggerUtils;
 import com.finvasia.nbdb.entity.UserReferralDetails;
 import com.finvasia.nbdb.repository.UserReferralRepository;
 import com.finvasia.refer.reward.data.config.PropertiesConfig;
+import com.finvasia.refer.reward.data.constants.Constants;
 import com.finvasia.refer.reward.data.dto.GetReferralCodeResponse;
 import com.finvasia.refer.reward.data.enums.ReferAndRewardDataServiceErrorMessageCodeEnum;
 import com.finvasia.refer.reward.data.model.UserProfile;
@@ -13,6 +14,9 @@ import com.finvasia.refer.reward.data.util.RandomNumberUtility;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import static com.finvasia.refer.reward.data.constants.Constants.StringConstants.REFERRAL_MESSAGE;
+import static com.finvasia.refer.reward.data.constants.Constants.StringConstants.REFERRAL_CODE;
+
 
 @Service
 public class ReferralRewardService {
@@ -21,21 +25,24 @@ public class ReferralRewardService {
     private final PropertiesConfig propertiesConfig;
     private final UserProfile userProfile;
     private final RandomNumberUtility randomNumberUtility;
+    private final RewardEligibilityService rewardEligibilityService;
 
     private final UserReferralRepository userReferralRepository;
 
     private static final int MAX_RETRIES = 5;
 
     public ReferralRewardService(LoggerUtils loggerUtils,
-            PropertiesConfig propertiesConfig,
-            UserProfile userProfile,
-            RandomNumberUtility randomNumberUtility,
-            UserReferralRepository userReferralRepository) {
+                                 PropertiesConfig propertiesConfig,
+                                 UserProfile userProfile,
+                                 RandomNumberUtility randomNumberUtility,
+                                 UserReferralRepository userReferralRepository,
+                                 RewardEligibilityService rewardEligibilityService) {
         this.loggerUtils = loggerUtils;
         this.propertiesConfig = propertiesConfig;
         this.userProfile = userProfile;
         this.randomNumberUtility = randomNumberUtility;
         this.userReferralRepository = userReferralRepository;
+        this.rewardEligibilityService = rewardEligibilityService;
     }
 
     public GetReferralCodeResponse getReferralCode() {
@@ -71,7 +78,9 @@ public class ReferralRewardService {
 
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "ReferralRewardService :: saved referralCode to db successfully :: {}", userReferralDetailsRecord);
 
-        return new GetReferralCodeResponse(uniqueReferralCode);
+        String referralMessage = rewardEligibilityService.getReferAndRewardData().get(REFERRAL_MESSAGE).toString().replace(REFERRAL_CODE,uniqueReferralCode);
+
+        return new GetReferralCodeResponse(uniqueReferralCode,referralMessage);
     }
 
     private String generateUniqueReferralCode() {

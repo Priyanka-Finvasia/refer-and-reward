@@ -18,5 +18,8 @@ public class GetReferralCodeResponse {
 
     @JsonProperty("referral_code")
     private String referralCode;
+
+    @JsonProperty("referral_message")
+    private String referralMessage;
     
 }

@@ -94,7 +94,8 @@ public interface Constants {
         public static final String REWARD_LIST_EMPTY = "No Rewards Found";
         public static final String UNLOCK_REWARD_DATE_FORMATTER = "ddMMMyyyy";
         public static final String SUCESS_REWARDS_MESSAGE = "Congratulations!\nYou've successfully completed your task and earned {coins} coins. Keep going to unlock more rewards and boosts!";
-
+        public static final String REFERRAL_MESSAGE= "referralMessage";
+        public static final String REFERRAL_CODE= "{REFERRAL_CODE}";
 
         private StringConstants() {
         }
