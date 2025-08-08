@@ -1,17 +1,21 @@
 package com.finvasia.refer.reward.data.service;
 
 import com.finvasia.common.enums.LogLevelEnum;
+import com.finvasia.common.enums.WebEngageEventsEnum;
 import com.finvasia.common.logging.LoggerUtils;
 import com.finvasia.common.utils.AmazonS3Utils;
 import com.finvasia.nbdb.entity.ReferAndReward;
+import com.finvasia.nbdb.entity.RewardTransactionDetail;
 import com.finvasia.nbdb.model.rr.MonthlyUpiTransactionStats;
 import com.finvasia.nbdb.repository.ReferAndRewardRepository;
 import com.finvasia.nbdb.repository.RewardTransactionDetailRepository;
 import com.finvasia.refer.reward.data.config.PropertiesConfig;
 import com.finvasia.refer.reward.data.constants.Constants.StringConstants;
+import com.finvasia.refer.reward.data.constants.Constants.TriggerCriteriaConstants;
 import com.finvasia.refer.reward.data.dto.MonthlyUpiRewardStats;
 import com.finvasia.refer.reward.data.dto.RewardEventRequest;
 import com.finvasia.refer.reward.data.dto.RewardEventResponse;
+import com.finvasia.refer.reward.data.util.CommonUtils;
 import com.finvasia.refer.reward.data.util.Converter;
 import com.finvasia.refer.reward.data.util.DateTimeUtils;
 import com.google.gson.Gson;
@@ -20,6 +24,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
 import java.math.BigDecimal;
+import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
@@ -53,11 +58,13 @@ public class RewardEligibilityService {
 
     private final Gson gson;
 
+    private final CommonUtils commonUtils;
+
     public RewardEligibilityService(ReferAndRewardRepository referAndRewardRepository, LoggerUtils loggerUtils,
             @Qualifier("referAndRewardData") Map<String, Object> referAndRewardData,
             AmazonS3Utils amazonS3Utils, PropertiesConfig propertiesConfig,
             Converter convertUtils, RewardTransactionDetailRepository rewardTransactionDetailRepository,
-            DateTimeUtils dateTimeUtils, Gson gson) {
+            DateTimeUtils dateTimeUtils, Gson gson, CommonUtils commonUtils) {
 
         this.referAndRewardRepository = referAndRewardRepository;
         this.loggerUtils = loggerUtils;
@@ -68,6 +75,7 @@ public class RewardEligibilityService {
         this.rewardTransactionDetailRepository = rewardTransactionDetailRepository;
         this.dateTimeUtils = dateTimeUtils;
         this.gson = gson;
+        this.commonUtils = commonUtils;
     }
 
     public RewardEventResponse checkRewardEligibility(RewardEventRequest rewardEventRequest) {
@@ -95,6 +103,20 @@ public class RewardEligibilityService {
 
         RewardEventResponse rewardEventResponse = new RewardEventResponse();
         if (isRewardEligible > 0) {
+
+            ReferAndReward referAndReward = referAndRewardRepository.findByEventTypeAndMobileNumber(rewardEventRequest.getEventType(), rewardEventRequest.getMobileNumber()).orElse(null);
+
+            if (referAndReward != null) {
+
+                RewardTransactionDetail rewardTransactionDetail = referAndReward.getTransactionDetailList().stream().
+                        filter(el -> el.getTransactionSubType().equals(rewardEventRequest.getTransactionSubType()) && el.getTransactionType().equals(rewardEventRequest.getTransactionType())).max(Comparator.comparing(RewardTransactionDetail::getCreatedOn))
+                        .orElse(null);
+
+                if (rewardTransactionDetail != null) {
+                    //Send Event and user attribute to web engage//
+                    commonUtils.sendEventAndUserAttributeToWebEngage(TriggerCriteriaConstants.SAVING_ACCOUNT_OPENED, rewardEventRequest.getMobileNumber(), WebEngageEventsEnum.REWARD_EARNED.toString(), rewardTransactionDetail);
+                }
+            }
 
             rewardEventResponse.setRewardEligible(true);
         }
@@ -140,6 +162,22 @@ public class RewardEligibilityService {
             if (totalTransactions == 0 && (isPayingEdition || transactionAmount >= Double.parseDouble(transactionSubTypeAmount))) {
 
                 rewardEventResponse.setRewardEligible(true);
+
+                RewardTransactionDetail rewardTransactionDetail = referAndReward.getTransactionDetailList().stream().
+                        filter(el -> el.getTransactionSubType().equals(rewardEventRequest.getTransactionSubType()) && el.getTransactionType().equals(rewardEventRequest.getTransactionType())).max(Comparator.comparing(RewardTransactionDetail::getCreatedOn))
+                        .orElse(null);
+
+                String criteria;
+                if (isPayingEdition) {
+                    criteria = TriggerCriteriaConstants.FIRST_PAYEE_ADDITION;
+                } else {
+                    criteria = TriggerCriteriaConstants.BANK_TRANSFER.replace("{type}", transactionType.replaceAll("_", "")).replace("{amount}", transactionSubTypeAmount);
+                }
+
+                if (rewardTransactionDetail != null) {
+                    //Send Event and user attribute to web engage//
+                    commonUtils.sendEventAndUserAttributeToWebEngage(criteria, rewardEventRequest.getMobileNumber(), WebEngageEventsEnum.REWARD_EARNED.toString(), rewardTransactionDetail);
+                }
             }
         } else {
             loggerUtils.printLogStatement(LogLevelEnum.INFO, "Refer And Reward Criteria File is Empty");
@@ -175,6 +213,23 @@ public class RewardEligibilityService {
             boolean isEligible = isRewardEligibleByAmount(rewardEventRequest.getTransactionAmount(), eligibleAmount);
 
             if (isEligible) {
+                //Send Event to web engage//
+                ReferAndReward referAndReward = referAndRewardRepository.findByEventTypeAndMobileNumber(rewardEventRequest.getEventType(), rewardEventRequest.getMobileNumber())
+                        .orElse(null);
+
+                if (referAndReward != null) {
+
+                    String criteria = TriggerCriteriaConstants.BBPS_PAYMENT.replace("{type}", transactionSubType.replaceAll("_", "")).replace("{amount}", eligibleAmount);
+
+                    RewardTransactionDetail rewardTransactionDetail = referAndReward.getTransactionDetailList().stream().
+                            filter(el -> el.getTransactionSubType().equals(rewardEventRequest.getTransactionSubType()) && el.getTransactionType().equals(rewardEventRequest.getTransactionType())).max(Comparator.comparing(RewardTransactionDetail::getCreatedOn))
+                            .orElse(null);
+
+                    if (rewardTransactionDetail != null) {
+                        //Send Event and user attribute to web engage//
+                        commonUtils.sendEventAndUserAttributeToWebEngage(criteria, rewardEventRequest.getMobileNumber(), WebEngageEventsEnum.REWARD_EARNED.toString(), rewardTransactionDetail);
+                    }
+                }
 
                 return new RewardEventResponse(true);
 
@@ -210,7 +265,25 @@ public class RewardEligibilityService {
 
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "Total Transaction : {}", totalTransaction);
 
-        return transactionCriteria.contains(String.valueOf(totalTransaction));
+        boolean isEligible = transactionCriteria.contains(String.valueOf(totalTransaction));
+
+        if (isEligible) {
+
+            String criteria = TriggerCriteriaConstants.BBPS_BILL_PAYMENT.replace("{count}", String.valueOf(totalTransaction));
+
+            RewardTransactionDetail rewardTransactionDetail = referAndReward.getTransactionDetailList().stream().
+                    filter(el -> el.getTransactionSubType().equals(rewardEventRequest.getTransactionSubType()) && el.getTransactionType().equals(rewardEventRequest.getTransactionType())).max(Comparator.comparing(RewardTransactionDetail::getCreatedOn))
+                    .orElse(null);
+
+            if (rewardTransactionDetail != null) {
+                //Send Event and user attribute to web engage//
+                commonUtils.sendEventAndUserAttributeToWebEngage(criteria, rewardEventRequest.getMobileNumber(), WebEngageEventsEnum.REWARD_EARNED.toString(), rewardTransactionDetail);
+            }
+
+        }
+
+        return isEligible;
+
     }
 
     private boolean isRewardEligibleByAmount(double amountCriteria, String eligibleAmount) {

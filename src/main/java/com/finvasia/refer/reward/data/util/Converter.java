@@ -5,7 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.finvasia.common.enums.LogLevelEnum;
 import com.finvasia.common.exceptions.GenericException;
 import com.finvasia.common.logging.LoggerUtils;
-import com.finvasia.refer.reward.data.config.PropertiesConfig;
+import com.finvasia.refer.reward.data.constants.Constants;
 import com.finvasia.refer.reward.data.enums.ReferAndRewardDataServiceErrorMessageCodeEnum;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
@@ -19,6 +19,7 @@ import java.util.Date;
 import java.util.Map;
 
 import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
 
 @Component
 public class Converter {
@@ -128,5 +129,10 @@ public class Converter {
         if (score < 1 || score > 100) return 0;
         return ((score - 1) / 10 + 1) * 10;
     }
+
+    public boolean isPointReward(String rewardType) {
+        return !StringUtils.hasText(rewardType) || Constants.StringConstants.POINT.equalsIgnoreCase(rewardType);
+    }
+
 }
 

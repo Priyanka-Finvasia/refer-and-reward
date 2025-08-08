@@ -11,6 +11,7 @@ import com.finvasia.refer.reward.data.constants.Constants.StringConstants;
 import com.finvasia.refer.reward.data.dto.RewardEventRequest;
 import com.finvasia.refer.reward.data.dto.RewardEventResponse;
 import com.finvasia.refer.reward.data.mockObjects.MockReferAndRewardEventRequest;
+import com.finvasia.refer.reward.data.util.CommonUtils;
 import com.finvasia.refer.reward.data.util.Converter;
 import com.finvasia.refer.reward.data.util.DateTimeUtils;
 import com.google.gson.Gson;
@@ -62,6 +63,7 @@ class RewardEligibilityServiceTest {
     private ObjectMapper objectMapper;
 
     private DateTimeUtils dateTimeUtils;
+    private CommonUtils commonUtils;
 
     @BeforeEach
     void setUp() {
@@ -70,7 +72,7 @@ class RewardEligibilityServiceTest {
         convertUtils = new Converter(objectMapper, loggerUtils, gson);
         referAndRewardFileMap = new HashMap<>();
         rewardEligibilityService = new RewardEligibilityService(referAndRewardRepository, loggerUtils, referAndRewardFileMap, amazonS3Utils, propertiesConfig, convertUtils
-                , rewardTransactionDetailRepository, dateTimeUtils, gson);
+                , rewardTransactionDetailRepository, dateTimeUtils, gson, commonUtils);
         try {
             java.lang.reflect.Field field = RewardEligibilityService.class.getDeclaredField("referAndRewardData");
             field.setAccessible(true);

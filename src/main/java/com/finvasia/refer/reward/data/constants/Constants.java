@@ -20,7 +20,7 @@ public interface Constants {
 
         public static final String GET_DOWN_TIME_FLAG = "/getDownTimeFlag";
 
-        public static final String UNLOCK_REWARDS= "/unlock-rewards";
+        public static final String UNLOCK_REWARDS = "/unlock-rewards";
 
 
     }
@@ -30,6 +30,7 @@ public interface Constants {
 
         public static final String API_PREFIX = "/api";
         public static final String GET_AUTH_TOKEN = "/get-auth-token";
+
         private AuthenticationServiceApi() {
         }
     }
@@ -69,12 +70,11 @@ public interface Constants {
         public static final String GAMING = "Gaming";
 
         public static final String BOOST = "Boost";
-        public static final String CASH_BACK ="Cashback";
+        public static final String CASH_BACK = "Cashback";
         public static final String POINT = "POINT";
         public static final String PAGE_NUMBER_VALIDATION = "Page number is required or must be numeric";
         public static final String PAGE_SIZE_VALIDATION = "Page size is required or must be numeric and default page size is 10";
 
-        public static final Object CONGRATULATION_MESSAGE = "Congratulation!";
         public static final String PAYEE_EDITION_EVENT_TYPE = "Payee_addition";
         public static final String BBPS = "BBPS";
         public static final String BANK = "BANK";
@@ -102,6 +102,21 @@ public interface Constants {
 
     }
 
+    final class TriggerCriteriaConstants {
+        public static final String KYC_COMPLETION = "KYC Completion in 12 months";
+        public static final String ACCOUNT_AGGREGATOR = "3 Bank Accounts Linked";
+        public static final String BANK_TRANSFER = "1st {type} > INR {amount} /-";
+        public static final String FIRST_PAYEE_ADDITION = "New Payee Added for Payment";
+        public static final String BBPS_PAYMENT = " {type} > {amount}";
+        public static final String BBPS_BILL_PAYMENT = " {count} Bill Payment";
+        public static final String SAVING_ACCOUNT_OPENED = "New Bank Account Opened";
+
+        private TriggerCriteriaConstants() {
+
+        }
+    }
+
+
     final class RegexpPattern {
 
         public static final String MOBILE_PATTERN = "^\\d{10}$";
@@ -110,6 +125,7 @@ public interface Constants {
         public static final String NUMERIC_REGEX_PATTER = "^[0-9]+$";
         public static final String ID_PATTERN = "^[0-9]+$";
         public static final String PAGE_PATTERN = "^\\d+$";
+
         private RegexpPattern() {
         }
 
@@ -120,6 +136,7 @@ public interface Constants {
 
         public static final String API_PREFIX = "/api";
         public static final String API_MOCK = "/mock";
+
         private MockApiUrlMapping() {
         }
     }
@@ -129,6 +146,7 @@ public interface Constants {
         public static final String RESPONSE_SUCCESS = "Success";
         public static final String RESPONSE_FAILURE = "Failure";
         public static final String PROCESS_START_SUCCESS = "Request Accepted Successfully";
+
         private ResponseMessageConstants() {
         }
     }

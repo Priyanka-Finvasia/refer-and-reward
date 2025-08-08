@@ -10,17 +10,13 @@ import static org.mockito.Mockito.when;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.finvasia.common.enums.LogLevelEnum;
 import com.finvasia.common.exceptions.ExpectationFailedException;
 import com.finvasia.common.logging.LoggerUtils;
 import com.finvasia.common.utils.AwsSecretManagerUtil;
 import com.finvasia.common.utils.RestUtils;
-import com.finvasia.nbauth.service.AuthS3Service;
-import com.finvasia.nbauth.service.AuthUserService;
 import com.finvasia.nbdb.entity.ReferAndReward;
 import com.finvasia.nbdb.repository.ReferAndRewardRepository;
 import com.finvasia.nbdb.repository.RewardTransactionDetailRepository;
-import com.finvasia.nbdb.repository.UserRepository;
 import com.finvasia.refer.reward.data.config.PropertiesConfig;
 import com.finvasia.refer.reward.data.config.StaticConfig;
 import com.finvasia.refer.reward.data.dto.AuthTokenRequest;
@@ -38,16 +34,17 @@ import com.finvasia.refer.reward.data.mockObjects.ReferAndRewardRequestMock;
 import com.finvasia.refer.reward.data.model.EventRequest;
 import com.finvasia.refer.reward.data.service.ReferAndRewardDataService;
 import com.finvasia.refer.reward.data.service.RewardEligibilityService;
+import com.finvasia.refer.reward.data.util.CommonUtils;
 import com.finvasia.refer.reward.data.util.Converter;
 import com.finvasia.refer.reward.data.util.DateTimeUtils;
 import com.finvasia.refer.reward.data.util.EncryptDecryptUtil;
 import com.finvasia.refer.reward.data.util.RandomNumberUtility;
-import com.finvasia.refer.reward.data.util.WebEngageEventUtils;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+
 import java.util.Collections;
-import java.util.List;
 import java.util.Optional;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -85,15 +82,8 @@ import javax.xml.bind.ValidationException;
 class ReferAndRewardDataServiceApplicationTests {
 
     @Mock
-    private AwsSecretManagerUtil awsSecretManagerUtil;
-    @Mock
-    private SecretsManagerClient secretsManagerClient;
-    @Mock
-    private AuthUserService authUserService;
-    @Mock
     private RestUtils restUtils;
-    @Mock
-    private LogLevelEnum logLevelEnum;
+
     @Mock
     private RandomNumberUtility randomNumberUtility;
     @Mock
@@ -107,7 +97,8 @@ class ReferAndRewardDataServiceApplicationTests {
     private ReferAndRewardMockResponse referAndRewardMockResponse;
     private ReferAndRewardRequestMock referAndRewardRequestMock;
     private MockReferAndRewardEntity mockReferAndRewardEntity;
-    @Mock private RewardTransactionDetailRepository transactionDetailRepository;
+    @Mock
+    private RewardTransactionDetailRepository transactionDetailRepository;
     private Gson gson;
     private ObjectMapper objectMapper;
     @Mock
@@ -120,11 +111,10 @@ class ReferAndRewardDataServiceApplicationTests {
     private static final String INVALID_REFER_REWARD_ID = "0";
     private static final String RESPONSE_SUCCESS = "Success";
     @Mock
-    private DateTimeUtils referAndRewardDateTimeUtils;
-    @Mock
-    private WebEngageEventUtils webEngageEventUtils;
+    private CommonUtils commonUtils;
     private MockReferAndRewardEventRequest mockReferAndRewardEventRequest;
     private RewardEligibilityService rewardEligibilityService;
+
     @BeforeEach
     void init() {
         referAndRewardRequestMock = new ReferAndRewardRequestMock();
@@ -136,8 +126,8 @@ class ReferAndRewardDataServiceApplicationTests {
         converter = new Converter(objectMapper, loggerUtils, gson);
         encryptDecryptUtil = new EncryptDecryptUtil(loggerUtils);
         referAndRewardDataService = new ReferAndRewardDataService(loggerUtils, propertiesConfig,
-                converter, restUtils, encryptDecryptUtil, referAndRewardRepository,transactionDetailRepository,
-                randomNumberUtility, staticConfig, webEngageEventUtils, rewardEligibilityService);
+                converter, restUtils, encryptDecryptUtil, referAndRewardRepository, transactionDetailRepository,
+                randomNumberUtility, staticConfig, rewardEligibilityService, null, commonUtils);
         ReflectionTestUtils.setField(referAndRewardDataService, "propertiesConfig",
                 propertiesConfig);
         ReflectionTestUtils.setField(referAndRewardDataService, "restUtils", restUtils);
@@ -334,7 +324,7 @@ class ReferAndRewardDataServiceApplicationTests {
         customerReferAndRewardRequest.setMobileNumber("");
         setMockReferAndRewardEntityAsData();
         Optional<ReferAndReward> referAndRewardOptional = Optional.of(mockReferAndRewardEventRequest.getReferAndReward());
-        when(referAndRewardRepository.findByEventTypeAndMobileNumber(anyString(),anyString())).thenReturn(referAndRewardOptional);
+        when(referAndRewardRepository.findByEventTypeAndMobileNumber(anyString(), anyString())).thenReturn(referAndRewardOptional);
         ExpectationFailedException thrown = assertThrows(ExpectationFailedException.class, () -> {
             referAndRewardDataService.processCustomerRequest(customerReferAndRewardRequest);
         });
