@@ -135,11 +135,13 @@ public class RewardEligibilityService {
         RewardEventResponse rewardEventResponse = new RewardEventResponse();
 
         if (!CollectionUtils.isEmpty(criteriaMap)) {
+
             String transactionSubTypeAmount = criteriaMap.get(rewardEventRequest.getTransactionSubType());
 
             if (totalTransactions == 0 && ((isPayingEdition && !StringUtils.hasText(transactionSubTypeAmount)) || transactionAmount >= Double.parseDouble(transactionSubTypeAmount))) {
 
                 rewardEventResponse.setRewardEligible(true);
+
             }
         } else {
             loggerUtils.printLogStatement(LogLevelEnum.INFO, "Refer And Reward Criteria File is Empty");
@@ -177,7 +179,6 @@ public class RewardEligibilityService {
             if (!isEligible) {
 
                 loggerUtils.printLogStatement(LogLevelEnum.INFO, "No Reward Eligible By Amount ");
-
             }
 
             return new RewardEventResponse(true);
@@ -192,8 +193,7 @@ public class RewardEligibilityService {
     private boolean checkBbpsTransactionCountEligibility(RewardEventRequest rewardEventRequest,
             Map<String, Object> paymentTypeCriteria) {
 
-        ReferAndReward referAndReward = referAndRewardRepository.findByEventTypeAndMobileNumber(rewardEventRequest.getEventType(), rewardEventRequest.getMobileNumber())
-                .orElse(null);
+        ReferAndReward referAndReward = referAndRewardRepository.findByEventTypeAndMobileNumber(rewardEventRequest.getEventType(), rewardEventRequest.getMobileNumber()).orElse(null);
 
         if (Objects.isNull(referAndReward)) {
 
