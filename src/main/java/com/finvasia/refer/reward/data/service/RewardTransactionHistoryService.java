@@ -10,8 +10,10 @@ import com.finvasia.refer.reward.data.constants.Constants;
 import com.finvasia.refer.reward.data.constants.Constants.StringConstants;
 import com.finvasia.refer.reward.data.dto.RewardHistoryResponse;
 import com.finvasia.refer.reward.data.dto.RewardTransactionHistory;
+import com.finvasia.refer.reward.data.dto.TransactionHistoryDetail;
 import com.finvasia.refer.reward.data.dto.TransactionHistoryRequest;
 import com.finvasia.refer.reward.data.model.UserProfile;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -24,29 +26,23 @@ import java.time.format.DateTimeFormatter;
 import java.util.AbstractMap;
 import java.util.Collections;
 import java.util.Comparator;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
 @Service
+@RequiredArgsConstructor
 public class RewardTransactionHistoryService {
 
-
     private final LoggerUtils loggerUtils;
+
     private final UserProfile userProfile;
+
     private final RewardTransactionDetailRepository rewardTransactionDetailRepository;
+
     private final ReferAndRewardRepository referAndRewardRepository;
 
-    public RewardTransactionHistoryService(LoggerUtils loggerUtils, UserProfile userProfile,
-            RewardTransactionDetailRepository rewardTransactionDetailRepository,
-            ReferAndRewardRepository referAndRewardRepository) {
-        this.loggerUtils = loggerUtils;
-        this.userProfile = userProfile;
-        this.rewardTransactionDetailRepository = rewardTransactionDetailRepository;
-        this.referAndRewardRepository = referAndRewardRepository;
-    }
 
     public RewardTransactionHistory getRewardTransactionHistory(TransactionHistoryRequest transactionHistoryRequest) {
 
@@ -61,7 +57,7 @@ public class RewardTransactionHistoryService {
 
             loggerUtils.printLogStatement(LogLevelEnum.INFO, "No Reward List Found by mobileNumber : {} ", mobileNumber);
 
-            return new RewardTransactionHistory(0, Collections.emptyMap(), Collections.emptyMap());
+            return new RewardTransactionHistory(0, Collections.emptyList(), Collections.emptyList());
         }
         long totalTransaction = rewardTransactionDetailRepository.countTotalReward(rewardsList);
 
@@ -71,18 +67,14 @@ public class RewardTransactionHistoryService {
 
             loggerUtils.printLogStatement(LogLevelEnum.INFO, "No Reward Transaction Found by mobileNumber : {} ", mobileNumber);
 
-            return new RewardTransactionHistory(0, Collections.emptyMap(), Collections.emptyMap());
+            return new RewardTransactionHistory(0, Collections.emptyList(), Collections.emptyList());
         }
 
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "Transaction Details List size  : {} ", transactionDetailList.size());
 
         Map<Boolean, List<RewardHistoryResponse>> rewardHistoryResponseMap = getRewardHistoryResponse(transactionDetailList);
 
-        Map<String, List<RewardHistoryResponse>> cashBackList = getRewardHistoryByMonth(rewardHistoryResponseMap.get(true));
-
-        Map<String, List<RewardHistoryResponse>> boostList = getRewardHistoryByMonth(rewardHistoryResponseMap.get(false));
-
-        return new RewardTransactionHistory(totalTransaction, boostList, cashBackList);
+        return new RewardTransactionHistory(totalTransaction, getRewardHistoryByMonth(rewardHistoryResponseMap.get(false)), getRewardHistoryByMonth(rewardHistoryResponseMap.get(true)));
     }
 
     private Map<Boolean, List<RewardHistoryResponse>> getRewardHistoryResponse(
@@ -114,24 +106,33 @@ public class RewardTransactionHistoryService {
         return rewardHistoryResponse;
     }
 
-    private Map<String, List<RewardHistoryResponse>> getRewardHistoryByMonth(
+    private List<TransactionHistoryDetail> getRewardHistoryByMonth(
             List<RewardHistoryResponse> transactionDetailList) {
 
         DateTimeFormatter monthFormatter = DateTimeFormatter.ofPattern(StringConstants.MONTH_YEAR_FORMATE);
 
-        return transactionDetailList.stream()
-                .filter(transaction -> Objects.nonNull(transaction.getPoints()))
-                .collect(Collectors.groupingBy(
-                        transaction -> {
-                            LocalDateTime dateTime = LocalDateTime.parse(
-                                    transaction.getTransactionDate(),
-                                    DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss[.S]")
-                            );
-                            return monthFormatter.format(dateTime);
-                        },
-                        Collectors.mapping(this::getRewardHistoryResponse, Collectors.toList())
-                )).entrySet().stream().sorted(Comparator.comparing(entry -> YearMonth.parse(entry.getKey(), monthFormatter),
-                        Comparator.reverseOrder())).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, (key, value) -> value, LinkedHashMap::new));
+        Map<String, List<RewardHistoryResponse>> groupedMap =
+                transactionDetailList.stream()
+                        .collect(Collectors.groupingBy(
+                                transaction -> {
+                                    LocalDateTime dateTime = LocalDateTime.parse(transaction.getTransactionDate(),
+                                            DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss[.S]")
+                                    );
+                                    return monthFormatter.format(dateTime);
+                                },
+                                Collectors.mapping(
+                                        this::getRewardHistoryResponse,
+                                        Collectors.toList()
+                                )
+                        ));
+
+        return groupedMap.entrySet().stream()
+                .sorted(Comparator.comparing(
+                        entry -> YearMonth.parse(entry.getKey(), monthFormatter),
+                        Comparator.reverseOrder()
+                ))
+                .map(entry -> new TransactionHistoryDetail(entry.getKey(), entry.getValue()))
+                .collect(Collectors.toList());
     }
 
     private RewardHistoryResponse getRewardHistoryResponse(RewardHistoryResponse transaction) {

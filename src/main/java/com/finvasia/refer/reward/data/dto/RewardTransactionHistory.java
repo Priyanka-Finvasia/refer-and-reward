@@ -5,13 +5,12 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.util.List;
-import java.util.Map;
 
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
 public class RewardTransactionHistory {
     private long totalCount;
-    private Map<String, List<RewardHistoryResponse>> boostList;
-    private Map<String, List<RewardHistoryResponse>> cashBackList;
+    private List<TransactionHistoryDetail> boostList;
+    private List<TransactionHistoryDetail> cashBackList;
 }
