@@ -72,13 +72,19 @@ public class RewardTransactionHistoryService {
 
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "Transaction Details List size  : {} ", transactionDetailList.size());
 
-        Map<Boolean, List<RewardHistoryResponse>> rewardHistoryResponseMap = getRewardHistoryResponse(transactionDetailList);
+        Map<Boolean, List<RewardHistoryResponse>> rewardHistoryResponseMap = mapRewardHistoryResponse(transactionDetailList);
 
-        return new RewardTransactionHistory(totalTransaction, getRewardHistoryByMonth(rewardHistoryResponseMap.get(false)), getRewardHistoryByMonth(rewardHistoryResponseMap.get(true)));
+        List<TransactionHistoryDetail> boostList = getRewardHistoryByMonth(rewardHistoryResponseMap.get(false));
+
+        List<TransactionHistoryDetail> cashbackList = getRewardHistoryByMonth(rewardHistoryResponseMap.get(true));
+
+        loggerUtils.printLogStatement(LogLevelEnum.INFO, "TransactionHistory Details with  : boostList : {} : cashBackList : {} ", boostList.size(), cashbackList.size());
+        return new RewardTransactionHistory(totalTransaction, boostList, cashbackList);
     }
 
-    private Map<Boolean, List<RewardHistoryResponse>> getRewardHistoryResponse(
+    private Map<Boolean, List<RewardHistoryResponse>> mapRewardHistoryResponse(
             List<RewardTransactionProjection> transactionDetailList) {
+
         return transactionDetailList.stream().filter(transactionDetail -> Objects.nonNull(transactionDetail.getCurrencyValue())).
                 map(transactionDetail -> {
 
@@ -121,10 +127,11 @@ public class RewardTransactionHistoryService {
                                     return monthFormatter.format(dateTime);
                                 },
                                 Collectors.mapping(
-                                        this::getRewardHistoryResponse,
+                                        this::mapTransactionHistoryResponse,
                                         Collectors.toList()
                                 )
                         ));
+        loggerUtils.printLogStatement(LogLevelEnum.INFO, "getRewardHistoryByMonth Details : {} ", groupedMap);
 
         return groupedMap.entrySet().stream()
                 .sorted(Comparator.comparing(
@@ -135,7 +142,10 @@ public class RewardTransactionHistoryService {
                 .collect(Collectors.toList());
     }
 
-    private RewardHistoryResponse getRewardHistoryResponse(RewardHistoryResponse transaction) {
+    private RewardHistoryResponse mapTransactionHistoryResponse(RewardHistoryResponse transaction) {
+
+        loggerUtils.printLogStatement(LogLevelEnum.INFO, "mapRewardHistoryResponse Details :");
+
         RewardHistoryResponse response = new RewardHistoryResponse();
         response.setDescription(String.format("Redemption of amount Rs. %s at Jumpp Mobile App",
                 transaction.getPoints()));
@@ -144,6 +154,7 @@ public class RewardTransactionHistoryService {
         response.setPoints(transaction.getPoints());
         response.setTransactionDate(transaction.getTransactionDate());
         response.setRewardId(transaction.getRewardId());
+
         return response;
     }
 }
