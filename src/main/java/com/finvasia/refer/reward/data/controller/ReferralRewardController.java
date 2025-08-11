@@ -3,12 +3,16 @@ package com.finvasia.refer.reward.data.controller;
 import com.finvasia.common.controller.GenericController;
 import com.finvasia.common.dto.ResponseBO;
 import com.finvasia.refer.reward.data.constants.Constants;
+import com.finvasia.refer.reward.data.dto.CreateRefreeRequest;
 import com.finvasia.refer.reward.data.dto.GetReferralCodeResponse;
+import com.finvasia.refer.reward.data.dto.GetRefreeResponse;
 import com.finvasia.refer.reward.data.service.ReferralRewardService;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -29,6 +33,14 @@ public class ReferralRewardController extends GenericController {
     public ResponseEntity<ResponseBO<GetReferralCodeResponse>> getReferralCode(HttpServletRequest httpServletRequest) {
 
         GetReferralCodeResponse referralCode = referralRewardService.getReferralCode();
+
+        return sendResponse(referralCode, RESPONSE_SUCCESS, httpServletRequest);
+    }
+
+    @PostMapping(Constants.ReferralRewardApi.ADD_REFEREE)
+    public ResponseEntity<ResponseBO<GetRefreeResponse>> addReferee( @RequestBody CreateRefreeRequest createRefreeRequest, HttpServletRequest httpServletRequest) {
+
+        GetRefreeResponse referralCode = referralRewardService.addReferee(createRefreeRequest);
 
         return sendResponse(referralCode, RESPONSE_SUCCESS, httpServletRequest);
     }

@@ -4,10 +4,13 @@ import com.finvasia.common.enums.LogLevelEnum;
 import com.finvasia.common.exceptions.ExpectationFailedException;
 import com.finvasia.common.logging.LoggerUtils;
 import com.finvasia.nbdb.entity.UserReferralDetails;
+import com.finvasia.nbdb.repository.RefereeRepository;
 import com.finvasia.nbdb.repository.UserReferralRepository;
 import com.finvasia.refer.reward.data.config.PropertiesConfig;
 import com.finvasia.refer.reward.data.constants.Constants;
+import com.finvasia.refer.reward.data.dto.CreateRefreeRequest;
 import com.finvasia.refer.reward.data.dto.GetReferralCodeResponse;
+import com.finvasia.refer.reward.data.dto.GetRefreeResponse;
 import com.finvasia.refer.reward.data.enums.ReferAndRewardDataServiceErrorMessageCodeEnum;
 import com.finvasia.refer.reward.data.model.UserProfile;
 import com.finvasia.refer.reward.data.util.RandomNumberUtility;
@@ -17,6 +20,7 @@ import org.springframework.util.StringUtils;
 
 import java.time.LocalDateTime;
 
+import static com.finvasia.refer.reward.data.constants.Constants.StringConstants.REFERRAL_VALIDATED;
 
 @Service
 public class ReferralRewardService {
@@ -31,18 +35,21 @@ public class ReferralRewardService {
 
     private static final int MAX_RETRIES = 5;
 
+    private final RefereeRepository refereeRepository;
+
     public ReferralRewardService(LoggerUtils loggerUtils,
             PropertiesConfig propertiesConfig,
             UserProfile userProfile,
             RandomNumberUtility randomNumberUtility,
             UserReferralRepository userReferralRepository,
-            RewardEligibilityService rewardEligibilityService) {
+            RewardEligibilityService rewardEligibilityService, RefereeRepository refereeRepository) {
         this.loggerUtils = loggerUtils;
         this.propertiesConfig = propertiesConfig;
         this.userProfile = userProfile;
         this.randomNumberUtility = randomNumberUtility;
         this.userReferralRepository = userReferralRepository;
         this.rewardEligibilityService = rewardEligibilityService;
+        this.refereeRepository = refereeRepository;
     }
 
     public GetReferralCodeResponse getReferralCode() {
@@ -111,5 +118,48 @@ public class ReferralRewardService {
 
     }
 
+    public GetRefreeResponse addReferee(CreateRefreeRequest createRefreeRequest) {
+        if (!userReferralRepository.existsByReferralCode(createRefreeRequest.getReferralCode())) {
+            loggerUtils.printLogStatement(LogLevelEnum.INFO, "Invalid referral code: {}", createRefreeRequest.getReferralCode());
+            throw new ExpectationFailedException(ReferAndRewardDataServiceErrorMessageCodeEnum.INVALID_REFERRAL_CODE);
+        }
 
+        checkValidationToAddReferee(createRefreeRequest);
+
+        loggerUtils.printLogStatement(LogLevelEnum.INFO, "Referral code {} successfully validated and processed.", createRefreeRequest.getReferralCode());
+        return new GetRefreeResponse(REFERRAL_VALIDATED);
+    }
+
+    private void checkValidationToAddReferee(CreateRefreeRequest createRefreeRequest) {
+        loggerUtils.printLogStatement(LogLevelEnum.INFO, "Validating referral code: {}", createRefreeRequest.getReferralCode());
+
+        UserReferralDetails userReferralDetails = userReferralRepository.findByReferralCode(createRefreeRequest.getReferralCode());
+
+        if (userReferralDetails.getReferralCodeExpiry().isBefore(LocalDateTime.now())) {
+            loggerUtils.printLogStatement(LogLevelEnum.INFO, "Referral code {} has expired at {}", createRefreeRequest.getReferralCode(), userReferralDetails.getReferralCodeExpiry());
+            throw new ExpectationFailedException(ReferAndRewardDataServiceErrorMessageCodeEnum.REFERRAL_CODE_EXPIRED);
+        }
+
+        if (userReferralDetails.isUsed()) {
+            loggerUtils.printLogStatement(LogLevelEnum.INFO, "Referral code {} has already been used.", createRefreeRequest.getReferralCode());
+            throw new ExpectationFailedException(ReferAndRewardDataServiceErrorMessageCodeEnum.REFERRAL_CODE_ALREADY_USED);
+        }
+
+        boolean alreadyExists = userReferralDetails.getReferees().stream()
+                .anyMatch(referee -> referee.getRefereeUserId() == userProfile.getNbUserId());
+
+        if (!alreadyExists) {
+            UserRefereeDetails userRefereeDetails = UserRefereeDetails.builder()
+                    .refereeUserId(userProfile.getNbUserId())
+                    .referral(userReferralDetails)
+                    .build();
+
+            userRefereeRepository.save(userRefereeDetails);
+            loggerUtils.printLogStatement(LogLevelEnum.INFO, "Saved referee details for user {}", userProfile.getNbUserId());
+
+        } else {
+            loggerUtils.printLogStatement(LogLevelEnum.INFO, "Referee already exist with {} referral code.", createRefreeRequest.getReferralCode());
+            throw new ExpectationFailedException(ReferAndRewardDataServiceErrorMessageCodeEnum.REFERRAL_CODE_ALREADY_USED);
+        }
+    }
 }
