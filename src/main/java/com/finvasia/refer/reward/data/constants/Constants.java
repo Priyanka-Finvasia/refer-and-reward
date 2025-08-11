@@ -164,7 +164,6 @@ public interface Constants {
         public static final String API_PREFIX = "/api";
         public static final String GET_REFERRAL_CODE_V1_API = "/v1/referral/get-referral-code";
         public static final String APPLY_REFERRAL_CODE_V1_API = "/v1/referral/apply";
-        public static final String ADD_REFEREE = "/v1/add-referee";
     }
 
 }

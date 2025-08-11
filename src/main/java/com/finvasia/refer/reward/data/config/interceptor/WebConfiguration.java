@@ -56,7 +56,7 @@ public class WebConfiguration implements WebMvcConfigurer {
                 .excludePathPatterns(getApplicationExcludedApiPaths()).order(2);
 
         registry.addInterceptor(refereeOnboardingInterceptor)
-                .addPathPatterns(List.of(Constants.ReferralRewardApi.API_PREFIX + Constants.ReferralRewardApi.ADD_REFEREE)).order(3);
+                .addPathPatterns(List.of(Constants.ReferralRewardApi.API_PREFIX + Constants.ReferralRewardApi.APPLY_REFERRAL_CODE_V1_API)).order(3);
     }
 
     private List<String> getSwaggerApiPaths(List<String> apiPaths) {

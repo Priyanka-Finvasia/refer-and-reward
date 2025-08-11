@@ -37,8 +37,8 @@ public class ReferralRewardController extends GenericController {
         return sendResponse(referralCode, RESPONSE_SUCCESS, httpServletRequest);
     }
 
-    @PostMapping(Constants.ReferralRewardApi.ADD_REFEREE)
-    public ResponseEntity<ResponseBO<GetRefreeResponse>> addReferee( @RequestBody CreateRefreeRequest createRefreeRequest, HttpServletRequest httpServletRequest) {
+    @PostMapping(Constants.ReferralRewardApi.APPLY_REFERRAL_CODE_V1_API)
+    public ResponseEntity<ResponseBO<GetRefreeResponse>> applyReferral( @RequestBody CreateRefreeRequest createRefreeRequest, HttpServletRequest httpServletRequest) {
 
         GetRefreeResponse referralCode = referralRewardService.addReferee(createRefreeRequest);
 
