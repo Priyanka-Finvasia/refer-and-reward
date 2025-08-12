@@ -20,8 +20,10 @@ public class BeanConfig {
     private final AmazonS3Utils amazonS3Utils;
     private final Gson gson;
 
+
     public BeanConfig(PropertiesConfig propertiesConfig, AmazonS3Utils amazonS3Utils,
             Gson gson) {
+
         super();
         this.propertiesConfig = propertiesConfig;
         this.amazonS3Utils = amazonS3Utils;
@@ -65,10 +67,8 @@ public class BeanConfig {
 
     @Bean(name = "referAndRewardData")
     public Map<String, Object> referAndRewardData() {
-        String rewardString = amazonS3Utils.readFileAsStringFromS3(
-                propertiesConfig.getS3BucketName(),
-                propertiesConfig.getReferAndRewardFileUrl()
-        );
+        String rewardString = amazonS3Utils.readFileAsStringFromS3(propertiesConfig.getS3BucketName(), propertiesConfig.getReferAndRewardFileUrl());
+
         return gson.fromJson(rewardString, new TypeToken<Map<String, Object>>() {
         }.getType());
     }
