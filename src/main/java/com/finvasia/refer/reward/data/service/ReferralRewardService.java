@@ -12,10 +12,10 @@ import com.finvasia.refer.reward.data.enums.ReferAndRewardDataServiceErrorMessag
 import com.finvasia.refer.reward.data.model.UserProfile;
 import com.finvasia.refer.reward.data.util.RandomNumberUtility;
 import org.springframework.stereotype.Service;
+import org.springframework.util.CollectionUtils;
+import org.springframework.util.StringUtils;
 
 import java.time.LocalDateTime;
-import static com.finvasia.refer.reward.data.constants.Constants.StringConstants.REFERRAL_MESSAGE;
-import static com.finvasia.refer.reward.data.constants.Constants.StringConstants.REFERRAL_CODE;
 
 
 @Service
@@ -32,11 +32,11 @@ public class ReferralRewardService {
     private static final int MAX_RETRIES = 5;
 
     public ReferralRewardService(LoggerUtils loggerUtils,
-                                 PropertiesConfig propertiesConfig,
-                                 UserProfile userProfile,
-                                 RandomNumberUtility randomNumberUtility,
-                                 UserReferralRepository userReferralRepository,
-                                 RewardEligibilityService rewardEligibilityService) {
+            PropertiesConfig propertiesConfig,
+            UserProfile userProfile,
+            RandomNumberUtility randomNumberUtility,
+            UserReferralRepository userReferralRepository,
+            RewardEligibilityService rewardEligibilityService) {
         this.loggerUtils = loggerUtils;
         this.propertiesConfig = propertiesConfig;
         this.userProfile = userProfile;
@@ -57,7 +57,7 @@ public class ReferralRewardService {
 
         LocalDateTime referralCodeCreatedAt = LocalDateTime.now();
 
-        LocalDateTime referralCodeExpiry = referralCodeCreatedAt.plusHours(propertiesConfig.getReferralCodeExpiresInDays());
+        LocalDateTime referralCodeExpiry = referralCodeCreatedAt.plusDays(propertiesConfig.getReferralCodeExpiresInDays());
 
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "ReferralRewardService :: uniqueReferralCode :: {}, token expires at :: {}", uniqueReferralCode, referralCodeExpiry);
 
@@ -78,9 +78,19 @@ public class ReferralRewardService {
 
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "ReferralRewardService :: saved referralCode to db successfully :: {}", userReferralDetailsRecord);
 
-        String referralMessage = rewardEligibilityService.getReferAndRewardData().get(REFERRAL_MESSAGE).toString().replace(REFERRAL_CODE,uniqueReferralCode);
+        String referralMessageTemplate = Constants.StringConstants.DEFAULT_REFERRAL_MESSAGE;
 
-        return new GetReferralCodeResponse(uniqueReferralCode,referralMessage);
+        if (!CollectionUtils.isEmpty(rewardEligibilityService.getReferAndRewardData())
+                && StringUtils.hasText((String) rewardEligibilityService.getReferAndRewardData().get(Constants.StringConstants.REFERRAL_MESSAGE_KEY))) {
+
+            referralMessageTemplate = (String) rewardEligibilityService.getReferAndRewardData().get(Constants.StringConstants.REFERRAL_MESSAGE_KEY);
+
+        }
+
+        String referralMessage = referralMessageTemplate.replace(Constants.StringConstants.REFERRAL_CODE_PLACEHOLDER, uniqueReferralCode);
+
+        return new GetReferralCodeResponse(uniqueReferralCode, referralMessage);
+
     }
 
     private String generateUniqueReferralCode() {

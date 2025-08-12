@@ -11,7 +11,6 @@ import java.util.Map;
 @Configuration
 @Getter
 @RefreshScope
-/* @formatter:off */
 public class PropertiesConfig {
 
     private final String internalApiKey;
@@ -24,7 +23,6 @@ public class PropertiesConfig {
     private final String springActiveProfile;
     private final String userAllowedStatuses;
     private final String s3BucketName;
-    private final String userAuthDynamoTableName;
     private final String grantType;
     private final String clientId;
     private final String clientSecret;
@@ -77,65 +75,64 @@ public class PropertiesConfig {
     private final int referralCodeExpiresInDays;
 
     public PropertiesConfig(AwsSecretManagerUtil awsSecretManagerUtil,
-        @Value("${fv.timestamp.buffer.count}") int fvTimestampBuffer,
-        @Value("${hash.digest.secret.key}") String hashDigestSecretKey,
-        @Value("${auth.token.secret.key}") String authTokenSecretKey,
-        @Value("${server.servlet.context-path}") String contextPath,
-        @Value("${spring.profiles.active}") String springActiveProfile,
-        @Value("${user.allowed.statuses}") String userAllowedStatuses,
-        @Value("${internal.api.key}") String internalApiKey,
-        @Value("${internal.api.secret}") String internalApiSecret,
-        @Value("${s3.bucket.name}") String s3BucketName,
-        @Value("${user.auth.dynamo.table.name}") String userAuthDynamoTableName,
-        @Value("${grant.type}") String grantType,
-        @Value("${client.id}") String clientId,
-        @Value("${client.secret}") String clientSecret,
-        @Value("${scope}") String scope,
-        @Value("${db.url}") String dbUrl,
-        @Value("${db.username}") String dbUsername,
-        @Value("${db.password}") String dbPassword,
-        @Value("${spring.datasource.hikari.maximum-pool-size}") int dbConnectionMaxPoolSize,
-        @Value("${spring.datasource.hikari.minimum-idle}") int dbConnectionMinIdleSize,
-        @Value("${spring.datasource.hikari.idle-timeout}") int dbConnectionIdleTimeout,
-        @Value("${spring.datasource.hikari.max-lifetime}") int dbConnectionMaxLifetime,
-        @Value("${spring.datasource.hikari.connection-timeout}") int dbConnectionTimeout,
-        @Value("${spring.datasource.hikari.connection.leak.threshold}") int dbConnectionLeakThreshold,
-        @Value("${spring.datasource.hikari.keepalive-time}") int dbConnectionKeepaliveTime,
-        @Value("${refer.and.reward.auth.token.api.url}") String referAndRewardAuthTokenApiUrl,
-        @Value("${refer.and.reward.process.customer.api.url}") String referAndRewardProcessCustomerApiUrl,
-        @Value("${refer.and.reward.process.transaction.api.url}") String referAndRewardProcessTransactionApiUrl,
-        @Value("${refer.and.reward.process.event.api.url}") String referAndRewardProcessEventApiUrl,
-        @Value("${user.stage.check.bypass.enable}") boolean isUserStageCheckBypassEnable,
-        @Value("${encryption.decryption.secret.key}") String encryptionDecryptionSecretKey,
-        @Value("${encryption.decryption.secret.iv}") String encryptionDecryptionSecretKeyIv,
-        @Value("${sso.access.token.api.url}") String ssoAccessTokenApiUrl,
-        @Value("${sso.token.client.id}") String ssoTokenClientId,
-        @Value("${sso.token.client.secret}") String ssoTokenClientSecret,
-        @Value("${sso.token.client.key}") String ssoTokenClientKey,
-        @Value("${sso.response.encryption.key}") String ssoResponseEncryptionKey,
-        @Value("${sso.auth.token.api.url}") String ssoAuthTokenApiUrl,
-        @Value("${burn.api.client.id}") String burnApiClientId,
-        @Value("${burn.api.client.secret}")  String burnApiClientSecret,
-        @Value("${burn.api.client.key}") String burnApiClientKey,
-        @Value("${burn.api.encryption.key}") String burnApiEncryptionKey,
-        @Value("${burn.api.sub.client.id}") String burnApiSubClientId,
-        @Value("${burn.coin.program.code}") String burnCoinProgramCode,
-        @Value("${burn.coin.customer.identification.method}") String burnCoinCustomerIdentificationMethod,
-        @Value("${burn.coin.otp}") String burnCoinOtp,
-        @Value("${burn.coin.balance.api.url}") String burnCoinBalanceApiUrl,
-        @Value("${burn.coin.initiate.order.api.url}") String burnCoinInitiateOrderApiUrl,
-        @Value("${burn.coin.confirm.order.api.url}") String burnCoinConfirmOrderApiUrl,
-        @Value("${earn.coin.refer.and.reward.api.url}") String earnCoinReferAndRewardApiUrl,
-        @Value("${rewards.expired.max.day}") int rewardsExpiredMaxDay,
-        @Value("${web.engage.sqs.url}") String webEngageSqsUrl,
-        @Value("${web.engage.max.retry.attempts}") int webEngageMaxRetryAttempts,
-        @Value("${refer.reward.file.url}") String referAndRewardFileUrl,
-        @Value("${refer.reward.statement.api.url}") String statementApiUrl,
-        @Value("${refer.and.reward.process.customer.activation.api.url}") String referAndRewardCustomerActivationApiUrl,
-        @Value("${refer.and.reward.process.transaction.activation.api.url}") String referAndRewardTransactionActivationApiUrl,
-        @Value("${refer.and.reward.process.event.activation.api.url}") String referAndRewardEventActivationApiUrl,
-        @Value("${referral.code.length:8}") int referralCodeLength,
-        @Value("${referral.code.expiry.in.days:14}") int referralCodeExpiresInDays
+            @Value("${fv.timestamp.buffer.count}") int fvTimestampBuffer,
+            @Value("${hash.digest.secret.key}") String hashDigestSecretKey,
+            @Value("${auth.token.secret.key}") String authTokenSecretKey,
+            @Value("${server.servlet.context-path}") String contextPath,
+            @Value("${spring.profiles.active}") String springActiveProfile,
+            @Value("${user.allowed.statuses}") String userAllowedStatuses,
+            @Value("${internal.api.key}") String internalApiKey,
+            @Value("${internal.api.secret}") String internalApiSecret,
+            @Value("${s3.bucket.name}") String s3BucketName,
+            @Value("${grant.type}") String grantType,
+            @Value("${client.id}") String clientId,
+            @Value("${client.secret}") String clientSecret,
+            @Value("${scope}") String scope,
+            @Value("${db.url}") String dbUrl,
+            @Value("${db.username}") String dbUsername,
+            @Value("${db.password}") String dbPassword,
+            @Value("${spring.datasource.hikari.maximum-pool-size}") int dbConnectionMaxPoolSize,
+            @Value("${spring.datasource.hikari.minimum-idle}") int dbConnectionMinIdleSize,
+            @Value("${spring.datasource.hikari.idle-timeout}") int dbConnectionIdleTimeout,
+            @Value("${spring.datasource.hikari.max-lifetime}") int dbConnectionMaxLifetime,
+            @Value("${spring.datasource.hikari.connection-timeout}") int dbConnectionTimeout,
+            @Value("${spring.datasource.hikari.connection.leak.threshold}") int dbConnectionLeakThreshold,
+            @Value("${spring.datasource.hikari.keepalive-time}") int dbConnectionKeepaliveTime,
+            @Value("${refer.and.reward.auth.token.api.url}") String referAndRewardAuthTokenApiUrl,
+            @Value("${refer.and.reward.process.customer.api.url}") String referAndRewardProcessCustomerApiUrl,
+            @Value("${refer.and.reward.process.transaction.api.url}") String referAndRewardProcessTransactionApiUrl,
+            @Value("${refer.and.reward.process.event.api.url}") String referAndRewardProcessEventApiUrl,
+            @Value("${user.stage.check.bypass.enable}") boolean isUserStageCheckBypassEnable,
+            @Value("${encryption.decryption.secret.key}") String encryptionDecryptionSecretKey,
+            @Value("${encryption.decryption.secret.iv}") String encryptionDecryptionSecretKeyIv,
+            @Value("${sso.access.token.api.url}") String ssoAccessTokenApiUrl,
+            @Value("${sso.token.client.id}") String ssoTokenClientId,
+            @Value("${sso.token.client.secret}") String ssoTokenClientSecret,
+            @Value("${sso.token.client.key}") String ssoTokenClientKey,
+            @Value("${sso.response.encryption.key}") String ssoResponseEncryptionKey,
+            @Value("${sso.auth.token.api.url}") String ssoAuthTokenApiUrl,
+            @Value("${burn.api.client.id}") String burnApiClientId,
+            @Value("${burn.api.client.secret}") String burnApiClientSecret,
+            @Value("${burn.api.client.key}") String burnApiClientKey,
+            @Value("${burn.api.encryption.key}") String burnApiEncryptionKey,
+            @Value("${burn.api.sub.client.id}") String burnApiSubClientId,
+            @Value("${burn.coin.program.code}") String burnCoinProgramCode,
+            @Value("${burn.coin.customer.identification.method}") String burnCoinCustomerIdentificationMethod,
+            @Value("${burn.coin.otp}") String burnCoinOtp,
+            @Value("${burn.coin.balance.api.url}") String burnCoinBalanceApiUrl,
+            @Value("${burn.coin.initiate.order.api.url}") String burnCoinInitiateOrderApiUrl,
+            @Value("${burn.coin.confirm.order.api.url}") String burnCoinConfirmOrderApiUrl,
+            @Value("${earn.coin.refer.and.reward.api.url}") String earnCoinReferAndRewardApiUrl,
+            @Value("${rewards.expired.max.day}") int rewardsExpiredMaxDay,
+            @Value("${web.engage.sqs.url}") String webEngageSqsUrl,
+            @Value("${web.engage.max.retry.attempts}") int webEngageMaxRetryAttempts,
+            @Value("${refer.reward.file.url}") String referAndRewardFileUrl,
+            @Value("${refer.reward.statement.api.url}") String statementApiUrl,
+            @Value("${refer.and.reward.process.customer.activation.api.url}") String referAndRewardCustomerActivationApiUrl,
+            @Value("${refer.and.reward.process.transaction.activation.api.url}") String referAndRewardTransactionActivationApiUrl,
+            @Value("${refer.and.reward.process.event.activation.api.url}") String referAndRewardEventActivationApiUrl,
+            @Value("${referral.code.length:8}") int referralCodeLength,
+            @Value("${referral.code.expiry.in.days:14}") int referralCodeExpiresInDays
     ) {
         super();
 
@@ -145,18 +142,17 @@ public class PropertiesConfig {
         this.burnCoinBalanceApiUrl = burnCoinBalanceApiUrl;
         this.statementApiUrl = statementApiUrl;
 
-
         /*
          * Call AwsSecretManagerUtil's getSecretsByEnvironment() to get the data from
          * SecretManager as Map
          */
         Map<String, String> propertiesMap = awsSecretManagerUtil.getSecretsByEnvironment(
-            springActiveProfile);
+                springActiveProfile);
         this.dbUrl = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(propertiesMap, dbUrl);
         this.dbUsername = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(propertiesMap,
-            dbUsername);
+                dbUsername);
         this.dbPassword = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(propertiesMap,
-            dbPassword);
+                dbPassword);
         this.dbConnectionMaxPoolSize = dbConnectionMaxPoolSize;
         this.dbConnectionMinIdleSize = dbConnectionMinIdleSize;
         this.dbConnectionIdleTimeout = dbConnectionIdleTimeout;
@@ -169,51 +165,33 @@ public class PropertiesConfig {
         this.springActiveProfile = springActiveProfile;
         this.userAllowedStatuses = userAllowedStatuses;
         this.s3BucketName = s3BucketName;
-        this.userAuthDynamoTableName = userAuthDynamoTableName;
         this.referAndRewardAuthTokenApiUrl = referAndRewardAuthTokenApiUrl;
         this.referAndRewardProcessCustomerApiUrl = referAndRewardProcessCustomerApiUrl;
         this.referAndRewardProcessTransactionApiUrl = referAndRewardProcessTransactionApiUrl;
         this.referAndRewardProcessEventApiUrl = referAndRewardProcessEventApiUrl;
         this.ssoAccessTokenApiUrl = ssoAccessTokenApiUrl;
         this.isUserStageCheckBypassEnable = isUserStageCheckBypassEnable;
-        this.ssoTokenClientId = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(propertiesMap,
-            ssoTokenClientId);
-        this.ssoTokenClientSecret = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(propertiesMap,
-            ssoTokenClientSecret);
-        this.ssoTokenClientKey = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(propertiesMap,
-            ssoTokenClientKey);
-        this.ssoResponseEncryptionKey = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(propertiesMap,
-            ssoResponseEncryptionKey);
+        this.ssoTokenClientId = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(propertiesMap, ssoTokenClientId);
+        this.ssoTokenClientSecret = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(propertiesMap, ssoTokenClientSecret);
+        this.ssoTokenClientKey = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(propertiesMap, ssoTokenClientKey);
+        this.ssoResponseEncryptionKey = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(propertiesMap, ssoResponseEncryptionKey);
         this.ssoAuthTokenApiUrl = ssoAuthTokenApiUrl;
-        this.hashDigestSecretKey = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(
-            propertiesMap,
-            hashDigestSecretKey);
-        this.authTokenSecretKey = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(
-            propertiesMap,
-            authTokenSecretKey);
+        this.hashDigestSecretKey = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(propertiesMap, hashDigestSecretKey);
+        this.authTokenSecretKey = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(propertiesMap, authTokenSecretKey);
         this.internalApiKey = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(propertiesMap, internalApiKey);
-        this.internalApiSecret = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(propertiesMap,
-            internalApiSecret);
-        this.grantType = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(propertiesMap,
-            grantType);
-        this.clientId = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(propertiesMap,
-            clientId);
-        this.clientSecret = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(propertiesMap,
-            clientSecret);
-        this.scope = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(propertiesMap,
-            scope);
-        this.encryptionDecryptionSecretKeyIv = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(
-            propertiesMap,
-            encryptionDecryptionSecretKeyIv);
-        this.encryptionDecryptionSecretKey = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(
-            propertiesMap,
-            encryptionDecryptionSecretKey);
+        this.internalApiSecret = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(propertiesMap, internalApiSecret);
+        this.grantType = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(propertiesMap, grantType);
+        this.clientId = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(propertiesMap, clientId);
+        this.clientSecret = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(propertiesMap, clientSecret);
+        this.scope = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(propertiesMap, scope);
+        this.encryptionDecryptionSecretKeyIv = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(propertiesMap, encryptionDecryptionSecretKeyIv);
+        this.encryptionDecryptionSecretKey = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(propertiesMap, encryptionDecryptionSecretKey);
         this.burnApiClientId = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(propertiesMap, burnApiClientId);
         this.burnApiClientSecret = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(propertiesMap, burnApiClientSecret);
         this.burnApiClientKey = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(propertiesMap, burnApiClientKey);
         this.burnApiEncryptionKey = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(propertiesMap, burnApiEncryptionKey);
         this.burnApiSubClientId = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(propertiesMap, burnApiSubClientId);
-        this.burnCoinOtp = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(propertiesMap,burnCoinOtp);
+        this.burnCoinOtp = awsSecretManagerUtil.getUpdatedValueFromPropertiesMap(propertiesMap, burnCoinOtp);
         this.burnCoinInitiateOrderApiUrl = burnCoinInitiateOrderApiUrl;
         this.burnCoinConfirmOrderApiUrl = burnCoinConfirmOrderApiUrl;
         this.earnCoinReferAndRewardApiUrl = earnCoinReferAndRewardApiUrl;
