@@ -20,6 +20,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.Collections;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -74,6 +75,48 @@ class ReferralRewardServiceTest {
             when(propertiesConfig.getReferralCodeExpiresInDays()).thenReturn(1);
             when(userProfile.getMobileNumber()).thenReturn("9XXXXXXXX8");
             when(rewardEligibilityService.getReferAndRewardData()).thenReturn(Map.of(Constants.StringConstants.REFERRAL_MESSAGE_KEY, Constants.StringConstants.DEFAULT_REFERRAL_MESSAGE));
+            when(userReferralRepository.save(any(UserReferralDetails.class))).thenReturn(mockReferralReward.getMockUserReferralDetails(1L, ReferralRewardServiceTest.REFERRAL_CODE, "9XXXXXXXX8", 1));
+
+            GetReferralCodeResponse expectedGetReferralCodeResponse = mockReferralReward.getMockReferralCodeResponse(ReferralRewardServiceTest.REFERRAL_CODE);
+
+            GetReferralCodeResponse actualGetReferralCodeResponse = referralRewardService.getReferralCode();
+
+            assertEquals(expectedGetReferralCodeResponse.getReferralCode(), actualGetReferralCodeResponse.getReferralCode());
+
+        }
+
+        @Test
+        @DisplayName("ReferralRewardService_GetReferralCodeTestCases_Success_rewardDataAsEmpty")
+        void referralRewardService_GetReferralCodeTestCases_rewardDataAsEmpty() {
+
+            when(userProfile.getNbUserId()).thenReturn(1L);
+            when(propertiesConfig.getReferralCodeLength()).thenReturn(8);
+            when(randomNumberUtility.generateReferralCode(anyInt())).thenReturn(ReferralRewardServiceTest.REFERRAL_CODE);
+            when(userReferralRepository.existsByReferralCode(anyString())).thenReturn(false);
+            when(propertiesConfig.getReferralCodeExpiresInDays()).thenReturn(1);
+            when(userProfile.getMobileNumber()).thenReturn("9XXXXXXXX8");
+            when(rewardEligibilityService.getReferAndRewardData()).thenReturn(Collections.emptyMap());
+            when(userReferralRepository.save(any(UserReferralDetails.class))).thenReturn(mockReferralReward.getMockUserReferralDetails(1L, ReferralRewardServiceTest.REFERRAL_CODE, "9XXXXXXXX8", 1));
+
+            GetReferralCodeResponse expectedGetReferralCodeResponse = mockReferralReward.getMockReferralCodeResponse(ReferralRewardServiceTest.REFERRAL_CODE);
+
+            GetReferralCodeResponse actualGetReferralCodeResponse = referralRewardService.getReferralCode();
+
+            assertEquals(expectedGetReferralCodeResponse.getReferralCode(), actualGetReferralCodeResponse.getReferralCode());
+
+        }
+
+        @Test
+        @DisplayName("ReferralRewardService_GetReferralCodeTestCases_Success_referralMessageAsEmptyString")
+        void referralRewardService_GetReferralCodeTestCases_referralMessageAsEmptyString() {
+
+            when(userProfile.getNbUserId()).thenReturn(1L);
+            when(propertiesConfig.getReferralCodeLength()).thenReturn(8);
+            when(randomNumberUtility.generateReferralCode(anyInt())).thenReturn(ReferralRewardServiceTest.REFERRAL_CODE);
+            when(userReferralRepository.existsByReferralCode(anyString())).thenReturn(false);
+            when(propertiesConfig.getReferralCodeExpiresInDays()).thenReturn(1);
+            when(userProfile.getMobileNumber()).thenReturn("9XXXXXXXX8");
+            when(rewardEligibilityService.getReferAndRewardData()).thenReturn(Map.of(Constants.StringConstants.REFERRAL_MESSAGE_KEY, ""));
             when(userReferralRepository.save(any(UserReferralDetails.class))).thenReturn(mockReferralReward.getMockUserReferralDetails(1L, ReferralRewardServiceTest.REFERRAL_CODE, "9XXXXXXXX8", 1));
 
             GetReferralCodeResponse expectedGetReferralCodeResponse = mockReferralReward.getMockReferralCodeResponse(ReferralRewardServiceTest.REFERRAL_CODE);
