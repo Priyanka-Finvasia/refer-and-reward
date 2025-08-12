@@ -10,11 +10,15 @@ import com.finvasia.nbdb.repository.ReferAndRewardRepository;
 import com.finvasia.refer.reward.data.config.PropertiesConfig;
 import com.finvasia.refer.reward.data.constants.Constants;
 import com.finvasia.refer.reward.data.enums.WebengageRequestDataFieldEnum;
+import org.springframework.stereotype.Component;
 
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
+@Component
 public class CommonUtils {
 
     private final WebEngageUtils webEngageUtils;
@@ -36,6 +40,7 @@ public class CommonUtils {
             RewardTransactionDetail rewardTransactionDetail) {
 
         Map<String, Object> webEngageEventData = new HashMap<>();
+
         webEngageEventData.put(WebengageRequestDataFieldEnum.TRIGGER_CRITERIA.getFieldName(), criteria);
         webEngageEventData.put(WebengageRequestDataFieldEnum.TYPE.getFieldName(), converter.isPointReward(rewardTransactionDetail.getRewardType()) ? Constants.StringConstants.BOOST : Constants.StringConstants.CASH_BACK);
         webEngageEventData.put(WebengageRequestDataFieldEnum.AMOUNT.getFieldName(), rewardTransactionDetail.getCurrency());
