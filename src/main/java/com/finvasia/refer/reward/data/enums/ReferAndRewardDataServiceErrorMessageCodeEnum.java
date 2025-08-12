@@ -25,7 +25,7 @@ public enum ReferAndRewardDataServiceErrorMessageCodeEnum implements ErrorMessag
     REFER_REWARD_ID_NUMERIC("refer-rewards-id must be numeric", 90080022),
     REFERRAL_CODE_GENERATION_FAILED("We're having trouble creating your referral code right now. Please try again later.",90080023),
     INVALID_REFERRAL_CODE("Invalid referral code. Kindly enter a valid referral code and jumpp ahead !",90080024),
-    REFERRAL_CODE_ALREADY_APPLIED_BY_REFEREE("Looks like you’ve already applied a referral code — you’re all set to jumpp ahead!",90080028),
+    REFERRAL_CODE_ALREADY_APPLIED_BY_REFEREE("Looks like you’ve already applied a referral code — you’re all set to jumpp ahead!",90080025),
     REFERRAL_CODE_ALREADY_USED("Referral code is already used, Kindly ask referrer for a fresh referral code and jumpp ahead !",90080026),
     REFERRAL_CODE_EXPIRED("Referral code expired, Kindly enter a valid referral code and jumpp ahead !",90080027);
 
