@@ -82,7 +82,7 @@ public class ReferAndRewardDashboardService {
 
         List<ReferAndReward> rewardsList = referAndRewardRepository.findByMobileNumber(mobileNumber);
 
-        long totalTransaction = rewardTransactionDetailRepository.countByRewardInAndIsUnlockRewardStatusTrueAndIsRedeemedTrue(rewardsList);
+        long totalTransaction = rewardTransactionDetailRepository.countTotalReward(rewardsList);
         if (CollectionUtils.isEmpty(rewardsList)) {
 
             loggerUtils.printLogStatement(LogLevelEnum.INFO, " No Rewards found : mobile_number: {} ", mobileNumber);
