@@ -3,6 +3,7 @@ package com.finvasia.refer.reward.data.mockObjects;
 import com.finvasia.common.dto.ResponseBO;
 import com.finvasia.common.utils.DateUtils;
 import com.finvasia.nbdb.entity.UserReferralDetails;
+import com.finvasia.refer.reward.data.constants.Constants;
 import com.finvasia.refer.reward.data.dto.GetReferralCodeResponse;
 import org.springframework.http.HttpStatus;
 
@@ -11,8 +12,8 @@ import java.util.Date;
 
 public class MockReferralReward {
 
-    public GetReferralCodeResponse getMockReferralCodeResponse(String referral) {
-        return new GetReferralCodeResponse(referral);
+    public GetReferralCodeResponse getMockReferralCodeResponse(String referralCode) {
+        return new GetReferralCodeResponse(referralCode, Constants.StringConstants.DEFAULT_REFERRAL_MESSAGE.replace(Constants.StringConstants.REFERRAL_CODE_PLACEHOLDER, referralCode));
     }
 
     public ResponseBO<GetReferralCodeResponse> getMockResponseBOForReferralCodeResponse(GetReferralCodeResponse getReferralCodeResponse) {

@@ -5,6 +5,7 @@ import com.finvasia.common.logging.LoggerUtils;
 import com.finvasia.nbdb.entity.UserReferralDetails;
 import com.finvasia.nbdb.repository.UserReferralRepository;
 import com.finvasia.refer.reward.data.config.PropertiesConfig;
+import com.finvasia.refer.reward.data.constants.Constants;
 import com.finvasia.refer.reward.data.dto.GetReferralCodeResponse;
 import com.finvasia.refer.reward.data.enums.ReferAndRewardDataServiceErrorMessageCodeEnum;
 import com.finvasia.refer.reward.data.mockObjects.MockReferralReward;
@@ -18,6 +19,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -42,6 +45,8 @@ class ReferralRewardServiceTest {
     private RandomNumberUtility randomNumberUtility;
     @Mock
     private UserReferralRepository userReferralRepository;
+    @Mock
+    private RewardEligibilityService rewardEligibilityService;
 
     private MockReferralReward mockReferralReward;
 
@@ -68,6 +73,7 @@ class ReferralRewardServiceTest {
             when(userReferralRepository.existsByReferralCode(anyString())).thenReturn(false);
             when(propertiesConfig.getReferralCodeExpiresInDays()).thenReturn(1);
             when(userProfile.getMobileNumber()).thenReturn("9XXXXXXXX8");
+            when(rewardEligibilityService.getReferAndRewardData()).thenReturn(Map.of(Constants.StringConstants.REFERRAL_MESSAGE_KEY, Constants.StringConstants.DEFAULT_REFERRAL_MESSAGE));
             when(userReferralRepository.save(any(UserReferralDetails.class))).thenReturn(mockReferralReward.getMockUserReferralDetails(1L, ReferralRewardServiceTest.REFERRAL_CODE, "9XXXXXXXX8", 1));
 
             GetReferralCodeResponse expectedGetReferralCodeResponse = mockReferralReward.getMockReferralCodeResponse(ReferralRewardServiceTest.REFERRAL_CODE);
