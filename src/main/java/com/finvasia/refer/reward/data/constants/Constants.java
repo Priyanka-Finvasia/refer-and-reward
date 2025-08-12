@@ -153,4 +153,10 @@ public interface Constants {
         public static final String GET_REWARD_TRANSACTION_HISTORY = "/get-transaction-history";
     }
 
+    final class ReferralRewardApi {
+
+        public static final String API_PREFIX = "/api";
+        public static final String GET_REFERRAL_CODE_V1_API = "/v1/referral/get-referral-code";
+    }
+
 }
