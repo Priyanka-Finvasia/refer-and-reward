@@ -24,16 +24,19 @@ public class WebConfiguration implements WebMvcConfigurer {
     private final CommonInterceptor commonInterceptor;
     private final InternalCommunicationApiInterceptor internalCommunicationApiInterceptor;
     private final ApplicationInterceptor applicationInterceptor;
+    private final RefereeOnboardingInterceptor refereeOnboardingInterceptor;
+
 
     public WebConfiguration(CommonInterceptor commonInterceptor, PropertiesConfig propertiesConfig,
-            InternalCommunicationApiInterceptor internalCommunicationApiInterceptor,
-            ApplicationInterceptor applicationInterceptor) {
+                            InternalCommunicationApiInterceptor internalCommunicationApiInterceptor,
+                            ApplicationInterceptor applicationInterceptor, RefereeOnboardingInterceptor refereeOnboardingInterceptor) {
 
         super();
         this.commonInterceptor = commonInterceptor;
         this.propertiesConfig = propertiesConfig;
         this.internalCommunicationApiInterceptor = internalCommunicationApiInterceptor;
         this.applicationInterceptor = applicationInterceptor;
+        this.refereeOnboardingInterceptor = refereeOnboardingInterceptor;
     }
 
     @Override
@@ -51,6 +54,9 @@ public class WebConfiguration implements WebMvcConfigurer {
         registry.addInterceptor(applicationInterceptor)
                 .addPathPatterns(getApplicationIncludedApiPaths())
                 .excludePathPatterns(getApplicationExcludedApiPaths()).order(2);
+
+        registry.addInterceptor(refereeOnboardingInterceptor)
+                .addPathPatterns(List.of(Constants.ReferralRewardApi.API_PREFIX + Constants.ReferralRewardApi.APPLY_REFERRAL_CODE_V1_API)).order(3);
     }
 
     private List<String> getSwaggerApiPaths(List<String> apiPaths) {

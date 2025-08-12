@@ -97,7 +97,7 @@ public interface Constants {
         public static final String REFERRAL_MESSAGE_KEY = "referralMessage";
         public static final String REFERRAL_CODE_PLACEHOLDER = "{REFERRAL_CODE}";
         public static final String DEFAULT_REFERRAL_MESSAGE = "Hey! You’ve got to try jUMPP 💸\nSmart UPI, weekly Boosts, and personalised AI insights 🚀\nUse my code {REFERRAL_CODE} to sign up. It’s valid for 14 days ✅";
-
+        public static final String REFERRAL_VALIDATED = "Congratulations !!, Referral validated, referrer and you will earn boosts on completion of account opening.";
 
         private StringConstants() {
         }
@@ -115,7 +115,8 @@ public interface Constants {
         public static final String ID_PATTERN = "^[0-9]+$";
         public static final String PAGE_PATTERN = "^\\d+$";
         public static final String ALPHA_NUMERIC_PATTERN = "^[A-Za-z0-9]+$";
-        
+        public static final String REFERRAL_CODE_REGEX = "^[A-Za-z0-9]{8}$";
+
         private RegexpPattern() {
         }
 
@@ -162,6 +163,7 @@ public interface Constants {
 
         public static final String API_PREFIX = "/api";
         public static final String GET_REFERRAL_CODE_V1_API = "/v1/referral/get-referral-code";
+        public static final String APPLY_REFERRAL_CODE_V1_API = "/v1/referral/apply";
     }
 
 }
