@@ -89,8 +89,8 @@ public class ReferAndRewardDataService {
 
 
     public ReferAndRewardDataService(LoggerUtils loggerUtils, PropertiesConfig propertiesConfig,
-            Converter converter, RestUtils restUtils, EncryptDecryptUtil encryptDecryptUtil,
-            ReferAndRewardRepository referAndRewardRepository,
+                                     Converter converter, RestUtils restUtils, EncryptDecryptUtil encryptDecryptUtil,
+                                     ReferAndRewardRepository referAndRewardRepository,
             RewardTransactionDetailRepository rewardTransactionDetailRepository,
             RandomNumberUtility randomNumberUtility, StaticConfig staticConfig,
             RewardEligibilityService rewardEligibilityService,
@@ -269,7 +269,7 @@ public class ReferAndRewardDataService {
     private boolean isEventAlreadyProcessed(String eventType, String mobileNumber, String fipId, String accountNumber) {
         Optional<ReferAndReward> referAndRewardOptional = referAndRewardRepository.findByEventTypeAndMobileNumber(eventType, mobileNumber);
 
-        if (referAndRewardOptional.isEmpty()) {
+        if(referAndRewardOptional.isEmpty()){
 
             loggerUtils.printLogStatement(LogLevelEnum.INFO, "No Reward Found By event_type: {} | mobileNumber={}", eventType, mobileNumber);
 
@@ -345,6 +345,7 @@ public class ReferAndRewardDataService {
         rewardTransactionDetail.setRequestId(requestId);
 
         if (request instanceof CustomerReferAndRewardRequest customerRequest) {
+            transactionAmount = 0.0;
             rewardTransactionDetail.setCustomerName(customerRequest.getCustomerName());
             eventType = customerRequest.getEventType();
 
@@ -423,8 +424,8 @@ public class ReferAndRewardDataService {
             loggerUtils.printLogStatement(LogLevelEnum.INFO, "No webEngageEventType found ");
             return;
         }
-        loggerUtils.printLogStatement(LogLevelEnum.INFO, "sending webEngageEvent :: {} ", webEngageEventType);
-        switch (webEngageEventType) {
+        loggerUtils.printLogStatement(LogLevelEnum.INFO,"sending webEngageEvent :: {} ",webEngageEventType);
+        switch (webEngageEventType){
             case SA_AGGREGATOR -> checkAndSendAggregatorEvent(rewardTransactionDetail, referAndReward);
             case FULL_KYC_COMPLETION -> sendLkycCompletionEvent(rewardTransactionDetail, referAndReward);
         }

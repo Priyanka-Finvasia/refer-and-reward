@@ -11,7 +11,6 @@ import com.finvasia.refer.reward.data.constants.Constants.StringConstants;
 import com.finvasia.refer.reward.data.dto.RewardEventRequest;
 import com.finvasia.refer.reward.data.dto.RewardEventResponse;
 import com.finvasia.refer.reward.data.mockObjects.MockReferAndRewardEventRequest;
-import com.finvasia.refer.reward.data.util.CommonUtils;
 import com.finvasia.refer.reward.data.util.Converter;
 import com.finvasia.refer.reward.data.util.DateTimeUtils;
 import com.google.gson.Gson;
@@ -63,7 +62,6 @@ class RewardEligibilityServiceTest {
     private ObjectMapper objectMapper;
 
     private DateTimeUtils dateTimeUtils;
-    private CommonUtils commonUtils;
 
     @BeforeEach
     void setUp() {
@@ -71,8 +69,7 @@ class RewardEligibilityServiceTest {
         objectMapper = new ObjectMapper();
         convertUtils = new Converter(objectMapper, loggerUtils, gson);
         referAndRewardFileMap = new HashMap<>();
-        rewardEligibilityService = new RewardEligibilityService(referAndRewardRepository, loggerUtils, referAndRewardFileMap, amazonS3Utils, propertiesConfig, convertUtils
-                , rewardTransactionDetailRepository, dateTimeUtils, gson, commonUtils);
+
         try {
             java.lang.reflect.Field field = RewardEligibilityService.class.getDeclaredField("referAndRewardData");
             field.setAccessible(true);
@@ -91,7 +88,7 @@ class RewardEligibilityServiceTest {
         request.setTransactionSubType("Insurance");
         request.setTransactionAmount(5000.00);
         referAndRewardFileMap.put(StringConstants.BBPS, mockReferAndRewardEventRequest.getMockBbpsCriteria());
-        when(rewardTransactionDetailRepository.countByRewardAndTransactionSubTypeAndTransactionAmountGreaterThanEqual(any(), anyString(), any()))
+        when(rewardTransactionDetailRepository.countByRewardAndTransactionSubTypeAndTransactionAmountGreaterThanEqualAndIsEligibleForRetryFalse(any(), anyString(), any()))
                 .thenReturn(0);
         Method method = RewardEligibilityService.class.getDeclaredMethod("isRewardEligibleByAmount", double.class, String.class);
         method.setAccessible(true);
@@ -108,7 +105,7 @@ class RewardEligibilityServiceTest {
         request.setTransactionAmount(4000.00);
         request.setTransactionSubType("Insurance");
         referAndRewardFileMap.put(StringConstants.BBPS, mockReferAndRewardEventRequest.getMockBbpsCriteria());
-        when(rewardTransactionDetailRepository.countByRewardAndTransactionSubTypeAndTransactionAmountGreaterThanEqual(any(), anyString(), any())).thenReturn(0);
+        when(rewardTransactionDetailRepository.countByRewardAndTransactionSubTypeAndTransactionAmountGreaterThanEqualAndIsEligibleForRetryFalse(any(), anyString(), any())).thenReturn(0);
         Method method = RewardEligibilityService.class.getDeclaredMethod("isRewardEligibleByAmount", double.class, String.class);
         method.setAccessible(true);
         boolean result = (boolean) method.invoke(rewardEligibilityService, request.getTransactionAmount(), "5000.0");
@@ -124,8 +121,7 @@ class RewardEligibilityServiceTest {
         request.setTransactionAmount(6000.00);
         request.setTransactionSubType("Insurance");
         referAndRewardFileMap.put(StringConstants.BBPS, mockReferAndRewardEventRequest.getMockBbpsCriteria());
-        when(rewardTransactionDetailRepository.countByRewardAndTransactionSubTypeAndTransactionAmountGreaterThanEqual(any(), anyString(), any()))
-                .thenReturn(2);
+        when(rewardTransactionDetailRepository.countByRewardAndTransactionSubTypeAndTransactionAmountGreaterThanEqualAndIsEligibleForRetryFalse(any(), anyString(), any())).thenReturn(2);
         Method method = RewardEligibilityService.class.getDeclaredMethod("isRewardEligibleByAmount", double.class, String.class);
         method.setAccessible(true);
         boolean result = (boolean) method.invoke(rewardEligibilityService, request.getTransactionAmount(), "5000.0");
@@ -140,8 +136,8 @@ class RewardEligibilityServiceTest {
         request.setTransactionAmount(5000.00);
         request.setTransactionSubType("Housing");
         referAndRewardFileMap.put(StringConstants.BBPS, mockReferAndRewardEventRequest.getMockBbpsCriteria());
-        when(rewardTransactionDetailRepository.countByRewardAndTransactionSubTypeAndTransactionAmountGreaterThanEqual(any(), anyString(), any()))
-                .thenReturn(0);
+
+        when(rewardTransactionDetailRepository.countByRewardAndTransactionSubTypeAndTransactionAmountGreaterThanEqualAndIsEligibleForRetryFalse(any(), anyString(), any())).thenReturn(0);
         Method method = RewardEligibilityService.class.getDeclaredMethod("isRewardEligibleByAmount", double.class, String.class);
         method.setAccessible(true);
         boolean result = (boolean) method.invoke(rewardEligibilityService, request.getTransactionAmount(), "50000.0");
@@ -156,7 +152,8 @@ class RewardEligibilityServiceTest {
         request.setTransactionAmount(2000.00);
         request.setTransactionSubType("Housing");
         referAndRewardFileMap.put(StringConstants.BBPS, mockReferAndRewardEventRequest.getMockBbpsCriteria());
-        when(rewardTransactionDetailRepository.countByRewardAndTransactionSubTypeAndTransactionAmountGreaterThanEqual(any(), anyString(), any()))
+        when(rewardTransactionDetailRepository.countByRewardAndTransactionSubTypeAndTransactionAmountGreaterThanEqualAndIsEligibleForRetryFalse(any(), anyString(), any()))
+
                 .thenReturn(0);
         Method method = RewardEligibilityService.class.getDeclaredMethod("isRewardEligibleByAmount", double.class, String.class);
         method.setAccessible(true);
@@ -173,7 +170,8 @@ class RewardEligibilityServiceTest {
         request.setTransactionAmount(4000.00);
         request.setTransactionSubType("Housing");
         referAndRewardFileMap.put(StringConstants.BBPS, mockReferAndRewardEventRequest.getMockBbpsCriteria());
-        when(rewardTransactionDetailRepository.countByRewardAndTransactionSubTypeAndTransactionAmountGreaterThanEqual(any(), anyString(), any()))
+        when(rewardTransactionDetailRepository.countByRewardAndTransactionSubTypeAndTransactionAmountGreaterThanEqualAndIsEligibleForRetryFalse(any(), anyString(), any()))
+
                 .thenReturn(0);
         Method method = RewardEligibilityService.class.getDeclaredMethod("isRewardEligibleByAmount", double.class, String.class);
         method.setAccessible(true);
@@ -201,7 +199,8 @@ class RewardEligibilityServiceTest {
         Map<String, String> bankCriteria = new HashMap<>();
         bankCriteria.put("IMPS_transfer", "50000");
         referAndRewardFileMap.put(StringConstants.BANK, bankCriteria);
-        when(rewardTransactionDetailRepository.countByRewardAndTransactionSubTypeAndTransactionAmountGreaterThanEqual(any(), anyString(), any()))
+        when(rewardTransactionDetailRepository.countByRewardAndTransactionSubTypeAndTransactionAmountGreaterThanEqualAndIsEligibleForRetryFalse(any(), anyString(), any()))
+
                 .thenReturn(0);
         Optional<ReferAndReward> referAndRewardOptional = Optional.of(mockReferAndRewardEventRequest.getReferAndReward());
         when(referAndRewardRepository.findByEventTypeAndMobileNumber(anyString(), anyString())).thenReturn(referAndRewardOptional);
@@ -217,8 +216,7 @@ class RewardEligibilityServiceTest {
         Map<String, String> bankCriteria = new HashMap<>();
         bankCriteria.put("IMPS_transfer", "50000");
         referAndRewardFileMap.put(StringConstants.BANK, bankCriteria);
-        when(rewardTransactionDetailRepository.countByRewardAndTransactionSubTypeAndTransactionAmountGreaterThanEqual(any(), anyString(), any()))
-                .thenReturn(0);
+        when(rewardTransactionDetailRepository.countByRewardAndTransactionSubTypeAndTransactionAmountGreaterThanEqualAndIsEligibleForRetryFalse(any(), anyString(), any())).thenReturn(0);
         Optional<ReferAndReward> referAndRewardOptional = Optional.of(mockReferAndRewardEventRequest.getReferAndReward());
         when(referAndRewardRepository.findByEventTypeAndMobileNumber(anyString(), anyString())).thenReturn(referAndRewardOptional);
         RewardEventResponse response = rewardEligibilityService.checkRewardEligibility(rewardEventRequest);
@@ -233,8 +231,7 @@ class RewardEligibilityServiceTest {
         Map<String, String> bankCriteria = new HashMap<>();
         bankCriteria.put("IMPS_transfer", "50000");
         referAndRewardFileMap.put(StringConstants.BANK, bankCriteria);
-        when(rewardTransactionDetailRepository.countByRewardAndTransactionSubTypeAndTransactionAmountGreaterThanEqual(any(), anyString(), any()))
-                .thenReturn(0);
+        when(rewardTransactionDetailRepository.countByRewardAndTransactionSubTypeAndTransactionAmountGreaterThanEqualAndIsEligibleForRetryFalse(any(), anyString(), any())).thenReturn(0);
         Optional<ReferAndReward> referAndRewardOptional = Optional.of(mockReferAndRewardEventRequest.getReferAndReward());
         when(referAndRewardRepository.findByEventTypeAndMobileNumber(anyString(), anyString())).thenReturn(referAndRewardOptional);
         RewardEventResponse response = rewardEligibilityService.checkRewardEligibility(request);
@@ -256,7 +253,6 @@ class RewardEligibilityServiceTest {
     @Test
     void testRefreshRewardFile() {
         when(propertiesConfig.getReferAndRewardFileUrl()).thenReturn("s3://bucket/path/to/file.json");
-        when(amazonS3Utils.readFileAsStringFromS3(anyString(), anyString())).thenReturn(mockReferAndRewardEventRequest.getMockStringContent());
         Type type = new TypeToken<Map<String, Object>>() {
         }.getType();
         when(gson.fromJson(anyString(), eq(type))).thenReturn(new HashMap<String, Object>() {{
