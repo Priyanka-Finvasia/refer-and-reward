@@ -1,7 +1,6 @@
 package com.finvasia.refer.reward.data.service;
 
 import com.finvasia.common.enums.LogLevelEnum;
-import com.finvasia.common.exceptions.ValidationException;
 import com.finvasia.common.logging.LoggerUtils;
 import com.finvasia.nbdb.entity.ReferAndReward;
 import com.finvasia.nbdb.model.rr.RewardTransactionProjection;
@@ -11,45 +10,41 @@ import com.finvasia.refer.reward.data.constants.Constants;
 import com.finvasia.refer.reward.data.constants.Constants.StringConstants;
 import com.finvasia.refer.reward.data.dto.RewardHistoryResponse;
 import com.finvasia.refer.reward.data.dto.RewardTransactionHistory;
+import com.finvasia.refer.reward.data.dto.TransactionHistoryDetail;
 import com.finvasia.refer.reward.data.dto.TransactionHistoryRequest;
 import com.finvasia.refer.reward.data.model.UserProfile;
-import com.finvasia.refer.reward.data.util.DateTimeUtils;
-import java.util.AbstractMap;
-import java.util.Collections;
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
-import org.springframework.util.StringUtils;
+
+import java.time.LocalDateTime;
+import java.time.YearMonth;
+import java.time.format.DateTimeFormatter;
+import java.util.AbstractMap;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 @Service
+@RequiredArgsConstructor
 public class RewardTransactionHistoryService {
 
-
     private final LoggerUtils loggerUtils;
+
     private final UserProfile userProfile;
-    private  final RewardTransactionDetailRepository rewardTransactionDetailRepository;
+
+    private final RewardTransactionDetailRepository rewardTransactionDetailRepository;
+
     private final ReferAndRewardRepository referAndRewardRepository;
-    public RewardTransactionHistoryService(LoggerUtils loggerUtils,UserProfile userProfile, RewardTransactionDetailRepository rewardTransactionDetailRepository,
-        ReferAndRewardRepository referAndRewardRepository) {
-        this.loggerUtils = loggerUtils;
-        this.userProfile = userProfile;
-        this.rewardTransactionDetailRepository = rewardTransactionDetailRepository;
-        this.referAndRewardRepository = referAndRewardRepository;
-    }
+
 
     public RewardTransactionHistory getRewardTransactionHistory(TransactionHistoryRequest transactionHistoryRequest) {
-
-        validateDateField(transactionHistoryRequest.getStartDate(), "Start Date");
-        validateDateField(transactionHistoryRequest.getEndDate(), "End Date");
-        validateNumericField(transactionHistoryRequest.getPageSize(), "Page Size");
-        validateNumericField(transactionHistoryRequest.getPageNumber(), "Page Number");
 
         String mobileNumber = userProfile.getMobileNumber();
 
@@ -57,90 +52,109 @@ public class RewardTransactionHistoryService {
 
 
         List<ReferAndReward> rewardsList = referAndRewardRepository.findByMobileNumber(mobileNumber);
+
         if (CollectionUtils.isEmpty(rewardsList)) {
 
-            loggerUtils.printLogStatement(LogLevelEnum.INFO, "No Reward List Found by mobileNumber : {} ",mobileNumber);
+            loggerUtils.printLogStatement(LogLevelEnum.INFO, "No Reward List Found by mobileNumber : {} ", mobileNumber);
 
-            return new RewardTransactionHistory(Collections.emptyList(), Collections.emptyList());
+            return new RewardTransactionHistory(0, Collections.emptyList(), Collections.emptyList());
         }
-        List<RewardTransactionProjection> transactionDetailList = getTransactionListByPaginationOrDateRange(transactionHistoryRequest,rewardsList,pageable);
+        long totalTransaction = rewardTransactionDetailRepository.countTotalReward(rewardsList);
 
-        if(CollectionUtils.isEmpty(transactionDetailList)){
+        List<RewardTransactionProjection> transactionDetailList = rewardTransactionDetailRepository.findByRewardInAndIsUnlockRewardStatusTrueAndIsRedeemedTrue(rewardsList, pageable);
 
-            loggerUtils.printLogStatement(LogLevelEnum.INFO, "No Reward Transaction Found by mobileNumber : {} ",mobileNumber);
+        if (CollectionUtils.isEmpty(transactionDetailList)) {
 
-            return new RewardTransactionHistory(Collections.emptyList(), Collections.emptyList());
+            loggerUtils.printLogStatement(LogLevelEnum.INFO, "No Reward Transaction Found by mobileNumber : {} ", mobileNumber);
+
+            return new RewardTransactionHistory(0, Collections.emptyList(), Collections.emptyList());
         }
 
-        loggerUtils.printLogStatement(LogLevelEnum.INFO, "Transaction Details List size  : {} ",transactionDetailList);
+        loggerUtils.printLogStatement(LogLevelEnum.INFO, "Transaction Details List size  : {} ", transactionDetailList.size());
 
-        Map<Boolean,List<RewardHistoryResponse>> rewardHistoryResponseMap = getRewardHistoryResponse(transactionDetailList);
+        Map<Boolean, List<RewardHistoryResponse>> rewardHistoryResponseMap = mapRewardHistoryResponse(transactionDetailList);
 
-        List<RewardHistoryResponse> cashBackList = rewardHistoryResponseMap.getOrDefault(true, Collections.emptyList());
+        List<TransactionHistoryDetail> boostList = getRewardHistoryByMonth(rewardHistoryResponseMap.get(false));
 
-        List<RewardHistoryResponse> boostList = rewardHistoryResponseMap.getOrDefault(false, Collections.emptyList());
+        List<TransactionHistoryDetail> cashbackList = getRewardHistoryByMonth(rewardHistoryResponseMap.get(true));
 
-        return new RewardTransactionHistory(boostList, cashBackList);
+        loggerUtils.printLogStatement(LogLevelEnum.INFO, "TransactionHistory Details with  : boostList : {} : cashBackList : {} ", boostList.size(), cashbackList.size());
+        return new RewardTransactionHistory(totalTransaction, boostList, cashbackList);
     }
 
-    private Map<Boolean, List<RewardHistoryResponse>> getRewardHistoryResponse(List<RewardTransactionProjection> transactionDetailList) {
+    private Map<Boolean, List<RewardHistoryResponse>> mapRewardHistoryResponse(
+            List<RewardTransactionProjection> transactionDetailList) {
+
         return transactionDetailList.stream().filter(transactionDetail -> Objects.nonNull(transactionDetail.getCurrencyValue())).
-            map(transactionDetail ->{
+                map(transactionDetail -> {
 
-                RewardHistoryResponse rewardHistoryResponse = getRewardHistory(transactionDetail);
+                    RewardHistoryResponse rewardHistoryResponse = getRewardHistory(transactionDetail);
 
-                return new AbstractMap.SimpleEntry<>(StringConstants.CASH_BACK.equalsIgnoreCase(transactionDetail.getRewardType()),rewardHistoryResponse);
+                    return new AbstractMap.SimpleEntry<>(StringConstants.CASH_BACK.equalsIgnoreCase(transactionDetail.getRewardType()), rewardHistoryResponse);
 
-            }).collect(Collectors.partitioningBy(Map.Entry::getKey,Collectors.mapping(Map.Entry::getValue, Collectors.toList())));
+                }).collect(Collectors.partitioningBy(Map.Entry::getKey, Collectors.mapping(Map.Entry::getValue, Collectors.toList())));
     }
 
-    private List<RewardTransactionProjection> getTransactionListByPaginationOrDateRange( TransactionHistoryRequest transactionHistoryRequest,
-        List<ReferAndReward> rewardsList, Pageable pageable) {
-
-        if(StringUtils.hasText(transactionHistoryRequest.getStartDate()) && StringUtils.hasText(transactionHistoryRequest.getEndDate())){
-
-            Date startDate = DateTimeUtils.toStartOfDay(transactionHistoryRequest.getStartDate());
-            Date endDate = DateTimeUtils.toEndOfDay(transactionHistoryRequest.getEndDate());
-
-            loggerUtils.printLogStatement(LogLevelEnum.INFO, "star_date : {} | end_date : {} ", startDate,endDate);
-
-           return   rewardTransactionDetailRepository.findByRewardInAndIsUnlockRewardStatusTrueAndIsRedeemedTrueAndCreatedOnGreaterThanEqualAndCreatedOnLessThanEqual(rewardsList,startDate,endDate,pageable);
-
-        }
-            return rewardTransactionDetailRepository.findByRewardInAndIsUnlockRewardStatusTrueAndIsRedeemedTrue(rewardsList,pageable);
-
-    }
 
     private RewardHistoryResponse getRewardHistory(RewardTransactionProjection transactionDetail) {
         RewardHistoryResponse rewardHistoryResponse = new RewardHistoryResponse();
 
-        rewardHistoryResponse.setDescription(" Redemption of amount Rs. "+transactionDetail.getCurrencyValue()+" at Jumpp Mobile App");
+        rewardHistoryResponse.setDescription(" Redemption of amount Rs. " + transactionDetail.getCurrencyValue() + " at Jumpp Mobile App");
 
-        rewardHistoryResponse.setType(StringConstants.BURN.equalsIgnoreCase(transactionDetail.getTransactionType()) ? "debit" :"credit");
+        rewardHistoryResponse.setType(StringConstants.BURN.equalsIgnoreCase(transactionDetail.getTransactionType()) ? "debit" : "credit");
 
         rewardHistoryResponse.setPoints(transactionDetail.getCurrencyValue().intValue());
 
-        rewardHistoryResponse.setTransactionDate(transactionDetail.getCreatedOn().toString());
+        rewardHistoryResponse.setTransactionDate(transactionDetail.getCreatedOn());
 
         rewardHistoryResponse.setRewardId(transactionDetail.getId());
+
         return rewardHistoryResponse;
     }
 
-    private void validateDateField(String date, String label) {
-        if (StringUtils.hasText(date)) {
-            loggerUtils.printLogStatement(LogLevelEnum.INFO, "{} : | {}", label, date);
-            DateTimeUtils.isDateValid(date);
-        }
+    private List<TransactionHistoryDetail> getRewardHistoryByMonth(
+            List<RewardHistoryResponse> transactionDetailList) {
+
+        DateTimeFormatter monthFormatter = DateTimeFormatter.ofPattern(StringConstants.MONTH_YEAR_FORMATE);
+
+        Map<String, List<RewardHistoryResponse>> groupedMap =
+                transactionDetailList.stream()
+                        .collect(Collectors.groupingBy(
+                                transaction -> {
+                                    LocalDateTime dateTime = LocalDateTime.parse(transaction.getTransactionDate(),
+                                            DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss[.S]")
+                                    );
+                                    return monthFormatter.format(dateTime);
+                                },
+                                Collectors.mapping(
+                                        this::mapTransactionHistoryResponse,
+                                        Collectors.toList()
+                                )
+                        ));
+        loggerUtils.printLogStatement(LogLevelEnum.INFO, "getRewardHistoryByMonth Details : {} ", groupedMap);
+
+        return groupedMap.entrySet().stream()
+                .sorted(Comparator.comparing(
+                        entry -> YearMonth.parse(entry.getKey(), monthFormatter),
+                        Comparator.reverseOrder()
+                ))
+                .map(entry -> new TransactionHistoryDetail(entry.getKey(), entry.getValue()))
+                .collect(Collectors.toList());
     }
 
-    private void validateNumericField(String value, String label) {
-        if (StringUtils.hasText(value)) {
-            loggerUtils.printLogStatement(LogLevelEnum.INFO, "{} : | {}", label, value);
-            if (!value.matches(Constants.RegexpPattern.PAGE_PATTERN)) {
-                throw new ValidationException("Invalid " + label.toLowerCase() + ": should be numeric");
-            }
-            return;
-        }
-        throw new ValidationException("Invalid " + label.toLowerCase() + ": should be numeric");
+    private RewardHistoryResponse mapTransactionHistoryResponse(RewardHistoryResponse transaction) {
+
+        loggerUtils.printLogStatement(LogLevelEnum.INFO, "mapRewardHistoryResponse Details :");
+
+        RewardHistoryResponse response = new RewardHistoryResponse();
+        response.setDescription(String.format("Redemption of amount Rs. %s at Jumpp Mobile App",
+                transaction.getPoints()));
+        response.setType(Constants.StringConstants.BURN.equalsIgnoreCase(transaction.getType())
+                ? "debit" : "credit");
+        response.setPoints(transaction.getPoints());
+        response.setTransactionDate(transaction.getTransactionDate());
+        response.setRewardId(transaction.getRewardId());
+
+        return response;
     }
 }

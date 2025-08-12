@@ -91,9 +91,9 @@ public interface Constants {
         public static final String P2M = "P2M";
         public static final String TPAP = "TPAP";
         public static final String ACTIVATION_SOURCE = "Scratch_Card";
-        public static final String REWARD_LIST_EMPTY = "No Rewards Found";
         public static final String UNLOCK_REWARD_DATE_FORMATTER = "ddMMMyyyy";
-        public static final String SUCESS_REWARDS_MESSAGE = "Congratulations!\nYou've successfully completed your task and earned {coins} coins. Keep going to unlock more rewards and boosts!";
+        public static final String SUCCESS_REWARDS_MESSAGE = "Congratulations!\nYou've successfully completed your task and earned {coins} coins. Keep going to unlock more rewards and boosts!";
+        public static final String MONTH_YEAR_FORMATE = "MMMM yyyy";
         public static final String REFERRAL_MESSAGE_KEY = "referralMessage";
         public static final String REFERRAL_CODE_PLACEHOLDER = "{REFERRAL_CODE}";
         public static final String DEFAULT_REFERRAL_MESSAGE = "Hey! You’ve got to try jUMPP 💸\nSmart UPI, weekly Boosts, and personalised AI insights 🚀\nUse my code {REFERRAL_CODE} to sign up. It’s valid for 14 days ✅";
@@ -135,7 +135,6 @@ public interface Constants {
     final class ResponseMessageConstants {
 
         public static final String RESPONSE_SUCCESS = "Success";
-        public static final String RESPONSE_FAILURE = "Failure";
         public static final String PROCESS_START_SUCCESS = "Request Accepted Successfully";
 
         private ResponseMessageConstants() {

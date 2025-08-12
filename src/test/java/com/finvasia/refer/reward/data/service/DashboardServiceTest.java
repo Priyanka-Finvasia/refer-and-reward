@@ -1,16 +1,5 @@
 package com.finvasia.refer.reward.data.service;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.anyList;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.isNull;
-import static org.mockito.Mockito.any;
-import static org.mockito.Mockito.mockStatic;
-import static org.mockito.Mockito.when;
-
 import com.finvasia.common.logging.LoggerUtils;
 import com.finvasia.nbdb.entity.ReferAndReward;
 import com.finvasia.nbdb.entity.RewardTransactionDetail;
@@ -21,18 +10,10 @@ import com.finvasia.refer.reward.data.config.PropertiesConfig;
 import com.finvasia.refer.reward.data.dto.DashboardResponse;
 import com.finvasia.refer.reward.data.dto.ReferRewardDashboardResponse;
 import com.finvasia.refer.reward.data.dto.RewardListRequest;
-import com.finvasia.refer.reward.data.dto.RewardTransactionHistory;
 import com.finvasia.refer.reward.data.mockObjects.DashboardMockResponse;
 import com.finvasia.refer.reward.data.mockObjects.MockReferAndRewardEventRequest;
 import com.finvasia.refer.reward.data.model.UserProfile;
 import com.finvasia.refer.reward.data.util.DateTimeUtils;
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Method;
-import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -43,9 +24,25 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.domain.Sort.Direction;
+
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
+import java.math.BigDecimal;
+import java.util.Date;
+import java.util.List;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.isNull;
+import static org.mockito.Mockito.any;
+import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class DashboardServiceTest {
@@ -73,7 +70,7 @@ class DashboardServiceTest {
     private DashboardMockResponse dashboardMockResponse;
 
     @Mock
-    Map<String,Object> referAndRewardData;
+    Map<String, Object> referAndRewardData;
 
     @BeforeEach
     void setUp() {
@@ -91,11 +88,11 @@ class DashboardServiceTest {
             throws NoSuchMethodException, InvocationTargetException, IllegalAccessException {
         List<ReferAndReward> mockRewards = mockReferAndRewardEventRequest.getRewardList();
         when(userProfile.getMobileNumber()).thenReturn("12*****633");
-        when(referAndRewardRepository.findByMobileNumber(anyString())).thenReturn(mockRewards) ;
+        when(referAndRewardRepository.findByMobileNumber(anyString())).thenReturn(mockRewards);
         when(rewardTransactionDetailRepository.findByRewardInAndIsUnlockRewardStatusTrueAndIsRedeemedTrueAndIsEligibleForRetryFalse(any())).thenReturn(mockReferAndRewardEventRequest.getSummaryList());
-        Method method = ReferAndRewardDashboardService.class.getDeclaredMethod("getDashboardSummary",List.class);
+        Method method = ReferAndRewardDashboardService.class.getDeclaredMethod("getDashboardSummary", List.class);
         method.setAccessible(true);
-        method.invoke(dashboardService,mockRewards);
+        method.invoke(dashboardService, mockRewards);
         DashboardResponse response = dashboardService.getReferAndRewardList(rewardListRequest);
         assertNotNull(response);
     }
@@ -105,40 +102,42 @@ class DashboardServiceTest {
             throws NoSuchMethodException, InvocationTargetException, IllegalAccessException {
         when(userProfile.getMobileNumber()).thenReturn("123654***4");
         List<ReferAndReward> rewards = List.of(new ReferAndReward(), new ReferAndReward());
-        Method method = ReferAndRewardDashboardService.class.getDeclaredMethod("getDashboardSummary",List.class);
+        Method method = ReferAndRewardDashboardService.class.getDeclaredMethod("getDashboardSummary", List.class);
         method.setAccessible(true);
         List<ReferAndReward> mockRewards = mockReferAndRewardEventRequest.getRewardList();
-        method.invoke(dashboardService,mockRewards);
+        method.invoke(dashboardService, mockRewards);
         DashboardResponse response = dashboardService.getReferAndRewardList(rewardListRequest);
 
         assertNotNull(response);
         assertTrue(response.getReferRewoardList().isEmpty());
 
     }
+
     @Test
     void getRewardTransactionHistorySuccessListWithDateRangeWith() {
         List<ReferAndReward> mockRewards = mockReferAndRewardEventRequest.getRewardList();
         when(userProfile.getMobileNumber()).thenReturn("12*****633");
-        when(referAndRewardRepository.findByMobileNumber(anyString())).thenReturn(mockRewards) ;
+        when(referAndRewardRepository.findByMobileNumber(anyString())).thenReturn(mockRewards);
         try (MockedStatic<DateTimeUtils> mockedDateTimeUtils = mockStatic(DateTimeUtils.class)) {
 
 
             mockedDateTimeUtils.when(() -> DateTimeUtils.toStartOfDay(anyString()))
-                .thenReturn(new Date());
+                    .thenReturn(new Date());
             mockedDateTimeUtils.when(() -> DateTimeUtils.toEndOfDay(anyString()))
-                .thenReturn(new Date());
+                    .thenReturn(new Date());
 
             List<RewardTransactionProjection> mockTransactions = List.of(
-                mockReferAndRewardEventRequest.createMockProjection("CASH_BACK",
-                    new BigDecimal("100.00")),
-                mockReferAndRewardEventRequest.createMockProjection("BOOST",
-                    new BigDecimal("200.00"))
+                    mockReferAndRewardEventRequest.createMockProjection("CASH_BACK",
+                            new BigDecimal("100.00")),
+                    mockReferAndRewardEventRequest.createMockProjection("BOOST",
+                            new BigDecimal("200.00"))
             );
             DashboardResponse response = dashboardService.getReferAndRewardList(rewardListRequest);
 
             assertNotNull(response);
         }
     }
+
     @Test
     void updateRewardDetailsIfExpired()
             throws NoSuchMethodException, InvocationTargetException, IllegalAccessException {
@@ -186,7 +185,7 @@ class DashboardServiceTest {
                 .thenReturn(false);
 
         Method method = ReferAndRewardDashboardService.class.getDeclaredMethod("updateRewardExpiryDetails",
-            ReferRewardDashboardResponse.class, RewardTransactionDetail.class);
+                ReferRewardDashboardResponse.class, RewardTransactionDetail.class);
         method.setAccessible(true);
         method.invoke(dashboardService, response, reward);
 

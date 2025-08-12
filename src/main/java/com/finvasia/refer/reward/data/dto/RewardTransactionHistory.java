@@ -1,15 +1,16 @@
 package com.finvasia.refer.reward.data.dto;
 
-import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+
+import java.util.List;
 
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
 public class RewardTransactionHistory {
-
-    private List<RewardHistoryResponse> boostList;
-    private List<RewardHistoryResponse> cashBackList;
+    private long totalCount;
+    private List<TransactionHistoryDetail> boostList;
+    private List<TransactionHistoryDetail> cashBackList;
 }

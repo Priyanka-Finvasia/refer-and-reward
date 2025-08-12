@@ -6,9 +6,8 @@ import com.finvasia.nbdb.model.rr.ReferAndRewardSummary;
 import com.finvasia.nbdb.model.rr.RewardTransactionProjection;
 import com.finvasia.refer.reward.data.constants.Constants.StringConstants;
 import com.finvasia.refer.reward.data.dto.RewardEventRequest;
-import com.finvasia.refer.reward.data.dto.RewardEventResponse;
 import com.finvasia.refer.reward.data.dto.TransactionHistoryRequest;
-import io.jsonwebtoken.impl.io.BytesInputStream;
+
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -19,10 +18,10 @@ import java.util.Map;
 
 public class MockReferAndRewardEventRequest {
 
-    public RewardEventRequest getRewardEventRequest(){
+    public RewardEventRequest getRewardEventRequest() {
 
         RewardEventRequest rewardEventRequest = new RewardEventRequest();
-         rewardEventRequest.setModuleType(StringConstants.BBPS);
+        rewardEventRequest.setModuleType(StringConstants.BBPS);
         rewardEventRequest.setEventType("BILL_PAYMENT");
         rewardEventRequest.setMobileNumber("9876543210");
         return rewardEventRequest;
@@ -47,11 +46,11 @@ public class MockReferAndRewardEventRequest {
         bbpsCriteria.put("Housing", "3000");
         bbpsCriteria.put("Club", "50000");
         bbpsCriteria.put("Education_Fees", "50000");
-        bbpsCriteria.put("BillPayments", List.of("1","2"));
+        bbpsCriteria.put("BillPayments", List.of("1", "2"));
         return bbpsCriteria;
     }
 
-    public ReferAndReward getReferAndReward(){
+    public ReferAndReward getReferAndReward() {
         List<RewardTransactionDetail> transactionDetailList = new ArrayList<>();
         RewardTransactionDetail transactionDetail = new RewardTransactionDetail();
         transactionDetail.setId(1l);
@@ -61,7 +60,7 @@ public class MockReferAndRewardEventRequest {
         return ReferAndReward.builder().id(1l).transactionDetailList(transactionDetailList).eventType("Bank Transfer").build();
     }
 
-    public TransactionHistoryRequest getTransactionHistoryRequest(){
+    public TransactionHistoryRequest getTransactionHistoryRequest() {
         TransactionHistoryRequest transactionHistoryRequest = new TransactionHistoryRequest();
         transactionHistoryRequest.setPageNumber("0");
         transactionHistoryRequest.setPageSize("10");
@@ -69,13 +68,12 @@ public class MockReferAndRewardEventRequest {
     }
 
     public List<ReferAndReward> getRewardList() {
-            ReferAndReward referAndReward1 = new ReferAndReward();
-            referAndReward1.setId(1L);
-            ReferAndReward referAndReward2 = new ReferAndReward();
-            referAndReward2.setId(2L);
-            return Arrays.asList(referAndReward1, referAndReward2);
+        ReferAndReward referAndReward1 = new ReferAndReward();
+        referAndReward1.setId(1L);
+        ReferAndReward referAndReward2 = new ReferAndReward();
+        referAndReward2.setId(2L);
+        return Arrays.asList(referAndReward1, referAndReward2);
     }
-
 
 
     public RewardTransactionProjection createMockProjection(String rewardType, BigDecimal value) {
@@ -96,8 +94,8 @@ public class MockReferAndRewardEventRequest {
             }
 
             @Override
-            public Date getCreatedOn() {
-                return new Date();
+            public String getCreatedOn() {
+                return new Date().toString();
             }
 
             @Override
@@ -107,7 +105,7 @@ public class MockReferAndRewardEventRequest {
         };
     }
 
-    public List<ReferAndRewardSummary> getSummaryList(){
+    public List<ReferAndRewardSummary> getSummaryList() {
         ReferAndRewardSummary summary = new ReferAndRewardSummary() {
             @Override
             public String getRewardType() {
