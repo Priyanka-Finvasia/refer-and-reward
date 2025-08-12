@@ -5,7 +5,7 @@ import com.finvasia.common.dto.ResponseBO;
 import com.finvasia.refer.reward.data.constants.Constants;
 import com.finvasia.refer.reward.data.dto.ApplyReferralCodeRequest;
 import com.finvasia.refer.reward.data.dto.GetReferralCodeResponse;
-import com.finvasia.refer.reward.data.dto.GetRefreeResponse;
+import com.finvasia.refer.reward.data.dto.StringMessageResponse;
 import com.finvasia.refer.reward.data.service.ReferralRewardService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -39,9 +39,9 @@ public class ReferralRewardController extends GenericController {
     }
 
     @PostMapping(Constants.ReferralRewardApi.APPLY_REFERRAL_CODE_V1_API)
-    public ResponseEntity<ResponseBO<GetRefreeResponse>> applyReferral(HttpServletRequest httpServletRequest, @RequestBody @Valid ApplyReferralCodeRequest applyReferralCodeRequest) {
+    public ResponseEntity<ResponseBO<StringMessageResponse>> applyReferral(HttpServletRequest httpServletRequest, @RequestBody @Valid ApplyReferralCodeRequest applyReferralCodeRequest) {
 
-        GetRefreeResponse referralCode = referralRewardService.applyReferralCode(applyReferralCodeRequest);
+        StringMessageResponse referralCode = referralRewardService.applyReferralCode(applyReferralCodeRequest);
 
         return sendResponse(referralCode, RESPONSE_SUCCESS, httpServletRequest);
     }

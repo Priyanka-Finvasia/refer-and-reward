@@ -12,7 +12,7 @@ import com.finvasia.refer.reward.data.config.PropertiesConfig;
 import com.finvasia.refer.reward.data.constants.Constants;
 import com.finvasia.refer.reward.data.dto.ApplyReferralCodeRequest;
 import com.finvasia.refer.reward.data.dto.GetReferralCodeResponse;
-import com.finvasia.refer.reward.data.dto.GetRefreeResponse;
+import com.finvasia.refer.reward.data.dto.StringMessageResponse;
 import com.finvasia.refer.reward.data.enums.ReferAndRewardDataServiceErrorMessageCodeEnum;
 import com.finvasia.refer.reward.data.model.UserProfile;
 import com.finvasia.refer.reward.data.util.RandomNumberUtility;
@@ -120,7 +120,7 @@ public class ReferralRewardService {
 
     }
 
-    public GetRefreeResponse applyReferralCode(ApplyReferralCodeRequest referralCodeRequest) {
+    public StringMessageResponse applyReferralCode(ApplyReferralCodeRequest referralCodeRequest) {
 
         long userId = userProfile.getNbUserId();
 
@@ -140,7 +140,7 @@ public class ReferralRewardService {
         refereeRepository.save(userRefereeDetails);
 
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "Referral code {} successfully validated and processed.", referralCodeRequest.getReferralCode());
-        return new GetRefreeResponse(REFERRAL_VALIDATED);
+        return new StringMessageResponse(REFERRAL_VALIDATED);
     }
 
     private UserReferralDetails validateReferralCode(ApplyReferralCodeRequest applyReferralCodeRequest) {
