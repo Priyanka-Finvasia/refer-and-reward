@@ -6,7 +6,6 @@ import com.finvasia.common.logging.LoggerMasking;
 import com.finvasia.common.logging.LoggerUtils;
 import com.finvasia.nbdb.entity.ReferAndReward;
 import com.finvasia.nbdb.entity.RewardTransactionDetail;
-import com.finvasia.nbdb.model.rr.ReferAndRewardSummary;
 import com.finvasia.nbdb.repository.ReferAndRewardRepository;
 import com.finvasia.nbdb.repository.RewardTransactionDetailRepository;
 import com.finvasia.refer.reward.data.config.PropertiesConfig;
@@ -82,19 +81,25 @@ public class ReferAndRewardDashboardService {
 
         List<ReferAndReward> rewardsList = referAndRewardRepository.findByMobileNumber(mobileNumber);
 
-        long totalTransaction = rewardTransactionDetailRepository.countTotalReward(rewardsList);
+
         if (CollectionUtils.isEmpty(rewardsList)) {
 
             loggerUtils.printLogStatement(LogLevelEnum.INFO, " No Rewards found : mobile_number: {} ", mobileNumber);
 
-            return new DashboardResponse(totalTransaction, null, Collections.emptyList());
+            return new DashboardResponse(0, null, Collections.emptyList());
         }
 
-        DashboardSummary dashboardSummary = getDashboardSummary(rewardsList);
+        long totalTransaction = rewardTransactionDetailRepository.countTotalReward(rewardsList);
+
+        Pageable pageable = PageRequest.of(Integer.parseInt(rewardListRequest.getPageNumber()), Integer.parseInt(rewardListRequest.getPageSize()), Sort.by("id").descending());
+
+        List<RewardTransactionDetail> transactionDetailList = rewardTransactionDetailRepository.findFilteredRewardTransactions(rewardsList, pageable);
+
+        DashboardSummary dashboardSummary = getDashboardSummary(transactionDetailList);
 
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "mobile_number: {}: Reward List size: {}: ", mobileNumber, rewardsList.size());
 
-        List<ReferRewardDashboardResponse> referRewardDashboardResponseList = getReferRewardDashBoardResponse(rewardsList, rewardListRequest);
+        List<ReferRewardDashboardResponse> referRewardDashboardResponseList = getReferRewardDashBoardResponse(transactionDetailList);
 
         if (CollectionUtils.isEmpty(referRewardDashboardResponseList)) {
 
@@ -106,14 +111,11 @@ public class ReferAndRewardDashboardService {
         return new DashboardResponse(totalTransaction, dashboardSummary, referRewardDashboardResponseList);
     }
 
-    private List<ReferRewardDashboardResponse> getReferRewardDashBoardResponse(List<ReferAndReward> rewardsList,
-            RewardListRequest rewardListRequest) {
-
-        Pageable pageable = PageRequest.of(Integer.parseInt(rewardListRequest.getPageNumber()), Integer.parseInt(rewardListRequest.getPageSize()), Sort.by("id").descending());
+    private List<ReferRewardDashboardResponse> getReferRewardDashBoardResponse(
+            List<RewardTransactionDetail> transactionDetailList) {
 
         List<ReferRewardDashboardResponse> referRewardDashboardResponseList = new ArrayList<>();
 
-        List<RewardTransactionDetail> transactionDetailList = rewardTransactionDetailRepository.findFilteredRewardTransactions(rewardsList, pageable);
 
         if (!CollectionUtils.isEmpty(transactionDetailList)) {
 
@@ -154,11 +156,10 @@ public class ReferAndRewardDashboardService {
         }
     }
 
-    private DashboardSummary getDashboardSummary(List<ReferAndReward> referAndRewards) {
+    private DashboardSummary getDashboardSummary(List<RewardTransactionDetail> referAndRewardSummaries) {
 
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "Dashboard Summary: start");
 
-        List<ReferAndRewardSummary> referAndRewardSummaries = rewardTransactionDetailRepository.findByRewardInAndIsUnlockRewardStatusTrueAndIsRedeemedTrueAndIsEligibleForRetryFalse(referAndRewards);
 
         if (CollectionUtils.isEmpty(referAndRewardSummaries)) {
 

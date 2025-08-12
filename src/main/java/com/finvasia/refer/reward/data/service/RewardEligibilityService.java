@@ -42,9 +42,6 @@ public class RewardEligibilityService {
 
     private Map<String, Object> referAndRewardData;
 
-
-    private final AmazonS3Utils amazonS3Utils;
-
     private final PropertiesConfig propertiesConfig;
 
     private final Converter convertUtils;
@@ -57,7 +54,7 @@ public class RewardEligibilityService {
     private final AmazonS3Utils awsUtils;
 
     public RewardEligibilityService(ReferAndRewardRepository referAndRewardRepository, LoggerUtils loggerUtils,
-            @Qualifier("referAndRewardData") Map<String, Object> referAndRewardData, AmazonS3Utils amazonS3Utils,
+            @Qualifier("referAndRewardData") Map<String, Object> referAndRewardData,
 
             PropertiesConfig propertiesConfig,
             Converter convertUtils, RewardTransactionDetailRepository rewardTransactionDetailRepository,
@@ -65,7 +62,6 @@ public class RewardEligibilityService {
         this.referAndRewardRepository = referAndRewardRepository;
         this.loggerUtils = loggerUtils;
         this.referAndRewardData = referAndRewardData;
-        this.amazonS3Utils = amazonS3Utils;
         this.propertiesConfig = propertiesConfig;
         this.convertUtils = convertUtils;
         this.rewardTransactionDetailRepository = rewardTransactionDetailRepository;

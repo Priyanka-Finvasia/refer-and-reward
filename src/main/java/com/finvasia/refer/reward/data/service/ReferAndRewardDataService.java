@@ -52,7 +52,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.concurrent.atomic.AtomicReference;
 
 import static com.finvasia.refer.reward.data.constants.Constants.StringConstants.UPI;
 import static com.finvasia.refer.reward.data.constants.Constants.StringConstants.UPI_REGISTRATION_SUCCESSFUL;
@@ -330,7 +329,6 @@ public class ReferAndRewardDataService {
 
         if (request instanceof CustomerReferAndRewardRequest customerRequest) {
             transactionAmount = 0.0;
-            transactionType = null;
             rewardTransactionDetail.setCustomerName(customerRequest.getCustomerName());
             eventType = customerRequest.getEventType();
 
@@ -352,7 +350,7 @@ public class ReferAndRewardDataService {
             loggerUtils.printLogStatement(LogLevelEnum.WARN, "Unknown request type received: {}",
                     request.getClass().getName());
         }
-        AtomicReference<ReferAndRewardResult> referAndRewardResult = new AtomicReference<>();
+
         if (commonReferAndRewardResponse != null) {
             Payload payload = commonReferAndRewardResponse.getPayload();
 
