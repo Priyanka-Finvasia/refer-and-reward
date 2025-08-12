@@ -97,26 +97,24 @@ public class RewardEligibilityService {
 
     private RewardEventResponse checkOnboardRewardEligibility(RewardEventRequest rewardEventRequest) {
 
-        var isRewardEligible = referAndRewardRepository.countByEventTypeAndMobileNumber(rewardEventRequest.getEventType(), rewardEventRequest.getMobileNumber());
+        ReferAndReward referAndReward = referAndRewardRepository.findByEventTypeAndMobileNumber(rewardEventRequest.getEventType(), rewardEventRequest.getMobileNumber()).orElse(null);
 
-        loggerUtils.printLogStatement(LogLevelEnum.INFO, "isRewardEligible: {} ", isRewardEligible);
+        loggerUtils.printLogStatement(LogLevelEnum.INFO, "isRewardEligible: {} ", referAndReward != null);
 
         RewardEventResponse rewardEventResponse = new RewardEventResponse();
-        if (isRewardEligible > 0) {
 
-            ReferAndReward referAndReward = referAndRewardRepository.findByEventTypeAndMobileNumber(rewardEventRequest.getEventType(), rewardEventRequest.getMobileNumber()).orElse(null);
+        if (referAndReward != null) {
 
-            if (referAndReward != null) {
-
-                Optional<RewardTransactionDetail> rewardTransactionDetail = referAndReward.getTransactionDetailList().stream().
+           Optional<RewardTransactionDetail> rewardTransactionDetail = referAndReward.getTransactionDetailList().stream().
                         filter(el -> el.getTransactionSubType().equals(rewardEventRequest.getTransactionSubType()) && el.getTransactionType().equals(rewardEventRequest.getTransactionType())).max(Comparator.comparing(RewardTransactionDetail::getCreatedOn));
 
-                //Send Event and user attribute to web engage//
-                rewardTransactionDetail.ifPresent(transactionDetail -> commonUtils.sendEventAndUserAttributeToWebEngage(TriggerCriteriaConstants.SAVING_ACCOUNT_OPENED, rewardEventRequest.getMobileNumber(), WebEngageEventsEnum.REWARD_EARNED.toString(), transactionDetail));
-            }
+            //Send Event and user attribute to web engage//
+            rewardTransactionDetail.ifPresent(transactionDetail -> commonUtils.sendEventAndUserAttributeToWebEngage(TriggerCriteriaConstants.SAVING_ACCOUNT_OPENED, rewardEventRequest.getMobileNumber(), WebEngageEventsEnum.REWARD_EARNED.toString(), transactionDetail));
+
 
             rewardEventResponse.setRewardEligible(true);
         }
+
         return rewardEventResponse;
     }
 
