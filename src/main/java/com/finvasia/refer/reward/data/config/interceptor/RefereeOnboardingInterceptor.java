@@ -23,9 +23,9 @@ public class RefereeOnboardingInterceptor implements HandlerInterceptor {
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response,
-                             Object handler) {
+            Object handler) {
 
-        UserData userData = headerValidationUtility.commonValidation(propertiesConfig.getHashDigestSecretKey(), propertiesConfig.getAuthTokenSecretKey(), request, propertiesConfig.getUserAuthDynamoTableName(), propertiesConfig.getFvTimestampBuffer(), propertiesConfig.getRefereeAllowedStatuses(), propertiesConfig.isUserStageCheckBypassEnable());
+        UserData userData = headerValidationUtility.commonValidation(propertiesConfig.getHashDigestSecretKey(), propertiesConfig.getAuthTokenSecretKey(), request, propertiesConfig.getFvTimestampBuffer(), propertiesConfig.getRefereeAllowedStatuses(), propertiesConfig.isUserStageCheckBypassEnable());
 
         if (userData != null) {
             BeanUtils.copyProperties(userData, userProfile);
@@ -40,7 +40,7 @@ public class RefereeOnboardingInterceptor implements HandlerInterceptor {
 
     @Override
     public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler,
-                                Exception ex) throws Exception {
+            Exception ex) throws Exception {
         MDC.remove(com.finvasia.common.constants.Constants.CommonConstants.MDC_USER_ID);
     }
 }

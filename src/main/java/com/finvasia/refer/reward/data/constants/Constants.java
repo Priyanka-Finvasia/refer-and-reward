@@ -115,6 +115,7 @@ public interface Constants {
         public static final String ID_PATTERN = "^[0-9]+$";
         public static final String PAGE_PATTERN = "^\\d+$";
         public static final String ALPHA_NUMERIC_PATTERN = "^[A-Za-z0-9]+$";
+        public static final String REFERRAL_CODE_REGEX = "^[A-Za-z0-9]{8}$";
 
         private RegexpPattern() {
         }
