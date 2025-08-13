@@ -12,11 +12,7 @@ public enum WebengageRequestFieldEnum {
     REWARD_BOOSTS_AVAILABLE("Reward Boosts Available"),
     REWARD_CASHBACK_AVAILABLE("Reward Cashback Available"),
     REWARD_CASHBACK_UTILISED("Reward Cashback Utilised"),
-    REWARD_BOOSTS_UTILISED("Reward Boosts Utilised"),
-    BOOSTS_AVAILABLE("bootAvailable"),
-    BOOSTS_UTILISED("bootUtilised"),
-    CASHBACK_AVAILABLE("cashAvailable"),
-    CASHBACK_UTILISED("cashUtilised");
+    REWARD_BOOSTS_UTILISED("Reward Boosts Utilised");
 
     private final String fieldName;
 

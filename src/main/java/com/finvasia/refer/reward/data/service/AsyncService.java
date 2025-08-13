@@ -77,31 +77,30 @@ public class AsyncService {
         //Send user attribute to web Engage//
         Map<String, Object> attributes = new HashMap<>();
 
-        Map<String, Long> counts = allTransactions.stream()
-                .collect(Collectors.groupingBy(el -> {
-                    boolean isPoint = converter.isPointReward(el.getRewardType());
-                    boolean isRedeemed = el.isRedeemed();
-                    boolean isUnlocked = el.isUnlockRewardStatus();
-
-                    if (isPoint && !isRedeemed && !isUnlocked)
-                        return WebengageRequestFieldEnum.BOOSTS_AVAILABLE.getFieldName();
-                    if (isPoint && isRedeemed && isUnlocked)
-                        return WebengageRequestFieldEnum.BOOSTS_UTILISED.getFieldName();
-                    if (!isPoint && !isRedeemed && !isUnlocked)
-                        return WebengageRequestFieldEnum.CASHBACK_AVAILABLE.getFieldName();
-                    if (!isPoint && isRedeemed && isUnlocked)
-                        return WebengageRequestFieldEnum.CASHBACK_UTILISED.getFieldName();
-                    return "other";
-                }, Collectors.counting()));
+        long bootAvailable = countTransactions(allTransactions, false, false, true);
+        long bootUtilised = countTransactions(allTransactions, true, true, true);
+        long cashAvailable = countTransactions(allTransactions, false, false, false);
+        long cashUtilised = countTransactions(allTransactions, true, true, false);
 
 
-        attributes.put(WebengageRequestFieldEnum.REWARD_BOOSTS_AVAILABLE.getFieldName(), counts.getOrDefault(WebengageRequestFieldEnum.BOOSTS_AVAILABLE.getFieldName(), 0L));
-        attributes.put(WebengageRequestFieldEnum.REWARD_CASHBACK_AVAILABLE.getFieldName(), counts.getOrDefault(WebengageRequestFieldEnum.BOOSTS_UTILISED.getFieldName(), 0L));
-        attributes.put(WebengageRequestFieldEnum.REWARD_CASHBACK_UTILISED.getFieldName(), counts.getOrDefault(WebengageRequestFieldEnum.CASHBACK_AVAILABLE.getFieldName(), 0L));
-        attributes.put(WebengageRequestFieldEnum.REWARD_BOOSTS_UTILISED.getFieldName(), counts.getOrDefault(WebengageRequestFieldEnum.CASHBACK_UTILISED.getFieldName(), 0L));
+        attributes.put(WebengageRequestFieldEnum.REWARD_BOOSTS_AVAILABLE.getFieldName(), bootAvailable);
+        attributes.put(WebengageRequestFieldEnum.REWARD_CASHBACK_AVAILABLE.getFieldName(), cashAvailable);
+        attributes.put(WebengageRequestFieldEnum.REWARD_CASHBACK_UTILISED.getFieldName(), cashUtilised);
+        attributes.put(WebengageRequestFieldEnum.REWARD_BOOSTS_UTILISED.getFieldName(), bootUtilised);
 
         WebEngageCreateUserRequest webEngageCreateUserRequest = WebEngageCreateUserRequest.builder().userId(mobileNumber).attributes(attributes).build();
 
         webEngageUtils.sendCreateUserToWebEngageAsync(webEngageCreateUserRequest, propertiesConfig.getWebEngageSqsUrl());
+    }
+
+    private long countTransactions(List<RewardTransactionDetail> transactions,
+            boolean isRedeemed,
+            boolean isUnlockRewardStatus,
+            boolean isPointReward) {
+        return transactions.stream()
+                .filter(el -> el.isRedeemed() == isRedeemed)
+                .filter(el -> el.isUnlockRewardStatus() == isUnlockRewardStatus)
+                .filter(el -> converter.isPointReward(el.getRewardType()) == isPointReward)
+                .count();
     }
 }
