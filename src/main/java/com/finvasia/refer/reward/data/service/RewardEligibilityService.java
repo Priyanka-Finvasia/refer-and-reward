@@ -4,6 +4,7 @@ import com.finvasia.common.enums.LogLevelEnum;
 import com.finvasia.common.logging.LoggerUtils;
 import com.finvasia.common.utils.AmazonS3Utils;
 import com.finvasia.nbdb.entity.ReferAndReward;
+import com.finvasia.nbdb.entity.RewardTransactionDetail;
 import com.finvasia.nbdb.model.rr.MonthlyUpiTransactionStats;
 import com.finvasia.nbdb.repository.ReferAndRewardRepository;
 import com.finvasia.nbdb.repository.RewardTransactionDetailRepository;
@@ -18,6 +19,7 @@ import com.google.gson.Gson;
 import lombok.Getter;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
@@ -281,5 +283,19 @@ public class RewardEligibilityService {
         }
 
         return new RewardEventResponse(false);
+    }
+
+    @Transactional(readOnly = true)
+    public boolean checkIfAlreadyProcessed(String eventType, String mobileNumber) {
+
+        ReferAndReward referAndReward = referAndRewardRepository.findByEventTypeAndMobileNumber(eventType, mobileNumber).orElse(null);
+
+        loggerUtils.printLogStatement(LogLevelEnum.INFO, "checkIfAlreadyProcessed :: referAndReward :: {}", referAndReward);
+
+        if (Objects.isNull(referAndReward)) {
+            return false;
+        }
+
+        return referAndReward.getTransactionDetailList().stream().anyMatch(RewardTransactionDetail::isEligibleForReferAndReward);
     }
 }

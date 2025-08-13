@@ -21,6 +21,7 @@ public class PropertiesConfig {
     private final String authTokenSecretKey;
     private final String contextPath;
     private final String springActiveProfile;
+    private final String authDataFileS3BasePath;
     private final String userAllowedStatuses;
     private final String s3BucketName;
     private final String grantType;
@@ -86,6 +87,7 @@ public class PropertiesConfig {
             @Value("${internal.api.key}") String internalApiKey,
             @Value("${internal.api.secret}") String internalApiSecret,
             @Value("${s3.bucket.name}") String s3BucketName,
+            @Value("${auth.data.file.s3.base.path}") String authDataFileS3BasePath,
             @Value("${grant.type}") String grantType,
             @Value("${client.id}") String clientId,
             @Value("${client.secret}") String clientSecret,
@@ -209,5 +211,6 @@ public class PropertiesConfig {
         this.referralCodeLength = referralCodeLength;
         this.referralCodeExpiresInDays = referralCodeExpiresInDays;
         this.refereeAllowedStatuses = refereeAllowedStatuses;
+        this.authDataFileS3BasePath = authDataFileS3BasePath;
     }
 }
