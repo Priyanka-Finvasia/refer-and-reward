@@ -5,8 +5,8 @@ import com.finvasia.common.enums.WebEngageEventsEnum;
 import com.finvasia.common.logging.LoggerUtils;
 import com.finvasia.common.utils.AmazonS3Utils;
 import com.finvasia.nbdb.entity.ReferAndReward;
-import com.finvasia.nbdb.entity.RewardTransactionDetail;
 import com.finvasia.nbdb.model.rr.MonthlyUpiTransactionStats;
+import com.finvasia.nbdb.model.rr.RewardTransactionSummary;
 import com.finvasia.nbdb.repository.ReferAndRewardRepository;
 import com.finvasia.nbdb.repository.RewardTransactionDetailRepository;
 import com.finvasia.refer.reward.data.config.PropertiesConfig;
@@ -15,11 +15,11 @@ import com.finvasia.refer.reward.data.constants.Constants.TriggerCriteriaConstan
 import com.finvasia.refer.reward.data.dto.MonthlyUpiRewardStats;
 import com.finvasia.refer.reward.data.dto.RewardEventRequest;
 import com.finvasia.refer.reward.data.dto.RewardEventResponse;
-import com.finvasia.refer.reward.data.util.CommonUtils;
 import com.finvasia.refer.reward.data.util.Converter;
 import com.finvasia.refer.reward.data.util.DateTimeUtils;
 import com.google.gson.Gson;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
@@ -56,14 +56,13 @@ public class RewardEligibilityService {
     private final Gson gson;
     private final AmazonS3Utils awsUtils;
 
-    private final CommonUtils commonUtils;
+    private final AsyncService asyncService;
 
     public RewardEligibilityService(ReferAndRewardRepository referAndRewardRepository, LoggerUtils loggerUtils,
             @Qualifier("referAndRewardData") Map<String, Object> referAndRewardData,
-
             PropertiesConfig propertiesConfig,
             Converter convertUtils, RewardTransactionDetailRepository rewardTransactionDetailRepository,
-            DateTimeUtils dateTimeUtils, Gson gson, AmazonS3Utils awsUtils, CommonUtils commonUtils) {
+            DateTimeUtils dateTimeUtils, Gson gson, AmazonS3Utils awsUtils, @Lazy AsyncService asyncService) {
         this.referAndRewardRepository = referAndRewardRepository;
         this.loggerUtils = loggerUtils;
         this.referAndRewardData = referAndRewardData;
@@ -72,7 +71,7 @@ public class RewardEligibilityService {
         this.rewardTransactionDetailRepository = rewardTransactionDetailRepository;
         this.dateTimeUtils = dateTimeUtils;
         this.gson = gson;
-        this.commonUtils = commonUtils;
+        this.asyncService = asyncService;
 
         this.awsUtils = awsUtils;
     }
@@ -83,7 +82,7 @@ public class RewardEligibilityService {
 
         if (referAndReward != null) {
 
-            RewardTransactionDetail transactionDetail = rewardTransactionDetailRepository.findTopByRewardIdOrderByCreatedOnDesc(referAndReward.getId());
+            RewardTransactionSummary transactionDetail = rewardTransactionDetailRepository.findTopByReward_IdOrderByCreatedOnDesc(referAndReward.getId());
 
             if (StringConstants.BBPS.equalsIgnoreCase(rewardEventRequest.getModuleType())) {
 
@@ -104,7 +103,7 @@ public class RewardEligibilityService {
     }
 
     private RewardEventResponse checkOnboardRewardEligibility(RewardEventRequest rewardEventRequest,
-            ReferAndReward referAndReward, RewardTransactionDetail transactionDetail) {
+            ReferAndReward referAndReward, RewardTransactionSummary rewardTransactionDetail) {
 
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "isRewardEligible: {} ", referAndReward != null);
 
@@ -113,7 +112,7 @@ public class RewardEligibilityService {
         if (referAndReward != null) {
 
             //Send Event and user attribute to web engage//
-            commonUtils.sendEventAndUserAttributeToWebEngage(TriggerCriteriaConstants.SAVING_ACCOUNT_OPENED, rewardEventRequest.getMobileNumber(), WebEngageEventsEnum.REWARD_EARNED.toString(), transactionDetail);
+            asyncService.sendEventAndUserAttributeToWebEngage(TriggerCriteriaConstants.SAVING_ACCOUNT_OPENED, rewardEventRequest.getMobileNumber(), WebEngageEventsEnum.REWARD_EARNED.toString(), rewardTransactionDetail.getRewardType(), rewardTransactionDetail.getCurrency(), rewardTransactionDetail.getExpiryDate(), rewardTransactionDetail.getCreatedOn());
 
             rewardEventResponse.setRewardEligible(true);
         }
@@ -122,7 +121,7 @@ public class RewardEligibilityService {
     }
 
     private RewardEventResponse checkBankRewardEligibility(RewardEventRequest rewardEventRequest,
-            ReferAndReward referAndReward, RewardTransactionDetail transactionDetail) {
+            ReferAndReward referAndReward, RewardTransactionSummary rewardTransactionDetail) {
 
 
         Map<String, String> criteriaMap = (Map<String, String>) referAndRewardData.get(rewardEventRequest.getModuleType());
@@ -164,7 +163,7 @@ public class RewardEligibilityService {
 
 
                 //Send Event and user attribute to web engage//
-                commonUtils.sendEventAndUserAttributeToWebEngage(criteria, rewardEventRequest.getMobileNumber(), WebEngageEventsEnum.REWARD_EARNED.toString(), transactionDetail);
+                asyncService.sendEventAndUserAttributeToWebEngage(criteria, rewardEventRequest.getMobileNumber(), WebEngageEventsEnum.REWARD_EARNED.toString(), rewardTransactionDetail.getRewardType(), rewardTransactionDetail.getCurrency(), rewardTransactionDetail.getExpiryDate(), rewardTransactionDetail.getCreatedOn());
 
 
             }
@@ -176,7 +175,7 @@ public class RewardEligibilityService {
     }
 
     private RewardEventResponse checkBbpsRewardEligibility(RewardEventRequest rewardEventRequest,
-            RewardTransactionDetail transactionDetail) {
+            RewardTransactionSummary rewardTransactionDetail) {
 
         String transactionSubType = rewardEventRequest.getTransactionSubType();
 
@@ -208,8 +207,7 @@ public class RewardEligibilityService {
                 String criteria = TriggerCriteriaConstants.BBPS_PAYMENT.replace("{type}", transactionSubType.replaceAll("_", "")).replace("{amount}", eligibleAmount);
 
                 //Send Event and user attribute to web engage//
-                commonUtils.sendEventAndUserAttributeToWebEngage(criteria, rewardEventRequest.getMobileNumber(), WebEngageEventsEnum.REWARD_EARNED.toString(), transactionDetail);
-
+                asyncService.sendEventAndUserAttributeToWebEngage(criteria, rewardEventRequest.getMobileNumber(), WebEngageEventsEnum.REWARD_EARNED.toString(), rewardTransactionDetail.getRewardType(), rewardTransactionDetail.getCurrency(), rewardTransactionDetail.getExpiryDate(), rewardTransactionDetail.getCreatedOn());
 
                 return new RewardEventResponse(true);
 
@@ -250,10 +248,10 @@ public class RewardEligibilityService {
 
             String criteria = TriggerCriteriaConstants.BBPS_BILL_PAYMENT.replace("{count}", String.valueOf(totalTransaction));
 
-            RewardTransactionDetail transactionDetail = rewardTransactionDetailRepository.findTopByRewardIdOrderByCreatedOnDesc(referAndReward.getId());
+            RewardTransactionSummary rewardTransactionDetail = rewardTransactionDetailRepository.findTopByReward_IdOrderByCreatedOnDesc(referAndReward.getId());
 
             //Send Event and user attribute to web engage//
-            commonUtils.sendEventAndUserAttributeToWebEngage(criteria, rewardEventRequest.getMobileNumber(), WebEngageEventsEnum.REWARD_EARNED.toString(), transactionDetail);
+            asyncService.sendEventAndUserAttributeToWebEngage(criteria, rewardEventRequest.getMobileNumber(), WebEngageEventsEnum.REWARD_EARNED.toString(), rewardTransactionDetail.getRewardType(), rewardTransactionDetail.getCurrency(), rewardTransactionDetail.getExpiryDate(), rewardTransactionDetail.getCreatedOn());
         }
 
         return isEligible;

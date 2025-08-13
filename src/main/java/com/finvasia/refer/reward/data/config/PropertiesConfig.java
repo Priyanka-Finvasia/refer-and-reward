@@ -72,6 +72,9 @@ public class PropertiesConfig {
     private final String referAndRewardTransactionActivationApiUrl;
     private final String referAndRewardEventActivationApiUrl;
 
+    private final int poolSize;
+    private final int queueCapacity;
+
     public PropertiesConfig(AwsSecretManagerUtil awsSecretManagerUtil,
             @Value("${fv.timestamp.buffer.count}") int fvTimestampBuffer,
             @Value("${hash.digest.secret.key}") String hashDigestSecretKey,
@@ -128,7 +131,8 @@ public class PropertiesConfig {
             @Value("${refer.reward.statement.api.url}") String statementApiUrl,
             @Value("${refer.and.reward.process.customer.activation.api.url}") String referAndRewardCustomerActivationApiUrl,
             @Value("${refer.and.reward.process.transaction.activation.api.url}") String referAndRewardTransactionActivationApiUrl,
-            @Value("${refer.and.reward.process.event.activation.api.url}") String referAndRewardEventActivationApiUrl
+            @Value("${refer.and.reward.process.event.activation.api.url}") String referAndRewardEventActivationApiUrl,
+            @Value("${async.request.poolsize}") int poolSize, @Value("${async.request.queuesize}") int queueCapacity
     ) {
 
         this.awsSecretManagerUtil = awsSecretManagerUtil;
@@ -136,6 +140,8 @@ public class PropertiesConfig {
         this.burnCoinCustomerIdentificationMethod = burnCoinCustomerIdentificationMethod;
         this.burnCoinBalanceApiUrl = burnCoinBalanceApiUrl;
         this.statementApiUrl = statementApiUrl;
+        this.poolSize = poolSize;
+        this.queueCapacity = queueCapacity;
 
         /*
          * Call AwsSecretManagerUtil's getSecretsByEnvironment() to get the data from
