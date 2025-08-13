@@ -53,8 +53,7 @@ public class MockReferralReward {
     public RefereeDetails getMockRefereeDetails(long refereeUserId, UserReferralDetails userReferralDetails) {
         LocalDateTime createdAt = LocalDateTime.now();
 
-
-        return  RefereeDetails.builder()
+        return RefereeDetails.builder()
                 .refereeUserId(refereeUserId)
                 .referral(userReferralDetails)
                 .refereeAppliedAt(createdAt)
@@ -76,7 +75,7 @@ public class MockReferralReward {
     }
 
     public UserReferralDetails getMockUserReferralDetailsExpired(long referrerUserId, String referralCode, String referrerMobileNumber, int expiryDurationInDays) {
-        LocalDateTime createdAt = LocalDateTime.now();
+        LocalDateTime createdAt = LocalDateTime.now().minusDays(expiryDurationInDays);
 
         return UserReferralDetails.builder()
                 .referrerUserId(referrerUserId)
