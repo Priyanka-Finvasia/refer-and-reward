@@ -92,8 +92,7 @@ public class ReferAndRewardDashboardService {
 
             return new DashboardResponse(0, null, Collections.emptyList());
         }
-
-        long totalTransaction = rewardTransactionDetailRepository.countTotalRewardList(rewardsList);
+        long totalTransaction = rewardsList.size();
 
         Pageable pageable = PageRequest.of(Integer.parseInt(rewardListRequest.getPageNumber()), Integer.parseInt(rewardListRequest.getPageSize()), Sort.by("id").descending());
 
