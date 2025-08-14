@@ -19,6 +19,7 @@ import com.finvasia.refer.reward.data.model.WebEngageEvent;
 import com.finvasia.refer.reward.data.util.Converter;
 import com.finvasia.refer.reward.data.util.DateTimeUtils;
 import com.google.gson.Gson;
+import lombok.Getter;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
@@ -44,6 +45,7 @@ public class RewardEligibilityService {
 
     private final LoggerUtils loggerUtils;
 
+    @Getter
     private Map<String, Object> referAndRewardData;
 
     private final PropertiesConfig propertiesConfig;

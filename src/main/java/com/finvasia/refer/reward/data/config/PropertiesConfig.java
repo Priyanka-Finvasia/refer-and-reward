@@ -72,6 +72,10 @@ public class PropertiesConfig {
     private final String referAndRewardTransactionActivationApiUrl;
     private final String referAndRewardEventActivationApiUrl;
 
+    private final int referralCodeLength;
+    private final int referralCodeExpiresInDays;
+    private final String refereeAllowedStatuses;
+
     private final int poolSize;
     private final int queueCapacity;
 
@@ -132,9 +136,14 @@ public class PropertiesConfig {
             @Value("${refer.and.reward.process.customer.activation.api.url}") String referAndRewardCustomerActivationApiUrl,
             @Value("${refer.and.reward.process.transaction.activation.api.url}") String referAndRewardTransactionActivationApiUrl,
             @Value("${refer.and.reward.process.event.activation.api.url}") String referAndRewardEventActivationApiUrl,
+            @Value("${referral.code.length:8}") int referralCodeLength,
+            @Value("${referral.code.expiry.in.days:14}") int referralCodeExpiresInDays,
+            @Value("${referee.allowed.statuses}") String refereeAllowedStatuses,
+            @Value("${refer.and.reward.process.event.activation.api.url}") String referAndRewardEventActivationApiUrl,
             @Value("${async.request.poolsize}") int poolSize,
             @Value("${async.request.queuesize}") int queueCapacity
     ) {
+        super();
 
         this.awsSecretManagerUtil = awsSecretManagerUtil;
         this.burnCoinProgramCode = burnCoinProgramCode;
@@ -204,5 +213,9 @@ public class PropertiesConfig {
         this.referAndRewardCustomerActivationApiUrl = referAndRewardCustomerActivationApiUrl;
         this.referAndRewardTransactionActivationApiUrl = referAndRewardTransactionActivationApiUrl;
         this.referAndRewardEventActivationApiUrl = referAndRewardEventActivationApiUrl;
+
+        this.referralCodeLength = referralCodeLength;
+        this.referralCodeExpiresInDays = referralCodeExpiresInDays;
+        this.refereeAllowedStatuses = refereeAllowedStatuses;
     }
 }
