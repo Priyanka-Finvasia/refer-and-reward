@@ -77,6 +77,9 @@ public class PropertiesConfig {
     private final int referralCodeExpiresInDays;
     private final String refereeAllowedStatuses;
 
+    private final int poolSize;
+    private final int queueCapacity;
+
     public PropertiesConfig(AwsSecretManagerUtil awsSecretManagerUtil,
             @Value("${fv.timestamp.buffer.count}") int fvTimestampBuffer,
             @Value("${hash.digest.secret.key}") String hashDigestSecretKey,
@@ -137,7 +140,9 @@ public class PropertiesConfig {
             @Value("${refer.and.reward.process.event.activation.api.url}") String referAndRewardEventActivationApiUrl,
             @Value("${referral.code.length:8}") int referralCodeLength,
             @Value("${referral.code.expiry.in.days:14}") int referralCodeExpiresInDays,
-            @Value("${referee.allowed.statuses}") String refereeAllowedStatuses
+            @Value("${referee.allowed.statuses}") String refereeAllowedStatuses,
+            @Value("${async.request.poolsize}") int poolSize,
+            @Value("${async.request.queuesize}") int queueCapacity
     ) {
         super();
 
@@ -146,6 +151,8 @@ public class PropertiesConfig {
         this.burnCoinCustomerIdentificationMethod = burnCoinCustomerIdentificationMethod;
         this.burnCoinBalanceApiUrl = burnCoinBalanceApiUrl;
         this.statementApiUrl = statementApiUrl;
+        this.poolSize = poolSize;
+        this.queueCapacity = queueCapacity;
 
         /*
          * Call AwsSecretManagerUtil's getSecretsByEnvironment() to get the data from

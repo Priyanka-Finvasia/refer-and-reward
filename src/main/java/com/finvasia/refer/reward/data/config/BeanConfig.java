@@ -7,7 +7,9 @@ import com.zaxxer.hikari.HikariDataSource;
 import org.springframework.boot.jdbc.DataSourceBuilder;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.task.TaskExecutor;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 
 import javax.sql.DataSource;
 import java.util.Map;
@@ -71,5 +73,14 @@ public class BeanConfig {
 
         return gson.fromJson(rewardString, new TypeToken<Map<String, Object>>() {
         }.getType());
+    }
+
+    @Bean(name = "taskExecutor")
+    TaskExecutor taskExecutor() {
+        ThreadPoolTaskExecutor taskExecutor = new ThreadPoolTaskExecutor();
+        taskExecutor.setMaxPoolSize(propertiesConfig.getPoolSize());
+        taskExecutor.setQueueCapacity(propertiesConfig.getQueueCapacity());
+        taskExecutor.afterPropertiesSet();
+        return taskExecutor;
     }
 }

@@ -9,7 +9,8 @@ import com.finvasia.refer.reward.data.dto.CustomerReferAndRewardRequest;
 import com.finvasia.refer.reward.data.dto.CustomerTransactionRequest;
 import com.finvasia.refer.reward.data.dto.ReferAndRewardResult;
 import com.finvasia.refer.reward.data.dto.StringMessageResponse;
-import com.finvasia.refer.reward.data.service.AsyncService;
+import com.finvasia.refer.reward.data.service.RewardAsyncService;
+import com.finvasia.refer.reward.data.service.ReferAndRewardDataService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -30,22 +31,23 @@ import static com.finvasia.refer.reward.data.constants.Constants.StringConstants
 @RequiredArgsConstructor
 public class ReferAndRewardDataServiceController extends GenericController {
 
-    private final AsyncService asyncService;
+    private final RewardAsyncService rewardAsyncService;
+    private final ReferAndRewardDataService referAndRewardDataService;
 
     @PostMapping(ReferAndRewardDataServiceApi.API_PROCESS_CUSTOMER)
     public ResponseEntity<ResponseBO<Object>> processCustomer(
             @Valid @NotNull @RequestBody CustomerReferAndRewardRequest customerReferAndRewardRequest,
             HttpServletRequest httpServletRequest) {
-        asyncService.processCustomerAsync(customerReferAndRewardRequest);
+        rewardAsyncService.processCustomerAsync(customerReferAndRewardRequest);
         return sendResponse(StringMessageResponse.builder().message(ResponseMessageConstants.PROCESS_START_SUCCESS).build()
-                , ResponseMessageConstants.RESPONSE_SUCCESS,httpServletRequest);
+                , ResponseMessageConstants.RESPONSE_SUCCESS, httpServletRequest);
     }
 
     @PostMapping(ReferAndRewardDataServiceApi.API_PROCESS_TRANSACTION)
     public ResponseEntity<ResponseBO<Object>> processTransaction(
             @Valid @NotNull @RequestBody CustomerTransactionRequest customerTransactionRequest,
             HttpServletRequest httpServletRequest) {
-        ReferAndRewardResult referAndRewardResult = asyncService.processTransactionAsync(customerTransactionRequest);
+        ReferAndRewardResult referAndRewardResult = referAndRewardDataService.processTransactionRequest(customerTransactionRequest);
         if (UPI.equalsIgnoreCase(customerTransactionRequest.getEventType())) {
             return sendResponse(
                     referAndRewardResult.getEligibilityResponse().isRewardEligible(),
@@ -59,14 +61,14 @@ public class ReferAndRewardDataServiceController extends GenericController {
     @PostMapping(ReferAndRewardDataServiceApi.API_PROCESS_EVENT)
     public ResponseEntity<ResponseBO<Object>> processEvent(
             @Valid @NotNull @RequestBody CustomerEventRequest customerEventRequest,
-            HttpServletRequest httpServletRequest)  {
-        ReferAndRewardResult referAndRewardResult = asyncService.processEventAsync(customerEventRequest);
+            HttpServletRequest httpServletRequest) {
+        ReferAndRewardResult referAndRewardResult = referAndRewardDataService.processEventRequest(customerEventRequest);
         if (UPI_REGISTRATION_SUCCESSFUL.equalsIgnoreCase(customerEventRequest.getEventType())) {
             return sendResponse(
                     referAndRewardResult.getEligibilityResponse().isRewardEligible(),
                     ResponseMessageConstants.RESPONSE_SUCCESS,
                     httpServletRequest);
         }
-        return sendResponse(StringMessageResponse.builder() .message(ResponseMessageConstants.PROCESS_START_SUCCESS).build(), ResponseMessageConstants.RESPONSE_SUCCESS,httpServletRequest);
+        return sendResponse(StringMessageResponse.builder().message(ResponseMessageConstants.PROCESS_START_SUCCESS).build(), ResponseMessageConstants.RESPONSE_SUCCESS, httpServletRequest);
     }
 }

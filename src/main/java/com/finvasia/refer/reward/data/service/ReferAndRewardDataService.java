@@ -1,17 +1,21 @@
 package com.finvasia.refer.reward.data.service;
 
 import com.finvasia.common.enums.LogLevelEnum;
+import com.finvasia.common.enums.WebEngageEventsEnum;
 import com.finvasia.common.exceptions.GenericException;
 import com.finvasia.common.exceptions.ValidationException;
 import com.finvasia.common.logging.LoggerUtils;
+import com.finvasia.common.utils.DateUtils;
 import com.finvasia.common.utils.RestUtils;
 import com.finvasia.nbdb.entity.ReferAndReward;
 import com.finvasia.nbdb.entity.RefereeDetails;
 import com.finvasia.nbdb.entity.RewardTransactionDetail;
+import com.finvasia.nbdb.model.rr.LkycEventData;
 import com.finvasia.nbdb.repository.ReferAndRewardRepository;
 import com.finvasia.nbdb.repository.RewardTransactionDetailRepository;
 import com.finvasia.refer.reward.data.config.PropertiesConfig;
 import com.finvasia.refer.reward.data.config.StaticConfig;
+import com.finvasia.refer.reward.data.constants.Constants;
 import com.finvasia.refer.reward.data.constants.Constants.StringConstants;
 import com.finvasia.refer.reward.data.dto.AuthTokenRequest;
 import com.finvasia.refer.reward.data.dto.AuthTokenResponse;
@@ -28,10 +32,13 @@ import com.finvasia.refer.reward.data.enums.WebEngageEventType;
 import com.finvasia.refer.reward.data.model.EventRequest;
 import com.finvasia.refer.reward.data.model.Payload;
 import com.finvasia.refer.reward.data.model.Reward;
+import com.finvasia.refer.reward.data.model.WebEngageEvent;
 import com.finvasia.refer.reward.data.util.Converter;
+import com.finvasia.refer.reward.data.util.DateTimeUtils;
 import com.finvasia.refer.reward.data.util.EncryptDecryptUtil;
 import com.finvasia.refer.reward.data.util.RandomNumberUtility;
-import com.finvasia.refer.reward.data.util.WebEngageEventUtils;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -45,9 +52,15 @@ import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpServerErrorException;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeFormatterBuilder;
+import java.time.temporal.ChronoField;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -67,8 +80,11 @@ public class ReferAndRewardDataService {
     private final RandomNumberUtility randomNumberUtility;
     private final StaticConfig staticConfig;
 
-    private final WebEngageEventUtils webEngageEventUtils;
     private final RewardEligibilityService rewardEligibilityService;
+    private final Map<String, Object> referAndRewardFileMap;
+
+    private final RewardAsyncService rewardAsyncService;
+
     private final ReferralRewardService referralRewardService;
 
     public ReferAndRewardDataService(LoggerUtils loggerUtils, PropertiesConfig propertiesConfig,
@@ -76,7 +92,10 @@ public class ReferAndRewardDataService {
             ReferAndRewardRepository referAndRewardRepository,
             RewardTransactionDetailRepository rewardTransactionDetailRepository,
             RandomNumberUtility randomNumberUtility, StaticConfig staticConfig,
-            WebEngageEventUtils webEngageEventUtils, RewardEligibilityService rewardEligibilityService, ReferralRewardService referralRewardService) {
+            RewardEligibilityService rewardEligibilityService,
+            @Qualifier("referAndRewardData") Map<String, Object> referAndRewardFileMap,
+            @Lazy RewardAsyncService rewardAsyncService, ReferralRewardService referralRewardService
+    ) {
         super();
         this.loggerUtils = loggerUtils;
         this.propertiesConfig = propertiesConfig;
@@ -87,8 +106,9 @@ public class ReferAndRewardDataService {
         this.rewardTransactionDetailRepository = rewardTransactionDetailRepository;
         this.randomNumberUtility = randomNumberUtility;
         this.staticConfig = staticConfig;
-        this.webEngageEventUtils = webEngageEventUtils;
         this.rewardEligibilityService = rewardEligibilityService;
+        this.referAndRewardFileMap = referAndRewardFileMap;
+        this.rewardAsyncService = rewardAsyncService;
         this.referralRewardService = referralRewardService;
     }
 
@@ -385,19 +405,20 @@ public class ReferAndRewardDataService {
         rewardTransactionDetail.setReward(referAndReward);
         referAndRewardRepository.save(referAndReward);
 
-        sendWebEngageEvent(referAndReward);
+        sendWebEngageEvent(referAndReward, rewardTransactionDetail);
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "Refer and Reward record saved successfully for mobileNumber={}, requestId={}", mobileNumber, requestId);
 
         if (eventType.equalsIgnoreCase(UPI) || eventType.equalsIgnoreCase(UPI_REGISTRATION_SUCCESSFUL)) {
-            eligibilityResponse = rewardEligibilityService.checkTpapRewardEligibility(referAndReward, transactionType != null ? transactionType : "", transactionAmount
+            eligibilityResponse = rewardEligibilityService.checkTpapRewardEligibility(
+                    referAndReward,
+                    transactionType != null ? transactionType : "",
+                    transactionAmount
             );
         }
         return new ReferAndRewardResult(referAndReward, eligibilityResponse);
     }
 
-    private void sendWebEngageEvent(ReferAndReward referAndReward) {
-
-        String mobileNumber = referAndReward.getMobileNumber();
+    private void sendWebEngageEvent(ReferAndReward referAndReward, RewardTransactionDetail rewardTransactionDetail) {
 
         WebEngageEventType webEngageEventType = WebEngageEventType.fromString(referAndReward.getEventType());
 
@@ -407,10 +428,73 @@ public class ReferAndRewardDataService {
         }
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "sending webEngageEvent :: {} ", webEngageEventType);
         switch (webEngageEventType) {
-            case SA_AGGREGATOR -> webEngageEventUtils.checkAndSendAggregatorEvent(mobileNumber);
-            case FULL_KYC_COMPLETION -> webEngageEventUtils.sendLkycCompletionEvent(mobileNumber);
+            case SA_AGGREGATOR -> checkAndSendAggregatorEvent(rewardTransactionDetail, referAndReward);
+            case FULL_KYC_COMPLETION -> sendLkycCompletionEvent(rewardTransactionDetail, referAndReward);
         }
     }
+
+
+    public void checkAndSendAggregatorEvent(RewardTransactionDetail rewardTransactionDetail,
+            ReferAndReward referAndReward) {
+        int linkedAccounts = referAndRewardRepository.countByEventTypeAndMobileNumber(
+                WebEngageEventType.SA_AGGREGATOR.getValue(), referAndReward.getMobileNumber());
+
+        String mimiMumBankAccountLinked = (String) referAndRewardFileMap.get("bankAccountsLinked");
+
+        if (linkedAccounts >= Integer.parseInt(mimiMumBankAccountLinked)) {
+
+            WebEngageEvent webEngageEvent = WebEngageEvent.builder().
+                    criteria(Constants.TriggerCriteriaConstants.ACCOUNT_AGGREGATOR)
+                    .mobileNumber(rewardTransactionDetail.getReward().getMobileNumber())
+                    .expiryDate(rewardTransactionDetail.getExpiryDate())
+                    .currency(rewardTransactionDetail.getCurrency())
+                    .eventName(WebEngageEventsEnum.REWARD_EARNED.toString())
+                    .rewardType(rewardTransactionDetail.getRewardType())
+                    .createdOn(rewardTransactionDetail.getCreatedOn())
+                    .build();
+
+            //Send Event and user attribute to web engage//
+            rewardAsyncService.sendEventAndUserAttributeToWebEngage(webEngageEvent);
+        }
+    }
+
+    public void sendLkycCompletionEvent(RewardTransactionDetail rewardTransactionDetail,
+            ReferAndReward referAndReward) {
+        LkycEventData lkycEventData = referAndRewardRepository.getFullKycAndOnboardingCreatedDate(
+                referAndReward.getMobileNumber());
+
+        if (lkycEventData == null || lkycEventData.getFullKycDate() == null
+                || lkycEventData.getOnboardingDate() == null)
+            return;
+
+        DateTimeFormatter formatter = new DateTimeFormatterBuilder().appendPattern(DateUtils.DEFAULT_FORMAT)
+                .optionalStart().appendFraction(ChronoField.NANO_OF_SECOND, 1, 9, true).optionalEnd().toFormatter();
+
+        LocalDateTime onBoardingCreatedOn = DateTimeUtils.convertDateToLocalDate(lkycEventData.getOnboardingDate().toString(), formatter);
+
+        LocalDateTime fkyCreatedOn = DateTimeUtils.convertDateToLocalDate(lkycEventData.getFullKycDate().toString(), formatter);
+
+        long fkycCompletedWithIn = ChronoUnit.MONTHS.between(onBoardingCreatedOn, fkyCreatedOn);
+
+        String lkycCompletionMonthDuration = (String) referAndRewardFileMap.get("monthsAllowedForLkycCompletion");
+
+        if (fkycCompletedWithIn <= Long.parseLong(lkycCompletionMonthDuration)) {
+            //Send Event and user attribute to web engage//
+
+            WebEngageEvent webEngageEvent = WebEngageEvent.builder().
+                    criteria(Constants.TriggerCriteriaConstants.KYC_COMPLETION)
+                    .mobileNumber(referAndReward.getMobileNumber())
+                    .expiryDate(rewardTransactionDetail.getExpiryDate())
+                    .currency(rewardTransactionDetail.getCurrency())
+                    .eventName(WebEngageEventsEnum.REWARD_EARNED.toString())
+                    .rewardType(rewardTransactionDetail.getRewardType())
+                    .createdOn(rewardTransactionDetail.getCreatedOn())
+                    .build();
+
+            rewardAsyncService.sendEventAndUserAttributeToWebEngage(webEngageEvent);
+        }
+    }
+
 
     private String decryptAndVerifyResponse(String encryptedResponseBody) {
 
@@ -427,7 +511,7 @@ public class ReferAndRewardDataService {
                 .clientId(propertiesConfig.getClientId())
                 .clientSecret(propertiesConfig.getClientSecret())
                 .grantType(propertiesConfig.getGrantType()).scope(propertiesConfig.getScope()).build();
-        return (AuthTokenResponse) callIntegrationApi(
+        return callIntegrationApi(
                 propertiesConfig.getReferAndRewardAuthTokenApiUrl(), authTokenRequest,
                 AuthTokenResponse.class, false, false);
     }
