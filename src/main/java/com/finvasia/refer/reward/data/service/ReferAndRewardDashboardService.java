@@ -1,6 +1,7 @@
 package com.finvasia.refer.reward.data.service;
 
 import com.finvasia.common.enums.LogLevelEnum;
+import com.finvasia.common.enums.WebEngageEventsEnum;
 import com.finvasia.common.exceptions.ValidationException;
 import com.finvasia.common.logging.LoggerMasking;
 import com.finvasia.common.logging.LoggerUtils;
@@ -22,6 +23,7 @@ import com.finvasia.refer.reward.data.dto.UnlockRewardResponse;
 import com.finvasia.refer.reward.data.enums.ReferAndRewardDataServiceErrorMessageCodeEnum;
 import com.finvasia.refer.reward.data.model.Reward;
 import com.finvasia.refer.reward.data.model.UserProfile;
+import com.finvasia.refer.reward.data.model.WebEngageEvent;
 import com.finvasia.refer.reward.data.util.Converter;
 import com.finvasia.refer.reward.data.util.DateTimeUtils;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -56,13 +58,14 @@ public class ReferAndRewardDashboardService {
     private final ReferAndRewardDataService referAndRewardDataService;
     private final PropertiesConfig propertiesConfig;
     private final Converter converter;
+    private final RewardAsyncService rewardAsyncService;
 
     public ReferAndRewardDashboardService(ReferAndRewardRepository referAndRewardRepository,
             RewardTransactionDetailRepository rewardTransactionDetailRepository, UserProfile userProfile,
             LoggerUtils loggerUtils,
             DateTimeUtils dateTimeUtils, @Qualifier("referAndRewardData") Map<String, Object> referAndRewardData,
             ReferAndRewardDataService referAndRewardDataService, PropertiesConfig propertiesConfig,
-            Converter converter) {
+            Converter converter, RewardAsyncService rewardAsyncService) {
         this.referAndRewardRepository = referAndRewardRepository;
         this.rewardTransactionDetailRepository = rewardTransactionDetailRepository;
         this.userProfile = userProfile;
@@ -73,6 +76,7 @@ public class ReferAndRewardDashboardService {
         this.referAndRewardDataService = referAndRewardDataService;
         this.propertiesConfig = propertiesConfig;
         this.converter = converter;
+        this.rewardAsyncService = rewardAsyncService;
     }
 
     public DashboardResponse getReferAndRewardList(RewardListRequest rewardListRequest) {
@@ -249,6 +253,20 @@ public class ReferAndRewardDashboardService {
         String rewardsMessage = StringConstants.SUCCESS_REWARDS_MESSAGE.replace("{coins}", String.valueOf(coinsValue));
         unlockRewardResponse.setMessage(rewardsMessage);
         unlockRewardResponse.setCoinsValue(coinsValue);
+
+
+        WebEngageEvent webEngageEvent = WebEngageEvent.builder().
+                criteria(rewardTransactionDetail.getTransactionSubType())
+                .mobileNumber(rewardTransactionDetail.getReward().getMobileNumber())
+                .expiryDate(rewardTransactionDetail.getExpiryDate())
+                .currency(rewardTransactionDetail.getCurrency())
+                .eventName(WebEngageEventsEnum.REWARD_CLAIMED.toString())
+                .rewardType(rewardTransactionDetail.getRewardType())
+                .createdOn(rewardTransactionDetail.getCreatedOn())
+                .build();
+
+        //Send Event to web engage//
+        rewardAsyncService.sendEventAndUserAttributeToWebEngage(webEngageEvent);
 
         return unlockRewardResponse;
     }
