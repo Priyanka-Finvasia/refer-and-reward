@@ -4,6 +4,7 @@ import com.finvasia.common.dto.ResponseBO;
 import com.finvasia.common.utils.DateUtils;
 import com.finvasia.nbdb.entity.RefereeDetails;
 import com.finvasia.nbdb.entity.UserReferralDetails;
+import com.finvasia.nbdb.enums.RewardStatus;
 import com.finvasia.refer.reward.data.constants.Constants;
 import com.finvasia.refer.reward.data.dto.ApplyReferralCodeRequest;
 import com.finvasia.refer.reward.data.dto.GetReferralCodeResponse;
@@ -60,7 +61,7 @@ public class MockReferralReward {
                 .build();
     }
 
-    public UserReferralDetails getMockUserReferralDetailsIsUsed(long referrerUserId, String referralCode, String referrerMobileNumber, int expiryDurationInDays) {
+    public UserReferralDetails getMockUserReferralDetailsIsUsed(long referrerUserId, String referralCode, String referrerMobileNumber, int expiryDurationInDays, long refereeUserId) {
         LocalDateTime createdAt = LocalDateTime.now();
         LocalDateTime referralCodeExpiry = createdAt.plusDays(expiryDurationInDays);
 
@@ -70,7 +71,10 @@ public class MockReferralReward {
                 .referralCode(referralCode)
                 .createdAt(createdAt)
                 .referralCodeExpiry(referralCodeExpiry)
+                .refereeUserId(refereeUserId)
                 .isUsed(true)
+                .rewardStatus(RewardStatus.ISSUED)
+                .rewardIssuedAt(LocalDateTime.now())
                 .build();
     }
 

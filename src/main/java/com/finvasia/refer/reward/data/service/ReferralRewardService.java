@@ -219,7 +219,7 @@ public class ReferralRewardService {
         UserReferralDetails userReferralDetails = refereeDetails.getReferral();
 
         userReferralDetails.setUsed(true);
-        userReferralDetails.setReferrerUserId(refereeDetails.getRefereeUserId());
+        userReferralDetails.setRefereeUserId(refereeDetails.getRefereeUserId());
         userReferralDetails.setRewardStatus(RewardStatus.ISSUED);
         userReferralDetails.setRewardIssuedAt(LocalDateTime.now());
 
