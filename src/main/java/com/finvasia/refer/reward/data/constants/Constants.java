@@ -75,7 +75,6 @@ public interface Constants {
         public static final String PAGE_NUMBER_VALIDATION = "Page number is required or must be numeric";
         public static final String PAGE_SIZE_VALIDATION = "Page size is required or must be numeric and default page size is 10";
 
-        public static final Object CONGRATULATION_MESSAGE = "Congratulation!";
         public static final String PAYEE_EDITION_EVENT_TYPE = "Payee_addition";
         public static final String BBPS = "BBPS";
         public static final String BANK = "BANK";
@@ -105,6 +104,21 @@ public interface Constants {
         public static final boolean UNLOCK_REWARD = true;
 
     }
+
+    final class TriggerCriteriaConstants {
+        public static final String KYC_COMPLETION = "KYC Completion in 12 months";
+        public static final String ACCOUNT_AGGREGATOR = "3 Bank Accounts Linked";
+        public static final String BANK_TRANSFER = "1st {type} > INR {amount} /-";
+        public static final String FIRST_PAYEE_ADDITION = "New Payee Added for Payment";
+        public static final String BBPS_PAYMENT = " {type} > {amount}";
+        public static final String BBPS_BILL_PAYMENT = " {count} Bill Payment";
+        public static final String SAVING_ACCOUNT_OPENED = "New Bank Account Opened";
+
+        private TriggerCriteriaConstants() {
+
+        }
+    }
+
 
     final class RegexpPattern {
 
