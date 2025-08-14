@@ -139,7 +139,6 @@ public class PropertiesConfig {
             @Value("${referral.code.length:8}") int referralCodeLength,
             @Value("${referral.code.expiry.in.days:14}") int referralCodeExpiresInDays,
             @Value("${referee.allowed.statuses}") String refereeAllowedStatuses,
-            @Value("${refer.and.reward.process.event.activation.api.url}") String referAndRewardEventActivationApiUrl,
             @Value("${async.request.poolsize}") int poolSize,
             @Value("${async.request.queuesize}") int queueCapacity
     ) {
