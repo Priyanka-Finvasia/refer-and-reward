@@ -1,8 +1,10 @@
 package com.finvasia.refer.reward.data.enums;
 
 import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 
 @Getter
+@RequiredArgsConstructor
 public enum WebengageRequestFieldEnum {
 
     TRIGGER_CRITERIA("Trigger Criteria"),
@@ -15,9 +17,5 @@ public enum WebengageRequestFieldEnum {
     REWARD_BOOSTS_UTILISED("Reward Boosts Utilised");
 
     private final String fieldName;
-
-    WebengageRequestFieldEnum(String fieldName) {
-        this.fieldName = fieldName;
-    }
 
 }

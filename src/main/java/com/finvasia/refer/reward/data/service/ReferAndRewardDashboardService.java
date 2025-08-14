@@ -23,6 +23,7 @@ import com.finvasia.refer.reward.data.dto.UnlockRewardResponse;
 import com.finvasia.refer.reward.data.enums.ReferAndRewardDataServiceErrorMessageCodeEnum;
 import com.finvasia.refer.reward.data.model.Reward;
 import com.finvasia.refer.reward.data.model.UserProfile;
+import com.finvasia.refer.reward.data.model.WebEngageEvent;
 import com.finvasia.refer.reward.data.util.Converter;
 import com.finvasia.refer.reward.data.util.DateTimeUtils;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -253,8 +254,19 @@ public class ReferAndRewardDashboardService {
         unlockRewardResponse.setMessage(rewardsMessage);
         unlockRewardResponse.setCoinsValue(coinsValue);
 
+
+        WebEngageEvent webEngageEvent = WebEngageEvent.builder().
+                criteria(rewardTransactionDetail.getTransactionSubType())
+                .mobileNumber(rewardTransactionDetail.getReward().getMobileNumber())
+                .expiryDate(rewardTransactionDetail.getExpiryDate())
+                .currency(rewardTransactionDetail.getCurrency())
+                .eventName(WebEngageEventsEnum.REWARD_CLAIMED.toString())
+                .rewardType(rewardTransactionDetail.getRewardType())
+                .createdOn(rewardTransactionDetail.getCreatedOn())
+                .build();
+
         //Send Event to web engage//
-        asyncService.sendEventAndUserAttributeToWebEngage(rewardTransactionDetail.getTransactionSubType(), rewardTransactionDetail.getReward().getMobileNumber(), WebEngageEventsEnum.REWARD_CLAIMED.toString(), rewardTransactionDetail.getRewardType(), rewardTransactionDetail.getCurrency(), rewardTransactionDetail.getExpiryDate(), rewardTransactionDetail.getCreatedOn());
+        asyncService.sendEventAndUserAttributeToWebEngage(webEngageEvent);
 
         return unlockRewardResponse;
     }

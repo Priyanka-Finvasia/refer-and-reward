@@ -132,7 +132,8 @@ public class PropertiesConfig {
             @Value("${refer.and.reward.process.customer.activation.api.url}") String referAndRewardCustomerActivationApiUrl,
             @Value("${refer.and.reward.process.transaction.activation.api.url}") String referAndRewardTransactionActivationApiUrl,
             @Value("${refer.and.reward.process.event.activation.api.url}") String referAndRewardEventActivationApiUrl,
-            @Value("${async.request.poolsize}") int poolSize, @Value("${async.request.queuesize}") int queueCapacity
+            @Value("${async.request.poolsize}") int poolSize,
+            @Value("${async.request.queuesize}") int queueCapacity
     ) {
 
         this.awsSecretManagerUtil = awsSecretManagerUtil;

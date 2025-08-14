@@ -33,6 +33,7 @@ import com.finvasia.refer.reward.data.enums.WebEngageEventType;
 import com.finvasia.refer.reward.data.model.EventRequest;
 import com.finvasia.refer.reward.data.model.Payload;
 import com.finvasia.refer.reward.data.model.Reward;
+import com.finvasia.refer.reward.data.model.WebEngageEvent;
 import com.finvasia.refer.reward.data.util.Converter;
 import com.finvasia.refer.reward.data.util.DateTimeUtils;
 import com.finvasia.refer.reward.data.util.EncryptDecryptUtil;
@@ -441,8 +442,19 @@ public class ReferAndRewardDataService {
         String mimiMumBankAccountLinked = (String) referAndRewardFileMap.get("bankAccountsLinked");
 
         if (linkedAccounts >= Integer.parseInt(mimiMumBankAccountLinked)) {
+
+            WebEngageEvent webEngageEvent = WebEngageEvent.builder().
+                    criteria(TriggerCriteriaConstants.ACCOUNT_AGGREGATOR)
+                    .mobileNumber(rewardTransactionDetail.getReward().getMobileNumber())
+                    .expiryDate(rewardTransactionDetail.getExpiryDate())
+                    .currency(rewardTransactionDetail.getCurrency())
+                    .eventName(WebEngageEventsEnum.REWARD_EARNED.toString())
+                    .rewardType(rewardTransactionDetail.getRewardType())
+                    .createdOn(rewardTransactionDetail.getCreatedOn())
+                    .build();
+
             //Send Event and user attribute to web engage//
-            asyncService.sendEventAndUserAttributeToWebEngage(TriggerCriteriaConstants.ACCOUNT_AGGREGATOR, referAndReward.getMobileNumber(), WebEngageEventsEnum.REWARD_EARNED.toString(), rewardTransactionDetail.getRewardType(), rewardTransactionDetail.getCurrency(), rewardTransactionDetail.getExpiryDate(), rewardTransactionDetail.getCreatedOn());
+            asyncService.sendEventAndUserAttributeToWebEngage(webEngageEvent);
         }
     }
 
@@ -468,7 +480,18 @@ public class ReferAndRewardDataService {
 
         if (fkycCompletedWithIn <= Long.parseLong(lkycCompletionMonthDuration)) {
             //Send Event and user attribute to web engage//
-            asyncService.sendEventAndUserAttributeToWebEngage(TriggerCriteriaConstants.KYC_COMPLETION, referAndReward.getMobileNumber(), WebEngageEventsEnum.REWARD_EARNED.toString(), rewardTransactionDetail.getRewardType(), rewardTransactionDetail.getCurrency(), rewardTransactionDetail.getExpiryDate(), rewardTransactionDetail.getCreatedOn());
+
+            WebEngageEvent webEngageEvent = WebEngageEvent.builder().
+                    criteria(TriggerCriteriaConstants.KYC_COMPLETION)
+                    .mobileNumber(referAndReward.getMobileNumber())
+                    .expiryDate(rewardTransactionDetail.getExpiryDate())
+                    .currency(rewardTransactionDetail.getCurrency())
+                    .eventName(WebEngageEventsEnum.REWARD_EARNED.toString())
+                    .rewardType(rewardTransactionDetail.getRewardType())
+                    .createdOn(rewardTransactionDetail.getCreatedOn())
+                    .build();
+
+            asyncService.sendEventAndUserAttributeToWebEngage(webEngageEvent);
         }
     }
 

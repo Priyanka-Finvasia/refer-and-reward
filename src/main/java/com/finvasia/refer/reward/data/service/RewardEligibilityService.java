@@ -15,6 +15,7 @@ import com.finvasia.refer.reward.data.constants.Constants.TriggerCriteriaConstan
 import com.finvasia.refer.reward.data.dto.MonthlyUpiRewardStats;
 import com.finvasia.refer.reward.data.dto.RewardEventRequest;
 import com.finvasia.refer.reward.data.dto.RewardEventResponse;
+import com.finvasia.refer.reward.data.model.WebEngageEvent;
 import com.finvasia.refer.reward.data.util.Converter;
 import com.finvasia.refer.reward.data.util.DateTimeUtils;
 import com.google.gson.Gson;
@@ -82,7 +83,7 @@ public class RewardEligibilityService {
 
         if (referAndReward != null) {
 
-            RewardTransactionSummary transactionDetail = rewardTransactionDetailRepository.findTopByReward_IdOrderByCreatedOnDesc(referAndReward.getId());
+            RewardTransactionSummary transactionDetail = rewardTransactionDetailRepository.findByRewardIdOrderByCreatedOnDesc(referAndReward.getId());
 
             if (StringConstants.BBPS.equalsIgnoreCase(rewardEventRequest.getModuleType())) {
 
@@ -111,8 +112,18 @@ public class RewardEligibilityService {
 
         if (referAndReward != null) {
 
+            WebEngageEvent webEngageEvent = WebEngageEvent.builder().
+                    criteria(TriggerCriteriaConstants.SAVING_ACCOUNT_OPENED)
+                    .mobileNumber(rewardEventRequest.getMobileNumber())
+                    .expiryDate(rewardTransactionDetail.getExpiryDate())
+                    .currency(rewardTransactionDetail.getCurrency())
+                    .eventName(WebEngageEventsEnum.REWARD_EARNED.toString())
+                    .rewardType(rewardTransactionDetail.getRewardType())
+                    .createdOn(rewardTransactionDetail.getCreatedOn())
+                    .build();
+
             //Send Event and user attribute to web engage//
-            asyncService.sendEventAndUserAttributeToWebEngage(TriggerCriteriaConstants.SAVING_ACCOUNT_OPENED, rewardEventRequest.getMobileNumber(), WebEngageEventsEnum.REWARD_EARNED.toString(), rewardTransactionDetail.getRewardType(), rewardTransactionDetail.getCurrency(), rewardTransactionDetail.getExpiryDate(), rewardTransactionDetail.getCreatedOn());
+            asyncService.sendEventAndUserAttributeToWebEngage(webEngageEvent);
 
             rewardEventResponse.setRewardEligible(true);
         }
@@ -161,9 +172,17 @@ public class RewardEligibilityService {
                     criteria = TriggerCriteriaConstants.BANK_TRANSFER.replace("{type}", transactionType.replaceAll("_", "")).replace("{amount}", transactionSubTypeAmount);
                 }
 
-
+                WebEngageEvent webEngageEvent = WebEngageEvent.builder().
+                        criteria(criteria)
+                        .mobileNumber(rewardEventRequest.getMobileNumber())
+                        .expiryDate(rewardTransactionDetail.getExpiryDate())
+                        .currency(rewardTransactionDetail.getCurrency())
+                        .eventName(WebEngageEventsEnum.REWARD_EARNED.toString())
+                        .rewardType(rewardTransactionDetail.getRewardType())
+                        .createdOn(rewardTransactionDetail.getCreatedOn())
+                        .build();
                 //Send Event and user attribute to web engage//
-                asyncService.sendEventAndUserAttributeToWebEngage(criteria, rewardEventRequest.getMobileNumber(), WebEngageEventsEnum.REWARD_EARNED.toString(), rewardTransactionDetail.getRewardType(), rewardTransactionDetail.getCurrency(), rewardTransactionDetail.getExpiryDate(), rewardTransactionDetail.getCreatedOn());
+                asyncService.sendEventAndUserAttributeToWebEngage(webEngageEvent);
 
 
             }
@@ -206,8 +225,18 @@ public class RewardEligibilityService {
 
                 String criteria = TriggerCriteriaConstants.BBPS_PAYMENT.replace("{type}", transactionSubType.replaceAll("_", "")).replace("{amount}", eligibleAmount);
 
+                WebEngageEvent webEngageEvent = WebEngageEvent.builder().
+                        criteria(criteria)
+                        .mobileNumber(rewardEventRequest.getMobileNumber())
+                        .expiryDate(rewardTransactionDetail.getExpiryDate())
+                        .currency(rewardTransactionDetail.getCurrency())
+                        .eventName(WebEngageEventsEnum.REWARD_EARNED.toString())
+                        .rewardType(rewardTransactionDetail.getRewardType())
+                        .createdOn(rewardTransactionDetail.getCreatedOn())
+                        .build();
+
                 //Send Event and user attribute to web engage//
-                asyncService.sendEventAndUserAttributeToWebEngage(criteria, rewardEventRequest.getMobileNumber(), WebEngageEventsEnum.REWARD_EARNED.toString(), rewardTransactionDetail.getRewardType(), rewardTransactionDetail.getCurrency(), rewardTransactionDetail.getExpiryDate(), rewardTransactionDetail.getCreatedOn());
+                asyncService.sendEventAndUserAttributeToWebEngage(webEngageEvent);
 
                 return new RewardEventResponse(true);
 
@@ -248,10 +277,19 @@ public class RewardEligibilityService {
 
             String criteria = TriggerCriteriaConstants.BBPS_BILL_PAYMENT.replace("{count}", String.valueOf(totalTransaction));
 
-            RewardTransactionSummary rewardTransactionDetail = rewardTransactionDetailRepository.findTopByReward_IdOrderByCreatedOnDesc(referAndReward.getId());
+            RewardTransactionSummary rewardTransactionDetail = rewardTransactionDetailRepository.findByRewardIdOrderByCreatedOnDesc(referAndReward.getId());
 
+            WebEngageEvent webEngageEvent = WebEngageEvent.builder().
+                    criteria(criteria)
+                    .mobileNumber(referAndReward.getMobileNumber())
+                    .expiryDate(rewardTransactionDetail.getExpiryDate())
+                    .currency(rewardTransactionDetail.getCurrency())
+                    .eventName(WebEngageEventsEnum.REWARD_EARNED.toString())
+                    .rewardType(rewardTransactionDetail.getRewardType())
+                    .createdOn(rewardTransactionDetail.getCreatedOn())
+                    .build();
             //Send Event and user attribute to web engage//
-            asyncService.sendEventAndUserAttributeToWebEngage(criteria, rewardEventRequest.getMobileNumber(), WebEngageEventsEnum.REWARD_EARNED.toString(), rewardTransactionDetail.getRewardType(), rewardTransactionDetail.getCurrency(), rewardTransactionDetail.getExpiryDate(), rewardTransactionDetail.getCreatedOn());
+            asyncService.sendEventAndUserAttributeToWebEngage(webEngageEvent);
         }
 
         return isEligible;

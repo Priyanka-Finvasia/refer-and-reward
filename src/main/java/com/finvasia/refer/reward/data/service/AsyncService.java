@@ -4,28 +4,22 @@ import com.finvasia.common.enums.ModuleNameEnum;
 import com.finvasia.common.model.webEngage.WebEngageCreateUserRequest;
 import com.finvasia.common.model.webEngage.WebEngageEventRequest;
 import com.finvasia.common.utils.WebEngageUtils;
-import com.finvasia.nbdb.entity.ReferAndReward;
 import com.finvasia.nbdb.entity.RewardTransactionDetail;
-import com.finvasia.nbdb.repository.ReferAndRewardRepository;
 import com.finvasia.nbdb.repository.RewardTransactionDetailRepository;
 import com.finvasia.refer.reward.data.config.PropertiesConfig;
 import com.finvasia.refer.reward.data.constants.Constants;
-import com.finvasia.refer.reward.data.dto.CustomerEventRequest;
 import com.finvasia.refer.reward.data.dto.CustomerReferAndRewardRequest;
-import com.finvasia.refer.reward.data.dto.CustomerTransactionRequest;
-import com.finvasia.refer.reward.data.dto.ReferAndRewardResult;
 import com.finvasia.refer.reward.data.enums.WebengageRequestFieldEnum;
+import com.finvasia.refer.reward.data.model.WebEngageEvent;
 import com.finvasia.refer.reward.data.util.Converter;
 import com.finvasia.refer.reward.data.util.DateTimeUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
-import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -39,40 +33,30 @@ public class AsyncService {
     private final RewardTransactionDetailRepository rewardTransactionDetailRepository;
 
 
-    @Async
+    @Async("taskExecutor")
     public void processCustomerAsync(
             CustomerReferAndRewardRequest customerReferAndRewardRequest) {
         referAndRewardDataService.processCustomerRequest(customerReferAndRewardRequest);
     }
 
-    public ReferAndRewardResult processTransactionAsync(CustomerTransactionRequest customerTransactionRequest) {
-        return referAndRewardDataService.processTransactionRequest(customerTransactionRequest);
-
-    }
-
-    public ReferAndRewardResult processEventAsync(CustomerEventRequest customerEventRequest) {
-        return referAndRewardDataService.processEventRequest(customerEventRequest);
-    }
-
     @Async("taskExecutor")
-    public void sendEventAndUserAttributeToWebEngage(String criteria, String mobileNumber, String eventName,
-            String rewardType, String currency, Date expiryDate, Date createdOn) {
+    public void sendEventAndUserAttributeToWebEngage(WebEngageEvent webEngageEvent) {
 
         Map<String, Object> webEngageEventData = new HashMap<>();
 
-        webEngageEventData.put(WebengageRequestFieldEnum.TRIGGER_CRITERIA.getFieldName(), criteria);
-        webEngageEventData.put(WebengageRequestFieldEnum.TYPE.getFieldName(), converter.isPointReward(rewardType) ? Constants.StringConstants.BOOST : Constants.StringConstants.CASH_BACK);
-        webEngageEventData.put(WebengageRequestFieldEnum.AMOUNT.getFieldName(), currency);
-        webEngageEventData.put(WebengageRequestFieldEnum.EXPIRY.getFieldName(), expiryDate != null ? expiryDate : dateTimeUtils.getExpireDateIfNull(createdOn));
+        webEngageEventData.put(WebengageRequestFieldEnum.TRIGGER_CRITERIA.getFieldName(), webEngageEvent.getCriteria());
+        webEngageEventData.put(WebengageRequestFieldEnum.TYPE.getFieldName(), converter.isPointReward(webEngageEvent.getRewardType()) ? Constants.StringConstants.BOOST : Constants.StringConstants.CASH_BACK);
+        webEngageEventData.put(WebengageRequestFieldEnum.AMOUNT.getFieldName(), webEngageEvent.getCurrency());
+        webEngageEventData.put(WebengageRequestFieldEnum.EXPIRY.getFieldName(), webEngageEvent.getExpiryDate() != null ? webEngageEvent.getExpiryDate() : dateTimeUtils.getExpireDateIfNull(webEngageEvent.getCreatedOn()));
 
         WebEngageEventRequest webEngageEventRequest = WebEngageEventRequest.builder()
-                .userId(mobileNumber).eventName(eventName)
+                .userId(webEngageEvent.getMobileNumber()).eventName(webEngageEvent.getEventName())
                 .eventData(webEngageEventData).module(ModuleNameEnum.REFER_AND_REWARD.getValue())
                 .build();
 
         webEngageUtils.sendCreateEventToWebEngageAsync(webEngageEventRequest, propertiesConfig.getWebEngageSqsUrl());
 
-        List<RewardTransactionDetail> allTransactions = rewardTransactionDetailRepository.findByMobileNumber(mobileNumber);
+        List<RewardTransactionDetail> allTransactions = rewardTransactionDetailRepository.findByMobileNumber(webEngageEvent.getMobileNumber());
 
         //Send user attribute to web Engage//
         Map<String, Object> attributes = new HashMap<>();
@@ -88,7 +72,7 @@ public class AsyncService {
         attributes.put(WebengageRequestFieldEnum.REWARD_CASHBACK_UTILISED.getFieldName(), cashUtilised);
         attributes.put(WebengageRequestFieldEnum.REWARD_BOOSTS_UTILISED.getFieldName(), bootUtilised);
 
-        WebEngageCreateUserRequest webEngageCreateUserRequest = WebEngageCreateUserRequest.builder().userId(mobileNumber).attributes(attributes).build();
+        WebEngageCreateUserRequest webEngageCreateUserRequest = WebEngageCreateUserRequest.builder().userId(webEngageEvent.getMobileNumber()).attributes(attributes).build();
 
         webEngageUtils.sendCreateUserToWebEngageAsync(webEngageCreateUserRequest, propertiesConfig.getWebEngageSqsUrl());
     }
