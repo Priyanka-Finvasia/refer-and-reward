@@ -58,14 +58,14 @@ public class ReferAndRewardDashboardService {
     private final ReferAndRewardDataService referAndRewardDataService;
     private final PropertiesConfig propertiesConfig;
     private final Converter converter;
-    private final AsyncService asyncService;
+    private final RewardAsyncService rewardAsyncService;
 
     public ReferAndRewardDashboardService(ReferAndRewardRepository referAndRewardRepository,
             RewardTransactionDetailRepository rewardTransactionDetailRepository, UserProfile userProfile,
             LoggerUtils loggerUtils,
             DateTimeUtils dateTimeUtils, @Qualifier("referAndRewardData") Map<String, Object> referAndRewardData,
             ReferAndRewardDataService referAndRewardDataService, PropertiesConfig propertiesConfig,
-            Converter converter, AsyncService asyncService) {
+            Converter converter, RewardAsyncService rewardAsyncService) {
         this.referAndRewardRepository = referAndRewardRepository;
         this.rewardTransactionDetailRepository = rewardTransactionDetailRepository;
         this.userProfile = userProfile;
@@ -76,7 +76,7 @@ public class ReferAndRewardDashboardService {
         this.referAndRewardDataService = referAndRewardDataService;
         this.propertiesConfig = propertiesConfig;
         this.converter = converter;
-        this.asyncService = asyncService;
+        this.rewardAsyncService = rewardAsyncService;
     }
 
     public DashboardResponse getReferAndRewardList(RewardListRequest rewardListRequest) {
@@ -266,7 +266,7 @@ public class ReferAndRewardDashboardService {
                 .build();
 
         //Send Event to web engage//
-        asyncService.sendEventAndUserAttributeToWebEngage(webEngageEvent);
+        rewardAsyncService.sendEventAndUserAttributeToWebEngage(webEngageEvent);
 
         return unlockRewardResponse;
     }

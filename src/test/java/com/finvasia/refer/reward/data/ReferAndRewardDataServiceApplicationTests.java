@@ -32,7 +32,7 @@ import com.finvasia.refer.reward.data.mockObjects.MockReferAndRewardEventRequest
 import com.finvasia.refer.reward.data.mockObjects.ReferAndRewardMockResponse;
 import com.finvasia.refer.reward.data.mockObjects.ReferAndRewardRequestMock;
 import com.finvasia.refer.reward.data.model.EventRequest;
-import com.finvasia.refer.reward.data.service.AsyncService;
+import com.finvasia.refer.reward.data.service.RewardAsyncService;
 import com.finvasia.refer.reward.data.service.ReferAndRewardDataService;
 import com.finvasia.refer.reward.data.service.RewardEligibilityService;
 import com.finvasia.refer.reward.data.util.Converter;
@@ -110,7 +110,7 @@ class ReferAndRewardDataServiceApplicationTests {
     private static final String INVALID_REFER_REWARD_ID = "0";
     private static final String RESPONSE_SUCCESS = "Success";
     @Mock
-    private AsyncService asyncService;
+    private RewardAsyncService rewardAsyncService;
     private MockReferAndRewardEventRequest mockReferAndRewardEventRequest;
     private RewardEligibilityService rewardEligibilityService;
 
@@ -126,7 +126,7 @@ class ReferAndRewardDataServiceApplicationTests {
         encryptDecryptUtil = new EncryptDecryptUtil(loggerUtils);
         referAndRewardDataService = new ReferAndRewardDataService(loggerUtils, propertiesConfig,
                 converter, restUtils, encryptDecryptUtil, referAndRewardRepository, transactionDetailRepository,
-                randomNumberUtility, staticConfig, rewardEligibilityService, null, asyncService);
+                randomNumberUtility, staticConfig, rewardEligibilityService, null, rewardAsyncService);
         ReflectionTestUtils.setField(referAndRewardDataService, "propertiesConfig",
                 propertiesConfig);
         ReflectionTestUtils.setField(referAndRewardDataService, "restUtils", restUtils);

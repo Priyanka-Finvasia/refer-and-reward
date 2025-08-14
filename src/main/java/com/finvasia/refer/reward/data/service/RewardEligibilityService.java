@@ -59,13 +59,14 @@ public class RewardEligibilityService {
     private final Gson gson;
     private final AmazonS3Utils awsUtils;
 
-    private final AsyncService asyncService;
+    private final RewardAsyncService rewardAsyncService;
 
     public RewardEligibilityService(ReferAndRewardRepository referAndRewardRepository, LoggerUtils loggerUtils,
             @Qualifier("referAndRewardData") Map<String, Object> referAndRewardData,
             PropertiesConfig propertiesConfig,
             Converter convertUtils, RewardTransactionDetailRepository rewardTransactionDetailRepository,
-            DateTimeUtils dateTimeUtils, Gson gson, AmazonS3Utils awsUtils, @Lazy AsyncService asyncService) {
+            DateTimeUtils dateTimeUtils, Gson gson, AmazonS3Utils awsUtils,
+            @Lazy RewardAsyncService rewardAsyncService) {
         this.referAndRewardRepository = referAndRewardRepository;
         this.loggerUtils = loggerUtils;
         this.referAndRewardData = referAndRewardData;
@@ -74,7 +75,7 @@ public class RewardEligibilityService {
         this.rewardTransactionDetailRepository = rewardTransactionDetailRepository;
         this.dateTimeUtils = dateTimeUtils;
         this.gson = gson;
-        this.asyncService = asyncService;
+        this.rewardAsyncService = rewardAsyncService;
 
         this.awsUtils = awsUtils;
     }
@@ -125,7 +126,7 @@ public class RewardEligibilityService {
                     .build();
 
             //Send Event and user attribute to web engage//
-            asyncService.sendEventAndUserAttributeToWebEngage(webEngageEvent);
+            rewardAsyncService.sendEventAndUserAttributeToWebEngage(webEngageEvent);
 
             rewardEventResponse.setRewardEligible(true);
         }
@@ -184,7 +185,7 @@ public class RewardEligibilityService {
                         .createdOn(rewardTransactionDetail.getCreatedOn())
                         .build();
                 //Send Event and user attribute to web engage//
-                asyncService.sendEventAndUserAttributeToWebEngage(webEngageEvent);
+                rewardAsyncService.sendEventAndUserAttributeToWebEngage(webEngageEvent);
 
 
             }
@@ -238,7 +239,7 @@ public class RewardEligibilityService {
                         .build();
 
                 //Send Event and user attribute to web engage//
-                asyncService.sendEventAndUserAttributeToWebEngage(webEngageEvent);
+                rewardAsyncService.sendEventAndUserAttributeToWebEngage(webEngageEvent);
 
                 return new RewardEventResponse(true);
 
@@ -291,7 +292,7 @@ public class RewardEligibilityService {
                     .createdOn(rewardTransactionDetail.getCreatedOn())
                     .build();
             //Send Event and user attribute to web engage//
-            asyncService.sendEventAndUserAttributeToWebEngage(webEngageEvent);
+            rewardAsyncService.sendEventAndUserAttributeToWebEngage(webEngageEvent);
         }
 
         return isEligible;

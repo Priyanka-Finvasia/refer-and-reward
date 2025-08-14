@@ -86,7 +86,7 @@ public class ReferAndRewardDataService {
     private final RewardEligibilityService rewardEligibilityService;
     private final Map<String, Object> referAndRewardFileMap;
 
-    private final AsyncService asyncService;
+    private final RewardAsyncService rewardAsyncService;
 
 
     public ReferAndRewardDataService(LoggerUtils loggerUtils, PropertiesConfig propertiesConfig,
@@ -96,7 +96,7 @@ public class ReferAndRewardDataService {
             RandomNumberUtility randomNumberUtility, StaticConfig staticConfig,
             RewardEligibilityService rewardEligibilityService,
             @Qualifier("referAndRewardData") Map<String, Object> referAndRewardFileMap,
-            @Lazy AsyncService asyncService) {
+            @Lazy RewardAsyncService rewardAsyncService) {
         super();
         this.loggerUtils = loggerUtils;
         this.propertiesConfig = propertiesConfig;
@@ -109,7 +109,7 @@ public class ReferAndRewardDataService {
         this.staticConfig = staticConfig;
         this.rewardEligibilityService = rewardEligibilityService;
         this.referAndRewardFileMap = referAndRewardFileMap;
-        this.asyncService = asyncService;
+        this.rewardAsyncService = rewardAsyncService;
     }
 
     @Retryable(retryFor = {HttpClientErrorException.class,
@@ -454,7 +454,7 @@ public class ReferAndRewardDataService {
                     .build();
 
             //Send Event and user attribute to web engage//
-            asyncService.sendEventAndUserAttributeToWebEngage(webEngageEvent);
+            rewardAsyncService.sendEventAndUserAttributeToWebEngage(webEngageEvent);
         }
     }
 
@@ -491,7 +491,7 @@ public class ReferAndRewardDataService {
                     .createdOn(rewardTransactionDetail.getCreatedOn())
                     .build();
 
-            asyncService.sendEventAndUserAttributeToWebEngage(webEngageEvent);
+            rewardAsyncService.sendEventAndUserAttributeToWebEngage(webEngageEvent);
         }
     }
 

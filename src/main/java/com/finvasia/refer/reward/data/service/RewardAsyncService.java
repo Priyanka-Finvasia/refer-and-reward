@@ -23,7 +23,7 @@ import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
-public class AsyncService {
+public class RewardAsyncService {
 
     private final ReferAndRewardDataService referAndRewardDataService;
     private final WebEngageUtils webEngageUtils;
