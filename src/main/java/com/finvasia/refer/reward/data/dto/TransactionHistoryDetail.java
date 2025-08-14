@@ -9,5 +9,5 @@ import java.util.List;
 @AllArgsConstructor
 public class TransactionHistoryDetail {
     private String monthYear;
-    private List<RewardHistoryResponse> transactionHistory;
+    private List<RewardHistoryResponse> transactionHistoryResponseList;
 }
