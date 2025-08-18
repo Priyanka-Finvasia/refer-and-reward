@@ -5,6 +5,7 @@ import com.finvasia.common.enums.WebEngageEventsEnum;
 import com.finvasia.common.logging.LoggerUtils;
 import com.finvasia.common.utils.AmazonS3Utils;
 import com.finvasia.nbdb.entity.ReferAndReward;
+import com.finvasia.nbdb.entity.RewardTransactionDetail;
 import com.finvasia.nbdb.model.rr.MonthlyUpiTransactionStats;
 import com.finvasia.nbdb.model.rr.RewardTransactionSummary;
 import com.finvasia.nbdb.repository.ReferAndRewardRepository;
@@ -23,6 +24,7 @@ import lombok.Getter;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
 import java.math.BigDecimal;
@@ -39,7 +41,6 @@ import static com.finvasia.refer.reward.data.constants.Constants.StringConstants
 
 @Service
 public class RewardEligibilityService {
-
 
     private final ReferAndRewardRepository referAndRewardRepository;
 
@@ -102,7 +103,6 @@ public class RewardEligibilityService {
             }
         }
 
-
         return new RewardEventResponse();
     }
 
@@ -136,7 +136,6 @@ public class RewardEligibilityService {
 
     private RewardEventResponse checkBankRewardEligibility(RewardEventRequest rewardEventRequest,
             ReferAndReward referAndReward, RewardTransactionSummary rewardTransactionDetail) {
-
 
         Map<String, String> criteriaMap = (Map<String, String>) referAndRewardData.get(rewardEventRequest.getModuleType());
 
@@ -186,7 +185,6 @@ public class RewardEligibilityService {
                         .build();
                 //Send Event and user attribute to web engage//
                 rewardAsyncService.sendEventAndUserAttributeToWebEngage(webEngageEvent);
-
 
             }
         } else {
@@ -371,5 +369,19 @@ public class RewardEligibilityService {
         }
 
         return new RewardEventResponse(false);
+    }
+
+    @Transactional(readOnly = true)
+    public boolean checkIfAlreadyProcessed(String eventType, String mobileNumber) {
+
+        ReferAndReward referAndReward = referAndRewardRepository.findByEventTypeAndMobileNumber(eventType, mobileNumber).orElse(null);
+
+        loggerUtils.printLogStatement(LogLevelEnum.INFO, "checkIfAlreadyProcessed :: referAndReward :: {}", referAndReward);
+
+        if (Objects.isNull(referAndReward)) {
+            return false;
+        }
+
+        return referAndReward.getTransactionDetailList().stream().anyMatch(RewardTransactionDetail::isEligibleForReferAndReward);
     }
 }

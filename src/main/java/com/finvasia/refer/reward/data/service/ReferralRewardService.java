@@ -4,23 +4,31 @@ import com.finvasia.common.enums.LogLevelEnum;
 import com.finvasia.common.exceptions.BadRequestException;
 import com.finvasia.common.exceptions.ExpectationFailedException;
 import com.finvasia.common.logging.LoggerUtils;
+import com.finvasia.nbauth.model.UserData;
+import com.finvasia.nbauth.service.AuthS3Service;
 import com.finvasia.nbdb.entity.RefereeDetails;
 import com.finvasia.nbdb.entity.UserReferralDetails;
+import com.finvasia.nbdb.enums.RewardStatus;
 import com.finvasia.nbdb.repository.RefereeRepository;
 import com.finvasia.nbdb.repository.UserReferralRepository;
 import com.finvasia.refer.reward.data.config.PropertiesConfig;
 import com.finvasia.refer.reward.data.constants.Constants;
 import com.finvasia.refer.reward.data.dto.ApplyReferralCodeRequest;
+import com.finvasia.refer.reward.data.dto.CustomerProfileRequest;
 import com.finvasia.refer.reward.data.dto.GetReferralCodeResponse;
 import com.finvasia.refer.reward.data.dto.StringMessageResponse;
 import com.finvasia.refer.reward.data.enums.ReferAndRewardDataServiceErrorMessageCodeEnum;
 import com.finvasia.refer.reward.data.model.UserProfile;
 import com.finvasia.refer.reward.data.util.RandomNumberUtility;
+import com.google.gson.Gson;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
 import java.time.LocalDateTime;
+import java.util.Optional;
 
 import static com.finvasia.refer.reward.data.constants.Constants.StringConstants.REFERRAL_VALIDATED;
 
@@ -32,25 +40,31 @@ public class ReferralRewardService {
     private final UserProfile userProfile;
     private final RandomNumberUtility randomNumberUtility;
     private final RewardEligibilityService rewardEligibilityService;
+    private final AuthS3Service authS3Service;
+    private final Gson gson;
 
     private final UserReferralRepository userReferralRepository;
+    private final RefereeRepository refereeRepository;
 
     private static final int MAX_RETRIES = 5;
-
-    private final RefereeRepository refereeRepository;
 
     public ReferralRewardService(LoggerUtils loggerUtils,
             PropertiesConfig propertiesConfig,
             UserProfile userProfile,
             RandomNumberUtility randomNumberUtility,
+            RewardEligibilityService rewardEligibilityService,
+            AuthS3Service authS3Service,
+            @Qualifier("gson") Gson gson,
             UserReferralRepository userReferralRepository,
-            RewardEligibilityService rewardEligibilityService, RefereeRepository refereeRepository) {
+            RefereeRepository refereeRepository) {
         this.loggerUtils = loggerUtils;
         this.propertiesConfig = propertiesConfig;
         this.userProfile = userProfile;
         this.randomNumberUtility = randomNumberUtility;
-        this.userReferralRepository = userReferralRepository;
         this.rewardEligibilityService = rewardEligibilityService;
+        this.authS3Service = authS3Service;
+        this.gson = gson;
+        this.userReferralRepository = userReferralRepository;
         this.refereeRepository = refereeRepository;
     }
 
@@ -161,5 +175,56 @@ public class ReferralRewardService {
 
         return userReferralDetails;
 
+    }
+
+    @Transactional(readOnly = true)
+    public RefereeDetails checkIfReferralApplicable(CustomerProfileRequest customerProfileRequest) {
+
+        String customerMobileNumber = customerProfileRequest.getMobileNumber();
+
+        String userS3data = authS3Service.readDataFromS3(propertiesConfig.getAuthDataFileS3BasePath().replace(com.finvasia.nbauth.constants.Constants.StringConstants.MOBILE_NUMBER_FIELD_CONSTANT, customerMobileNumber));
+
+        if (StringUtils.hasText(userS3data)) {
+
+            UserData userData = gson.fromJson(userS3data, UserData.class);
+            if (userData != null) {
+
+                Optional<RefereeDetails> refereeDetails = refereeRepository.findByRefereeUserIdWithParent(userData.getNbUserId());
+                loggerUtils.printLogStatement(LogLevelEnum.INFO, "checkIfReferralApplicable :: refereeDetails.present() :: {}", refereeDetails.isPresent());
+
+                if (refereeDetails.isEmpty()) return null;
+
+                UserReferralDetails userReferralDetails = refereeDetails.get().getReferral();
+                loggerUtils.printLogStatement(LogLevelEnum.DEBUG, "checkIfReferralApplicable :: userReferralDetails :: {}", userReferralDetails);
+
+                if (!userReferralDetails.isUsed()
+                        && !userReferralDetails.getReferralCodeExpiry().isBefore(LocalDateTime.now())) {
+                    customerProfileRequest.setReferrerCode(userReferralDetails.getReferrerMobileNumber());
+                    return refereeDetails.get();
+                } else {
+                    loggerUtils.printLogStatement(LogLevelEnum.DEBUG, "checkIfReferralApplicable :: referralCode status :: ALREADY USED or EXPIRED :: {}", userReferralDetails.getReferralCode());
+
+                    return null;
+                }
+
+            }
+
+        }
+
+        loggerUtils.printLogStatement(LogLevelEnum.ERROR, "User data not found for user : {}", customerMobileNumber);
+        throw new ExpectationFailedException(ReferAndRewardDataServiceErrorMessageCodeEnum.SOMETHING_WENT_WRONG);
+    }
+
+    @Transactional
+    public void markReferralCodeAsUsed(RefereeDetails refereeDetails) {
+
+        UserReferralDetails userReferralDetails = refereeDetails.getReferral();
+
+        userReferralDetails.setUsed(true);
+        userReferralDetails.setRefereeUserId(refereeDetails.getRefereeUserId());
+        userReferralDetails.setRewardStatus(RewardStatus.ISSUED);
+        userReferralDetails.setRewardIssuedAt(LocalDateTime.now());
+
+        userReferralRepository.save(userReferralDetails);
     }
 }
