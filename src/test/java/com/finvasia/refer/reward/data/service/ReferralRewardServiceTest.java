@@ -1,12 +1,17 @@
 package com.finvasia.refer.reward.data.service;
 
+import com.finvasia.common.exceptions.BadRequestException;
 import com.finvasia.common.exceptions.ExpectationFailedException;
 import com.finvasia.common.logging.LoggerUtils;
+import com.finvasia.nbdb.entity.RefereeDetails;
 import com.finvasia.nbdb.entity.UserReferralDetails;
+import com.finvasia.nbdb.repository.RefereeRepository;
 import com.finvasia.nbdb.repository.UserReferralRepository;
 import com.finvasia.refer.reward.data.config.PropertiesConfig;
 import com.finvasia.refer.reward.data.constants.Constants;
+import com.finvasia.refer.reward.data.dto.ApplyReferralCodeRequest;
 import com.finvasia.refer.reward.data.dto.GetReferralCodeResponse;
+import com.finvasia.refer.reward.data.dto.StringMessageResponse;
 import com.finvasia.refer.reward.data.enums.ReferAndRewardDataServiceErrorMessageCodeEnum;
 import com.finvasia.refer.reward.data.mockObjects.MockReferralReward;
 import com.finvasia.refer.reward.data.model.UserProfile;
@@ -22,6 +27,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Collections;
 import java.util.Map;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -48,6 +54,8 @@ class ReferralRewardServiceTest {
     private UserReferralRepository userReferralRepository;
     @Mock
     private RewardEligibilityService rewardEligibilityService;
+    @Mock
+    private RefereeRepository refereeRepository;
 
     private MockReferralReward mockReferralReward;
 
@@ -159,6 +167,69 @@ class ReferralRewardServiceTest {
             assertEquals(ReferAndRewardDataServiceErrorMessageCodeEnum.REFERRAL_CODE_GENERATION_FAILED.getMessage(), expectationFailedException.getMessage());
 
         }
+    }
 
+    @Nested
+    @DisplayName("ReferralRewardService_ApplyReferralCodeTestCases")
+    class ReferralRewardService_ApplyReferralCodeTestCases {
+
+        @Test
+        @DisplayName("ReferralRewardService_ApplyReferralCodeTestCases_Success")
+        void referralRewardService_ApplyReferralCodeTestCases_Success() {
+
+            when(userProfile.getNbUserId()).thenReturn(1L);
+
+            UserReferralDetails mockUserReferralDetails = mockReferralReward.getMockUserReferralDetails(1L, ReferralRewardServiceTest.REFERRAL_CODE, "9XXXXXXXX8", 1);
+            when(userReferralRepository.findByReferralCode(REFERRAL_CODE)).thenReturn(Optional.ofNullable(mockUserReferralDetails));
+            when(refereeRepository.save(any(RefereeDetails.class))).thenReturn(mockReferralReward.getMockRefereeDetails(1L, mockUserReferralDetails));
+
+            ApplyReferralCodeRequest applyReferralCodeRequest = mockReferralReward.getMockApplyReferralCodeRequest();
+
+            StringMessageResponse expectedApplyReferralCodeResponse = mockReferralReward.getMockApplyReferralCodeResponse();
+            StringMessageResponse actualApplyReferralCodeResponse = referralRewardService.applyReferralCode(applyReferralCodeRequest);
+
+            assertEquals(expectedApplyReferralCodeResponse.getMessage(), actualApplyReferralCodeResponse.getMessage());
+        }
+
+        @Test
+        @DisplayName("ReferralRewardService_ApplyReferralCodeTestCases_IsUsed_Failure")
+        void referralRewardService_ApplyReferralCodeTestCases_IsUsed_Failure() {
+
+            when(userProfile.getNbUserId()).thenReturn(1L);
+            UserReferralDetails mockUserReferralDetails = mockReferralReward.getMockUserReferralDetailsIsUsed(1L, ReferralRewardServiceTest.REFERRAL_CODE, "9XXXXXXXX8", 1);
+            when(userReferralRepository.findByReferralCode(REFERRAL_CODE)).thenReturn(Optional.ofNullable(mockUserReferralDetails));
+
+            ApplyReferralCodeRequest applyReferralCodeRequest = mockReferralReward.getMockApplyReferralCodeRequest();
+            ExpectationFailedException expectationFailedException = assertThrows(ExpectationFailedException.class, () -> referralRewardService.applyReferralCode(applyReferralCodeRequest));
+
+            assertEquals(ReferAndRewardDataServiceErrorMessageCodeEnum.REFERRAL_CODE_ALREADY_USED.getMessage(), expectationFailedException.getMessage());
+        }
+
+        @Test
+        @DisplayName("ReferralRewardService_ApplyReferralCodeTestCases_ReferralCodeExpired_Failure")
+        void referralRewardService_ApplyReferralCodeTestCases_ReferralCodeExpired_Failure() {
+
+            when(userProfile.getNbUserId()).thenReturn(1L);
+            UserReferralDetails mockUserReferralDetails = mockReferralReward.getMockUserReferralDetailsExpired(1L, ReferralRewardServiceTest.REFERRAL_CODE, "9XXXXXXXX8", 1);
+            when(userReferralRepository.findByReferralCode(REFERRAL_CODE)).thenReturn(Optional.ofNullable(mockUserReferralDetails));
+
+            ApplyReferralCodeRequest applyReferralCodeRequest = mockReferralReward.getMockApplyReferralCodeRequest();
+            ExpectationFailedException expectationFailedException = assertThrows(ExpectationFailedException.class, () -> referralRewardService.applyReferralCode(applyReferralCodeRequest));
+
+            assertEquals(ReferAndRewardDataServiceErrorMessageCodeEnum.REFERRAL_CODE_EXPIRED.getMessage(), expectationFailedException.getMessage());
+        }
+
+        @Test
+        @DisplayName("ReferralRewardService_ApplyReferralCodeTestCases_ExistByReferralCode_Failure")
+        void referralRewardService_ApplyReferralCodeTestCases_ExistByReferralCode_Failure() {
+
+            when(userProfile.getNbUserId()).thenReturn(1L);
+            when(refereeRepository.existsByRefereeUserId(1L)).thenReturn(true);
+
+            ApplyReferralCodeRequest applyReferralCodeRequest = mockReferralReward.getMockApplyReferralCodeRequest();
+            BadRequestException badRequestException = assertThrows(BadRequestException.class, () -> referralRewardService.applyReferralCode(applyReferralCodeRequest));
+
+            assertEquals(ReferAndRewardDataServiceErrorMessageCodeEnum.REFERRAL_CODE_ALREADY_APPLIED_BY_REFEREE.getMessage(), badRequestException.getMessage());
+        }
     }
 }
