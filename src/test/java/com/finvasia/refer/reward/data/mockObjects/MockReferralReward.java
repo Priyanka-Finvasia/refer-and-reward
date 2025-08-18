@@ -7,6 +7,7 @@ import com.finvasia.nbdb.entity.UserReferralDetails;
 import com.finvasia.nbdb.enums.RewardStatus;
 import com.finvasia.refer.reward.data.constants.Constants;
 import com.finvasia.refer.reward.data.dto.ApplyReferralCodeRequest;
+import com.finvasia.refer.reward.data.dto.CustomerProfileRequest;
 import com.finvasia.refer.reward.data.dto.GetReferralCodeResponse;
 import com.finvasia.refer.reward.data.dto.StringMessageResponse;
 import org.springframework.http.HttpStatus;
@@ -89,6 +90,15 @@ public class MockReferralReward {
                 .referralCodeExpiry(createdAt)
                 .isUsed(true)
                 .build();
+    }
+
+    public CustomerProfileRequest getMockCustomerProfileRequest(String mobileNumber) {
+
+        CustomerProfileRequest mockCustomerProfileRequest = new CustomerProfileRequest();
+        mockCustomerProfileRequest.setMobileNumber(mobileNumber);
+
+        return mockCustomerProfileRequest;
+
     }
 
 }

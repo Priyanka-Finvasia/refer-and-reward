@@ -137,7 +137,7 @@ public class ReferAndRewardDataService {
 
         CustomerProfileRequest customerProfileRequest = createCustomerProfileRequest(customerReferAndRewardRequest, requestId, mobileNumber);
 
-        RefereeDetails refereeDetails = referralRewardService.checkIfReferralApplicable(customerReferAndRewardRequest.getMobileNumber(), customerProfileRequest);
+        RefereeDetails refereeDetails = referralRewardService.checkIfReferralApplicable(customerProfileRequest);
 
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "processCustomerRequest :: customerProfileRequest :: {}", customerProfileRequest);
 

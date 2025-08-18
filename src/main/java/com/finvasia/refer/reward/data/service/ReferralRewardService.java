@@ -178,7 +178,9 @@ public class ReferralRewardService {
     }
 
     @Transactional(readOnly = true)
-    public RefereeDetails checkIfReferralApplicable(String customerMobileNumber, CustomerProfileRequest customerProfileRequest) {
+    public RefereeDetails checkIfReferralApplicable(CustomerProfileRequest customerProfileRequest) {
+
+        String customerMobileNumber = customerProfileRequest.getMobileNumber();
 
         String userS3data = authS3Service.readDataFromS3(propertiesConfig.getAuthDataFileS3BasePath().replace(com.finvasia.nbauth.constants.Constants.StringConstants.MOBILE_NUMBER_FIELD_CONSTANT, customerMobileNumber));
 

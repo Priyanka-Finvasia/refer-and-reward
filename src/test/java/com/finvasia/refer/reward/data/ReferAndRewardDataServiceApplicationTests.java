@@ -196,7 +196,7 @@ class ReferAndRewardDataServiceApplicationTests {
                 ReferAndRewardDataServiceErrorMessageCodeEnum.INTERNAL_SERVICE_ERROR)).thenReturn(
                 responseEntity);
 
-        when(referralRewardService.checkIfReferralApplicable(anyString(), any(CustomerProfileRequest.class))).thenReturn(null);
+        when(referralRewardService.checkIfReferralApplicable(any(CustomerProfileRequest.class))).thenReturn(null);
 
         referAndRewardDataService.processCustomerRequest(customerReferAndRewardRequest);
         assertEquals(commonReferAndRewardResponse, gson.fromJson(

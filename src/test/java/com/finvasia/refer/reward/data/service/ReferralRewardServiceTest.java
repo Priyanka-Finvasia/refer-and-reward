@@ -270,7 +270,9 @@ class ReferralRewardServiceTest {
             when(authS3Service.readDataFromS3(anyString())).thenReturn(gson.toJson(mockedUserData));
             when(refereeRepository.findByRefereeUserIdWithParent(anyLong())).thenReturn(Optional.of(expectedRefereeDetails));
 
-            RefereeDetails actualResponse = referralRewardService.checkIfReferralApplicable("9XXXXXXXX8", new CustomerProfileRequest());
+            CustomerProfileRequest mockCustomerProfileRequest = mockReferralReward.getMockCustomerProfileRequest("9XXXXXXXX8");
+
+            RefereeDetails actualResponse = referralRewardService.checkIfReferralApplicable(mockCustomerProfileRequest);
 
             assertEquals(expectedRefereeDetails, actualResponse);
 
@@ -288,7 +290,9 @@ class ReferralRewardServiceTest {
             when(authS3Service.readDataFromS3(anyString())).thenReturn(gson.toJson(mockedUserData));
             when(refereeRepository.findByRefereeUserIdWithParent(anyLong())).thenReturn(Optional.of(mockRefereeDetails));
 
-            RefereeDetails actualResponse = referralRewardService.checkIfReferralApplicable("9XXXXXXXX8", new CustomerProfileRequest());
+            CustomerProfileRequest mockCustomerProfileRequest = mockReferralReward.getMockCustomerProfileRequest("9XXXXXXXX8");
+
+            RefereeDetails actualResponse = referralRewardService.checkIfReferralApplicable(mockCustomerProfileRequest);
 
             assertNull(actualResponse);
 
@@ -306,7 +310,9 @@ class ReferralRewardServiceTest {
             when(authS3Service.readDataFromS3(anyString())).thenReturn(gson.toJson(mockedUserData));
             when(refereeRepository.findByRefereeUserIdWithParent(anyLong())).thenReturn(Optional.of(mockRefereeDetails));
 
-            RefereeDetails actualResponse = referralRewardService.checkIfReferralApplicable("9XXXXXXXX8", new CustomerProfileRequest());
+            CustomerProfileRequest mockCustomerProfileRequest = mockReferralReward.getMockCustomerProfileRequest("9XXXXXXXX8");
+
+            RefereeDetails actualResponse = referralRewardService.checkIfReferralApplicable(mockCustomerProfileRequest);
 
             assertNull(actualResponse);
 
@@ -322,7 +328,9 @@ class ReferralRewardServiceTest {
             when(authS3Service.readDataFromS3(anyString())).thenReturn(gson.toJson(mockedUserData));
             when(refereeRepository.findByRefereeUserIdWithParent(anyLong())).thenReturn(Optional.empty());
 
-            RefereeDetails actualResponse = referralRewardService.checkIfReferralApplicable("9XXXXXXXX8", new CustomerProfileRequest());
+            CustomerProfileRequest mockCustomerProfileRequest = mockReferralReward.getMockCustomerProfileRequest("9XXXXXXXX8");
+
+            RefereeDetails actualResponse = referralRewardService.checkIfReferralApplicable(mockCustomerProfileRequest);
 
             assertNull(actualResponse);
 
@@ -335,9 +343,9 @@ class ReferralRewardServiceTest {
             when(propertiesConfig.getAuthDataFileS3BasePath()).thenReturn("/data/auth-data/[MOBILE_NUMBER]/data-test.json");
             when(authS3Service.readDataFromS3(anyString())).thenReturn(null);
 
-            CustomerProfileRequest customerProfileRequest = new CustomerProfileRequest();
+            CustomerProfileRequest mockCustomerProfileRequest = mockReferralReward.getMockCustomerProfileRequest("9XXXXXXXX8");
 
-            ExpectationFailedException expectationFailedException = assertThrows(ExpectationFailedException.class, () -> referralRewardService.checkIfReferralApplicable("9XXXXXXXX8", customerProfileRequest));
+            ExpectationFailedException expectationFailedException = assertThrows(ExpectationFailedException.class, () -> referralRewardService.checkIfReferralApplicable(mockCustomerProfileRequest));
 
             assertEquals(ReferAndRewardDataServiceErrorMessageCodeEnum.SOMETHING_WENT_WRONG.getMessage(), expectationFailedException.getMessage());
 
