@@ -21,7 +21,7 @@ import lombok.NoArgsConstructor;
 public class ApplyReferralCodeRequest {
 
     @NotNull(message = "referral_code is mandatory")
-    @Pattern(regexp = Constants.RegexpPattern.REFERRAL_CODE_REGEX, message = "Referral code must be exactly 8 alphanumeric characters")
+    @Pattern(regexp = Constants.RegexpPattern.REFERRAL_CODE_REGEX, message = "Invalid referral code. Kindly enter a valid referral code and jumpp ahead !")
     @JsonProperty("referral_code")
     private String referralCode;
 }
