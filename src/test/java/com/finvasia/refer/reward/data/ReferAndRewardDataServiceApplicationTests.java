@@ -1,12 +1,4 @@
-
 package com.finvasia.refer.reward.data;
-
-import static org.hibernate.validator.internal.util.Contracts.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -32,18 +24,15 @@ import com.finvasia.refer.reward.data.mockObjects.MockReferAndRewardEventRequest
 import com.finvasia.refer.reward.data.mockObjects.ReferAndRewardMockResponse;
 import com.finvasia.refer.reward.data.mockObjects.ReferAndRewardRequestMock;
 import com.finvasia.refer.reward.data.model.EventRequest;
-import com.finvasia.refer.reward.data.service.RewardAsyncService;
 import com.finvasia.refer.reward.data.service.ReferAndRewardDataService;
+import com.finvasia.refer.reward.data.service.ReferralRewardService;
+import com.finvasia.refer.reward.data.service.RewardAsyncService;
 import com.finvasia.refer.reward.data.service.RewardEligibilityService;
 import com.finvasia.refer.reward.data.util.Converter;
 import com.finvasia.refer.reward.data.util.EncryptDecryptUtil;
 import com.finvasia.refer.reward.data.util.RandomNumberUtility;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-
-import java.util.Collections;
-import java.util.Optional;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -67,6 +56,16 @@ import org.springframework.test.util.ReflectionTestUtils;
 import software.amazon.awssdk.services.secretsmanager.SecretsManagerClient;
 
 import javax.xml.bind.ValidationException;
+import java.util.Collections;
+import java.util.Optional;
+
+import static org.hibernate.validator.internal.util.Contracts.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 @SpringBootTest
@@ -113,6 +112,8 @@ class ReferAndRewardDataServiceApplicationTests {
     private RewardAsyncService rewardAsyncService;
     private MockReferAndRewardEventRequest mockReferAndRewardEventRequest;
     private RewardEligibilityService rewardEligibilityService;
+    @Mock
+    private ReferralRewardService referralRewardService;
 
     @BeforeEach
     void init() {
@@ -126,7 +127,7 @@ class ReferAndRewardDataServiceApplicationTests {
         encryptDecryptUtil = new EncryptDecryptUtil(loggerUtils);
         referAndRewardDataService = new ReferAndRewardDataService(loggerUtils, propertiesConfig,
                 converter, restUtils, encryptDecryptUtil, referAndRewardRepository, transactionDetailRepository,
-                randomNumberUtility, staticConfig, rewardEligibilityService, null, rewardAsyncService);
+                randomNumberUtility, staticConfig, rewardEligibilityService, null, rewardAsyncService, referralRewardService);
         ReflectionTestUtils.setField(referAndRewardDataService, "propertiesConfig",
                 propertiesConfig);
         ReflectionTestUtils.setField(referAndRewardDataService, "restUtils", restUtils);
@@ -194,6 +195,8 @@ class ReferAndRewardDataServiceApplicationTests {
                 httpEntity.getBody(),
                 ReferAndRewardDataServiceErrorMessageCodeEnum.INTERNAL_SERVICE_ERROR)).thenReturn(
                 responseEntity);
+
+        when(referralRewardService.checkIfReferralApplicable(any(CustomerProfileRequest.class))).thenReturn(null);
 
         referAndRewardDataService.processCustomerRequest(customerReferAndRewardRequest);
         assertEquals(commonReferAndRewardResponse, gson.fromJson(

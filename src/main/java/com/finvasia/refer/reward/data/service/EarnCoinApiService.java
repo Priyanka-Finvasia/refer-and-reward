@@ -19,12 +19,13 @@ import com.finvasia.refer.reward.data.model.Payload;
 import com.finvasia.refer.reward.data.model.Reward;
 import com.finvasia.refer.reward.data.util.Converter;
 import com.finvasia.refer.reward.data.util.RandomNumberUtility;
+import org.springframework.stereotype.Service;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
-import org.springframework.stereotype.Service;
 
 @Service
 public class EarnCoinApiService {
@@ -38,8 +39,8 @@ public class EarnCoinApiService {
     private final ReferAndRewardRepository referAndRewardRepository;
     private final Converter converter;
 
-    public EarnCoinApiService(LoggerUtils loggerUtils, PropertiesConfig propertiesConfig, RandomNumberUtility randomNumberUtility, ReferAndRewardDataService referAndRewardDataService,  RewardTransactionDetailRepository rewardTransactionDetailRepository,
-        ReferAndRewardRepository referAndRewardRepository, Converter converter) {
+    public EarnCoinApiService(LoggerUtils loggerUtils, PropertiesConfig propertiesConfig, RandomNumberUtility randomNumberUtility, ReferAndRewardDataService referAndRewardDataService, RewardTransactionDetailRepository rewardTransactionDetailRepository,
+            ReferAndRewardRepository referAndRewardRepository, Converter converter) {
         super();
         this.loggerUtils = loggerUtils;
         this.propertiesConfig = propertiesConfig;
@@ -64,7 +65,7 @@ public class EarnCoinApiService {
 
         ReferAndRewardEarnCoinRequest referAndRewardEarnCoinRequest = ReferAndRewardEarnCoinRequest.builder().uniqueCustomerId(mobileNumber).pointTobePosted(score).reportIdentifier1(Constants.StringConstants.REPORT_IDENTIFIER_1).reportIdentifier2(Constants.StringConstants.REPORT_IDENTIFIER_2).requestId(randomNumberUtility.getRandomNumberGenerate()).narration(Constants.StringConstants.NARRATION).activityDate(activityDate).activityTime(activityTime).pointValidity(Constants.StringConstants.POINT_VALIDITY).activityId(randomNumberUtility.getRandomNumberGenerate()).build();
 
-        CommonReferAndRewardResponse commonReferAndRewardResponse = referAndRewardDataService.makeApiCall(referAndRewardEarnCoinRequest, mobileNumber, propertiesConfig.getEarnCoinReferAndRewardApiUrl());
+        CommonReferAndRewardResponse commonReferAndRewardResponse = referAndRewardDataService.callVendorApi(referAndRewardEarnCoinRequest, mobileNumber, propertiesConfig.getEarnCoinReferAndRewardApiUrl());
 
         if (commonReferAndRewardResponse == null) {
             throw new ExpectationFailedException(ReferAndRewardDataServiceErrorMessageCodeEnum.SOMETHING_WENT_WRONG);
@@ -76,13 +77,13 @@ public class EarnCoinApiService {
             loggerUtils.printLogStatement(LogLevelEnum.INFO, "SUCCESS response received for mobileNumber={}, success Response={}", mobileNumber, commonReferAndRewardResponse);
 
             ReferAndReward referAndReward = referAndRewardRepository.findByEventTypeAndMobileNumber(Constants.StringConstants.GAMING, mobileNumber)
-                .orElseGet(() -> {
-                    ReferAndReward referAndReward1 = new ReferAndReward();
-                    referAndReward1.setMobileNumber(mobileNumber);
-                    referAndReward1.setEventType(Constants.StringConstants.GAMING);
-                    referAndReward1.setRequestType(Constants.StringConstants.TRANSACTION_PROCESS);
-                    return referAndRewardRepository.save(referAndReward1);
-                });
+                    .orElseGet(() -> {
+                        ReferAndReward referAndReward1 = new ReferAndReward();
+                        referAndReward1.setMobileNumber(mobileNumber);
+                        referAndReward1.setEventType(Constants.StringConstants.GAMING);
+                        referAndReward1.setRequestType(Constants.StringConstants.TRANSACTION_PROCESS);
+                        return referAndRewardRepository.save(referAndReward1);
+                    });
 
             // Step 2: Prepare RewardTransactionDetail
             RewardTransactionDetail rewardTransactionDetail = new RewardTransactionDetail();
