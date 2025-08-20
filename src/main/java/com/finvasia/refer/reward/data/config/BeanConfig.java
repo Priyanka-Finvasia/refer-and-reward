@@ -1,14 +1,15 @@
 package com.finvasia.refer.reward.data.config;
 
 import com.finvasia.common.utils.AmazonS3Utils;
-import com.finvasia.common.utils.NbFileUtilityUtils;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import com.zaxxer.hikari.HikariDataSource;
 import org.springframework.boot.jdbc.DataSourceBuilder;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.task.TaskExecutor;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 
 import javax.sql.DataSource;
 import java.util.Map;
@@ -18,17 +19,17 @@ import java.util.Map;
 public class BeanConfig {
 
     private final PropertiesConfig propertiesConfig;
-    private final NbFileUtilityUtils nbFileUtilityUtils;
-    private final Gson gson;
     private final AmazonS3Utils amazonS3Utils;
+    private final Gson gson;
 
-    public BeanConfig(PropertiesConfig propertiesConfig, NbFileUtilityUtils nbFileUtilityUtils,
-            Gson gson, AmazonS3Utils amazonS3Utils) {
+
+    public BeanConfig(PropertiesConfig propertiesConfig, AmazonS3Utils amazonS3Utils,
+            Gson gson) {
+
         super();
         this.propertiesConfig = propertiesConfig;
-        this.nbFileUtilityUtils = nbFileUtilityUtils;
-        this.gson = gson;
         this.amazonS3Utils = amazonS3Utils;
+        this.gson = gson;
     }
 
     @Bean
@@ -69,7 +70,17 @@ public class BeanConfig {
     @Bean(name = "referAndRewardData")
     public Map<String, Object> referAndRewardData() {
         String rewardString = amazonS3Utils.readFileAsStringFromS3(propertiesConfig.getS3BucketName(), propertiesConfig.getReferAndRewardFileUrl());
+
         return gson.fromJson(rewardString, new TypeToken<Map<String, Object>>() {
         }.getType());
+    }
+
+    @Bean(name = "taskExecutor")
+    TaskExecutor taskExecutor() {
+        ThreadPoolTaskExecutor taskExecutor = new ThreadPoolTaskExecutor();
+        taskExecutor.setMaxPoolSize(propertiesConfig.getPoolSize());
+        taskExecutor.setQueueCapacity(propertiesConfig.getQueueCapacity());
+        taskExecutor.afterPropertiesSet();
+        return taskExecutor;
     }
 }
