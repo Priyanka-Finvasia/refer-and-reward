@@ -2,6 +2,7 @@ package com.finvasia.refer.reward.data.controller;
 
 import com.finvasia.common.controller.GenericController;
 import com.finvasia.common.dto.ResponseBO;
+import com.finvasia.common.utils.ErrorCodeUtils;
 import com.finvasia.refer.reward.data.constants.Constants;
 import com.finvasia.refer.reward.data.dto.ApplyReferralCodeRequest;
 import com.finvasia.refer.reward.data.dto.GetReferralCodeResponse;
@@ -26,7 +27,8 @@ public class ReferralRewardController extends GenericController {
 
     private final ReferralRewardService referralRewardService;
 
-    public ReferralRewardController(ReferralRewardService referralRewardService) {
+    public ReferralRewardController(ReferralRewardService referralRewardService, ErrorCodeUtils errorCodeUtils) {
+        super(errorCodeUtils);
         this.referralRewardService = referralRewardService;
     }
 

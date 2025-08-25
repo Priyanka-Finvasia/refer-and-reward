@@ -2,6 +2,7 @@ package com.finvasia.refer.reward.data.controller;
 
 import com.finvasia.common.controller.GenericController;
 import com.finvasia.common.dto.ResponseBO;
+import com.finvasia.common.utils.ErrorCodeUtils;
 import com.finvasia.refer.reward.data.constants.Constants.ResponseMessageConstants;
 import com.finvasia.refer.reward.data.constants.Constants.RewardEligibilityApi;
 import com.finvasia.refer.reward.data.dto.RewardEventRequest;
@@ -19,10 +20,14 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping(RewardEligibilityApi.API_PREFIX)
-@RequiredArgsConstructor
 public class RewardEligibilityController extends GenericController {
 
     private final RewardEligibilityService rewardEligibilityService;
+
+    public RewardEligibilityController(RewardEligibilityService rewardEligibilityService, ErrorCodeUtils errorCodeUtils) {
+        super(errorCodeUtils);
+        this.rewardEligibilityService = rewardEligibilityService;
+    }
 
 
     @PostMapping(RewardEligibilityApi.CHECK_REWARD_ELIGIBILITIES)

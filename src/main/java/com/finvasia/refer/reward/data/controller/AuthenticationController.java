@@ -3,6 +3,7 @@ package com.finvasia.refer.reward.data.controller;
 
 import com.finvasia.common.controller.GenericController;
 import com.finvasia.common.dto.ResponseBO;
+import com.finvasia.common.utils.ErrorCodeUtils;
 import com.finvasia.refer.reward.data.constants.Constants.AuthenticationServiceApi;
 import com.finvasia.refer.reward.data.constants.Constants.ReferAndRewardDataServiceApi;
 import com.finvasia.refer.reward.data.constants.Constants.ResponseMessageConstants;
@@ -22,8 +23,8 @@ public class AuthenticationController extends GenericController {
     private final AuthenticationService authenticationService;
 
     public AuthenticationController(
-            AuthenticationService authenticationService) {
-        super();
+            AuthenticationService authenticationService, ErrorCodeUtils errorCodeUtils) {
+        super(errorCodeUtils);
         this.authenticationService = authenticationService;
     }
 

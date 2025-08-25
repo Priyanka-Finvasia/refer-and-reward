@@ -1,6 +1,7 @@
 package com.finvasia.refer.reward.data.controller;
 
 import com.finvasia.common.controller.GenericController;
+import com.finvasia.common.utils.ErrorCodeUtils;
 import com.finvasia.refer.reward.data.config.StaticConfig;
 import com.finvasia.refer.reward.data.constants.Constants;
 import org.springframework.http.HttpStatus;
@@ -16,7 +17,8 @@ public class DownTimeConfigController extends GenericController {
 
     private final StaticConfig staticConfig;
 
-    public DownTimeConfigController(StaticConfig staticConfig) {
+    public DownTimeConfigController(StaticConfig staticConfig, ErrorCodeUtils errorCodeUtils) {
+        super(errorCodeUtils);
         this.staticConfig = staticConfig;
     }
 

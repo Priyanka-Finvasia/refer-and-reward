@@ -5,6 +5,7 @@ import static com.finvasia.refer.reward.data.constants.Constants.ResponseMessage
 
 import com.finvasia.common.controller.GenericController;
 import com.finvasia.common.dto.ResponseBO;
+import com.finvasia.common.utils.ErrorCodeUtils;
 import com.finvasia.refer.reward.data.constants.Constants.DashBoardServiceApi;
 import com.finvasia.refer.reward.data.constants.Constants.ReferAndRewardDataServiceApi;
 import com.finvasia.refer.reward.data.dto.DashboardResponse;
@@ -32,7 +33,8 @@ public class ReferAndRewardDashboardController extends GenericController {
     private final ReferAndRewardDashboardService dashboardService;
 
 
-    public ReferAndRewardDashboardController(ReferAndRewardDashboardService dashboardService) {
+    public ReferAndRewardDashboardController(ReferAndRewardDashboardService dashboardService, ErrorCodeUtils errorCodeUtils) {
+        super(errorCodeUtils);
         this.dashboardService = dashboardService;
     }
 

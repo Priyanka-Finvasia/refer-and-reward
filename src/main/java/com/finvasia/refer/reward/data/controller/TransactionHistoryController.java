@@ -2,6 +2,7 @@ package com.finvasia.refer.reward.data.controller;
 
 import com.finvasia.common.controller.GenericController;
 import com.finvasia.common.dto.ResponseBO;
+import com.finvasia.common.utils.ErrorCodeUtils;
 import com.finvasia.refer.reward.data.constants.Constants;
 import com.finvasia.refer.reward.data.constants.Constants.TransactionHistoryApi;
 import com.finvasia.refer.reward.data.dto.RewardTransactionHistory;
@@ -20,10 +21,14 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping(TransactionHistoryApi.API_PREFIX)
 @Validated
-@RequiredArgsConstructor
 public class TransactionHistoryController extends GenericController {
 
     private final RewardTransactionHistoryService rewardTransactionHistoryService;
+
+    public TransactionHistoryController(RewardTransactionHistoryService rewardTransactionHistoryService, ErrorCodeUtils errorCodeUtils) {
+        super(errorCodeUtils);
+        this.rewardTransactionHistoryService = rewardTransactionHistoryService;
+    }
 
     @PostMapping(TransactionHistoryApi.GET_REWARD_TRANSACTION_HISTORY)
     public ResponseEntity<ResponseBO<RewardTransactionHistory>> getRewardTransactionHistory(@RequestBody @Valid TransactionHistoryRequest transactionHistoryRequest, HttpServletRequest httpServletRequest) {

@@ -2,6 +2,7 @@ package com.finvasia.refer.reward.data.controller;
 
 import com.finvasia.common.controller.GenericController;
 import com.finvasia.common.dto.ResponseBO;
+import com.finvasia.common.utils.ErrorCodeUtils;
 import com.finvasia.refer.reward.data.constants.Constants.EarnAndBurnServiceApi;
 import com.finvasia.refer.reward.data.constants.Constants.ReferAndRewardDataServiceApi;
 import com.finvasia.refer.reward.data.constants.Constants.ResponseMessageConstants;
@@ -27,7 +28,8 @@ public class BurnCoinApiController extends GenericController {
 
     private final BurnCoinApiService burnCoinApiService;
 
-    public BurnCoinApiController(BurnCoinApiService burnCoinApiService) {
+    public BurnCoinApiController(BurnCoinApiService burnCoinApiService, ErrorCodeUtils errorCodeUtils) {
+        super(errorCodeUtils);
         this.burnCoinApiService = burnCoinApiService;
     }
 

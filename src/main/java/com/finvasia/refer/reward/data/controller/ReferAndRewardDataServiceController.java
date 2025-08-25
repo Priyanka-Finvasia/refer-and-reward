@@ -2,6 +2,7 @@ package com.finvasia.refer.reward.data.controller;
 
 import com.finvasia.common.controller.GenericController;
 import com.finvasia.common.dto.ResponseBO;
+import com.finvasia.common.utils.ErrorCodeUtils;
 import com.finvasia.refer.reward.data.constants.Constants.ReferAndRewardDataServiceApi;
 import com.finvasia.refer.reward.data.constants.Constants.ResponseMessageConstants;
 import com.finvasia.refer.reward.data.dto.CustomerEventRequest;
@@ -28,11 +29,16 @@ import static com.finvasia.refer.reward.data.constants.Constants.StringConstants
 @RestController
 @RequestMapping(ReferAndRewardDataServiceApi.API_PREFIX)
 @Validated
-@RequiredArgsConstructor
 public class ReferAndRewardDataServiceController extends GenericController {
 
     private final RewardAsyncService rewardAsyncService;
     private final ReferAndRewardDataService referAndRewardDataService;
+
+    public ReferAndRewardDataServiceController(RewardAsyncService rewardAsyncService, ReferAndRewardDataService referAndRewardDataService, ErrorCodeUtils errorCodeUtils) {
+        super(errorCodeUtils);
+        this.rewardAsyncService = rewardAsyncService;
+        this.referAndRewardDataService = referAndRewardDataService;
+    }
 
     @PostMapping(ReferAndRewardDataServiceApi.API_PROCESS_CUSTOMER)
     public ResponseEntity<ResponseBO<Object>> processCustomer(
