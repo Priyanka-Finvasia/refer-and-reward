@@ -6,8 +6,11 @@ import com.finvasia.common.logging.LoggerUtils;
 import com.finvasia.nbauth.model.UserData;
 import com.finvasia.nbauth.service.AuthS3Service;
 import com.finvasia.nbdb.entity.RefereeDetails;
+import com.finvasia.nbdb.entity.RewardTransactionDetail;
 import com.finvasia.nbdb.entity.UserReferralDetails;
+import com.finvasia.nbdb.repository.ReferAndRewardRepository;
 import com.finvasia.nbdb.repository.RefereeRepository;
+import com.finvasia.nbdb.repository.RewardTransactionDetailRepository;
 import com.finvasia.nbdb.repository.UserReferralRepository;
 import com.finvasia.refer.reward.data.config.PropertiesConfig;
 import com.finvasia.refer.reward.data.constants.Constants;
@@ -19,6 +22,7 @@ import com.finvasia.refer.reward.data.enums.ReferAndRewardDataServiceErrorMessag
 import com.finvasia.refer.reward.data.mockObjects.MockReferralReward;
 import com.finvasia.refer.reward.data.mockObjects.MockUserData;
 import com.finvasia.refer.reward.data.model.UserProfile;
+import com.finvasia.refer.reward.data.model.WebEngageEvent;
 import com.finvasia.refer.reward.data.util.RandomNumberUtility;
 import com.google.gson.Gson;
 import org.junit.jupiter.api.BeforeEach;
@@ -32,6 +36,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
 
+import java.math.BigDecimal;
 import java.util.Collections;
 import java.util.Map;
 import java.util.Optional;
@@ -43,6 +48,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -69,6 +75,12 @@ class ReferralRewardServiceTest {
     private RefereeRepository refereeRepository;
     @Mock
     private AuthS3Service authS3Service;
+    @Mock
+    private RewardAsyncService rewardAsyncService;
+    @Mock
+    private RewardTransactionDetailRepository rewardTransactionDetailRepository;
+    @Mock
+    private ReferAndRewardRepository referAndRewardRepository;
 
     private Gson gson;
 
@@ -360,6 +372,12 @@ class ReferralRewardServiceTest {
         RefereeDetails refereeDetailsBeforeUpdate = mockReferralReward.getMockRefereeDetails(2, mockUserReferralDetails);
 
         UserReferralDetails mockUserReferralDetailsAfterUpdate = mockReferralReward.getMockUserReferralDetailsIsUsed(1L, ReferralRewardServiceTest.REFERRAL_CODE, "9XXXXXXXX8", 1, 2L);
+
+        when(referAndRewardRepository.findByEventTypeAndMobileNumber(Constants.StringConstants.REFERRAL_POINTS_EARNED_EVENT, "9XXXXXXXX8")).thenReturn(Optional.empty());
+
+        when(rewardTransactionDetailRepository.save(any(RewardTransactionDetail.class))).thenReturn(mockReferralReward.getMockRewardTxnDetailForReferralRewardPointsEarned("9XXXXXXXX8", BigDecimal.valueOf(100)));
+
+        doNothing().when(rewardAsyncService).sendEventAndUserAttributeToWebEngage(any(WebEngageEvent.class));
 
         referralRewardService.markReferralCodeAsUsed(refereeDetailsBeforeUpdate);
 

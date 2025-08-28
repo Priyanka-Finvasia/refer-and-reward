@@ -97,6 +97,10 @@ public interface Constants {
         public static final String REFERRAL_CODE_PLACEHOLDER = "{REFERRAL_CODE}";
         public static final String DEFAULT_REFERRAL_MESSAGE = "Hey! You’ve got to try jUMPP 💸\nSmart UPI, weekly Boosts, and personalised AI insights 🚀\nUse my code {REFERRAL_CODE} to sign up. It’s valid for 14 days ✅";
         public static final String REFERRAL_VALIDATED = "Congratulations !!, Referral validated, referrer and you will earn boosts on completion of account opening.";
+        public static final String REFERRAL_POINTS_EARNED_EVENT = "REFERRAL_POINTS_EARNED";
+        public static final String REFERRAL_TRANSACTION_TYPE = "refer_and_earn";
+        public static final String REFERRAL_REWARD_EARNED_TRANSACTION_SUB_TYPE = "referral_points_earned";
+        public static final String REWARD_CURRENCY_INR = "INR";
 
         private StringConstants() {
         }
@@ -113,6 +117,7 @@ public interface Constants {
         public static final String BBPS_PAYMENT = " {type} > {amount}";
         public static final String BBPS_BILL_PAYMENT = " {count} Bill Payment";
         public static final String SAVING_ACCOUNT_OPENED = "New Bank Account Opened";
+        public static final String REFERRAL_POINTS_EARNED = "Referral Points Earned";
 
         private TriggerCriteriaConstants() {
 

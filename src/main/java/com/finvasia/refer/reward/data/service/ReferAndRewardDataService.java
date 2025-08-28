@@ -578,7 +578,7 @@ public class ReferAndRewardDataService {
                     propertiesConfig.getEncryptionDecryptionSecretKey());
 
             loggerUtils.printLogStatement(LogLevelEnum.INFO,
-                    "Request body after encryption: {}, Headers: {}", requestBody, httpHeaders,
+                    "Request body after encryption: {}, Headers: {}, requestBody: {}", encryptedRequestBody, httpHeaders,
                     requestBody);
 
             return new HttpEntity<>(encryptedRequestBody, httpHeaders);
