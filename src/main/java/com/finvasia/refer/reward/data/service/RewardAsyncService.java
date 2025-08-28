@@ -17,6 +17,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -61,23 +62,22 @@ public class RewardAsyncService {
         //Send user attribute to web Engage//
         Map<String, Object> attributes = new HashMap<>();
 
-        long bootAvailable = countTransactions(allTransactions, false, false, true);
-        long bootUtilised = countTransactions(allTransactions, true, true, true);
-        long cashAvailable = countTransactions(allTransactions, false, false, false);
-        long cashUtilised = countTransactions(allTransactions, true, true, false);
+        BigDecimal boostAvailable = totalCurrencyValue(allTransactions, false, false, true);
+        BigDecimal boostUtilised = totalCurrencyValue(allTransactions, true, true, true);
+        BigDecimal cashAvailable = totalCurrencyValue(allTransactions, false, false, false);
+        BigDecimal cashUtilised = totalCurrencyValue(allTransactions, true, true, false);
 
-
-        attributes.put(WebengageRequestFieldEnum.REWARD_BOOSTS_AVAILABLE.getFieldName(), bootAvailable);
+        attributes.put(WebengageRequestFieldEnum.REWARD_BOOSTS_AVAILABLE.getFieldName(), boostAvailable);
         attributes.put(WebengageRequestFieldEnum.REWARD_CASHBACK_AVAILABLE.getFieldName(), cashAvailable);
         attributes.put(WebengageRequestFieldEnum.REWARD_CASHBACK_UTILISED.getFieldName(), cashUtilised);
-        attributes.put(WebengageRequestFieldEnum.REWARD_BOOSTS_UTILISED.getFieldName(), bootUtilised);
+        attributes.put(WebengageRequestFieldEnum.REWARD_BOOSTS_UTILISED.getFieldName(), boostUtilised);
 
         WebEngageCreateUserRequest webEngageCreateUserRequest = WebEngageCreateUserRequest.builder().userId(webEngageEvent.getMobileNumber()).attributes(attributes).build();
 
         webEngageUtils.sendCreateUserToWebEngageAsync(webEngageCreateUserRequest, propertiesConfig.getWebEngageSqsUrl());
     }
 
-    private long countTransactions(List<RewardTransactionDetail> transactions,
+    private BigDecimal totalCurrencyValue(List<RewardTransactionDetail> transactions,
             boolean isRedeemed,
             boolean isUnlockRewardStatus,
             boolean isPointReward) {
@@ -85,6 +85,6 @@ public class RewardAsyncService {
                 .filter(el -> el.isRedeemed() == isRedeemed)
                 .filter(el -> el.isUnlockRewardStatus() == isUnlockRewardStatus)
                 .filter(el -> converter.isPointReward(el.getRewardType()) == isPointReward)
-                .count();
+                .map(RewardTransactionDetail::getCurrencyValue).reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 }
