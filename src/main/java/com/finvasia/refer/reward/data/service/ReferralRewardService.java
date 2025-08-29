@@ -1,15 +1,20 @@
 package com.finvasia.refer.reward.data.service;
 
 import com.finvasia.common.enums.LogLevelEnum;
+import com.finvasia.common.enums.WebEngageEventsEnum;
 import com.finvasia.common.exceptions.BadRequestException;
 import com.finvasia.common.exceptions.ExpectationFailedException;
 import com.finvasia.common.logging.LoggerUtils;
 import com.finvasia.nbauth.model.UserData;
 import com.finvasia.nbauth.service.AuthS3Service;
+import com.finvasia.nbdb.entity.ReferAndReward;
 import com.finvasia.nbdb.entity.RefereeDetails;
+import com.finvasia.nbdb.entity.RewardTransactionDetail;
 import com.finvasia.nbdb.entity.UserReferralDetails;
 import com.finvasia.nbdb.enums.RewardStatus;
+import com.finvasia.nbdb.repository.ReferAndRewardRepository;
 import com.finvasia.nbdb.repository.RefereeRepository;
+import com.finvasia.nbdb.repository.RewardTransactionDetailRepository;
 import com.finvasia.nbdb.repository.UserReferralRepository;
 import com.finvasia.refer.reward.data.config.PropertiesConfig;
 import com.finvasia.refer.reward.data.constants.Constants;
@@ -19,15 +24,19 @@ import com.finvasia.refer.reward.data.dto.GetReferralCodeResponse;
 import com.finvasia.refer.reward.data.dto.StringMessageResponse;
 import com.finvasia.refer.reward.data.enums.ReferAndRewardDataServiceErrorMessageCodeEnum;
 import com.finvasia.refer.reward.data.model.UserProfile;
+import com.finvasia.refer.reward.data.model.WebEngageEvent;
 import com.finvasia.refer.reward.data.util.RandomNumberUtility;
 import com.google.gson.Gson;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.Date;
 import java.util.Optional;
 
 import static com.finvasia.refer.reward.data.constants.Constants.StringConstants.REFERRAL_VALIDATED;
@@ -42,9 +51,12 @@ public class ReferralRewardService {
     private final RewardEligibilityService rewardEligibilityService;
     private final AuthS3Service authS3Service;
     private final Gson gson;
+    private final RewardAsyncService asyncService;
 
     private final UserReferralRepository userReferralRepository;
     private final RefereeRepository refereeRepository;
+    private final ReferAndRewardRepository referAndRewardRepository;
+    private final RewardTransactionDetailRepository rewardTransactionDetailRepository;
 
     private static final int MAX_RETRIES = 5;
 
@@ -56,7 +68,10 @@ public class ReferralRewardService {
             AuthS3Service authS3Service,
             @Qualifier("gson") Gson gson,
             UserReferralRepository userReferralRepository,
-            RefereeRepository refereeRepository) {
+            RefereeRepository refereeRepository,
+            @Lazy RewardAsyncService asyncService,
+            ReferAndRewardRepository referAndRewardRepository,
+            RewardTransactionDetailRepository rewardTransactionDetailRepository) {
         this.loggerUtils = loggerUtils;
         this.propertiesConfig = propertiesConfig;
         this.userProfile = userProfile;
@@ -66,6 +81,9 @@ public class ReferralRewardService {
         this.gson = gson;
         this.userReferralRepository = userReferralRepository;
         this.refereeRepository = refereeRepository;
+        this.referAndRewardRepository = referAndRewardRepository;
+        this.rewardTransactionDetailRepository = rewardTransactionDetailRepository;
+        this.asyncService = asyncService;
     }
 
     public GetReferralCodeResponse getReferralCode() {
@@ -220,11 +238,59 @@ public class ReferralRewardService {
 
         UserReferralDetails userReferralDetails = refereeDetails.getReferral();
 
+        RewardTransactionDetail rewardTransactionDetail = addReferralRewardEarnedToHistory(userReferralDetails.getReferrerMobileNumber());
+
         userReferralDetails.setUsed(true);
         userReferralDetails.setRefereeUserId(refereeDetails.getRefereeUserId());
         userReferralDetails.setRewardStatus(RewardStatus.ISSUED);
         userReferralDetails.setRewardIssuedAt(LocalDateTime.now());
 
         userReferralRepository.save(userReferralDetails);
+
+        // send event to webEngage to inform referrer about rewards earned
+        WebEngageEvent webEngageEvent = WebEngageEvent.builder()
+                .criteria(Constants.TriggerCriteriaConstants.REFERRAL_POINTS_EARNED)
+                .mobileNumber(userReferralDetails.getReferrerMobileNumber())
+                .expiryDate(rewardTransactionDetail.getExpiryDate())
+                .rewardAmount(rewardTransactionDetail.getCurrencyValue())
+                .currency(rewardTransactionDetail.getCurrency())
+                .eventName(WebEngageEventsEnum.REWARD_EARNED.toString())
+                .rewardType(rewardTransactionDetail.getRewardType())
+                .createdOn(rewardTransactionDetail.getCreatedOn())
+                .build();
+
+        asyncService.sendEventAndUserAttributeToWebEngage(webEngageEvent);
     }
+
+    private RewardTransactionDetail addReferralRewardEarnedToHistory(String referrerMobileNumber) {
+
+        loggerUtils.printLogStatement(LogLevelEnum.INFO, "addReferralRewardEarnedToHistory :: {}", referrerMobileNumber);
+
+        Optional<ReferAndReward> referAndRewardOptional = referAndRewardRepository.findByEventTypeAndMobileNumber(Constants.StringConstants.REFERRAL_POINTS_EARNED_EVENT, referrerMobileNumber);
+
+        ReferAndReward referAndRewardRecord = referAndRewardOptional.orElseGet(() -> referAndRewardRepository.save(ReferAndReward.builder()
+                .eventType(Constants.StringConstants.REFERRAL_POINTS_EARNED_EVENT)
+                .mobileNumber(referrerMobileNumber)
+                .build()));
+
+        // insert a new record for referral point earned
+        RewardTransactionDetail rewardTransactionDetail = RewardTransactionDetail.builder()
+                .reward(referAndRewardRecord)
+                .isUnlockRewardStatus(true)
+                .isRedeemed(true)
+                .rewardType(Constants.StringConstants.POINT)
+                .currency(Constants.StringConstants.REWARD_CURRENCY_INR)
+                .currencyValue(BigDecimal.valueOf(propertiesConfig.getReferralPointsEarned()))
+                .accrualDate(new Date())
+                .transactionType(Constants.StringConstants.REFERRAL_TRANSACTION_TYPE)
+                .transactionSubType(Constants.StringConstants.REFERRAL_REWARD_EARNED_TRANSACTION_SUB_TYPE)
+                .build();
+
+        rewardTransactionDetailRepository.save(rewardTransactionDetail);
+
+        loggerUtils.printLogStatement(LogLevelEnum.INFO, "addReferralRewardEarnedToHistory :: {} with id {}", referrerMobileNumber, rewardTransactionDetail.getId());
+
+        return rewardTransactionDetail;
+    }
+
 }

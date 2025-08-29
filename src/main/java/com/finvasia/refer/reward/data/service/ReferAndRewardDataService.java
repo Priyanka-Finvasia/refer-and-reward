@@ -448,6 +448,7 @@ public class ReferAndRewardDataService {
                     .mobileNumber(rewardTransactionDetail.getReward().getMobileNumber())
                     .expiryDate(rewardTransactionDetail.getExpiryDate())
                     .currency(rewardTransactionDetail.getCurrency())
+                    .rewardAmount(rewardTransactionDetail.getCurrencyValue())
                     .eventName(WebEngageEventsEnum.REWARD_EARNED.toString())
                     .rewardType(rewardTransactionDetail.getRewardType())
                     .createdOn(rewardTransactionDetail.getCreatedOn())
@@ -486,6 +487,7 @@ public class ReferAndRewardDataService {
                     .mobileNumber(referAndReward.getMobileNumber())
                     .expiryDate(rewardTransactionDetail.getExpiryDate())
                     .currency(rewardTransactionDetail.getCurrency())
+                    .rewardAmount(rewardTransactionDetail.getCurrencyValue())
                     .eventName(WebEngageEventsEnum.REWARD_EARNED.toString())
                     .rewardType(rewardTransactionDetail.getRewardType())
                     .createdOn(rewardTransactionDetail.getCreatedOn())
@@ -578,7 +580,7 @@ public class ReferAndRewardDataService {
                     propertiesConfig.getEncryptionDecryptionSecretKey());
 
             loggerUtils.printLogStatement(LogLevelEnum.INFO,
-                    "Request body after encryption: {}, Headers: {}", requestBody, httpHeaders,
+                    "Request body after encryption: {}, Headers: {}, requestBody: {}", encryptedRequestBody, httpHeaders,
                     requestBody);
 
             return new HttpEntity<>(encryptedRequestBody, httpHeaders);
