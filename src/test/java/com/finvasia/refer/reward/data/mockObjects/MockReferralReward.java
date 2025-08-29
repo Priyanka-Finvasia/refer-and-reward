@@ -2,7 +2,9 @@ package com.finvasia.refer.reward.data.mockObjects;
 
 import com.finvasia.common.dto.ResponseBO;
 import com.finvasia.common.utils.DateUtils;
+import com.finvasia.nbdb.entity.ReferAndReward;
 import com.finvasia.nbdb.entity.RefereeDetails;
+import com.finvasia.nbdb.entity.RewardTransactionDetail;
 import com.finvasia.nbdb.entity.UserReferralDetails;
 import com.finvasia.nbdb.enums.RewardStatus;
 import com.finvasia.refer.reward.data.constants.Constants;
@@ -12,6 +14,7 @@ import com.finvasia.refer.reward.data.dto.GetReferralCodeResponse;
 import com.finvasia.refer.reward.data.dto.StringMessageResponse;
 import org.springframework.http.HttpStatus;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Date;
 
@@ -99,6 +102,25 @@ public class MockReferralReward {
 
         return mockCustomerProfileRequest;
 
+    }
+
+    public RewardTransactionDetail getMockRewardTxnDetailForReferralRewardPointsEarned(String referrerMobileNumber, BigDecimal rewardPoints) {
+
+        return RewardTransactionDetail.builder()
+                .id(1L)
+                .reward(ReferAndReward.builder()
+                        .eventType(Constants.StringConstants.REFERRAL_POINTS_EARNED_EVENT)
+                        .mobileNumber(referrerMobileNumber)
+                        .build())
+                .isUnlockRewardStatus(true)
+                .isRedeemed(true)
+                .rewardType(Constants.StringConstants.POINT)
+                .currency(Constants.StringConstants.REWARD_CURRENCY_INR)
+                .currencyValue(rewardPoints)
+                .accrualDate(new Date())
+                .transactionType(Constants.StringConstants.REFERRAL_TRANSACTION_TYPE)
+                .transactionSubType(Constants.StringConstants.REFERRAL_REWARD_EARNED_TRANSACTION_SUB_TYPE)
+                .build();
     }
 
 }

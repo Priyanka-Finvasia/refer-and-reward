@@ -79,6 +79,7 @@ public class PropertiesConfig {
 
     private final int poolSize;
     private final int queueCapacity;
+    private final int referralPointsEarned;
 
     public PropertiesConfig(AwsSecretManagerUtil awsSecretManagerUtil,
             @Value("${fv.timestamp.buffer.count}") int fvTimestampBuffer,
@@ -142,7 +143,8 @@ public class PropertiesConfig {
             @Value("${referral.code.expiry.in.days:14}") int referralCodeExpiresInDays,
             @Value("${referee.allowed.statuses}") String refereeAllowedStatuses,
             @Value("${async.request.poolsize}") int poolSize,
-            @Value("${async.request.queuesize}") int queueCapacity
+            @Value("${async.request.queuesize}") int queueCapacity,
+            @Value("${referral.points.earned:100}") int referralPointsEarned
     ) {
         super();
 
@@ -219,5 +221,6 @@ public class PropertiesConfig {
         this.referralCodeExpiresInDays = referralCodeExpiresInDays;
         this.refereeAllowedStatuses = refereeAllowedStatuses;
         this.authDataFileS3BasePath = authDataFileS3BasePath;
+        this.referralPointsEarned = referralPointsEarned;
     }
 }

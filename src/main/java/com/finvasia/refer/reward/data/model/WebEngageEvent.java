@@ -5,6 +5,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.math.BigDecimal;
 import java.util.Date;
 
 @Data
@@ -18,6 +19,7 @@ public class WebEngageEvent {
     private String eventName;
     private String rewardType;
     private String currency;
+    private BigDecimal rewardAmount;
     private Date expiryDate;
     private Date createdOn;
 }

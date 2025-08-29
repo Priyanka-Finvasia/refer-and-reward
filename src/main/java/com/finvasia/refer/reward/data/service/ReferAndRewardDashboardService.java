@@ -259,6 +259,7 @@ public class ReferAndRewardDashboardService {
                 .mobileNumber(rewardTransactionDetail.getReward().getMobileNumber())
                 .expiryDate(rewardTransactionDetail.getExpiryDate())
                 .currency(rewardTransactionDetail.getCurrency())
+                .rewardAmount(rewardTransactionDetail.getCurrencyValue())
                 .eventName(WebEngageEventsEnum.REWARD_CLAIMED.toString())
                 .rewardType(rewardTransactionDetail.getRewardType())
                 .createdOn(rewardTransactionDetail.getCreatedOn())
