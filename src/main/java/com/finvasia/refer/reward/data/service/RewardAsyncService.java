@@ -46,8 +46,9 @@ public class RewardAsyncService {
         Map<String, Object> webEngageEventData = new HashMap<>();
 
         webEngageEventData.put(WebengageRequestFieldEnum.TRIGGER_CRITERIA.getFieldName(), webEngageEvent.getCriteria());
-        webEngageEventData.put(WebengageRequestFieldEnum.TYPE.getFieldName(), converter.isPointReward(webEngageEvent.getRewardType()) ? Constants.StringConstants.BOOST : Constants.StringConstants.CASH_BACK);
-        webEngageEventData.put(WebengageRequestFieldEnum.AMOUNT.getFieldName(), webEngageEvent.getCurrency());
+        webEngageEventData.put(WebengageRequestFieldEnum.TYPE.getFieldName(),
+                converter.isPointReward(webEngageEvent.getRewardType()) ? Constants.StringConstants.BOOST : Constants.StringConstants.CASH_BACK);
+        webEngageEventData.put(WebengageRequestFieldEnum.AMOUNT.getFieldName(), webEngageEvent.getRewardAmount());
         webEngageEventData.put(WebengageRequestFieldEnum.EXPIRY.getFieldName(), webEngageEvent.getExpiryDate() != null ? webEngageEvent.getExpiryDate() : dateTimeUtils.getExpireDateIfNull(webEngageEvent.getCreatedOn()));
 
         WebEngageEventRequest webEngageEventRequest = WebEngageEventRequest.builder()
