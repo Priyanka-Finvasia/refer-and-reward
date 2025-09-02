@@ -7,6 +7,7 @@ import com.finvasia.common.logging.LoggerMasking;
 import com.finvasia.common.logging.LoggerUtils;
 import com.finvasia.nbdb.entity.ReferAndReward;
 import com.finvasia.nbdb.entity.RewardTransactionDetail;
+import com.finvasia.nbdb.model.rr.RewardTransactionCount;
 import com.finvasia.nbdb.repository.ReferAndRewardRepository;
 import com.finvasia.nbdb.repository.RewardTransactionDetailRepository;
 import com.finvasia.refer.reward.data.config.PropertiesConfig;
@@ -44,7 +45,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 @Service
 public class ReferAndRewardDashboardService {
@@ -85,6 +85,7 @@ public class ReferAndRewardDashboardService {
 
         List<ReferAndReward> rewardsList = referAndRewardRepository.findByMobileNumber(mobileNumber);
 
+        RewardTransactionCount rewardTransactionCount = rewardTransactionDetailRepository.countTotalRecordAndPointAndCashBack(rewardsList);
 
         if (CollectionUtils.isEmpty(rewardsList)) {
 
@@ -92,13 +93,13 @@ public class ReferAndRewardDashboardService {
 
             return new DashboardResponse(0, null, Collections.emptyList());
         }
-        long totalTransaction = rewardsList.size();
+
 
         Pageable pageable = PageRequest.of(Integer.parseInt(rewardListRequest.getPageNumber()), Integer.parseInt(rewardListRequest.getPageSize()), Sort.by("id").descending());
 
         List<RewardTransactionDetail> transactionDetailList = rewardTransactionDetailRepository.findFilteredRewardTransactions(rewardsList, pageable);
 
-        DashboardSummary dashboardSummary = getDashboardSummary(transactionDetailList);
+        DashboardSummary dashboardSummary = getDashboardSummary(transactionDetailList, rewardTransactionCount);
 
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "mobile_number: {}: Reward List size: {}: ", mobileNumber, rewardsList.size());
 
@@ -108,10 +109,10 @@ public class ReferAndRewardDashboardService {
 
             loggerUtils.printLogStatement(LogLevelEnum.INFO, " No Rewards found : mobile_number: {} ", mobileNumber);
 
-            return new DashboardResponse(totalTransaction, dashboardSummary, referRewardDashboardResponseList);
+            return new DashboardResponse(rewardTransactionCount.getTotalCount(), dashboardSummary, referRewardDashboardResponseList);
         }
 
-        return new DashboardResponse(totalTransaction, dashboardSummary, referRewardDashboardResponseList);
+        return new DashboardResponse(rewardTransactionCount.getTotalCount(), dashboardSummary, referRewardDashboardResponseList);
     }
 
     private List<ReferRewardDashboardResponse> getReferRewardDashBoardResponse(
@@ -137,6 +138,7 @@ public class ReferAndRewardDashboardService {
 
     private void setReferAndRewardDashboardResponse(ReferRewardDashboardResponse referRewardDashboardResponse,
             RewardTransactionDetail rewardTransactionDetail, Map<String, Object> rewardMessageDetailsMap) {
+
         ReferAndReward referAndReward = rewardTransactionDetail.getReward();
         referRewardDashboardResponse.setReferRewardsId(rewardTransactionDetail.getId());
 
@@ -159,7 +161,8 @@ public class ReferAndRewardDashboardService {
         }
     }
 
-    private DashboardSummary getDashboardSummary(List<RewardTransactionDetail> referAndRewardSummaries) {
+    private DashboardSummary getDashboardSummary(List<RewardTransactionDetail> referAndRewardSummaries,
+            RewardTransactionCount rewardTransactionCount) {
 
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "Dashboard Summary: start");
 
@@ -168,29 +171,13 @@ public class ReferAndRewardDashboardService {
 
             loggerUtils.printLogStatement(LogLevelEnum.INFO, "No Summary Found by mobile_number : {} ", userProfile.getMobileNumber());
 
-            return new DashboardSummary(BigDecimal.ZERO, BigDecimal.ZERO);
+            return new DashboardSummary(rewardTransactionCount.getTotalPoint(), rewardTransactionCount.getTotalCashBack());
 
         }
 
-        Map<String, BigDecimal> referAndRewardSummaryMap = referAndRewardSummaries.stream()
+        BigDecimal unlockedBoost = rewardTransactionCount.getTotalPoint();
 
-                .filter(summary -> summary.getCurrencyValue() != null).collect(Collectors.groupingBy(summary -> {
-
-                            var isPoint = isPointReward(summary.getRewardType());
-
-                            return isPoint ? StringConstants.BOOST : StringConstants.CASH_BACK;
-
-                        }, Collectors.reducing(BigDecimal.ZERO, summary -> {
-
-                                    BigDecimal value = summary.getCurrencyValue();
-
-                                    return StringConstants.BURN.equalsIgnoreCase(summary.getTransactionType()) ? value.negate() : value;
-                                }, BigDecimal::add
-                        )
-                ));
-        BigDecimal unlockedBoost = referAndRewardSummaryMap.getOrDefault(StringConstants.BOOST, BigDecimal.ZERO);
-
-        BigDecimal cashback = referAndRewardSummaryMap.getOrDefault(StringConstants.CASH_BACK, BigDecimal.ZERO);
+        BigDecimal cashback = rewardTransactionCount.getTotalCashBack();
 
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "unlockedBoost: {} | cashback: {}", unlockedBoost, cashback);
 
