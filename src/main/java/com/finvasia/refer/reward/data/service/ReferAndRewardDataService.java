@@ -64,6 +64,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
+import static com.finvasia.refer.reward.data.constants.Constants.StringConstants.ADDITION_OF_RUPAY_CC;
 import static com.finvasia.refer.reward.data.constants.Constants.StringConstants.UPI;
 import static com.finvasia.refer.reward.data.constants.Constants.StringConstants.UPI_REGISTRATION_SUCCESSFUL;
 
@@ -321,7 +322,7 @@ public class ReferAndRewardDataService {
         } else if (request instanceof CustomerEventRequest eventRequest) {
             eventType = eventRequest.getEventType();
         }
-        if (UPI.equalsIgnoreCase(eventType) || UPI_REGISTRATION_SUCCESSFUL.equalsIgnoreCase(eventType)) {
+        if (UPI.equalsIgnoreCase(eventType) || UPI_REGISTRATION_SUCCESSFUL.equalsIgnoreCase(eventType) || ADDITION_OF_RUPAY_CC.equalsIgnoreCase(eventType)) {
             return referAndRewardResult;
         }
         return null;
@@ -408,7 +409,7 @@ public class ReferAndRewardDataService {
         sendWebEngageEvent(referAndReward, rewardTransactionDetail);
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "Refer and Reward record saved successfully for mobileNumber={}, requestId={}", mobileNumber, requestId);
 
-        if (eventType.equalsIgnoreCase(UPI) || eventType.equalsIgnoreCase(UPI_REGISTRATION_SUCCESSFUL)) {
+        if (eventType.equalsIgnoreCase(UPI) || eventType.equalsIgnoreCase(UPI_REGISTRATION_SUCCESSFUL) || eventType.equalsIgnoreCase(ADDITION_OF_RUPAY_CC)) {
             eligibilityResponse = rewardEligibilityService.checkTpapRewardEligibility(
                     referAndReward,
                     transactionType != null ? transactionType : "",

@@ -101,6 +101,8 @@ public interface Constants {
         public static final String REFERRAL_TRANSACTION_TYPE = "refer_and_earn";
         public static final String REFERRAL_REWARD_EARNED_TRANSACTION_SUB_TYPE = "referral_points_earned";
         public static final String REWARD_CURRENCY_INR = "INR";
+        public static final String ADDITION_OF_RUPAY_CC = "Addition of RuPay credit card";
+
 
         private StringConstants() {
         }
