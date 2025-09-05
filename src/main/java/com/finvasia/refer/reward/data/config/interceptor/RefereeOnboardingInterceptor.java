@@ -1,6 +1,6 @@
 package com.finvasia.refer.reward.data.config.interceptor;
 
-import com.finvasia.nbauth.model.UserData;
+import com.finvasia.common.model.UserData;
 import com.finvasia.nbauth.util.HeaderValidationUtility;
 import com.finvasia.refer.reward.data.config.PropertiesConfig;
 import com.finvasia.refer.reward.data.model.UserProfile;
