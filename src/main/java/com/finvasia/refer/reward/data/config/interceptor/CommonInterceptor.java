@@ -13,10 +13,10 @@ import com.finvasia.refer.reward.data.constants.Constants.TransactionHistoryApi;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
+import lombok.RequiredArgsConstructor;
 import org.slf4j.MDC;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.HandlerInterceptor;
-import org.springframework.web.servlet.ModelAndView;
 
 import java.lang.reflect.Field;
 import java.util.ArrayList;
@@ -25,21 +25,15 @@ import java.util.List;
 import java.util.UUID;
 
 @Component
+@RequiredArgsConstructor
 public class CommonInterceptor implements HandlerInterceptor {
 
     private final PropertiesConfig propertiesConfig;
     private final LoggerUtils loggerUtils;
 
-    public CommonInterceptor(PropertiesConfig propertiesConfig, LoggerUtils loggerUtils) {
-        super();
-        this.propertiesConfig = propertiesConfig;
-        this.loggerUtils = loggerUtils;
-    }
-
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response,
-            Object handler)
-            throws Exception {
+            Object handler) throws Exception {
 
         HttpSession httpSession = request.getSession();
         String sessionId = httpSession.getId();
@@ -75,18 +69,6 @@ public class CommonInterceptor implements HandlerInterceptor {
         fields.addAll(Arrays.asList(TransactionHistoryApi.class.getFields()));
         fields.addAll(Arrays.asList(Constants.ReferralRewardApi.class.getFields()));
         InterceptorUtils.validateField(fields, requestURI);
-    }
-
-    @Override
-    public void postHandle(HttpServletRequest request, HttpServletResponse response, Object handler,
-            ModelAndView modelAndView) {
-        MDC.remove(com.finvasia.common.constants.Constants.CommonConstants.MDC_USER_ID);
-    }
-
-    @Override
-    public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler, Exception ex)
-            throws Exception {
-        MDC.clear();
     }
 
 }

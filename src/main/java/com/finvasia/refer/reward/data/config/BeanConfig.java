@@ -4,6 +4,7 @@ import com.finvasia.common.utils.AmazonS3Utils;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import com.zaxxer.hikari.HikariDataSource;
+import lombok.RequiredArgsConstructor;
 import org.springframework.boot.jdbc.DataSourceBuilder;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -16,21 +17,12 @@ import java.util.Map;
 
 
 @Configuration
+@RequiredArgsConstructor
 public class BeanConfig {
 
     private final PropertiesConfig propertiesConfig;
     private final AmazonS3Utils amazonS3Utils;
     private final Gson gson;
-
-
-    public BeanConfig(PropertiesConfig propertiesConfig, AmazonS3Utils amazonS3Utils,
-            Gson gson) {
-
-        super();
-        this.propertiesConfig = propertiesConfig;
-        this.amazonS3Utils = amazonS3Utils;
-        this.gson = gson;
-    }
 
     @Bean
     DataSource getDataSource() {

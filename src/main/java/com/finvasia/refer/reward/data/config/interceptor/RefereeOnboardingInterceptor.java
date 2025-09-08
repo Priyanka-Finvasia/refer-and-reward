@@ -37,10 +37,5 @@ public class RefereeOnboardingInterceptor implements HandlerInterceptor {
         return false;
 
     }
-
-    @Override
-    public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler,
-            Exception ex) throws Exception {
-        MDC.remove(com.finvasia.common.constants.Constants.CommonConstants.MDC_USER_ID);
-    }
+    
 }
