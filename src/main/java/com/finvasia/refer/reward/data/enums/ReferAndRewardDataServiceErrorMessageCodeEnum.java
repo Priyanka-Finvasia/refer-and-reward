@@ -1,0 +1,38 @@
+package com.finvasia.refer.reward.data.enums;
+
+import com.finvasia.common.enums.ErrorMessageCodeEnumInterface;
+
+/* @formatter:off */
+public enum ReferAndRewardDataServiceErrorMessageCodeEnum implements ErrorMessageCodeEnumInterface {
+
+    JSON_PARSING_EXCEPTION("JSON Parsing exception", 90150006),
+    INTERNAL_SERVICE_ERROR("Internal service is currently down, please try after some time",
+        90150007),
+    NO_DATA_FOUND("No Data Found", 90150008),
+    ALREADY_PROCESSED_CUSTOMER("Customer Register is already completed", 90150008),
+    ALREADY_PROCESSED_TRANSACTION("Transaction process is already completed", 90150008),
+    ALREADY_PROCESSED_EVENT("Event process is already completed", 90150008),
+    UNAUTHORIZED_USER("Unauthorized User", 90150009),
+
+    REFER_API_INVALID_RESPONSE(
+        "Refer and Reward api response not as expected", 90080018);
+
+    private final String message;
+    private final int code;
+
+    private ReferAndRewardDataServiceErrorMessageCodeEnum(String message, int code) {
+        this.message = message;
+        this.code = code;
+    }
+
+    @Override
+    public String getMessage() {
+        return message;
+    }
+
+    @Override
+    public int getCode() {
+        return code;
+    }
+
+}
