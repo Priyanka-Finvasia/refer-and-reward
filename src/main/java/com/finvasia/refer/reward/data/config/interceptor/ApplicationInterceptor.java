@@ -1,6 +1,6 @@
 package com.finvasia.refer.reward.data.config.interceptor;
 
-import com.finvasia.nbauth.model.UserData;
+import com.finvasia.common.model.UserData;
 import com.finvasia.nbauth.util.HeaderValidationUtility;
 import com.finvasia.refer.reward.data.config.PropertiesConfig;
 import com.finvasia.refer.reward.data.model.UserProfile;
@@ -22,12 +22,12 @@ public class ApplicationInterceptor implements HandlerInterceptor {
     private final HeaderValidationUtility headerValidationUtility;
 
     @Override
-    public boolean preHandle(HttpServletRequest request, HttpServletResponse response,
+    public boolean preHandle(HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse,
             Object handler) {
 
         UserData userData = headerValidationUtility.commonValidation(
                 propertiesConfig.getHashDigestSecretKey(),
-                propertiesConfig.getAuthTokenSecretKey(), request,
+                propertiesConfig.getAuthTokenSecretKey(), httpServletRequest,
                 propertiesConfig.getFvTimestampBuffer(),
                 propertiesConfig.getUserAllowedStatuses(),
                 propertiesConfig.isUserStageCheckBypassEnable()
@@ -39,14 +39,8 @@ public class ApplicationInterceptor implements HandlerInterceptor {
             return true;
         }
 
-        response.setStatus(HttpStatus.UNAUTHORIZED.value());
+        httpServletResponse.setStatus(HttpStatus.UNAUTHORIZED.value());
         return false;
-    }
-
-    @Override
-    public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler,
-            Exception ex) throws Exception {
-        MDC.remove(com.finvasia.common.constants.Constants.CommonConstants.MDC_USER_ID);
     }
 
 }

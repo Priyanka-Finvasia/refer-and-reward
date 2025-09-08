@@ -1,6 +1,6 @@
 package com.finvasia.refer.reward.data.config.interceptor;
 
-import com.finvasia.nbauth.model.UserData;
+import com.finvasia.common.model.UserData;
 import com.finvasia.nbauth.util.HeaderValidationUtility;
 import com.finvasia.refer.reward.data.config.PropertiesConfig;
 import com.finvasia.refer.reward.data.model.UserProfile;
@@ -37,10 +37,5 @@ public class RefereeOnboardingInterceptor implements HandlerInterceptor {
         return false;
 
     }
-
-    @Override
-    public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler,
-            Exception ex) throws Exception {
-        MDC.remove(com.finvasia.common.constants.Constants.CommonConstants.MDC_USER_ID);
-    }
+    
 }

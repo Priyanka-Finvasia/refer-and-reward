@@ -9,6 +9,7 @@ import com.finvasia.refer.reward.data.constants.Constants.EarnAndBurnServiceApi;
 import com.finvasia.refer.reward.data.constants.Constants.ReferAndRewardDataServiceApi;
 import com.finvasia.refer.reward.data.constants.Constants.RewardEligibilityApi;
 import com.finvasia.refer.reward.data.constants.Constants.TransactionHistoryApi;
+import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
@@ -17,6 +18,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Configuration
+@RequiredArgsConstructor
 public class WebConfiguration implements WebMvcConfigurer {
 
     private final PropertiesConfig propertiesConfig;
@@ -25,19 +27,6 @@ public class WebConfiguration implements WebMvcConfigurer {
     private final InternalCommunicationApiInterceptor internalCommunicationApiInterceptor;
     private final ApplicationInterceptor applicationInterceptor;
     private final RefereeOnboardingInterceptor refereeOnboardingInterceptor;
-
-
-    public WebConfiguration(CommonInterceptor commonInterceptor, PropertiesConfig propertiesConfig,
-                            InternalCommunicationApiInterceptor internalCommunicationApiInterceptor,
-                            ApplicationInterceptor applicationInterceptor, RefereeOnboardingInterceptor refereeOnboardingInterceptor) {
-
-        super();
-        this.commonInterceptor = commonInterceptor;
-        this.propertiesConfig = propertiesConfig;
-        this.internalCommunicationApiInterceptor = internalCommunicationApiInterceptor;
-        this.applicationInterceptor = applicationInterceptor;
-        this.refereeOnboardingInterceptor = refereeOnboardingInterceptor;
-    }
 
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
@@ -56,7 +45,8 @@ public class WebConfiguration implements WebMvcConfigurer {
                 .excludePathPatterns(getApplicationExcludedApiPaths()).order(2);
 
         registry.addInterceptor(refereeOnboardingInterceptor)
-                .addPathPatterns(List.of(Constants.ReferralRewardApi.API_PREFIX + Constants.ReferralRewardApi.APPLY_REFERRAL_CODE_V1_API)).order(3);
+                .addPathPatterns(List.of(Constants.ReferralRewardApi.API_PREFIX + Constants.ReferralRewardApi.APPLY_REFERRAL_CODE_V1_API))
+                .order(3);
     }
 
     private List<String> getSwaggerApiPaths(List<String> apiPaths) {
