@@ -3,7 +3,7 @@ package com.finvasia.refer.reward.data.service;
 import com.finvasia.common.exceptions.BadRequestException;
 import com.finvasia.common.exceptions.ExpectationFailedException;
 import com.finvasia.common.logging.LoggerUtils;
-import com.finvasia.nbauth.model.UserData;
+import com.finvasia.common.model.UserData;
 import com.finvasia.nbauth.service.AuthS3Service;
 import com.finvasia.nbdb.entity.RefereeDetails;
 import com.finvasia.nbdb.entity.RewardTransactionDetail;

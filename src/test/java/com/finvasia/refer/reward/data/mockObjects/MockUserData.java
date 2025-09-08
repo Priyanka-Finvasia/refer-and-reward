@@ -1,6 +1,6 @@
 package com.finvasia.refer.reward.data.mockObjects;
 
-import com.finvasia.nbauth.model.UserData;
+import com.finvasia.common.model.UserData;
 
 public class MockUserData {
 
