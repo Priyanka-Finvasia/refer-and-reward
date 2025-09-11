@@ -1,6 +1,6 @@
 package com.finvasia.refer.reward.data.model;
 
-import com.finvasia.nbauth.model.UserData;
+import com.finvasia.common.model.UserData;
 import org.springframework.context.annotation.Scope;
 import org.springframework.context.annotation.ScopedProxyMode;
 import org.springframework.stereotype.Component;
