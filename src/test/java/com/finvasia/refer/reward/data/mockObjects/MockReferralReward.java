@@ -26,7 +26,7 @@ public class MockReferralReward {
 
     public ResponseBO<GetReferralCodeResponse> getMockResponseBOForReferralCodeResponse(GetReferralCodeResponse getReferralCodeResponse) {
 
-        return new ResponseBO<>(getReferralCodeResponse, null, true, HttpStatus.OK.value(), DateUtils.dateToString(new Date()), null, null, null);
+        return new ResponseBO<>(getReferralCodeResponse, null,null, HttpStatus.OK.value(),null, DateUtils.dateToString(new Date()), null, null, null);
     }
 
     public UserReferralDetails getMockUserReferralDetails(long referrerUserId, String referralCode, String referrerMobileNumber, int expiryDurationInDays) {
@@ -52,7 +52,7 @@ public class MockReferralReward {
 
     public ResponseBO<StringMessageResponse> getMockResponseBOForApplyReferralCodeResponse(StringMessageResponse stringMessageResponse) {
 
-        return new ResponseBO<>(stringMessageResponse, null, true, HttpStatus.OK.value(), DateUtils.dateToString(new Date()), null, null, null);
+        return new ResponseBO<>(stringMessageResponse, null,null, HttpStatus.OK.value(),null, DateUtils.dateToString(new Date()), null, null, null);
     }
 
     public RefereeDetails getMockRefereeDetails(long refereeUserId, UserReferralDetails userReferralDetails) {
