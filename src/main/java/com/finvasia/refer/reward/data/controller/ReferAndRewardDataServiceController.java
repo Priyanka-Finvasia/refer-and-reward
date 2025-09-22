@@ -2,6 +2,7 @@ package com.finvasia.refer.reward.data.controller;
 
 import com.finvasia.common.controller.GenericController;
 import com.finvasia.common.dto.ResponseBO;
+import com.finvasia.common.enums.RewardEventsEnum;
 import com.finvasia.refer.reward.data.constants.Constants.ReferAndRewardDataServiceApi;
 import com.finvasia.refer.reward.data.constants.Constants.ResponseMessageConstants;
 import com.finvasia.refer.reward.data.dto.CustomerEventRequest;
@@ -21,10 +22,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import static com.finvasia.refer.reward.data.constants.Constants.StringConstants.ADDITION_OF_RUPAY_CC;
-import static com.finvasia.refer.reward.data.constants.Constants.StringConstants.UPI;
-import static com.finvasia.refer.reward.data.constants.Constants.StringConstants.UPI_REGISTRATION_SUCCESSFUL;
 
 @RestController
 @RequestMapping(ReferAndRewardDataServiceApi.API_PREFIX)
@@ -49,7 +46,7 @@ public class ReferAndRewardDataServiceController extends GenericController {
             @Valid @NotNull @RequestBody CustomerTransactionRequest customerTransactionRequest,
             HttpServletRequest httpServletRequest) {
         ReferAndRewardResult referAndRewardResult = referAndRewardDataService.processTransactionRequest(customerTransactionRequest);
-        if (UPI.equalsIgnoreCase(customerTransactionRequest.getEventType())) {
+        if (customerTransactionRequest.getEventType().equalsIgnoreCase(RewardEventsEnum.TPAP_UPI.getEventType())) {
             return sendResponse(
                     referAndRewardResult.getEligibilityResponse().isRewardEligible(),
                     ResponseMessageConstants.RESPONSE_SUCCESS,
@@ -64,8 +61,8 @@ public class ReferAndRewardDataServiceController extends GenericController {
             @Valid @NotNull @RequestBody CustomerEventRequest customerEventRequest,
             HttpServletRequest httpServletRequest) {
         ReferAndRewardResult referAndRewardResult = referAndRewardDataService.processEventRequest(customerEventRequest);
-        if (UPI_REGISTRATION_SUCCESSFUL.equalsIgnoreCase(customerEventRequest.getEventType()) ||
-                ADDITION_OF_RUPAY_CC.equalsIgnoreCase(customerEventRequest.getEventType())) {
+        if (customerEventRequest.getEventType().equalsIgnoreCase(RewardEventsEnum.TPAP_UPI_REGISTRATION.getEventType()) ||
+                customerEventRequest.getEventType().equalsIgnoreCase(RewardEventsEnum.TPAP_RUPAY_CC.getEventType())) {
             return sendResponse(
                     referAndRewardResult.getEligibilityResponse().isRewardEligible(),
                     ResponseMessageConstants.RESPONSE_SUCCESS,

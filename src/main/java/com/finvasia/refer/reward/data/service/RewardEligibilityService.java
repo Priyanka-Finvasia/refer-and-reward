@@ -1,6 +1,7 @@
 package com.finvasia.refer.reward.data.service;
 
 import com.finvasia.common.enums.LogLevelEnum;
+import com.finvasia.common.enums.RewardEventsEnum;
 import com.finvasia.common.enums.WebEngageEventsEnum;
 import com.finvasia.common.logging.LoggerUtils;
 import com.finvasia.common.utils.AmazonS3Utils;
@@ -146,7 +147,7 @@ public class RewardEligibilityService {
 
         String transactionType = null;
 
-        if (!rewardEventRequest.getTransactionSubType().equalsIgnoreCase(StringConstants.PAYEE_EDITION_EVENT_TYPE)) {
+        if (!rewardEventRequest.getTransactionSubType().equalsIgnoreCase(RewardEventsEnum.BANKING_PAYEE_ADDITION.getEventType())) {
 
             transactionType = rewardEventRequest.getTransactionSubType();
 
@@ -155,7 +156,7 @@ public class RewardEligibilityService {
 
         int totalTransactions = rewardTransactionDetailRepository.countByRewardAndTransactionSubTypeAndTransactionAmountGreaterThanEqualAndIsEligibleForRetryFalse(referAndReward, transactionType, BigDecimal.valueOf(transactionAmount));
 
-        boolean isPayingEdition = StringConstants.PAYEE_EDITION_EVENT_TYPE.equalsIgnoreCase(eventType);
+        boolean isPayingEdition = eventType.equalsIgnoreCase(RewardEventsEnum.BANKING_PAYEE_ADDITION.getEventType());
 
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "isPayingEdition: {} ", isPayingEdition);
 
@@ -317,7 +318,8 @@ public class RewardEligibilityService {
     public RewardEventResponse checkTpapRewardEligibility(ReferAndReward referAndReward, String transactionType,
             Double transactionAmount) {
 
-        if (UPI_REGISTRATION_SUCCESSFUL.equalsIgnoreCase(referAndReward.getEventType()) || ADDITION_OF_RUPAY_CC.equalsIgnoreCase(referAndReward.getEventType())) {
+        if (referAndReward.getEventType().equalsIgnoreCase(RewardEventsEnum.TPAP_UPI_REGISTRATION.getEventType()) ||
+                referAndReward.getEventType().equalsIgnoreCase(RewardEventsEnum.TPAP_RUPAY_CC.getEventType())) {
             return new RewardEventResponse(true);
         }
         Date startDate = dateTimeUtils.startOfMonth();
