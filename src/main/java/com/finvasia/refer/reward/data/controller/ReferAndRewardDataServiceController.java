@@ -46,7 +46,7 @@ public class ReferAndRewardDataServiceController extends GenericController {
             @Valid @NotNull @RequestBody CustomerTransactionRequest customerTransactionRequest,
             HttpServletRequest httpServletRequest) {
         ReferAndRewardResult referAndRewardResult = referAndRewardDataService.processTransactionRequest(customerTransactionRequest);
-        if (customerTransactionRequest.getEventType().equalsIgnoreCase(RewardEventsEnum.TPAP_UPI.getEventType())) {
+        if (RewardEventsEnum.TPAP_UPI.getEventType().equalsIgnoreCase(customerTransactionRequest.getEventType())) {
             return sendResponse(
                     referAndRewardResult.getEligibilityResponse().isRewardEligible(),
                     ResponseMessageConstants.RESPONSE_SUCCESS,
@@ -61,8 +61,8 @@ public class ReferAndRewardDataServiceController extends GenericController {
             @Valid @NotNull @RequestBody CustomerEventRequest customerEventRequest,
             HttpServletRequest httpServletRequest) {
         ReferAndRewardResult referAndRewardResult = referAndRewardDataService.processEventRequest(customerEventRequest);
-        if (customerEventRequest.getEventType().equalsIgnoreCase(RewardEventsEnum.TPAP_UPI_REGISTRATION.getEventType()) ||
-                customerEventRequest.getEventType().equalsIgnoreCase(RewardEventsEnum.TPAP_RUPAY_CC.getEventType())) {
+        if (RewardEventsEnum.TPAP_UPI_REGISTRATION.getEventType().equalsIgnoreCase(customerEventRequest.getEventType()) ||
+                RewardEventsEnum.TPAP_RUPAY_CC.getEventType().equalsIgnoreCase(customerEventRequest.getEventType())) {
             return sendResponse(
                     referAndRewardResult.getEligibilityResponse().isRewardEligible(),
                     ResponseMessageConstants.RESPONSE_SUCCESS,

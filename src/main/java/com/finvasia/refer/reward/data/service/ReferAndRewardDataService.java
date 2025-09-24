@@ -54,7 +54,6 @@ import org.springframework.web.client.HttpServerErrorException;
 
 import java.math.BigDecimal;
 import java.time.Duration;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeFormatterBuilder;
@@ -66,10 +65,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-
-import static com.finvasia.refer.reward.data.constants.Constants.StringConstants.ADDITION_OF_RUPAY_CC;
-import static com.finvasia.refer.reward.data.constants.Constants.StringConstants.UPI;
-import static com.finvasia.refer.reward.data.constants.Constants.StringConstants.UPI_REGISTRATION_SUCCESSFUL;
 
 @Service
 public class ReferAndRewardDataService {
@@ -325,9 +320,9 @@ public class ReferAndRewardDataService {
         } else if (request instanceof CustomerEventRequest eventRequest) {
             eventType = eventRequest.getEventType();
         }
-        if (eventType.equalsIgnoreCase(RewardEventsEnum.TPAP_UPI.getEventType()) ||
-              eventType.equalsIgnoreCase(RewardEventsEnum.TPAP_UPI_REGISTRATION.getEventType()) ||
-                eventType.equalsIgnoreCase(RewardEventsEnum.TPAP_RUPAY_CC.getEventType())) {
+        if (RewardEventsEnum.TPAP_UPI.getEventType().equalsIgnoreCase(eventType) ||
+                RewardEventsEnum.TPAP_UPI_REGISTRATION.getEventType().equalsIgnoreCase(eventType) ||
+                RewardEventsEnum.TPAP_RUPAY_CC.getEventType().equalsIgnoreCase(eventType)) {
             return referAndRewardResult;
         }
         return null;
@@ -414,9 +409,9 @@ public class ReferAndRewardDataService {
         sendWebEngageEvent(referAndReward, rewardTransactionDetail);
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "Refer and Reward record saved successfully for mobileNumber={}, requestId={}", mobileNumber, requestId);
 
-        if (eventType.equalsIgnoreCase(RewardEventsEnum.TPAP_UPI.getEventType()) ||
-                eventType.equalsIgnoreCase(RewardEventsEnum.TPAP_UPI_REGISTRATION.getEventType()) ||
-                eventType.equalsIgnoreCase(RewardEventsEnum.TPAP_RUPAY_CC.getEventType())) {
+        if (RewardEventsEnum.TPAP_UPI.getEventType().equalsIgnoreCase(eventType) ||
+                RewardEventsEnum.TPAP_UPI_REGISTRATION.getEventType().equalsIgnoreCase(eventType) ||
+                RewardEventsEnum.TPAP_RUPAY_CC.getEventType().equalsIgnoreCase(eventType)) {
             eligibilityResponse = rewardEligibilityService.checkTpapRewardEligibility(
                     referAndReward,
                     transactionType != null ? transactionType : "",

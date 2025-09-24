@@ -35,11 +35,9 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
-import static com.finvasia.refer.reward.data.constants.Constants.StringConstants.ADDITION_OF_RUPAY_CC;
 import static com.finvasia.refer.reward.data.constants.Constants.StringConstants.P2M;
 import static com.finvasia.refer.reward.data.constants.Constants.StringConstants.P2P;
 import static com.finvasia.refer.reward.data.constants.Constants.StringConstants.TPAP;
-import static com.finvasia.refer.reward.data.constants.Constants.StringConstants.UPI_REGISTRATION_SUCCESSFUL;
 
 @Service
 public class RewardEligibilityService {
@@ -318,8 +316,8 @@ public class RewardEligibilityService {
     public RewardEventResponse checkTpapRewardEligibility(ReferAndReward referAndReward, String transactionType,
             Double transactionAmount) {
 
-        if (referAndReward.getEventType().equalsIgnoreCase(RewardEventsEnum.TPAP_UPI_REGISTRATION.getEventType()) ||
-                referAndReward.getEventType().equalsIgnoreCase(RewardEventsEnum.TPAP_RUPAY_CC.getEventType())) {
+        if (RewardEventsEnum.TPAP_UPI_REGISTRATION.getEventType().equalsIgnoreCase(referAndReward.getEventType()) ||
+                RewardEventsEnum.TPAP_RUPAY_CC.getEventType().equalsIgnoreCase(referAndReward.getEventType())) {
             return new RewardEventResponse(true);
         }
         Date startDate = dateTimeUtils.startOfMonth();
