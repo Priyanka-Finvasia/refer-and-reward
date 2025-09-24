@@ -1,7 +1,9 @@
 package com.finvasia.refer.reward.data.service;
 
+import com.finvasia.common.enums.BankingRewardEnum;
 import com.finvasia.common.enums.LogLevelEnum;
-import com.finvasia.common.enums.RewardEventsEnum;
+import com.finvasia.common.enums.ModuleNameEnum;
+import com.finvasia.common.enums.TpapRewardEnum;
 import com.finvasia.common.enums.WebEngageEventsEnum;
 import com.finvasia.common.logging.LoggerUtils;
 import com.finvasia.common.utils.AmazonS3Utils;
@@ -34,10 +36,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-
-import static com.finvasia.refer.reward.data.constants.Constants.StringConstants.P2M;
-import static com.finvasia.refer.reward.data.constants.Constants.StringConstants.P2P;
-import static com.finvasia.refer.reward.data.constants.Constants.StringConstants.TPAP;
 
 @Service
 public class RewardEligibilityService {
@@ -145,7 +143,7 @@ public class RewardEligibilityService {
 
         String transactionType = null;
 
-        if (!rewardEventRequest.getTransactionSubType().equalsIgnoreCase(RewardEventsEnum.BANKING_PAYEE_ADDITION.getEventType())) {
+        if (!rewardEventRequest.getTransactionSubType().equalsIgnoreCase(BankingRewardEnum.PAYEE_ADDITION.getValue())) {
 
             transactionType = rewardEventRequest.getTransactionSubType();
 
@@ -154,7 +152,7 @@ public class RewardEligibilityService {
 
         int totalTransactions = rewardTransactionDetailRepository.countByRewardAndTransactionSubTypeAndTransactionAmountGreaterThanEqualAndIsEligibleForRetryFalse(referAndReward, transactionType, BigDecimal.valueOf(transactionAmount));
 
-        boolean isPayingEdition = eventType.equalsIgnoreCase(RewardEventsEnum.BANKING_PAYEE_ADDITION.getEventType());
+        boolean isPayingEdition = eventType.equalsIgnoreCase(BankingRewardEnum.PAYEE_ADDITION.getValue());
 
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "isPayingEdition: {} ", isPayingEdition);
 
@@ -316,14 +314,14 @@ public class RewardEligibilityService {
     public RewardEventResponse checkTpapRewardEligibility(ReferAndReward referAndReward, String transactionType,
             Double transactionAmount) {
 
-        if (RewardEventsEnum.TPAP_UPI_REGISTRATION.getEventType().equalsIgnoreCase(referAndReward.getEventType()) ||
-                RewardEventsEnum.TPAP_RUPAY_CC.getEventType().equalsIgnoreCase(referAndReward.getEventType())) {
+        if (TpapRewardEnum.UPI_REGISTRATION.getValue().equalsIgnoreCase(referAndReward.getEventType()) ||
+                TpapRewardEnum.RUPAY_CC.getValue().equalsIgnoreCase(referAndReward.getEventType())) {
             return new RewardEventResponse(true);
         }
         Date startDate = dateTimeUtils.startOfMonth();
         Date endDate = dateTimeUtils.currentDate();
         long rewardId = referAndReward.getId();
-        Object jsonObject = referAndRewardData.get(TPAP);
+        Object jsonObject = referAndRewardData.get(ModuleNameEnum.TPAP.getValue().toUpperCase());
         MonthlyUpiRewardStats criteria = null;
         if (Objects.nonNull(jsonObject)) {
             String jsonString = gson.toJson(jsonObject);
@@ -334,7 +332,8 @@ public class RewardEligibilityService {
 
 
         boolean highAmountTransaction = transactionAmount >= amountCriteria;
-        boolean isP2POrP2M = P2P.equalsIgnoreCase(transactionType) || P2M.equalsIgnoreCase(transactionType);
+        boolean isP2POrP2M = TpapRewardEnum.P2P.getValue().equalsIgnoreCase(transactionType) ||
+                TpapRewardEnum.P2M.getValue().equalsIgnoreCase(transactionType);
 
         if (isP2POrP2M || highAmountTransaction) {
             int totalTxn = rewardTransactionDetailRepository.countByRewardIdAndTransactionTypeAndIsEligibleForRetryFalse(rewardId, transactionType);

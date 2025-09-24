@@ -1,6 +1,7 @@
 package com.finvasia.refer.reward.data.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.finvasia.common.enums.BankingRewardEnum;
 import com.finvasia.common.logging.LoggerUtils;
 import com.finvasia.common.utils.AmazonS3Utils;
 import com.finvasia.nbdb.entity.ReferAndReward;
@@ -226,8 +227,8 @@ class RewardEligibilityServiceTest {
     @Test
     void testCheckRewardEligibilityBankPayingEdition() {
         RewardEventRequest request = mockReferAndRewardEventRequest.getBankEventRequest();
-        request.setTransactionSubType(StringConstants.PAYEE_EDITION_EVENT_TYPE);
-        request.setEventType(StringConstants.PAYEE_EDITION_EVENT_TYPE);
+        request.setTransactionSubType(BankingRewardEnum.PAYEE_ADDITION.getValue());
+        request.setEventType(BankingRewardEnum.PAYEE_ADDITION.getValue());
         Map<String, String> bankCriteria = new HashMap<>();
         bankCriteria.put("IMPS_transfer", "50000");
         referAndRewardFileMap.put(StringConstants.BANK, bankCriteria);

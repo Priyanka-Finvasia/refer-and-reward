@@ -1,7 +1,7 @@
 package com.finvasia.refer.reward.data.service;
 
 import com.finvasia.common.enums.LogLevelEnum;
-import com.finvasia.common.enums.RewardEventsEnum;
+import com.finvasia.common.enums.TpapRewardEnum;
 import com.finvasia.common.enums.WebEngageEventsEnum;
 import com.finvasia.common.exceptions.GenericException;
 import com.finvasia.common.exceptions.ValidationException;
@@ -320,9 +320,9 @@ public class ReferAndRewardDataService {
         } else if (request instanceof CustomerEventRequest eventRequest) {
             eventType = eventRequest.getEventType();
         }
-        if (RewardEventsEnum.TPAP_UPI.getEventType().equalsIgnoreCase(eventType) ||
-                RewardEventsEnum.TPAP_UPI_REGISTRATION.getEventType().equalsIgnoreCase(eventType) ||
-                RewardEventsEnum.TPAP_RUPAY_CC.getEventType().equalsIgnoreCase(eventType)) {
+        if (TpapRewardEnum.UPI.getValue().equalsIgnoreCase(eventType) ||
+                TpapRewardEnum.UPI_REGISTRATION.getValue().equalsIgnoreCase(eventType) ||
+                TpapRewardEnum.RUPAY_CC.getValue().equalsIgnoreCase(eventType)) {
             return referAndRewardResult;
         }
         return null;
@@ -409,9 +409,9 @@ public class ReferAndRewardDataService {
         sendWebEngageEvent(referAndReward, rewardTransactionDetail);
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "Refer and Reward record saved successfully for mobileNumber={}, requestId={}", mobileNumber, requestId);
 
-        if (RewardEventsEnum.TPAP_UPI.getEventType().equalsIgnoreCase(eventType) ||
-                RewardEventsEnum.TPAP_UPI_REGISTRATION.getEventType().equalsIgnoreCase(eventType) ||
-                RewardEventsEnum.TPAP_RUPAY_CC.getEventType().equalsIgnoreCase(eventType)) {
+        if (TpapRewardEnum.UPI.getValue().equalsIgnoreCase(eventType) ||
+                TpapRewardEnum.UPI_REGISTRATION.getValue().equalsIgnoreCase(eventType) ||
+                TpapRewardEnum.RUPAY_CC.getValue().equalsIgnoreCase(eventType)) {
             eligibilityResponse = rewardEligibilityService.checkTpapRewardEligibility(
                     referAndReward,
                     transactionType != null ? transactionType : "",

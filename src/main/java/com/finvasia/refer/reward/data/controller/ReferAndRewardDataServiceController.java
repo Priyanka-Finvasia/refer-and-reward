@@ -2,7 +2,7 @@ package com.finvasia.refer.reward.data.controller;
 
 import com.finvasia.common.controller.GenericController;
 import com.finvasia.common.dto.ResponseBO;
-import com.finvasia.common.enums.RewardEventsEnum;
+import com.finvasia.common.enums.TpapRewardEnum;
 import com.finvasia.refer.reward.data.constants.Constants.ReferAndRewardDataServiceApi;
 import com.finvasia.refer.reward.data.constants.Constants.ResponseMessageConstants;
 import com.finvasia.refer.reward.data.dto.CustomerEventRequest;
@@ -46,7 +46,7 @@ public class ReferAndRewardDataServiceController extends GenericController {
             @Valid @NotNull @RequestBody CustomerTransactionRequest customerTransactionRequest,
             HttpServletRequest httpServletRequest) {
         ReferAndRewardResult referAndRewardResult = referAndRewardDataService.processTransactionRequest(customerTransactionRequest);
-        if (RewardEventsEnum.TPAP_UPI.getEventType().equalsIgnoreCase(customerTransactionRequest.getEventType())) {
+        if (TpapRewardEnum.UPI.getValue().equalsIgnoreCase(customerTransactionRequest.getEventType())) {
             return sendResponse(
                     referAndRewardResult.getEligibilityResponse().isRewardEligible(),
                     ResponseMessageConstants.RESPONSE_SUCCESS,
@@ -61,8 +61,8 @@ public class ReferAndRewardDataServiceController extends GenericController {
             @Valid @NotNull @RequestBody CustomerEventRequest customerEventRequest,
             HttpServletRequest httpServletRequest) {
         ReferAndRewardResult referAndRewardResult = referAndRewardDataService.processEventRequest(customerEventRequest);
-        if (RewardEventsEnum.TPAP_UPI_REGISTRATION.getEventType().equalsIgnoreCase(customerEventRequest.getEventType()) ||
-                RewardEventsEnum.TPAP_RUPAY_CC.getEventType().equalsIgnoreCase(customerEventRequest.getEventType())) {
+        if (TpapRewardEnum.UPI_REGISTRATION.getValue().equalsIgnoreCase(customerEventRequest.getEventType()) ||
+                TpapRewardEnum.RUPAY_CC.getValue().equalsIgnoreCase(customerEventRequest.getEventType())) {
             return sendResponse(
                     referAndRewardResult.getEligibilityResponse().isRewardEligible(),
                     ResponseMessageConstants.RESPONSE_SUCCESS,
