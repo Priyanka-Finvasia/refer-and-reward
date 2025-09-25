@@ -1,6 +1,7 @@
 package com.finvasia.refer.reward.data.service;
 
 import com.finvasia.common.enums.LogLevelEnum;
+import com.finvasia.common.enums.OnboardingRewardEnum;
 import com.finvasia.common.enums.WebEngageEventsEnum;
 import com.finvasia.common.exceptions.BadRequestException;
 import com.finvasia.common.exceptions.ExpectationFailedException;
@@ -266,10 +267,10 @@ public class ReferralRewardService {
 
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "addReferralRewardEarnedToHistory :: {}", referrerMobileNumber);
 
-        Optional<ReferAndReward> referAndRewardOptional = referAndRewardRepository.findByEventTypeAndMobileNumber(Constants.StringConstants.REFERRAL_POINTS_EARNED_EVENT, referrerMobileNumber);
+        Optional<ReferAndReward> referAndRewardOptional = referAndRewardRepository.findByEventTypeAndMobileNumber(OnboardingRewardEnum.REFERRAL_POINTS_EARNED_EVENT.getValue(), referrerMobileNumber);
 
         ReferAndReward referAndRewardRecord = referAndRewardOptional.orElseGet(() -> referAndRewardRepository.save(ReferAndReward.builder()
-                .eventType(Constants.StringConstants.REFERRAL_POINTS_EARNED_EVENT)
+                .eventType(OnboardingRewardEnum.REFERRAL_POINTS_EARNED_EVENT.getValue())
                 .mobileNumber(referrerMobileNumber)
                 .build()));
 
@@ -279,11 +280,11 @@ public class ReferralRewardService {
                 .isUnlockRewardStatus(true)
                 .isRedeemed(true)
                 .rewardType(Constants.StringConstants.POINT)
-                .currency(Constants.StringConstants.REWARD_CURRENCY_INR)
+                .currency(OnboardingRewardEnum.REWARD_CURRENCY_INR.getValue())
                 .currencyValue(BigDecimal.valueOf(propertiesConfig.getReferralPointsEarned()))
                 .accrualDate(new Date())
-                .transactionType(Constants.StringConstants.REFERRAL_TRANSACTION_TYPE)
-                .transactionSubType(Constants.StringConstants.REFERRAL_REWARD_EARNED_TRANSACTION_SUB_TYPE)
+                .transactionType(OnboardingRewardEnum.REFERRAL_TRANSACTION_TYPE.getValue())
+                .transactionSubType(OnboardingRewardEnum.REFERRAL_REWARD_EARNED_TRANSACTION_SUB_TYPE.getValue())
                 .build();
 
         rewardTransactionDetailRepository.save(rewardTransactionDetail);
