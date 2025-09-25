@@ -30,6 +30,7 @@ import com.finvasia.refer.reward.data.service.RewardAsyncService;
 import com.finvasia.refer.reward.data.service.RewardEligibilityService;
 import com.finvasia.refer.reward.data.util.Converter;
 import com.finvasia.refer.reward.data.util.EncryptDecryptUtil;
+import com.finvasia.refer.reward.data.util.ProcessCustomerService;
 import com.finvasia.refer.reward.data.util.RandomNumberUtility;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -114,6 +115,7 @@ class ReferAndRewardDataServiceApplicationTests {
     private RewardEligibilityService rewardEligibilityService;
     @Mock
     private ReferralRewardService referralRewardService;
+    private ProcessCustomerService processCustomerService;
 
     @BeforeEach
     void init() {
@@ -127,7 +129,7 @@ class ReferAndRewardDataServiceApplicationTests {
         encryptDecryptUtil = new EncryptDecryptUtil(loggerUtils);
         referAndRewardDataService = new ReferAndRewardDataService(loggerUtils, propertiesConfig,
                 converter, restUtils, encryptDecryptUtil, referAndRewardRepository, transactionDetailRepository,
-                randomNumberUtility, staticConfig, rewardEligibilityService, null, rewardAsyncService, referralRewardService);
+                randomNumberUtility, staticConfig, rewardEligibilityService, null, rewardAsyncService, referralRewardService, processCustomerService);
         ReflectionTestUtils.setField(referAndRewardDataService, "propertiesConfig",
                 propertiesConfig);
         ReflectionTestUtils.setField(referAndRewardDataService, "restUtils", restUtils);

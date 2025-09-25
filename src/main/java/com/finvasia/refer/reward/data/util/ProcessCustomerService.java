@@ -31,7 +31,7 @@ public class ProcessCustomerService {
         this.loggerUtils = loggerUtils;
     }
 
-    public void checkAndProcessNewCustomerForReferAndReward(String mobileNumber) {
+    public boolean checkAndProcessNewCustomerForReferAndReward(String mobileNumber) {
 
         Optional<ReferAndReward> referAndRewardOptional = referAndRewardRepository.findByEventTypeAndMobileNumber(Constants.StringConstants.ONBOARDING, mobileNumber);
 
@@ -40,14 +40,17 @@ public class ProcessCustomerService {
             if (userOptional.isPresent()) {
                 CustomerReferAndRewardRequest customerReferAndRewardRequest = new CustomerReferAndRewardRequest();
                 customerReferAndRewardRequest.setMobileNumber(mobileNumber);
-                customerReferAndRewardRequest.setEventType(Constants.StringConstants.ONBOARDING);
+                customerReferAndRewardRequest.setEventType(Constants.StringConstants.CUSTOMER_REGISTER);
                 customerReferAndRewardRequest.setRequestId(generateRandomString());
-                referAndRewardDataService.processCustomerRequest(customerReferAndRewardRequest);
+                customerReferAndRewardRequest.setCustomerName(userOptional.get());
+                boolean isNewCustomer = referAndRewardDataService.processCustomerRequest(customerReferAndRewardRequest);
                 loggerUtils.printLogStatement(LogLevelEnum.INFO, "Process to create customer Request with MobilNumber : {}", mobileNumber);
-                return;
+                return isNewCustomer;
             }
+            return false;
         }
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "customer already register with Refer and reward by mobile number : {}", mobileNumber);
+        return true;
     }
 
     public static String generateRandomString() {

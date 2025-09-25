@@ -14,6 +14,7 @@ import com.finvasia.refer.reward.data.model.WebEngageEvent;
 import com.finvasia.refer.reward.data.util.Converter;
 import com.finvasia.refer.reward.data.util.DateTimeUtils;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
@@ -25,7 +26,7 @@ import java.util.Map;
 @Service
 @RequiredArgsConstructor
 public class RewardAsyncService {
-
+    @Lazy
     private final ReferAndRewardDataService referAndRewardDataService;
     private final WebEngageUtils webEngageUtils;
     private final PropertiesConfig propertiesConfig;

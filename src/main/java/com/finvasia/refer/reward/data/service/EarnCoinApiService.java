@@ -19,6 +19,8 @@ import com.finvasia.refer.reward.data.model.Payload;
 import com.finvasia.refer.reward.data.model.Reward;
 import com.finvasia.refer.reward.data.util.Converter;
 import com.finvasia.refer.reward.data.util.RandomNumberUtility;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -33,19 +35,23 @@ public class EarnCoinApiService {
     private final LoggerUtils loggerUtils;
     private final PropertiesConfig propertiesConfig;
     private final RandomNumberUtility randomNumberUtility;
-    private final ReferAndRewardDataService referAndRewardDataService;
+    @Lazy
+    @Autowired
+    private ReferAndRewardDataService referAndRewardDataService;
 
     private final RewardTransactionDetailRepository rewardTransactionDetailRepository;
     private final ReferAndRewardRepository referAndRewardRepository;
     private final Converter converter;
 
-    public EarnCoinApiService(LoggerUtils loggerUtils, PropertiesConfig propertiesConfig, RandomNumberUtility randomNumberUtility, ReferAndRewardDataService referAndRewardDataService, RewardTransactionDetailRepository rewardTransactionDetailRepository,
+    public EarnCoinApiService(LoggerUtils loggerUtils, PropertiesConfig propertiesConfig,
+            RandomNumberUtility randomNumberUtility,
+            RewardTransactionDetailRepository rewardTransactionDetailRepository,
             ReferAndRewardRepository referAndRewardRepository, Converter converter) {
         super();
         this.loggerUtils = loggerUtils;
         this.propertiesConfig = propertiesConfig;
         this.randomNumberUtility = randomNumberUtility;
-        this.referAndRewardDataService = referAndRewardDataService;
+
         this.rewardTransactionDetailRepository = rewardTransactionDetailRepository;
         this.referAndRewardRepository = referAndRewardRepository;
         this.converter = converter;
