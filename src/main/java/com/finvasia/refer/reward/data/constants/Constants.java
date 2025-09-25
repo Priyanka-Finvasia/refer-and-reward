@@ -75,7 +75,6 @@ public interface Constants {
         public static final String PAGE_NUMBER_VALIDATION = "Page number is required or must be numeric";
         public static final String PAGE_SIZE_VALIDATION = "Page size is required or must be numeric and default page size is 10";
 
-        public static final String PAYEE_EDITION_EVENT_TYPE = "Payee_addition";
         public static final String BBPS = "BBPS";
         public static final String BANK = "BANK";
         public static final String BBPS_TRANSACTION_TYPE = "BBPS_Payment";
@@ -84,11 +83,6 @@ public interface Constants {
         public static final String ACCESS_TOKEN = "access_token";
         public static final String BURN = "Burn";
         public static final String SUB_CLIENT_ID = "sub_client_id";
-        public static final String UPI = "UPI";
-        public static final String UPI_REGISTRATION_SUCCESSFUL = "Successful UPI registration";
-        public static final String P2P = "P2P";
-        public static final String P2M = "P2M";
-        public static final String TPAP = "TPAP";
         public static final String ACTIVATION_SOURCE = "Scratch_Card";
         public static final String UNLOCK_REWARD_DATE_FORMATTER = "ddMMMyyyy";
         public static final String SUCCESS_REWARDS_MESSAGE = "Congratulations!\nYou've successfully completed your task and earned {coins} coins. Keep going to unlock more rewards and boosts!";
@@ -97,11 +91,6 @@ public interface Constants {
         public static final String REFERRAL_CODE_PLACEHOLDER = "{REFERRAL_CODE}";
         public static final String DEFAULT_REFERRAL_MESSAGE = "Hey! You’ve got to try jUMPP 💸\nSmart UPI, weekly Boosts, and personalised AI insights 🚀\nUse my code {REFERRAL_CODE} to sign up. It’s valid for 14 days ✅";
         public static final String REFERRAL_VALIDATED = "Congratulations !!, Referral validated, referrer and you will earn boosts on completion of account opening.";
-        public static final String REFERRAL_POINTS_EARNED_EVENT = "REFERRAL_POINTS_EARNED";
-        public static final String REFERRAL_TRANSACTION_TYPE = "refer_and_earn";
-        public static final String REFERRAL_REWARD_EARNED_TRANSACTION_SUB_TYPE = "referral_points_earned";
-        public static final String REWARD_CURRENCY_INR = "INR";
-        public static final String ADDITION_OF_RUPAY_CC = "Addition of RuPay credit card";
 
 
         private StringConstants() {

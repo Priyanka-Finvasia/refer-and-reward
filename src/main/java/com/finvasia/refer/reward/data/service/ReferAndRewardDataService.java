@@ -1,6 +1,7 @@
 package com.finvasia.refer.reward.data.service;
 
 import com.finvasia.common.enums.LogLevelEnum;
+import com.finvasia.common.enums.TpapRewardEnum;
 import com.finvasia.common.enums.WebEngageEventsEnum;
 import com.finvasia.common.exceptions.GenericException;
 import com.finvasia.common.exceptions.ValidationException;
@@ -52,6 +53,7 @@ import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpServerErrorException;
 
 import java.math.BigDecimal;
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeFormatterBuilder;
@@ -63,10 +65,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-
-import static com.finvasia.refer.reward.data.constants.Constants.StringConstants.ADDITION_OF_RUPAY_CC;
-import static com.finvasia.refer.reward.data.constants.Constants.StringConstants.UPI;
-import static com.finvasia.refer.reward.data.constants.Constants.StringConstants.UPI_REGISTRATION_SUCCESSFUL;
 
 @Service
 public class ReferAndRewardDataService {
@@ -322,7 +320,9 @@ public class ReferAndRewardDataService {
         } else if (request instanceof CustomerEventRequest eventRequest) {
             eventType = eventRequest.getEventType();
         }
-        if (UPI.equalsIgnoreCase(eventType) || UPI_REGISTRATION_SUCCESSFUL.equalsIgnoreCase(eventType) || ADDITION_OF_RUPAY_CC.equalsIgnoreCase(eventType)) {
+        if (TpapRewardEnum.UPI.getValue().equalsIgnoreCase(eventType) ||
+                TpapRewardEnum.UPI_REGISTRATION.getValue().equalsIgnoreCase(eventType) ||
+                TpapRewardEnum.RUPAY_CC.getValue().equalsIgnoreCase(eventType)) {
             return referAndRewardResult;
         }
         return null;
@@ -409,7 +409,9 @@ public class ReferAndRewardDataService {
         sendWebEngageEvent(referAndReward, rewardTransactionDetail);
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "Refer and Reward record saved successfully for mobileNumber={}, requestId={}", mobileNumber, requestId);
 
-        if (eventType.equalsIgnoreCase(UPI) || eventType.equalsIgnoreCase(UPI_REGISTRATION_SUCCESSFUL) || eventType.equalsIgnoreCase(ADDITION_OF_RUPAY_CC)) {
+        if (TpapRewardEnum.UPI.getValue().equalsIgnoreCase(eventType) ||
+                TpapRewardEnum.UPI_REGISTRATION.getValue().equalsIgnoreCase(eventType) ||
+                TpapRewardEnum.RUPAY_CC.getValue().equalsIgnoreCase(eventType)) {
             eligibilityResponse = rewardEligibilityService.checkTpapRewardEligibility(
                     referAndReward,
                     transactionType != null ? transactionType : "",
@@ -542,7 +544,16 @@ public class ReferAndRewardDataService {
             HttpEntity<String> httpEntity = prepareHttpEntityForAPI(requestBody, authTokenHeaderRequired,
                     encryptedBody);
 
+            LocalDateTime startTime = LocalDateTime.now();
+            loggerUtils.printLogStatement(LogLevelEnum.INFO, "Calling vendor API at: {}, URL: {}", startTime, apiUrl);
+
             String response = restUtils.callRestApi(HttpMethod.POST, apiUrl, httpEntity.getHeaders(), httpEntity.getBody(), ReferAndRewardDataServiceErrorMessageCodeEnum.INTERNAL_SERVICE_ERROR);
+
+            LocalDateTime endTime = LocalDateTime.now();
+            Duration duration = Duration.between(startTime, endTime);
+
+            loggerUtils.printLogStatement(LogLevelEnum.INFO,
+                    "Vendor API responded at: {}, Duration: {} ms", endTime, duration.toMillis());
 
             if (encryptedBody) {
                 response = decryptAndVerifyResponse(response);

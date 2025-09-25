@@ -1,5 +1,6 @@
 package com.finvasia.refer.reward.data.service;
 
+import com.finvasia.common.enums.OnboardingRewardEnum;
 import com.finvasia.common.exceptions.BadRequestException;
 import com.finvasia.common.exceptions.ExpectationFailedException;
 import com.finvasia.common.logging.LoggerUtils;
@@ -373,7 +374,7 @@ class ReferralRewardServiceTest {
 
         UserReferralDetails mockUserReferralDetailsAfterUpdate = mockReferralReward.getMockUserReferralDetailsIsUsed(1L, ReferralRewardServiceTest.REFERRAL_CODE, "9XXXXXXXX8", 1, 2L);
 
-        when(referAndRewardRepository.findByEventTypeAndMobileNumber(Constants.StringConstants.REFERRAL_POINTS_EARNED_EVENT, "9XXXXXXXX8")).thenReturn(Optional.empty());
+        when(referAndRewardRepository.findByEventTypeAndMobileNumber(OnboardingRewardEnum.REFERRAL_POINTS_EARNED_EVENT.getValue(), "9XXXXXXXX8")).thenReturn(Optional.empty());
 
         when(rewardTransactionDetailRepository.save(any(RewardTransactionDetail.class))).thenReturn(mockReferralReward.getMockRewardTxnDetailForReferralRewardPointsEarned("9XXXXXXXX8", BigDecimal.valueOf(100)));
 
