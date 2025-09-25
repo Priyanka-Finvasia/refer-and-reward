@@ -87,15 +87,15 @@ public class RewardEligibilityService {
 
             RewardTransactionSummary transactionDetail = rewardTransactionDetailRepository.findByRewardIdOrderByCreatedOnDesc(referAndReward.getId());
 
-            if (StringConstants.BBPS.equalsIgnoreCase(rewardEventRequest.getModuleType())) {
+            if (ModuleNameEnum.BBPS.getValue().equalsIgnoreCase(rewardEventRequest.getModuleType())) {
 
                 return checkBbpsRewardEligibility(rewardEventRequest, transactionDetail);
 
-            } else if (StringConstants.BANK.equalsIgnoreCase(rewardEventRequest.getModuleType())) {
+            } else if (ModuleNameEnum.BANKING.getValue().equalsIgnoreCase(rewardEventRequest.getModuleType())) {
 
                 return checkBankRewardEligibility(rewardEventRequest, referAndReward, transactionDetail);
 
-            } else if (StringConstants.ONBOARDING.equalsIgnoreCase(rewardEventRequest.getModuleType())) {
+            } else if (ModuleNameEnum.ONBOARDING.getValue().equalsIgnoreCase(rewardEventRequest.getModuleType())) {
 
                 return checkOnboardRewardEligibility(rewardEventRequest, referAndReward, transactionDetail);
             }

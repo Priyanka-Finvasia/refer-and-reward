@@ -38,8 +38,7 @@ public class ReferAndRewardDataServiceController extends GenericController {
             @Valid @NotNull @RequestBody CustomerReferAndRewardRequest customerReferAndRewardRequest,
             HttpServletRequest httpServletRequest) {
         rewardAsyncService.processCustomerAsync(customerReferAndRewardRequest);
-        return sendResponse(StringMessageResponse.builder().message(ResponseMessageConstants.PROCESS_START_SUCCESS).build()
-                , ResponseMessageConstants.RESPONSE_SUCCESS, httpServletRequest);
+        return sendResponse(StringMessageResponse.builder().message(ResponseMessageConstants.PROCESS_START_SUCCESS).build(), ResponseMessageConstants.RESPONSE_SUCCESS, httpServletRequest);
     }
 
     @PostMapping(ReferAndRewardDataServiceApi.API_PROCESS_TRANSACTION)
