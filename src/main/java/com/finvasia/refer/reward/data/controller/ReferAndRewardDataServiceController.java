@@ -2,7 +2,6 @@ package com.finvasia.refer.reward.data.controller;
 
 import com.finvasia.common.controller.GenericController;
 import com.finvasia.common.dto.ResponseBO;
-import com.finvasia.common.enums.TpapRewardEnum;
 import com.finvasia.refer.reward.data.constants.Constants.ReferAndRewardDataServiceApi;
 import com.finvasia.refer.reward.data.constants.Constants.ResponseMessageConstants;
 import com.finvasia.refer.reward.data.dto.CustomerEventRequest;
@@ -22,6 +21,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.Objects;
 
 @RestController
 @RequestMapping(ReferAndRewardDataServiceApi.API_PREFIX)
@@ -47,13 +48,7 @@ public class ReferAndRewardDataServiceController extends GenericController {
             HttpServletRequest httpServletRequest) {
         ReferAndRewardResult referAndRewardResult = referAndRewardDataService.processTransactionRequest(customerTransactionRequest);
 
-        if (TpapRewardEnum.UPI.getValue().equalsIgnoreCase(customerTransactionRequest.getEventType())) {
-            return sendResponse(
-                    referAndRewardResult.getEligibilityResponse().isRewardEligible(),
-                    ResponseMessageConstants.RESPONSE_SUCCESS,
-                    httpServletRequest);
-        }
-        return sendResponse(StringMessageResponse.builder().message(ResponseMessageConstants.PROCESS_START_SUCCESS).build(), ResponseMessageConstants.RESPONSE_SUCCESS, httpServletRequest);
+        return sendResponse(Objects.nonNull(referAndRewardResult) ? referAndRewardResult.getEligibilityResponse().isRewardEligible() : StringMessageResponse.builder().message(ResponseMessageConstants.PROCESS_START_SUCCESS).build(), ResponseMessageConstants.RESPONSE_SUCCESS, httpServletRequest);
     }
 
     @PostMapping(ReferAndRewardDataServiceApi.API_PROCESS_EVENT)

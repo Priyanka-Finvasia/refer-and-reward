@@ -1,6 +1,7 @@
 package com.finvasia.refer.reward.data.service;
 
 import com.finvasia.common.enums.LogLevelEnum;
+import com.finvasia.common.enums.OnboardingRewardEnum;
 import com.finvasia.common.enums.TpapRewardEnum;
 import com.finvasia.common.enums.WebEngageEventsEnum;
 import com.finvasia.common.exceptions.GenericException;
@@ -9,7 +10,6 @@ import com.finvasia.common.logging.LoggerUtils;
 import com.finvasia.common.utils.DateUtils;
 import com.finvasia.common.utils.RestUtils;
 import com.finvasia.nbdb.entity.ReferAndReward;
-import com.finvasia.nbdb.entity.RefereeDetails;
 import com.finvasia.nbdb.entity.RewardTransactionDetail;
 import com.finvasia.nbdb.model.rr.LkycEventData;
 import com.finvasia.nbdb.repository.ReferAndRewardRepository;
@@ -89,7 +89,9 @@ public class ReferAndRewardDataService {
     private final ReferralRewardService referralRewardService;
 
     private final ProcessCustomerService processCustomerService;
-    private static final Set<String> ALLOWED_EVENTS = Set.of(UPI, UPI_REGISTRATION_SUCCESSFUL, ADDITION_OF_RUPAY_CC, ONBOARDING);
+    private static final Set<String> ALLOWED_EVENTS = Set.of(TpapRewardEnum.UPI.getValue(),
+            TpapRewardEnum.UPI_REGISTRATION.getValue(),
+            TpapRewardEnum.RUPAY_CC.getValue(), OnboardingRewardEnum.ONBOARDING.getValue());
 
     public ReferAndRewardDataService(LoggerUtils loggerUtils, PropertiesConfig propertiesConfig,
             Converter converter, RestUtils restUtils, EncryptDecryptUtil encryptDecryptUtil,
@@ -143,7 +145,7 @@ public class ReferAndRewardDataService {
 
         CustomerProfileRequest customerProfileRequest = createCustomerProfileRequest(customerReferAndRewardRequest, requestId, mobileNumber);
 
-        RefereeDetails refereeDetails = referralRewardService.checkIfReferralApplicable(customerProfileRequest);
+        //RefereeDetails refereeDetails = referralRewardService.checkIfReferralApplicable(customerProfileRequest);
 
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "processCustomerRequest :: customerProfileRequest :: {}", customerProfileRequest);
 
@@ -153,9 +155,9 @@ public class ReferAndRewardDataService {
             loggerUtils.printLogStatement(LogLevelEnum.ERROR, "Failed to process event: vendor api response is null : mobileNumber={}", mobileNumber);
             return false;
         }
-        if (Objects.nonNull(refereeDetails)) {
-            referralRewardService.markReferralCodeAsUsed(refereeDetails);
-        }
+//        if (Objects.nonNull(refereeDetails)) {
+//            referralRewardService.markReferralCodeAsUsed(refereeDetails);
+//        }
 
         saveReferAndReward(commonReferAndRewardResponse, mobileNumber, StringConstants.CUSTOMER_REGISTER, requestId, Objects.isNull(commonReferAndRewardResponse), customerReferAndRewardRequest, alreadySaved);
 
@@ -213,14 +215,10 @@ public class ReferAndRewardDataService {
 
         CommonReferAndRewardResponse commonReferAndRewardResponse = callVendorApi(transactionRequest,
                 mobileNumber, propertiesConfig.getReferAndRewardProcessTransactionApiUrl());
-        ReferAndRewardResult result = handleReferAndRewardResponse(commonReferAndRewardResponse, mobileNumber,
-                customerTransactionRequest, requestId,
-                StringConstants.TRANSACTION_PROCESS, commonReferAndRewardResponse == null,
+
+        return handleReferAndRewardResponse(commonReferAndRewardResponse, mobileNumber, customerTransactionRequest, requestId, StringConstants.TRANSACTION_PROCESS, commonReferAndRewardResponse == null,
                 noNeedToSave);
-        if (result != null && result.getEligibilityResponse() != null) {
-            return result;
-        }
-        return null;
+
     }
 
     private TransactionRequest createTransactionRequest(
@@ -431,14 +429,9 @@ public class ReferAndRewardDataService {
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "Refer and Reward record saved successfully for mobileNumber={}, requestId={}", mobileNumber, requestId);
 
 
-        if (TpapRewardEnum.UPI.getValue().equalsIgnoreCase(eventType) ||
-                TpapRewardEnum.UPI_REGISTRATION.getValue().equalsIgnoreCase(eventType) ||
+        if (TpapRewardEnum.UPI.getValue().equalsIgnoreCase(eventType) || TpapRewardEnum.UPI_REGISTRATION.getValue().equalsIgnoreCase(eventType) ||
                 TpapRewardEnum.RUPAY_CC.getValue().equalsIgnoreCase(eventType)) {
-            eligibilityResponse = rewardEligibilityService.checkTpapRewardEligibility(
-                    referAndReward,
-                    transactionType != null ? transactionType : "",
-                    transactionAmount
-            );
+            eligibilityResponse = rewardEligibilityService.checkTpapRewardEligibility(referAndReward, transactionType != null ? transactionType : "", transactionAmount);
         }
         return new ReferAndRewardResult(referAndReward, eligibilityResponse);
     }
