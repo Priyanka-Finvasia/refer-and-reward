@@ -36,6 +36,7 @@ import com.finvasia.refer.reward.data.model.WebEngageEvent;
 import com.finvasia.refer.reward.data.util.Converter;
 import com.finvasia.refer.reward.data.util.DateTimeUtils;
 import com.finvasia.refer.reward.data.util.EncryptDecryptUtil;
+import com.finvasia.refer.reward.data.util.ProcessCustomerService;
 import com.finvasia.refer.reward.data.util.RandomNumberUtility;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Lazy;
@@ -87,6 +88,7 @@ public class ReferAndRewardDataService {
     private final RewardAsyncService rewardAsyncService;
 
     private final ReferralRewardService referralRewardService;
+    private final ProcessCustomerService processCustomerService;
 
     public ReferAndRewardDataService(LoggerUtils loggerUtils, PropertiesConfig propertiesConfig,
             Converter converter, RestUtils restUtils, EncryptDecryptUtil encryptDecryptUtil,
@@ -95,7 +97,8 @@ public class ReferAndRewardDataService {
             RandomNumberUtility randomNumberUtility, StaticConfig staticConfig,
             RewardEligibilityService rewardEligibilityService,
             @Qualifier("referAndRewardData") Map<String, Object> referAndRewardFileMap,
-            @Lazy RewardAsyncService rewardAsyncService, ReferralRewardService referralRewardService
+            @Lazy RewardAsyncService rewardAsyncService, ReferralRewardService referralRewardService,
+            ProcessCustomerService processCustomerUtil
     ) {
         super();
         this.loggerUtils = loggerUtils;
@@ -111,6 +114,7 @@ public class ReferAndRewardDataService {
         this.referAndRewardFileMap = referAndRewardFileMap;
         this.rewardAsyncService = rewardAsyncService;
         this.referralRewardService = referralRewardService;
+        this.processCustomerService = processCustomerUtil;
     }
 
     @Retryable(retryFor = {HttpClientErrorException.class,
@@ -182,6 +186,7 @@ public class ReferAndRewardDataService {
 
     public ReferAndRewardResult processTransactionRequest(CustomerTransactionRequest customerTransactionRequest) {
         String mobileNumber = customerTransactionRequest.getMobileNumber();
+        processCustomerService.checkAndProcessNewCustomerForReferAndReward(mobileNumber);
         String requestId;
         boolean noNeedToSave = false;
         if (customerTransactionRequest.getRequestId() == null) {
@@ -225,7 +230,7 @@ public class ReferAndRewardDataService {
         String mobileNumber = customerEventRequest.getMobileNumber();
         String fipId = customerEventRequest.getFipId();
         String accountNumber = customerEventRequest.getAccountNumber();
-
+        processCustomerService.checkAndProcessNewCustomerForReferAndReward(mobileNumber);
         String requestId;
         boolean noNeedToSave = false;
         if (customerEventRequest.getRequestId() == null) {
