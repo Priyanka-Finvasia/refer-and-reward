@@ -52,6 +52,7 @@ public class ProcessCustomerService {
 
                 return isNewCustomer;
             }
+            loggerUtils.printLogStatement(LogLevelEnum.INFO, "User Name Not Found in S3 file");
             return false;
         }
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "customer already register with Refer and reward by mobile number : {}", mobileNumber);
