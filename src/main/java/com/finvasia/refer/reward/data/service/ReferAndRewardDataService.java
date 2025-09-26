@@ -340,6 +340,7 @@ public class ReferAndRewardDataService {
         ReferAndRewardResult referAndRewardResult = saveReferAndReward(commonReferAndRewardResponse, mobileNumber, eventProcess, requestId, handleExceptionCase, request, alreadySaved);
 
         String eventType = (request instanceof CustomerEventRequest eventRequest) ? eventRequest.getEventType() : (request instanceof CustomerTransactionRequest transactionRequest) ? transactionRequest.getEventType() : null;
+
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "Request Event type : {} ", eventType);
         return eventType != null && ALLOWED_EVENTS.stream().anyMatch(eventType::equalsIgnoreCase) ? referAndRewardResult : null;
     }
@@ -427,9 +428,11 @@ public class ReferAndRewardDataService {
         sendWebEngageEvent(referAndReward, rewardTransactionDetail);
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "Refer and Reward record saved successfully for mobileNumber={}, requestId={}", mobileNumber, requestId);
 
-        if (TpapRewardEnum.UPI.getValue().equalsIgnoreCase(eventType) || TpapRewardEnum.UPI_REGISTRATION.getValue().equalsIgnoreCase(eventType) ||
-                TpapRewardEnum.RUPAY_CC.getValue().equalsIgnoreCase(eventType)) {
+        if (TpapRewardEnum.UPI.getValue().equalsIgnoreCase(eventType) || TpapRewardEnum.UPI_REGISTRATION.getValue().equalsIgnoreCase(eventType) || TpapRewardEnum.RUPAY_CC.getValue().equalsIgnoreCase(eventType)) {
+
             eligibilityResponse = rewardEligibilityService.checkTpapRewardEligibility(referAndReward, transactionType != null ? transactionType : "", transactionAmount);
+        } else if (OnboardingRewardEnum.ONBOARDING.getValue().equalsIgnoreCase(eventType)) {
+            return new ReferAndRewardResult(referAndReward, new RewardEventResponse(true));
         }
         return new ReferAndRewardResult(referAndReward, eligibilityResponse);
     }
