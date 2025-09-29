@@ -195,6 +195,7 @@ public class ReferAndRewardDataService {
 
     public ReferAndRewardResult processTransactionRequest(CustomerTransactionRequest customerTransactionRequest) {
         String mobileNumber = customerTransactionRequest.getMobileNumber();
+
         boolean isNewUserProcessed = processCustomerService.checkAndProcessNewCustomerForReferAndReward(mobileNumber);
 
         if (!isNewUserProcessed) {

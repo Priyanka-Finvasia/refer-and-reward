@@ -143,7 +143,7 @@ public class RewardEligibilityService {
 
         String transactionType = null;
 
-        if (!rewardEventRequest.getTransactionSubType().equalsIgnoreCase(BankingRewardEnum.PAYEE_ADDITION.getValue())) {
+        if (!BankingRewardEnum.PAYEE_ADDITION.getValue().equalsIgnoreCase(rewardEventRequest.getTransactionSubType())) {
 
             transactionType = rewardEventRequest.getTransactionSubType();
 

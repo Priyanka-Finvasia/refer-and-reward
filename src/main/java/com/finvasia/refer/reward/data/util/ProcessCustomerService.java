@@ -1,19 +1,16 @@
 package com.finvasia.refer.reward.data.util;
 
 import com.finvasia.common.enums.LogLevelEnum;
+import com.finvasia.common.enums.OnboardingRewardEnum;
 import com.finvasia.common.logging.LoggerUtils;
-import com.finvasia.common.model.UserData;
-import com.finvasia.nbauth.service.AuthS3Service;
 import com.finvasia.nbdb.entity.ReferAndReward;
 import com.finvasia.nbdb.repository.ReferAndRewardRepository;
-import com.finvasia.refer.reward.data.config.PropertiesConfig;
+import com.finvasia.nbdb.repository.UserRepository;
 import com.finvasia.refer.reward.data.constants.Constants;
 import com.finvasia.refer.reward.data.dto.CustomerReferAndRewardRequest;
 import com.finvasia.refer.reward.data.service.ReferAndRewardDataService;
-import com.google.gson.Gson;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
-import org.springframework.util.StringUtils;
 
 import java.security.SecureRandom;
 import java.util.Optional;
@@ -27,40 +24,57 @@ public class ProcessCustomerService {
     private static final String CHARACTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
     private static final SecureRandom random = new SecureRandom();
     private final LoggerUtils loggerUtils;
-    private final AuthS3Service authS3Service;
-    private final PropertiesConfig propertiesConfig;
-    private final Gson gson;
+    private final UserRepository userRepository;
 
     public boolean checkAndProcessNewCustomerForReferAndReward(String mobileNumber) {
 
-        Optional<ReferAndReward> referAndRewardOptional = referAndRewardRepository.findByEventTypeAndMobileNumber(Constants.StringConstants.CUSTOMER_REGISTER, mobileNumber);
+        Optional<ReferAndReward> referAndRewardOptional = referAndRewardRepository.isCustomerAlreadyRegister(mobileNumber);
+        // Only process if shouldProcessCustomer returns false
+        if (shouldProcessCustomer(referAndRewardOptional)) {
+            Optional<String> customerNameOptional = userRepository.findCustomerNameByMobileNumber(mobileNumber);
 
-        if (referAndRewardOptional.isEmpty()) {
-            String userS3data = authS3Service.readDataFromS3(propertiesConfig.getAuthDataFileS3BasePath().replace(com.finvasia.nbauth.constants.Constants.StringConstants.MOBILE_NUMBER_FIELD_CONSTANT, mobileNumber));
-            if (StringUtils.hasText(userS3data)) {
+            if (customerNameOptional.isPresent()) {
+                
+                CustomerReferAndRewardRequest request = buildCustomerRequest(mobileNumber, customerNameOptional.get());
+                boolean isNewCustomer = referAndRewardDataService.processCustomerRequest(request);
 
-                UserData userData = gson.fromJson(userS3data, UserData.class);
-                CustomerReferAndRewardRequest customerReferAndRewardRequest = new CustomerReferAndRewardRequest();
-
-                customerReferAndRewardRequest.setMobileNumber(mobileNumber);
-                customerReferAndRewardRequest.setEventType(Constants.StringConstants.CUSTOMER_REGISTER);
-                customerReferAndRewardRequest.setRequestId(generateRandomString());
-                customerReferAndRewardRequest.setCustomerName(userData.getUserFullName());
-
-                boolean isNewCustomer = referAndRewardDataService.processCustomerRequest(customerReferAndRewardRequest);
-                loggerUtils.printLogStatement(LogLevelEnum.INFO, "Process to create customer Request with MobilNumber : {}", mobileNumber);
-
+                loggerUtils.printLogStatement(LogLevelEnum.INFO, "Processed customer request for MobileNumber: {}", mobileNumber);
                 return isNewCustomer;
             }
-            loggerUtils.printLogStatement(LogLevelEnum.INFO, "User Name Not Found in S3 file");
+
+            loggerUtils.printLogStatement(LogLevelEnum.INFO, "User Name not found in S3 for MobileNumber: {}", mobileNumber);
             return false;
         }
-        loggerUtils.printLogStatement(LogLevelEnum.INFO, "customer already register with Refer and reward by mobile number : {}", mobileNumber);
+
+        loggerUtils.printLogStatement(LogLevelEnum.INFO,
+                "Customer already registered in Refer and Reward for MobileNumber: {}", mobileNumber);
         return true;
     }
 
-    public static String generateRandomString() {
-        return random.ints(12, 0, CHARACTERS.length()).mapToObj(value -> String.valueOf(CHARACTERS.charAt(value))).collect(Collectors.joining());
+
+    private boolean shouldProcessCustomer(Optional<ReferAndReward> referAndRewardOptional) {
+        if (referAndRewardOptional.isEmpty()) return true;
+
+        ReferAndReward reward = referAndRewardOptional.get();
+
+        return (reward.getEventType().equalsIgnoreCase(OnboardingRewardEnum.ONBOARDING.getValue())
+                && reward.getRequestType().equalsIgnoreCase(Constants.StringConstants.CUSTOMER_REGISTER))
+                ? false : true;
     }
 
+
+    private CustomerReferAndRewardRequest buildCustomerRequest(String mobileNumber, String customerName) {
+        CustomerReferAndRewardRequest request = new CustomerReferAndRewardRequest();
+        request.setMobileNumber(mobileNumber);
+        request.setEventType(Constants.StringConstants.CUSTOMER_REGISTER);
+        request.setRequestId(generateRandomString());
+        request.setCustomerName(customerName);
+        return request;
+    }
+
+    public static String generateRandomString() {
+        return random.ints(12, 0, CHARACTERS.length())
+                .mapToObj(i -> String.valueOf(CHARACTERS.charAt(i)))
+                .collect(Collectors.joining());
+    }
 }
