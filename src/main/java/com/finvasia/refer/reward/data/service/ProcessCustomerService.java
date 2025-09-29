@@ -1,4 +1,4 @@
-package com.finvasia.refer.reward.data.util;
+package com.finvasia.refer.reward.data.service;
 
 import com.finvasia.common.enums.LogLevelEnum;
 import com.finvasia.common.enums.OnboardingRewardEnum;
@@ -8,7 +8,6 @@ import com.finvasia.nbdb.repository.ReferAndRewardRepository;
 import com.finvasia.nbdb.repository.UserRepository;
 import com.finvasia.refer.reward.data.constants.Constants;
 import com.finvasia.refer.reward.data.dto.CustomerReferAndRewardRequest;
-import com.finvasia.refer.reward.data.service.ReferAndRewardDataService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -34,7 +33,7 @@ public class ProcessCustomerService {
             Optional<String> customerNameOptional = userRepository.findCustomerNameByMobileNumber(mobileNumber);
 
             if (customerNameOptional.isPresent()) {
-                
+
                 CustomerReferAndRewardRequest request = buildCustomerRequest(mobileNumber, customerNameOptional.get());
                 boolean isNewCustomer = referAndRewardDataService.processCustomerRequest(request);
 
@@ -72,7 +71,7 @@ public class ProcessCustomerService {
         return request;
     }
 
-    public static String generateRandomString() {
+    public String generateRandomString() {
         return random.ints(12, 0, CHARACTERS.length())
                 .mapToObj(i -> String.valueOf(CHARACTERS.charAt(i)))
                 .collect(Collectors.joining());

@@ -121,7 +121,7 @@ public interface Constants {
         public static final String AMOUNT_PATTERN = "^(\\d{1,18})(\\.\\d{1,2})?$";
         public static final String NUMERIC_REGEX_PATTER = "^[0-9]+$";
         public static final String ID_PATTERN = "^[0-9]+$";
-        public static final String PAGE_PATTERN = "^\\d+$";
+
         public static final String ALPHA_NUMERIC_PATTERN = "^[A-Za-z0-9]+$";
         public static final String REFERRAL_CODE_REGEX = "^[A-Za-z0-9]{8}$";
 

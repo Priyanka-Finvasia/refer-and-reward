@@ -24,13 +24,13 @@ import com.finvasia.refer.reward.data.mockObjects.MockReferAndRewardEventRequest
 import com.finvasia.refer.reward.data.mockObjects.ReferAndRewardMockResponse;
 import com.finvasia.refer.reward.data.mockObjects.ReferAndRewardRequestMock;
 import com.finvasia.refer.reward.data.model.EventRequest;
+import com.finvasia.refer.reward.data.service.ProcessCustomerService;
 import com.finvasia.refer.reward.data.service.ReferAndRewardDataService;
 import com.finvasia.refer.reward.data.service.ReferralRewardService;
 import com.finvasia.refer.reward.data.service.RewardAsyncService;
 import com.finvasia.refer.reward.data.service.RewardEligibilityService;
 import com.finvasia.refer.reward.data.util.Converter;
 import com.finvasia.refer.reward.data.util.EncryptDecryptUtil;
-import com.finvasia.refer.reward.data.util.ProcessCustomerService;
 import com.finvasia.refer.reward.data.util.RandomNumberUtility;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;

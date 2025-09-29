@@ -38,7 +38,6 @@ import com.finvasia.refer.reward.data.model.WebEngageEvent;
 import com.finvasia.refer.reward.data.util.Converter;
 import com.finvasia.refer.reward.data.util.DateTimeUtils;
 import com.finvasia.refer.reward.data.util.EncryptDecryptUtil;
-import com.finvasia.refer.reward.data.util.ProcessCustomerService;
 import com.finvasia.refer.reward.data.util.RandomNumberUtility;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Lazy;
@@ -102,7 +101,7 @@ public class ReferAndRewardDataService {
             RewardEligibilityService rewardEligibilityService,
             @Qualifier("referAndRewardData") Map<String, Object> referAndRewardFileMap,
             @Lazy RewardAsyncService rewardAsyncService, ReferralRewardService referralRewardService,
-            @Lazy ProcessCustomerService processCustomerUtil
+            @Lazy ProcessCustomerService processCustomerService
     ) {
         super();
         this.loggerUtils = loggerUtils;
@@ -118,7 +117,7 @@ public class ReferAndRewardDataService {
         this.referAndRewardFileMap = referAndRewardFileMap;
         this.rewardAsyncService = rewardAsyncService;
         this.referralRewardService = referralRewardService;
-        this.processCustomerService = processCustomerUtil;
+        this.processCustomerService = processCustomerService;
     }
 
     @Retryable(retryFor = {HttpClientErrorException.class,
@@ -151,8 +150,8 @@ public class ReferAndRewardDataService {
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "processCustomerRequest :: customerProfileRequest :: {}", customerProfileRequest);
 
         CommonReferAndRewardResponse commonReferAndRewardResponse = callVendorApi(customerProfileRequest, mobileNumber, propertiesConfig.getReferAndRewardProcessCustomerApiUrl());
-        boolean isSuccessResponse = checkIfSuccess(commonReferAndRewardResponse, mobileNumber);
-        if (!isSuccessResponse) {
+
+        if (!checkIfSuccess(commonReferAndRewardResponse, mobileNumber)) {
             loggerUtils.printLogStatement(LogLevelEnum.ERROR, "Failed to process event: vendor api response is null : mobileNumber={}", mobileNumber);
             return false;
         }
@@ -195,10 +194,7 @@ public class ReferAndRewardDataService {
 
     public ReferAndRewardResult processTransactionRequest(CustomerTransactionRequest customerTransactionRequest) {
         String mobileNumber = customerTransactionRequest.getMobileNumber();
-
-        boolean isNewUserProcessed = processCustomerService.checkAndProcessNewCustomerForReferAndReward(mobileNumber);
-
-        if (!isNewUserProcessed) {
+        if (!processCustomerService.checkAndProcessNewCustomerForReferAndReward(mobileNumber)) {
             loggerUtils.printLogStatement(LogLevelEnum.INFO, "Failed : Process to create customer Request with MobilNumber : {}", mobileNumber);
             return new ReferAndRewardResult(new ReferAndReward(), new RewardEventResponse());
         }
@@ -242,10 +238,7 @@ public class ReferAndRewardDataService {
         String mobileNumber = customerEventRequest.getMobileNumber();
         String fipId = customerEventRequest.getFipId();
         String accountNumber = customerEventRequest.getAccountNumber();
-
-        boolean isUserAlreadyCreated = processCustomerService.checkAndProcessNewCustomerForReferAndReward(mobileNumber);
-
-        if (!isUserAlreadyCreated) {
+        if (!processCustomerService.checkAndProcessNewCustomerForReferAndReward(mobileNumber)) {
             ReferAndRewardResult referAndRewardResult = new ReferAndRewardResult();
             RewardEventResponse rewardEventResponse = new RewardEventResponse();
             rewardEventResponse.setRewardEligible(false);
@@ -279,9 +272,8 @@ public class ReferAndRewardDataService {
         EventRequest eventRequest = createEventRequest(customerEventRequest, requestId, mobileNumber);
         CommonReferAndRewardResponse commonReferAndRewardResponse = callVendorApi(eventRequest, mobileNumber, propertiesConfig.getReferAndRewardProcessEventApiUrl());
 
-        ReferAndRewardResult result = handleReferAndRewardResponse(commonReferAndRewardResponse, mobileNumber, customerEventRequest, requestId, StringConstants.EVENT_PROCESS, commonReferAndRewardResponse == null, noNeedToSave);
+        return handleReferAndRewardResponse(commonReferAndRewardResponse, mobileNumber, customerEventRequest, requestId, StringConstants.EVENT_PROCESS, commonReferAndRewardResponse == null, noNeedToSave);
 
-        return result;
     }
 
     private boolean isEventAlreadyProcessed(String eventType, String mobileNumber, String fipId, String accountNumber) {
@@ -356,8 +348,8 @@ public class ReferAndRewardDataService {
         } else {
             rewardTransactionDetail = new RewardTransactionDetail();
         }
-        loggerUtils.printLogStatement(LogLevelEnum.INFO, "Saving Refer and Reward: mobileNumber={}, eventType={}, requestType={}, fipId={}, accountNumber={}, requestId={}",
-                mobileNumber, requestType, requestType, null, null, requestId);
+        loggerUtils.printLogStatement(LogLevelEnum.INFO, "Saving Refer and Reward: mobileNumber={},  requestType={},requestId={}",
+                mobileNumber, requestType, requestId);
         String eventType = null;
         String transactionType = null;
         double transactionAmount = 0.0;
