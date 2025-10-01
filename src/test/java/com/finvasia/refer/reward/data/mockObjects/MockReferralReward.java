@@ -1,6 +1,7 @@
 package com.finvasia.refer.reward.data.mockObjects;
 
 import com.finvasia.common.dto.ResponseBO;
+import com.finvasia.common.enums.OnboardingRewardEnum;
 import com.finvasia.common.utils.DateUtils;
 import com.finvasia.nbdb.entity.ReferAndReward;
 import com.finvasia.nbdb.entity.RefereeDetails;
@@ -26,7 +27,7 @@ public class MockReferralReward {
 
     public ResponseBO<GetReferralCodeResponse> getMockResponseBOForReferralCodeResponse(GetReferralCodeResponse getReferralCodeResponse) {
 
-        return new ResponseBO<>(getReferralCodeResponse, null, true, HttpStatus.OK.value(), DateUtils.dateToString(new Date()), null, null, null);
+        return new ResponseBO<>(getReferralCodeResponse, null,null, HttpStatus.OK.value(),null, DateUtils.dateToString(new Date()), null, null, null);
     }
 
     public UserReferralDetails getMockUserReferralDetails(long referrerUserId, String referralCode, String referrerMobileNumber, int expiryDurationInDays) {
@@ -52,7 +53,7 @@ public class MockReferralReward {
 
     public ResponseBO<StringMessageResponse> getMockResponseBOForApplyReferralCodeResponse(StringMessageResponse stringMessageResponse) {
 
-        return new ResponseBO<>(stringMessageResponse, null, true, HttpStatus.OK.value(), DateUtils.dateToString(new Date()), null, null, null);
+        return new ResponseBO<>(stringMessageResponse, null,null, HttpStatus.OK.value(),null, DateUtils.dateToString(new Date()), null, null, null);
     }
 
     public RefereeDetails getMockRefereeDetails(long refereeUserId, UserReferralDetails userReferralDetails) {
@@ -109,17 +110,17 @@ public class MockReferralReward {
         return RewardTransactionDetail.builder()
                 .id(1L)
                 .reward(ReferAndReward.builder()
-                        .eventType(Constants.StringConstants.REFERRAL_POINTS_EARNED_EVENT)
+                        .eventType(OnboardingRewardEnum.REFERRAL_POINTS_EARNED_EVENT.getValue())
                         .mobileNumber(referrerMobileNumber)
                         .build())
                 .isUnlockRewardStatus(true)
                 .isRedeemed(true)
                 .rewardType(Constants.StringConstants.POINT)
-                .currency(Constants.StringConstants.REWARD_CURRENCY_INR)
+                .currency(OnboardingRewardEnum.REWARD_CURRENCY_INR.getValue())
                 .currencyValue(rewardPoints)
                 .accrualDate(new Date())
-                .transactionType(Constants.StringConstants.REFERRAL_TRANSACTION_TYPE)
-                .transactionSubType(Constants.StringConstants.REFERRAL_REWARD_EARNED_TRANSACTION_SUB_TYPE)
+                .transactionType(OnboardingRewardEnum.REFERRAL_TRANSACTION_TYPE.getValue())
+                .transactionSubType(OnboardingRewardEnum.REFERRAL_REWARD_EARNED_TRANSACTION_SUB_TYPE.getValue())
                 .build();
     }
 
