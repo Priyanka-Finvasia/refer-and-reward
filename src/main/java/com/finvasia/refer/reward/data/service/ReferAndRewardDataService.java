@@ -89,6 +89,7 @@ public class ReferAndRewardDataService {
     private final ReferralRewardService referralRewardService;
 
     private final ProcessCustomerService processCustomerService;
+
     private static final Set<String> ALLOWED_EVENTS = Set.of(TpapRewardEnum.UPI.getValue(),
             TpapRewardEnum.UPI_REGISTRATION.getValue(),
             TpapRewardEnum.RUPAY_CC.getValue(), OnboardingRewardEnum.ONBOARDING.getValue());
@@ -194,11 +195,7 @@ public class ReferAndRewardDataService {
 
     public ReferAndRewardResult processTransactionRequest(CustomerTransactionRequest customerTransactionRequest) {
         String mobileNumber = customerTransactionRequest.getMobileNumber();
-        if (!processCustomerService.checkAndProcessNewCustomerForReferAndReward(mobileNumber)) {
-            loggerUtils.printLogStatement(LogLevelEnum.INFO, "Failed : Process to create customer Request with MobilNumber : {}", mobileNumber);
-            return new ReferAndRewardResult(new ReferAndReward(), new RewardEventResponse());
-        }
-
+        processCustomerService.checkAndProcessNewCustomerForReferAndReward(mobileNumber, propertiesConfig.getEventTypeList());
         String requestId;
         boolean noNeedToSave = false;
         if (customerTransactionRequest.getRequestId() == null) {
@@ -238,22 +235,14 @@ public class ReferAndRewardDataService {
         String mobileNumber = customerEventRequest.getMobileNumber();
         String fipId = customerEventRequest.getFipId();
         String accountNumber = customerEventRequest.getAccountNumber();
-        if (!processCustomerService.checkAndProcessNewCustomerForReferAndReward(mobileNumber)) {
-            ReferAndRewardResult referAndRewardResult = new ReferAndRewardResult();
-            RewardEventResponse rewardEventResponse = new RewardEventResponse();
-            rewardEventResponse.setRewardEligible(false);
-            referAndRewardResult.setEligibilityResponse(rewardEventResponse);
-            return referAndRewardResult;
-        }
+        processCustomerService.checkAndProcessNewCustomerForReferAndReward(mobileNumber, propertiesConfig.getEventTypeList());
         String requestId;
         boolean noNeedToSave = false;
         if (customerEventRequest.getRequestId() == null) {
 
             if (isEventAlreadyProcessed(eventType, mobileNumber, fipId, accountNumber)) {
-                loggerUtils.printLogStatement(LogLevelEnum.ERROR,
-                        "Event already processed for fipId={}, accountNumber={}", fipId, accountNumber);
-                throw new GenericException(
-                        ReferAndRewardDataServiceErrorMessageCodeEnum.ALREADY_PROCESSED_EVENT);
+                loggerUtils.printLogStatement(LogLevelEnum.ERROR, "Event already processed for fipId={}, accountNumber={}", fipId, accountNumber);
+                throw new GenericException(ReferAndRewardDataServiceErrorMessageCodeEnum.ALREADY_PROCESSED_EVENT);
             }
             requestId = randomNumberUtility.getRandomNumberGenerate();
         } else {

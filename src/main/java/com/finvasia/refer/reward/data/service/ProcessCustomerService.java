@@ -1,7 +1,7 @@
 package com.finvasia.refer.reward.data.service;
 
 import com.finvasia.common.enums.LogLevelEnum;
-import com.finvasia.common.enums.OnboardingRewardEnum;
+import com.finvasia.common.exceptions.ValidationException;
 import com.finvasia.common.logging.LoggerUtils;
 import com.finvasia.nbdb.entity.ReferAndReward;
 import com.finvasia.nbdb.repository.ReferAndRewardRepository;
@@ -9,9 +9,11 @@ import com.finvasia.nbdb.repository.UserRepository;
 import com.finvasia.refer.reward.data.constants.Constants;
 import com.finvasia.refer.reward.data.dto.CustomerReferAndRewardRequest;
 import com.finvasia.refer.reward.data.util.RandomNumberUtility;
+import io.jsonwebtoken.lang.Collections;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
 import java.util.Optional;
 
 @Component
@@ -23,38 +25,28 @@ public class ProcessCustomerService {
     private final UserRepository userRepository;
     private final RandomNumberUtility randomNumberUtility;
 
-    public boolean checkAndProcessNewCustomerForReferAndReward(String mobileNumber) {
+    public void checkAndProcessNewCustomerForReferAndReward(String mobileNumber, List<String> eventTypeList) {
 
-        Optional<ReferAndReward> referAndRewardOptional = referAndRewardRepository.isCustomerAlreadyRegister(mobileNumber, OnboardingRewardEnum.ONBOARDING.getValue(), Constants.StringConstants.CUSTOMER_REGISTER);
-        // Only process if shouldProcessCustomer returns false
-        if (shouldProcessCustomer(referAndRewardOptional)) {
+        List<ReferAndReward> referAndRewardOptional = referAndRewardRepository.findByMobileNumberAndEventTypeIn(mobileNumber, eventTypeList);
+        
+        if (Collections.isEmpty(referAndRewardOptional)) {
             Optional<String> customerNameOptional = userRepository.findCustomerNameByMobileNumber(mobileNumber);
 
             if (customerNameOptional.isPresent()) {
 
-                CustomerReferAndRewardRequest request = buildCustomerRequest(mobileNumber, customerNameOptional.get());
-                loggerUtils.printLogStatement(LogLevelEnum.INFO, "Processed customer request for MobileNumber: {}", mobileNumber);
-                return referAndRewardDataService.processCustomerRequest(request);
+                CustomerReferAndRewardRequest customerReferAndRewardRequest = buildCustomerRequest(mobileNumber, customerNameOptional.get());
+                loggerUtils.printLogStatement(LogLevelEnum.INFO, "[ReferAndReward] Processed customer request: {}", customerReferAndRewardRequest);
+
+                referAndRewardDataService.processCustomerRequest(customerReferAndRewardRequest);
+            } else {
+                loggerUtils.printLogStatement(LogLevelEnum.INFO, "ReferAndReward lookup failed — no user data found for mobileNumber={}", mobileNumber);
+
+                throw new ValidationException("User Data Not Found By MobileNumber");
             }
-            return false;
+            loggerUtils.printLogStatement(LogLevelEnum.INFO, "Refer and Reward registration skipped — user already registered [mobileNumber={}]", mobileNumber);
+
         }
-
-        loggerUtils.printLogStatement(LogLevelEnum.INFO,
-                "Customer already registered in Refer and Reward for MobileNumber: {}", mobileNumber);
-        return true;
     }
-
-
-    private boolean shouldProcessCustomer(Optional<ReferAndReward> referAndRewardOptional) {
-        if (referAndRewardOptional.isEmpty()) return true;
-
-        ReferAndReward reward = referAndRewardOptional.get();
-
-        return (reward.getEventType().equalsIgnoreCase(OnboardingRewardEnum.ONBOARDING.getValue())
-                && reward.getRequestType().equalsIgnoreCase(Constants.StringConstants.CUSTOMER_REGISTER))
-                ? false : true;
-    }
-
 
     private CustomerReferAndRewardRequest buildCustomerRequest(String mobileNumber, String customerName) {
         CustomerReferAndRewardRequest request = new CustomerReferAndRewardRequest();
