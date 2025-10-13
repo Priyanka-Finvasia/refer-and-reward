@@ -59,7 +59,7 @@ class EarnCoinApiServiceTest {
         mockReferAndRewardEventRequest = new MockReferAndRewardEventRequest();
         objectMapper = new ObjectMapper();
         converter = new Converter(objectMapper, loggerUtils, gson);
-        earnCoinApiService = new EarnCoinApiService(loggerUtils, propertiesConfig, randomNumberUtility, referAndRewardDataService, rewardTransactionDetailRepository,
+        earnCoinApiService = new EarnCoinApiService(loggerUtils, propertiesConfig, randomNumberUtility, rewardTransactionDetailRepository,
                 referAndRewardRepository, converter);
     }
 
