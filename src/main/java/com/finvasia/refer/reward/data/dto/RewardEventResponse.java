@@ -10,4 +10,6 @@ import lombok.NoArgsConstructor;
 public class RewardEventResponse {
 
     private boolean isRewardEligible;
+    private String message;
+    private String eventType;
 }

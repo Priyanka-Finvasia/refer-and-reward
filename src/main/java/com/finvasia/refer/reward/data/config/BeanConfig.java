@@ -67,6 +67,14 @@ public class BeanConfig {
         }.getType());
     }
 
+    @Bean(name = "referAndRewardMessage")
+    public Map<String, Object> referAndRewardMessage() {
+        String rewardString = amazonS3Utils.readFileAsStringFromS3(propertiesConfig.getS3BucketName(), propertiesConfig.getRewardMessageFileUrl());
+
+        return gson.fromJson(rewardString, new TypeToken<Map<String, Object>>() {
+        }.getType());
+    }
+
     @Bean(name = "taskExecutor")
     TaskExecutor taskExecutor() {
         ThreadPoolTaskExecutor taskExecutor = new ThreadPoolTaskExecutor();

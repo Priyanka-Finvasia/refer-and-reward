@@ -10,7 +10,6 @@ import com.finvasia.common.logging.LoggerUtils;
 import com.finvasia.common.utils.DateUtils;
 import com.finvasia.common.utils.RestUtils;
 import com.finvasia.nbdb.entity.ReferAndReward;
-import com.finvasia.nbdb.entity.RefereeDetails;
 import com.finvasia.nbdb.entity.RewardTransactionDetail;
 import com.finvasia.nbdb.model.rr.LkycEventData;
 import com.finvasia.nbdb.repository.ReferAndRewardRepository;
@@ -146,7 +145,7 @@ public class ReferAndRewardDataService {
 
         CustomerProfileRequest customerProfileRequest = createCustomerProfileRequest(customerReferAndRewardRequest, requestId, mobileNumber);
 
-        RefereeDetails refereeDetails = referralRewardService.checkIfReferralApplicable(customerProfileRequest);
+        //  RefereeDetails refereeDetails = referralRewardService.checkIfReferralApplicable(customerProfileRequest);
 
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "processCustomerRequest :: customerProfileRequest :: {}", customerProfileRequest);
 
@@ -156,9 +155,9 @@ public class ReferAndRewardDataService {
             loggerUtils.printLogStatement(LogLevelEnum.ERROR, "Failed to process event: vendor api response is null : mobileNumber={}", mobileNumber);
             return false;
         }
-        if (Objects.nonNull(refereeDetails)) {
-            referralRewardService.markReferralCodeAsUsed(refereeDetails);
-        }
+//        if (Objects.nonNull(refereeDetails)) {
+//            referralRewardService.markReferralCodeAsUsed(refereeDetails);
+//        }
 
         saveReferAndReward(commonReferAndRewardResponse, mobileNumber, StringConstants.CUSTOMER_REGISTER, requestId, Objects.isNull(commonReferAndRewardResponse), customerReferAndRewardRequest, alreadySaved);
 
@@ -414,7 +413,7 @@ public class ReferAndRewardDataService {
 
             eligibilityResponse = rewardEligibilityService.checkTpapRewardEligibility(referAndReward, transactionType != null ? transactionType : "", transactionAmount);
         } else if (OnboardingRewardEnum.ONBOARDING.getValue().equalsIgnoreCase(eventType)) {
-            return new ReferAndRewardResult(referAndReward, new RewardEventResponse(true));
+            return new ReferAndRewardResult(referAndReward, new RewardEventResponse(true, null, null));
         }
         return new ReferAndRewardResult(referAndReward, eligibilityResponse);
     }
