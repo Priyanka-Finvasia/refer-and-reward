@@ -78,7 +78,6 @@ public interface Constants {
         public static final String BBPS = "BBPS";
         public static final String BANK = "BANK";
         public static final String BBPS_TRANSACTION_TYPE = "BBPS_Payment";
-        public static final String ONBOARDING = "ONBOARDING";
         public static final String CLIENT_ID = "client_id";
         public static final String ACCESS_TOKEN = "access_token";
         public static final String BURN = "Burn";
@@ -91,7 +90,6 @@ public interface Constants {
         public static final String REFERRAL_CODE_PLACEHOLDER = "{REFERRAL_CODE}";
         public static final String DEFAULT_REFERRAL_MESSAGE = "Hey! You’ve got to try jUMPP 💸\nSmart UPI, weekly Boosts, and personalised AI insights 🚀\nUse my code {REFERRAL_CODE} to sign up. It’s valid for 14 days ✅";
         public static final String REFERRAL_VALIDATED = "Congratulations !!, Referral validated, referrer and you will earn boosts on completion of account opening.";
-
 
         private StringConstants() {
         }
@@ -123,7 +121,7 @@ public interface Constants {
         public static final String AMOUNT_PATTERN = "^(\\d{1,18})(\\.\\d{1,2})?$";
         public static final String NUMERIC_REGEX_PATTER = "^[0-9]+$";
         public static final String ID_PATTERN = "^[0-9]+$";
-        public static final String PAGE_PATTERN = "^\\d+$";
+
         public static final String ALPHA_NUMERIC_PATTERN = "^[A-Za-z0-9]+$";
         public static final String REFERRAL_CODE_REGEX = "^[A-Za-z0-9]{8}$";
 
