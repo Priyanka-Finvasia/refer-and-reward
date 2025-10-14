@@ -90,6 +90,9 @@ public interface Constants {
         public static final String REFERRAL_CODE_PLACEHOLDER = "{REFERRAL_CODE}";
         public static final String DEFAULT_REFERRAL_MESSAGE = "Hey! You’ve got to try jUMPP 💸\nSmart UPI, weekly Boosts, and personalised AI insights 🚀\nUse my code {REFERRAL_CODE} to sign up. It’s valid for 14 days ✅";
         public static final String REFERRAL_VALIDATED = "Congratulations !!, Referral validated, referrer and you will earn boosts on completion of account opening.";
+        public static final String MESSAGE = "message";
+        public static final String AMOUNT_KEY = "[amount]";
+        public static String CHECKELIGIBILITY_MESSAGE = "checkEligibilityMessage";
 
         private StringConstants() {
         }

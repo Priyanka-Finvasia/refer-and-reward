@@ -98,13 +98,15 @@ public class RewardEligibilityService {
 
                 return checkBbpsRewardEligibility(rewardEventRequest, transactionDetail);
 
-            } else if (ModuleNameEnum.BANKING.getValue().equalsIgnoreCase(rewardEventRequest.getModuleType())) {
-
-                return checkBankRewardEligibility(rewardEventRequest, referAndReward, transactionDetail);
-
             } else if (ModuleNameEnum.ONBOARDING.getValue().equalsIgnoreCase(rewardEventRequest.getModuleType())) {
 
                 return checkOnboardRewardEligibility(rewardEventRequest, referAndReward, transactionDetail);
+            }
+        } else {
+            if ("BANK".equalsIgnoreCase(rewardEventRequest.getModuleType())) {
+
+                return checkBankRewardEligibility(rewardEventRequest, referAndReward);
+
             }
         }
 
@@ -141,7 +143,7 @@ public class RewardEligibilityService {
     }
 
     private RewardEventResponse checkBankRewardEligibility(RewardEventRequest rewardEventRequest,
-            ReferAndReward referAndReward, RewardTransactionSummary rewardTransactionDetail) {
+            ReferAndReward referAndReward) {
 
         Map<String, String> criteriaMap = (Map<String, String>) referAndRewardData.get(rewardEventRequest.getModuleType());
 
@@ -171,27 +173,31 @@ public class RewardEligibilityService {
             if (totalTransactions == 0 && (isPayingEdition || transactionAmount >= Double.parseDouble(transactionSubTypeAmount))) {
 
                 rewardEventResponse.setRewardEligible(true);
+                String message = getEligibleMessage(transactionType, false, StringConstants.BANK);
+                rewardEventResponse.setMessage(message);
+                rewardEventResponse.setEventType(BankingRewardEnum.BANK_TRANSFER.getValue());
 
+                //TODO: need to be discuss with savita , as per my understanding this code will never execute
                 String criteria;
 
-                if (isPayingEdition) {
-                    criteria = TriggerCriteriaConstants.FIRST_PAYEE_ADDITION;
-                } else {
-                    criteria = TriggerCriteriaConstants.BANK_TRANSFER.replace("{type}", transactionType.replaceAll("_", "")).replace("{amount}", transactionSubTypeAmount);
-                }
+//                if (isPayingEdition) {
+//                    criteria = TriggerCriteriaConstants.FIRST_PAYEE_ADDITION;
+//                } else {
+//                    criteria = TriggerCriteriaConstants.BANK_TRANSFER.replace("{type}", transactionType.replaceAll("_", "")).replace("{amount}", transactionSubTypeAmount);
+//                }
 
-                WebEngageEvent webEngageEvent = WebEngageEvent.builder().
-                        criteria(criteria)
-                        .mobileNumber(rewardEventRequest.getMobileNumber())
-                        .expiryDate(rewardTransactionDetail.getExpiryDate())
-                        .currency(rewardTransactionDetail.getCurrency())
-                        .rewardAmount(rewardTransactionDetail.getCurrencyValue())
-                        .eventName(WebEngageEventsEnum.REWARD_EARNED.toString())
-                        .rewardType(rewardTransactionDetail.getRewardType())
-                        .createdOn(rewardTransactionDetail.getCreatedOn())
-                        .build();
+//                WebEngageEvent webEngageEvent = WebEngageEvent.builder().
+//                        criteria(criteria)
+//                        .mobileNumber(rewardEventRequest.getMobileNumber())
+//                        .expiryDate(rewardTransactionDetail.getExpiryDate())
+//                        .currency(rewardTransactionDetail.getCurrency())
+//                        .rewardAmount(rewardTransactionDetail.getCurrencyValue())
+//                        .eventName(WebEngageEventsEnum.REWARD_EARNED.toString())
+//                        .rewardType(rewardTransactionDetail.getRewardType())
+//                        .createdOn(rewardTransactionDetail.getCreatedOn())
+//                        .build();
                 //Send Event and user attribute to web engage//
-                rewardAsyncService.sendEventAndUserAttributeToWebEngage(webEngageEvent);
+                //  rewardAsyncService.sendEventAndUserAttributeToWebEngage(webEngageEvent);
 
             }
         } else {
@@ -247,7 +253,7 @@ public class RewardEligibilityService {
 
                 //Send Event and user attribute to web engage//
                 rewardAsyncService.sendEventAndUserAttributeToWebEngage(webEngageEvent);
-                String checkEligibleMessage = getEligibleMessage(transactionSubType, "category");
+                String checkEligibleMessage = getEligibleMessage(transactionSubType, false, ModuleNameEnum.BBPS.getValue().toUpperCase());
 
                 return new RewardEventResponse(true, checkEligibleMessage, BbpsRewardEnum.EVENT_TYPE.getValue());
 
@@ -258,17 +264,16 @@ public class RewardEligibilityService {
             }
         }
 
-        updateRewardMessageIdIfTransactionIsEligible(rewardTransactionCount, rewardTransactionDetail);
-        String checkEligibleMessage = getEligibleMessage(String.valueOf(rewardTransactionCount.count()), "count");
+        updateRewardMessageIdIfTransactionIsEligible(rewardTransactionCount);
+        String checkEligibleMessage = getEligibleMessage(String.valueOf(rewardTransactionCount.count()), true, ModuleNameEnum.BBPS.getValue().toUpperCase());
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "isRewardEligible by TransactionCount:= {} : message = {} : count = {}  ", rewardTransactionCount.isEligible(), checkEligibleMessage, rewardTransactionCount.count());
 
         return new RewardEventResponse(rewardTransactionCount.isEligible(), checkEligibleMessage, BbpsRewardEnum.EVENT_TYPE.getValue());
     }
 
-    private void updateRewardMessageIdIfTransactionIsEligible(RewardTransactionCount rewardTransactionCount,
-            RewardTransactionSummary rewardTransactionDetail) {
+    private void updateRewardMessageIdIfTransactionIsEligible(RewardTransactionCount rewardTransactionCount) {
 
-        Optional<RewardTransactionDetail> rewardTransactionDetail1 = rewardTransactionDetailRepository.findById(rewardTransactionDetail.getId());
+        Optional<RewardTransactionDetail> rewardTransactionDetail1 = rewardTransactionDetailRepository.findById(rewardTransactionCount.rewardTransactionDetailId());
         if (rewardTransactionDetail1.isPresent() && rewardTransactionCount.isEligible()) {
             RewardTransactionDetail rewardTransactionDetail2 = rewardTransactionDetail1.get();
             rewardTransactionDetail2.setRewardMessageId(rewardTransactionCount.count());
@@ -279,19 +284,22 @@ public class RewardEligibilityService {
         }
     }
 
-    private String getEligibleMessage(String transactionSubType, String type) {
-        if (type.equals("count")) {
+    private String getEligibleMessage(String transactionSubType, boolean isCount, String moduleType) {
+        if (isCount) {
             transactionSubType = transactionSubType.equals("1") ? transactionSubType + "st" : transactionSubType + "th";
         }
-        Map<String, Object> rewardMessageMap = (Map<String, Object>) referAndRewardMessage.get("BBPS");
-        Map<String, Object> checkEligiblityMessageMap = (Map<String, Object>) rewardMessageMap.get("checkEligiblityMessage");
-        Map<String, Object> categoriesMap = (Map<String, Object>) checkEligiblityMessageMap.get(transactionSubType);
+        Map<String, Object> rewardMessageMap = (Map<String, Object>) referAndRewardMessage.get(moduleType);
+        if (!CollectionUtils.isEmpty(rewardMessageMap)) {
+            Map<String, Object> checkEligiblityMessageMap = (Map<String, Object>) rewardMessageMap.get(StringConstants.CHECKELIGIBILITY_MESSAGE);
+            if (!CollectionUtils.isEmpty(checkEligiblityMessageMap)) {
+                Map<String, Object> categoriesMap = (Map<String, Object>) checkEligiblityMessageMap.get(transactionSubType);
+                if (!CollectionUtils.isEmpty(categoriesMap)) {
+                    String message = categoriesMap.get(StringConstants.MESSAGE).toString();
+                    message = message.contains(StringConstants.AMOUNT_KEY) ? message.replace(StringConstants.AMOUNT_KEY, categoriesMap.get("amount").toString()) : message;
+                    return message;
 
-        if (!CollectionUtils.isEmpty(categoriesMap)) {
-            String message = categoriesMap.get("message").toString();
-            message = message.contains("[amount]") ? message.replace("[amount]", categoriesMap.get("amount").toString()) : message;
-            return message;
-
+                }
+            }
         }
         return null;
     }
@@ -300,12 +308,13 @@ public class RewardEligibilityService {
             Map<String, Object> paymentTypeCriteria) {
 
         ReferAndReward referAndReward = referAndRewardRepository.findByEventTypeAndMobileNumber(rewardEventRequest.getEventType(), rewardEventRequest.getMobileNumber()).orElse(null);
-
+        List<RewardTransactionDetail> rewardTransactionDetails = rewardTransactionDetailRepository.findByRewardId(referAndReward.getId());
+        long rewardTransactionDetailId = rewardTransactionDetails.stream().mapToLong(RewardTransactionDetail::getId).max().getAsLong();
         if (Objects.isNull(referAndReward)) {
 
             loggerUtils.printLogStatement(LogLevelEnum.INFO, "No Reward Found By EventType : {} |  and Mobile Number  : {}", rewardEventRequest.getEventType(), rewardEventRequest.getMobileNumber());
 
-            return new RewardTransactionCount(false, 0);
+            return new RewardTransactionCount(false, 0, 0);
         }
 
         int totalTransaction = rewardTransactionDetailRepository.countByRewardIdAndTransactionTypeAndIsEligibleForRetryFalse(referAndReward.getId(), StringConstants.BBPS_TRANSACTION_TYPE);
@@ -336,7 +345,7 @@ public class RewardEligibilityService {
             rewardAsyncService.sendEventAndUserAttributeToWebEngage(webEngageEvent);
         }
 
-        return new RewardTransactionCount(isEligible, totalTransaction);
+        return new RewardTransactionCount(isEligible, totalTransaction, rewardTransactionDetailId);
 
     }
 

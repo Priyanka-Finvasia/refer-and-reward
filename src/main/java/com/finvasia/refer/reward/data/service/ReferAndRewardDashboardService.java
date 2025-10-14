@@ -60,13 +60,16 @@ public class ReferAndRewardDashboardService {
     private final PropertiesConfig propertiesConfig;
     private final Converter converter;
     private final RewardAsyncService rewardAsyncService;
+    private final Map<String, Object> referAndRewardMessage;
+    ;
 
     public ReferAndRewardDashboardService(ReferAndRewardRepository referAndRewardRepository,
             RewardTransactionDetailRepository rewardTransactionDetailRepository, UserProfile userProfile,
             LoggerUtils loggerUtils,
             DateTimeUtils dateTimeUtils, @Qualifier("referAndRewardData") Map<String, Object> referAndRewardData,
             ReferAndRewardDataService referAndRewardDataService, PropertiesConfig propertiesConfig,
-            Converter converter, @Lazy RewardAsyncService rewardAsyncService) {
+            Converter converter, @Lazy RewardAsyncService rewardAsyncService,
+            Map<String, Object> referAndRewardMessage) {
         this.referAndRewardRepository = referAndRewardRepository;
         this.rewardTransactionDetailRepository = rewardTransactionDetailRepository;
         this.userProfile = userProfile;
@@ -78,6 +81,7 @@ public class ReferAndRewardDashboardService {
         this.propertiesConfig = propertiesConfig;
         this.converter = converter;
         this.rewardAsyncService = rewardAsyncService;
+        this.referAndRewardMessage = referAndRewardMessage;
     }
 
     public DashboardResponse getReferAndRewardList(RewardListRequest rewardListRequest) {
@@ -126,7 +130,7 @@ public class ReferAndRewardDashboardService {
 
             transactionDetailList.stream().filter(detail -> !detail.isEligibleForRetry()).forEach(detail -> {
                 ReferRewardDashboardResponse response = new ReferRewardDashboardResponse();
-                setReferAndRewardDashboardResponse(response, detail, referAndRewardData);
+                setReferAndRewardDashboardResponse(response, detail);
                 updateRewardExpiryDetails(response, detail);
                 referRewardDashboardResponseList.add(response);
             });
@@ -138,7 +142,7 @@ public class ReferAndRewardDashboardService {
     }
 
     private void setReferAndRewardDashboardResponse(ReferRewardDashboardResponse referRewardDashboardResponse,
-            RewardTransactionDetail rewardTransactionDetail, Map<String, Object> rewardMessageDetailsMap) {
+            RewardTransactionDetail rewardTransactionDetail) {
 
         ReferAndReward referAndReward = rewardTransactionDetail.getReward();
         referRewardDashboardResponse.setReferRewardsId(rewardTransactionDetail.getId());
@@ -149,16 +153,18 @@ public class ReferAndRewardDashboardService {
 
         referRewardDashboardResponse.setCurrencyValue(Objects.requireNonNullElse(rewardTransactionDetail.getCurrencyValue(), BigDecimal.ZERO));
 
+        String message = getEligibleMessage(rewardTransactionDetail);
+
         if (isPointReward(rewardTransactionDetail.getRewardType())) {
 
             referRewardDashboardResponse.setRewardType(StringConstants.BOOST);
 
-            referRewardDashboardResponse.setMessage((String) rewardMessageDetailsMap.get("boostMessage"));
+            referRewardDashboardResponse.setMessage(message);
 
         } else {
             referRewardDashboardResponse.setRewardType(StringConstants.CASH_BACK);
 
-            referRewardDashboardResponse.setMessage((String) rewardMessageDetailsMap.get("cashBackMessage"));
+            referRewardDashboardResponse.setMessage(message);
         }
     }
 
@@ -329,6 +335,47 @@ public class ReferAndRewardDashboardService {
             });
         }
 
+    }
+
+    private String getEligibleMessage(RewardTransactionDetail rewardTransactionDetail) {
+        String transactionSubType;
+        String eventType = rewardTransactionDetail.getReward().getEventType();
+        if (Objects.nonNull(rewardTransactionDetail) && Objects.nonNull(rewardTransactionDetail.getRewardMessageId()) && (rewardTransactionDetail.getPointStatus().equals("PROVISIONAL") || rewardTransactionDetail.getPointStatus().equals("ACTIVE"))) {
+            transactionSubType = rewardTransactionDetail.getRewardMessageId().equals("1") ? rewardTransactionDetail.getRewardMessageId() + "st" : rewardTransactionDetail.getRewardMessageId() + "th";
+        } else {
+            transactionSubType = rewardTransactionDetail.getTransactionSubType();
+        }
+        Map<String, Object> rewardMessageMap = (Map<String, Object>) referAndRewardMessage.get("reward_message");
+        if (!CollectionUtils.isEmpty(rewardMessageMap)) {
+
+            Map<String, Object> checkEligiblityMessageMap = (Map<String, Object>) rewardMessageMap.get(eventType);
+            if (!CollectionUtils.isEmpty(checkEligiblityMessageMap)) {
+
+                Map<String, Object> categoriesMap = (Map<String, Object>) checkEligiblityMessageMap.get(transactionSubType);
+                if (!CollectionUtils.isEmpty(categoriesMap)) {
+                    if (!CollectionUtils.isEmpty(categoriesMap)) {
+                        String message;
+                        if (rewardTransactionDetail.isUnlockRewardStatus() && rewardTransactionDetail.isRedeemed()) {
+                            message = categoriesMap.get("reveledCardMessage").toString();
+                        } else {
+                            message = categoriesMap.get("revelingMessage").toString();
+                        }
+
+                        message = message.contains("[amount]")
+                                ? message.replace("[amount]", categoriesMap.get("amount").toString())
+                                : message.contains("[coin]")
+                                ? message.replace("[coin]", Objects.nonNull(rewardTransactionDetail.getCurrencyValue()) ?
+                                rewardTransactionDetail.getCurrencyValue().toString() : BigDecimal.ZERO.toString())
+                                : message;
+                        return message;
+
+                    }
+                }
+            }
+        }
+
+
+        return null;
     }
 
 }
