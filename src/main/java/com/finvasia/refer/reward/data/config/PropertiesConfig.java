@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cloud.context.config.annotation.RefreshScope;
 import org.springframework.context.annotation.Configuration;
 
+import java.util.List;
 import java.util.Map;
 
 @Configuration
@@ -80,6 +81,7 @@ public class PropertiesConfig {
     private final int poolSize;
     private final int queueCapacity;
     private final int referralPointsEarned;
+    private final List<String> eventTypeList;
 
     public PropertiesConfig(AwsSecretManagerUtil awsSecretManagerUtil,
             @Value("${fv.timestamp.buffer.count}") int fvTimestampBuffer,
@@ -144,7 +146,8 @@ public class PropertiesConfig {
             @Value("${referee.allowed.statuses}") String refereeAllowedStatuses,
             @Value("${async.request.poolsize}") int poolSize,
             @Value("${async.request.queuesize}") int queueCapacity,
-            @Value("${referral.points.earned:100}") int referralPointsEarned
+            @Value("${referral.points.earned:100}") int referralPointsEarned,
+            @Value("${customer.register.event.type}") List<String> eventTypeList
     ) {
         super();
 
@@ -155,6 +158,7 @@ public class PropertiesConfig {
         this.statementApiUrl = statementApiUrl;
         this.poolSize = poolSize;
         this.queueCapacity = queueCapacity;
+
 
         /*
          * Call AwsSecretManagerUtil's getSecretsByEnvironment() to get the data from
@@ -222,5 +226,6 @@ public class PropertiesConfig {
         this.refereeAllowedStatuses = refereeAllowedStatuses;
         this.authDataFileS3BasePath = authDataFileS3BasePath;
         this.referralPointsEarned = referralPointsEarned;
+        this.eventTypeList = eventTypeList;
     }
 }

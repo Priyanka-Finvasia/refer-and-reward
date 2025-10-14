@@ -42,6 +42,7 @@ class EarnCoinApiServiceTest {
     private ReferAndRewardRepository referAndRewardRepository;
     @Mock
     RewardTransactionDetailRepository rewardTransactionDetailRepository;
+    
     @Mock
     private Converter converter;
     private ObjectMapper objectMapper;
