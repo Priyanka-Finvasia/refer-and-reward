@@ -101,12 +101,15 @@ public class RewardEligibilityService {
             } else if (ModuleNameEnum.ONBOARDING.getValue().equalsIgnoreCase(rewardEventRequest.getModuleType())) {
 
                 return checkOnboardRewardEligibility(rewardEventRequest, referAndReward, transactionDetail);
+            } else if (StringConstants.BANK.equalsIgnoreCase(rewardEventRequest.getModuleType())) {
+
+                return checkBankRewardEligibility(rewardEventRequest, referAndReward);
+
             }
         } else {
             if ("BANK".equalsIgnoreCase(rewardEventRequest.getModuleType())) {
 
                 return checkBankRewardEligibility(rewardEventRequest, referAndReward);
-
             }
         }
 
@@ -173,8 +176,7 @@ public class RewardEligibilityService {
             if (totalTransactions == 0 && (isPayingEdition || transactionAmount >= Double.parseDouble(transactionSubTypeAmount))) {
 
                 rewardEventResponse.setRewardEligible(true);
-                String message = getEligibleMessage(transactionType, false, StringConstants.BANK);
-                rewardEventResponse.setMessage(message);
+                rewardEventResponse.setMessage(getEligibleMessage(transactionType, false, StringConstants.BANK));
                 rewardEventResponse.setEventType(BankingRewardEnum.BANK_TRANSFER.getValue());
 
                 //TODO: need to be discuss with savita , as per my understanding this code will never execute

@@ -232,37 +232,43 @@ public class ReferAndRewardDashboardService {
                 .equals(Constants.StringConstants.HTTP_SUCCESS)
                 || Objects.isNull(commonReferAndRewardResponse.getPayload())
                 || CollectionUtils.isEmpty(commonReferAndRewardResponse.getPayload().getRewards())) {
-            rewardTransactionDetailRepository.updateRewardStatusById(Long.parseLong(referRewardsId));
-            return unlockRewardResponse;
+
+            loggerUtils.printLogStatement(LogLevelEnum.INFO, "Refer and reward response is null or no point_status is active = {}", commonReferAndRewardResponse);
+            throw new ValidationException(ReferAndRewardDataServiceErrorMessageCodeEnum.INTERNAL_SERVICE_ERROR);
+
         }
 
         Reward reward = commonReferAndRewardResponse.getPayload().getRewards().get(0);
-        updateActiveRewards(rewardTransactionDetail, commonReferAndRewardResponse, isRedeemed);
+        if (Objects.nonNull(reward) && StringUtils.hasText(reward.getPointStatus()) && StringConstants.ACTIVE_POINT_STATUS.equals(reward.getPointStatus())) {
+            updateActiveRewards(rewardTransactionDetail, commonReferAndRewardResponse, isRedeemed);
 
-        loggerUtils.printLogStatement(LogLevelEnum.INFO,
-                "User UnlockRewardStatus updated for ID: {}", rewardTransactionDetail.getId());
+            loggerUtils.printLogStatement(LogLevelEnum.INFO,
+                    "User UnlockRewardStatus updated for ID: {}", rewardTransactionDetail.getId());
 
-        int coinsValue = reward.getDenomination().intValue();
-        String rewardsMessage = StringConstants.SUCCESS_REWARDS_MESSAGE.replace("{coins}", String.valueOf(coinsValue));
-        unlockRewardResponse.setMessage(rewardsMessage);
-        unlockRewardResponse.setCoinsValue(coinsValue);
+            int coinsValue = reward.getDenomination().intValue();
+            String rewardsMessage = StringConstants.SUCCESS_REWARDS_MESSAGE.replace("{coins}", String.valueOf(coinsValue));
+            unlockRewardResponse.setMessage(rewardsMessage);
+            unlockRewardResponse.setCoinsValue(coinsValue);
 
 
-        WebEngageEvent webEngageEvent = WebEngageEvent.builder().
-                criteria(rewardTransactionDetail.getTransactionSubType())
-                .mobileNumber(rewardTransactionDetail.getReward().getMobileNumber())
-                .expiryDate(rewardTransactionDetail.getExpiryDate())
-                .currency(rewardTransactionDetail.getCurrency())
-                .rewardAmount(rewardTransactionDetail.getCurrencyValue())
-                .eventName(WebEngageEventsEnum.REWARD_CLAIMED.toString())
-                .rewardType(rewardTransactionDetail.getRewardType())
-                .createdOn(rewardTransactionDetail.getCreatedOn())
-                .build();
+            WebEngageEvent webEngageEvent = WebEngageEvent.builder().
+                    criteria(rewardTransactionDetail.getTransactionSubType())
+                    .mobileNumber(rewardTransactionDetail.getReward().getMobileNumber())
+                    .expiryDate(rewardTransactionDetail.getExpiryDate())
+                    .currency(rewardTransactionDetail.getCurrency())
+                    .rewardAmount(rewardTransactionDetail.getCurrencyValue())
+                    .eventName(WebEngageEventsEnum.REWARD_CLAIMED.toString())
+                    .rewardType(rewardTransactionDetail.getRewardType())
+                    .createdOn(rewardTransactionDetail.getCreatedOn())
+                    .build();
 
-        //Send Event to web engage//
-        rewardAsyncService.sendEventAndUserAttributeToWebEngage(webEngageEvent);
+            //Send Event to web engage//
+            rewardAsyncService.sendEventAndUserAttributeToWebEngage(webEngageEvent);
 
-        return unlockRewardResponse;
+            return unlockRewardResponse;
+        }
+        loggerUtils.printLogStatement(LogLevelEnum.INFO, "Refer and reward response is null or no point_status is active = {}", commonReferAndRewardResponse);
+        throw new ValidationException(ReferAndRewardDataServiceErrorMessageCodeEnum.INTERNAL_SERVICE_ERROR);
     }
 
     private CommonReferAndRewardResponse activeRewardPoints(RewardTransactionDetail rewardTransactionDetail) {
@@ -340,7 +346,7 @@ public class ReferAndRewardDashboardService {
     private String getEligibleMessage(RewardTransactionDetail rewardTransactionDetail) {
         String transactionSubType;
         String eventType = rewardTransactionDetail.getReward().getEventType();
-        if (Objects.nonNull(rewardTransactionDetail) && Objects.nonNull(rewardTransactionDetail.getRewardMessageId()) && (rewardTransactionDetail.getPointStatus().equals("PROVISIONAL") || rewardTransactionDetail.getPointStatus().equals("ACTIVE"))) {
+        if (Objects.nonNull(rewardTransactionDetail) && Objects.nonNull(rewardTransactionDetail.getRewardMessageId()) && (rewardTransactionDetail.getPointStatus().equals(StringConstants.PROVISIONAL_POINT_STATUS) || rewardTransactionDetail.getPointStatus().equals(StringConstants.ACTIVE_POINT_STATUS))) {
             transactionSubType = rewardTransactionDetail.getRewardMessageId().equals("1") ? rewardTransactionDetail.getRewardMessageId() + "st" : rewardTransactionDetail.getRewardMessageId() + "th";
         } else {
             transactionSubType = rewardTransactionDetail.getTransactionSubType();
@@ -356,15 +362,15 @@ public class ReferAndRewardDashboardService {
                     if (!CollectionUtils.isEmpty(categoriesMap)) {
                         String message;
                         if (rewardTransactionDetail.isUnlockRewardStatus() && rewardTransactionDetail.isRedeemed()) {
-                            message = categoriesMap.get("reveledCardMessage").toString();
+                            message = categoriesMap.get(StringConstants.REVELED_CARD_MESSAGE).toString();
                         } else {
                             message = categoriesMap.get("revelingMessage").toString();
                         }
 
-                        message = message.contains("[amount]")
-                                ? message.replace("[amount]", categoriesMap.get("amount").toString())
-                                : message.contains("[coin]")
-                                ? message.replace("[coin]", Objects.nonNull(rewardTransactionDetail.getCurrencyValue()) ?
+                        message = message.contains(StringConstants.AMOUNT_KEY)
+                                ? message.replace(StringConstants.AMOUNT_KEY, categoriesMap.get("amount").toString())
+                                : message.contains(StringConstants.COIN_KEY)
+                                ? message.replace(StringConstants.COIN_KEY, Objects.nonNull(rewardTransactionDetail.getCurrencyValue()) ?
                                 rewardTransactionDetail.getCurrencyValue().toString() : BigDecimal.ZERO.toString())
                                 : message;
                         return message;
@@ -373,8 +379,6 @@ public class ReferAndRewardDashboardService {
                 }
             }
         }
-
-
         return null;
     }
 
