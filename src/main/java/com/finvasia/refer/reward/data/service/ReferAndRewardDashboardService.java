@@ -233,7 +233,7 @@ public class ReferAndRewardDashboardService {
                 || Objects.isNull(commonReferAndRewardResponse.getPayload())
                 || CollectionUtils.isEmpty(commonReferAndRewardResponse.getPayload().getRewards())) {
 
-            loggerUtils.printLogStatement(LogLevelEnum.INFO, "Refer and reward response is null or no point_status is active = {}", commonReferAndRewardResponse);
+            loggerUtils.printLogStatement(LogLevelEnum.INFO, "Refer and reward response is null or no point_status is active");
             throw new ValidationException(ReferAndRewardDataServiceErrorMessageCodeEnum.INTERNAL_SERVICE_ERROR);
 
         }
@@ -242,8 +242,7 @@ public class ReferAndRewardDashboardService {
         if (Objects.nonNull(reward) && StringUtils.hasText(reward.getPointStatus()) && StringConstants.ACTIVE_POINT_STATUS.equals(reward.getPointStatus())) {
             updateActiveRewards(rewardTransactionDetail, commonReferAndRewardResponse, isRedeemed);
 
-            loggerUtils.printLogStatement(LogLevelEnum.INFO,
-                    "User UnlockRewardStatus updated for ID: {}", rewardTransactionDetail.getId());
+            loggerUtils.printLogStatement(LogLevelEnum.INFO, "User UnlockRewardStatus updated for ID: {}", rewardTransactionDetail.getId());
 
             int coinsValue = reward.getDenomination().intValue();
             String rewardsMessage = StringConstants.SUCCESS_REWARDS_MESSAGE.replace("{coins}", String.valueOf(coinsValue));
@@ -344,39 +343,22 @@ public class ReferAndRewardDashboardService {
     }
 
     private String getEligibleMessage(RewardTransactionDetail rewardTransactionDetail) {
-        String transactionSubType;
-        String eventType = rewardTransactionDetail.getReward().getEventType();
-        if (Objects.nonNull(rewardTransactionDetail) && Objects.nonNull(rewardTransactionDetail.getRewardMessageId()) && (rewardTransactionDetail.getPointStatus().equals(StringConstants.PROVISIONAL_POINT_STATUS) || rewardTransactionDetail.getPointStatus().equals(StringConstants.ACTIVE_POINT_STATUS))) {
-            transactionSubType = rewardTransactionDetail.getRewardMessageId().equals("1") ? rewardTransactionDetail.getRewardMessageId() + "st" : rewardTransactionDetail.getRewardMessageId() + "th";
-        } else {
-            transactionSubType = rewardTransactionDetail.getTransactionSubType();
-        }
         Map<String, Object> rewardMessageMap = (Map<String, Object>) referAndRewardMessage.get("reward_message");
         if (!CollectionUtils.isEmpty(rewardMessageMap)) {
-
-            Map<String, Object> checkEligiblityMessageMap = (Map<String, Object>) rewardMessageMap.get(eventType);
-            if (!CollectionUtils.isEmpty(checkEligiblityMessageMap)) {
-
-                Map<String, Object> categoriesMap = (Map<String, Object>) checkEligiblityMessageMap.get(transactionSubType);
-                if (!CollectionUtils.isEmpty(categoriesMap)) {
-                    if (!CollectionUtils.isEmpty(categoriesMap)) {
-                        String message;
-                        if (rewardTransactionDetail.isUnlockRewardStatus() && rewardTransactionDetail.isRedeemed()) {
-                            message = categoriesMap.get(StringConstants.REVELED_CARD_MESSAGE).toString();
-                        } else {
-                            message = categoriesMap.get("revelingMessage").toString();
-                        }
-
-                        message = message.contains(StringConstants.AMOUNT_KEY)
-                                ? message.replace(StringConstants.AMOUNT_KEY, categoriesMap.get("amount").toString())
-                                : message.contains(StringConstants.COIN_KEY)
-                                ? message.replace(StringConstants.COIN_KEY, Objects.nonNull(rewardTransactionDetail.getCurrencyValue()) ?
-                                rewardTransactionDetail.getCurrencyValue().toString() : BigDecimal.ZERO.toString())
-                                : message;
-                        return message;
-
-                    }
+            Map<String, Object> categoriesMap = (Map<String, Object>) rewardMessageMap.get(rewardTransactionDetail.getRewardMessageId());
+            if (!CollectionUtils.isEmpty(categoriesMap)) {
+                String message;
+                if (rewardTransactionDetail.isUnlockRewardStatus() && rewardTransactionDetail.isRedeemed()) {
+                    message = categoriesMap.get(StringConstants.REVELED_CARD_MESSAGE).toString();
+                } else {
+                    message = categoriesMap.get("revelingMessage").toString();
                 }
+
+                return message.contains(StringConstants.AMOUNT_KEY)
+                        ? message.replace(StringConstants.AMOUNT_KEY, categoriesMap.get("amount").toString()) : message.contains(StringConstants.COIN_KEY)
+                        ? message.replace(StringConstants.COIN_KEY, Objects.nonNull(rewardTransactionDetail.getCurrencyValue()) ? rewardTransactionDetail.getCurrencyValue().toString() : BigDecimal.ZERO.toString())
+                        : message;
+
             }
         }
         return null;

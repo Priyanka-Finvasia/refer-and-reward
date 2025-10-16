@@ -21,6 +21,8 @@ import com.finvasia.refer.reward.data.dto.MonthlyUpiRewardStats;
 import com.finvasia.refer.reward.data.dto.RewardEventRequest;
 import com.finvasia.refer.reward.data.dto.RewardEventResponse;
 import com.finvasia.refer.reward.data.dto.RewardTransactionCount;
+import com.finvasia.refer.reward.data.enums.RewardEventMessageEnum;
+import com.finvasia.refer.reward.data.enums.WebEngageEventType;
 import com.finvasia.refer.reward.data.model.WebEngageEvent;
 import com.finvasia.refer.reward.data.util.Converter;
 import com.finvasia.refer.reward.data.util.DateTimeUtils;
@@ -29,9 +31,11 @@ import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Lazy;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
+import org.springframework.util.StringUtils;
 
 import java.math.BigDecimal;
 import java.util.Date;
@@ -47,31 +51,24 @@ public class RewardEligibilityService {
     private final ReferAndRewardRepository referAndRewardRepository;
 
     private final LoggerUtils loggerUtils;
-
-    @Getter
-    private Map<String, Object> referAndRewardData;
-
     private final PropertiesConfig propertiesConfig;
-
     private final Converter convertUtils;
-
     private final RewardTransactionDetailRepository rewardTransactionDetailRepository;
-
     private final DateTimeUtils dateTimeUtils;
-
     private final Gson gson;
     private final AmazonS3Utils awsUtils;
-
     private final RewardAsyncService rewardAsyncService;
-
-    private final Map<String, Object> referAndRewardMessage;
+    private final Map<String, Object> eligibilityMessage;
+    @Getter
+    private Map<String, Object> referAndRewardData;
 
     public RewardEligibilityService(ReferAndRewardRepository referAndRewardRepository, LoggerUtils loggerUtils,
             @Qualifier("referAndRewardData") Map<String, Object> referAndRewardData,
             PropertiesConfig propertiesConfig,
             Converter convertUtils, RewardTransactionDetailRepository rewardTransactionDetailRepository,
             DateTimeUtils dateTimeUtils, Gson gson, AmazonS3Utils awsUtils,
-            @Lazy RewardAsyncService rewardAsyncService, Map<String, Object> referAndRewardMessage) {
+            @Lazy RewardAsyncService rewardAsyncService,
+            @Lazy @Qualifier("eligibilityMessage") Map<String, Object> eligibilityMessage) {
         this.referAndRewardRepository = referAndRewardRepository;
         this.loggerUtils = loggerUtils;
         this.referAndRewardData = referAndRewardData;
@@ -83,124 +80,59 @@ public class RewardEligibilityService {
         this.rewardAsyncService = rewardAsyncService;
 
         this.awsUtils = awsUtils;
-        this.referAndRewardMessage = referAndRewardMessage;
+        this.eligibilityMessage = eligibilityMessage;
     }
 
     public RewardEventResponse checkRewardEligibility(RewardEventRequest rewardEventRequest) {
 
         ReferAndReward referAndReward = referAndRewardRepository.findByEventTypeAndMobileNumber(rewardEventRequest.getEventType(), rewardEventRequest.getMobileNumber()).orElse(null);
 
-        if (referAndReward != null) {
-
-            RewardTransactionSummary transactionDetail = rewardTransactionDetailRepository.findByRewardIdOrderByCreatedOnDesc(referAndReward.getId());
+        if (StringUtils.hasText(rewardEventRequest.getModuleType())) {
 
             if (ModuleNameEnum.BBPS.getValue().equalsIgnoreCase(rewardEventRequest.getModuleType())) {
-
-                return checkBbpsRewardEligibility(rewardEventRequest, transactionDetail);
-
-            } else if (ModuleNameEnum.ONBOARDING.getValue().equalsIgnoreCase(rewardEventRequest.getModuleType())) {
-
-                return checkOnboardRewardEligibility(rewardEventRequest, referAndReward, transactionDetail);
-            } else if (StringConstants.BANK.equalsIgnoreCase(rewardEventRequest.getModuleType())) {
-
-                return checkBankRewardEligibility(rewardEventRequest, referAndReward);
+                return checkBbpsRewardEligibility(rewardEventRequest, referAndReward);
 
             }
-        } else {
-            if ("BANK".equalsIgnoreCase(rewardEventRequest.getModuleType())) {
+            if (StringConstants.BANK.equalsIgnoreCase(rewardEventRequest.getModuleType())) {
 
                 return checkBankRewardEligibility(rewardEventRequest, referAndReward);
+
             }
         }
-
         return new RewardEventResponse();
-    }
-
-    private RewardEventResponse checkOnboardRewardEligibility(RewardEventRequest rewardEventRequest,
-            ReferAndReward referAndReward, RewardTransactionSummary rewardTransactionDetail) {
-
-        loggerUtils.printLogStatement(LogLevelEnum.INFO, "isRewardEligible: {} ", referAndReward != null);
-
-        RewardEventResponse rewardEventResponse = new RewardEventResponse();
-
-        if (referAndReward != null) {
-
-            WebEngageEvent webEngageEvent = WebEngageEvent.builder().
-                    criteria(TriggerCriteriaConstants.SAVING_ACCOUNT_OPENED)
-                    .mobileNumber(rewardEventRequest.getMobileNumber())
-                    .expiryDate(rewardTransactionDetail.getExpiryDate())
-                    .currency(rewardTransactionDetail.getCurrency())
-                    .rewardAmount(rewardTransactionDetail.getCurrencyValue())
-                    .eventName(WebEngageEventsEnum.REWARD_EARNED.toString())
-                    .rewardType(rewardTransactionDetail.getRewardType())
-                    .createdOn(rewardTransactionDetail.getCreatedOn())
-                    .build();
-
-            //Send Event and user attribute to web engage//
-            rewardAsyncService.sendEventAndUserAttributeToWebEngage(webEngageEvent);
-
-            rewardEventResponse.setRewardEligible(true);
-        }
-
-        return rewardEventResponse;
     }
 
     private RewardEventResponse checkBankRewardEligibility(RewardEventRequest rewardEventRequest,
             ReferAndReward referAndReward) {
 
-        Map<String, String> criteriaMap = (Map<String, String>) referAndRewardData.get(rewardEventRequest.getModuleType());
-
-        double transactionAmount = Optional.of(rewardEventRequest.getTransactionAmount())
-                .orElse(0.0);
+        double transactionAmount = Optional.of(rewardEventRequest.getTransactionAmount()).orElse(0.0);
 
         String transactionType = null;
-
-        if (!BankingRewardEnum.PAYEE_ADDITION.getValue().equalsIgnoreCase(rewardEventRequest.getTransactionSubType())) {
-
-            transactionType = rewardEventRequest.getTransactionSubType();
-
-        }
         String eventType = rewardEventRequest.getEventType();
+        if (!BankingRewardEnum.PAYEE_ADDITION.getValue().equalsIgnoreCase(rewardEventRequest.getTransactionSubType())) {
+            transactionType = rewardEventRequest.getTransactionSubType();
+        }
+
 
         int totalTransactions = rewardTransactionDetailRepository.countByRewardAndTransactionSubTypeAndTransactionAmountGreaterThanEqualAndIsEligibleForRetryFalse(referAndReward, transactionType, BigDecimal.valueOf(transactionAmount));
 
-        boolean isPayingEdition = eventType.equalsIgnoreCase(BankingRewardEnum.PAYEE_ADDITION.getValue());
+        boolean isPayingEdition = BankingRewardEnum.PAYEE_ADDITION.getValue().equalsIgnoreCase(eventType);
 
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "isPayingEdition: {} ", isPayingEdition);
 
         RewardEventResponse rewardEventResponse = new RewardEventResponse();
-
+        Map<String, String> criteriaMap = (Map<String, String>) referAndRewardData.get(StringConstants.BANK);
         if (!CollectionUtils.isEmpty(criteriaMap)) {
 
             String transactionSubTypeAmount = criteriaMap.get(rewardEventRequest.getTransactionSubType());
-            if (totalTransactions == 0 && (isPayingEdition || transactionAmount >= Double.parseDouble(transactionSubTypeAmount))) {
+            if (totalTransactions == 0 && (isPayingEdition || (StringUtils.hasText(transactionSubTypeAmount) && transactionAmount >= Double.parseDouble(transactionSubTypeAmount)))) {
 
                 rewardEventResponse.setRewardEligible(true);
-                rewardEventResponse.setMessage(getEligibleMessage(transactionType, false, StringConstants.BANK));
+                if (BankingRewardEnum.PAYEE_ADDITION.getValue().equals(eventType)) {
+                    transactionType = BankingRewardEnum.PAYEE_ADDITION.getValue().toUpperCase();
+                }
+                rewardEventResponse.setMessage(getEligibleMessage(transactionType, StringConstants.BANK.toLowerCase()));
                 rewardEventResponse.setEventType(BankingRewardEnum.BANK_TRANSFER.getValue());
-
-                //TODO: need to be discuss with savita , as per my understanding this code will never execute
-                String criteria;
-
-//                if (isPayingEdition) {
-//                    criteria = TriggerCriteriaConstants.FIRST_PAYEE_ADDITION;
-//                } else {
-//                    criteria = TriggerCriteriaConstants.BANK_TRANSFER.replace("{type}", transactionType.replaceAll("_", "")).replace("{amount}", transactionSubTypeAmount);
-//                }
-
-//                WebEngageEvent webEngageEvent = WebEngageEvent.builder().
-//                        criteria(criteria)
-//                        .mobileNumber(rewardEventRequest.getMobileNumber())
-//                        .expiryDate(rewardTransactionDetail.getExpiryDate())
-//                        .currency(rewardTransactionDetail.getCurrency())
-//                        .rewardAmount(rewardTransactionDetail.getCurrencyValue())
-//                        .eventName(WebEngageEventsEnum.REWARD_EARNED.toString())
-//                        .rewardType(rewardTransactionDetail.getRewardType())
-//                        .createdOn(rewardTransactionDetail.getCreatedOn())
-//                        .build();
-                //Send Event and user attribute to web engage//
-                //  rewardAsyncService.sendEventAndUserAttributeToWebEngage(webEngageEvent);
-
             }
         } else {
             loggerUtils.printLogStatement(LogLevelEnum.INFO, "Refer And Reward Criteria File is Empty");
@@ -210,145 +142,126 @@ public class RewardEligibilityService {
     }
 
     private RewardEventResponse checkBbpsRewardEligibility(RewardEventRequest rewardEventRequest,
-            RewardTransactionSummary rewardTransactionDetail) {
+            ReferAndReward referAndReward) {
 
         String transactionSubType = rewardEventRequest.getTransactionSubType();
+        String mobileNumber = rewardEventRequest.getMobileNumber();
+        String eventType = rewardEventRequest.getEventType();
+        Map<String, Object> paymentTypeCriteria = (Map<String, Object>) referAndRewardData.get(StringConstants.BBPS);
 
-        Map<String, Object> paymentTypeCriteria = (Map<String, Object>) referAndRewardData.get(rewardEventRequest.getModuleType());
+        loggerUtils.printLogStatement(LogLevelEnum.INFO, "Criteria for category: {}", paymentTypeCriteria);
 
-        if (CollectionUtils.isEmpty(paymentTypeCriteria)) {
+        if (!CollectionUtils.isEmpty(paymentTypeCriteria)) {
 
-            loggerUtils.printLogStatement(LogLevelEnum.INFO, "No Record Found in Refer And Reward S3 File");
+            if (isCategoryExist(transactionSubType, paymentTypeCriteria)) {
+                loggerUtils.printLogStatement(LogLevelEnum.INFO, "transactionSubType: {}", transactionSubType);
 
-            return new RewardEventResponse(false, null, null);
-        }
-        boolean isCategoryExist = paymentTypeCriteria.containsKey(transactionSubType);
+                var eligibleAmount = (String) paymentTypeCriteria.get(transactionSubType);
 
-        loggerUtils.printLogStatement(LogLevelEnum.INFO, "isCategoryExist: {}", isCategoryExist);
-        RewardTransactionCount rewardTransactionCount = checkBbpsTransactionCountEligibility(rewardEventRequest, paymentTypeCriteria);
+                loggerUtils.printLogStatement(LogLevelEnum.INFO, "Criteria for category: {}  | transaction amount: {}", transactionSubType, eligibleAmount);
 
-        if (isCategoryExist) {
+                if (isRewardEligibleByAmount(rewardEventRequest.getTransactionAmount(), eligibleAmount)) {
 
-            loggerUtils.printLogStatement(LogLevelEnum.INFO, "transactionSubType: {}", transactionSubType);
+                    String criteria = TriggerCriteriaConstants.BBPS_PAYMENT.replace("{type}", transactionSubType.replaceAll("_", "")).replace("{amount}", eligibleAmount);
+                    RewardTransactionSummary transactionDetail = rewardTransactionDetailRepository.findByRewardIdOrderByCreatedOnDesc(referAndReward.getId());
 
-            var eligibleAmount = (String) paymentTypeCriteria.get(transactionSubType);
+                    if (Objects.nonNull(transactionDetail)) {
+                        sendWebEngageEvent(criteria, mobileNumber, transactionDetail);
+                    }
+                    String checkEligibleMessage = getEligibleMessage(transactionSubType.toLowerCase(), ModuleNameEnum.BBPS.getValue());
+                    return new RewardEventResponse(true, checkEligibleMessage, BbpsRewardEnum.EVENT_TYPE.getValue());
 
-            loggerUtils.printLogStatement(LogLevelEnum.INFO, "Criteria for category: {}  | transaction amount: {}", transactionSubType, eligibleAmount);
+                } else {
 
-            boolean isEligible = isRewardEligibleByAmount(rewardEventRequest.getTransactionAmount(), eligibleAmount);
+                    loggerUtils.printLogStatement(LogLevelEnum.INFO, "No Reward Eligible By Amount ");
 
-            if (isEligible) {
-                //Send Event to web engage//
-
-                String criteria = TriggerCriteriaConstants.BBPS_PAYMENT.replace("{type}", transactionSubType.replaceAll("_", "")).replace("{amount}", eligibleAmount);
-
-                WebEngageEvent webEngageEvent = WebEngageEvent.builder().
-                        criteria(criteria)
-                        .mobileNumber(rewardEventRequest.getMobileNumber())
-                        .expiryDate(rewardTransactionDetail.getExpiryDate())
-                        .currency(rewardTransactionDetail.getCurrency())
-                        .rewardAmount(rewardTransactionDetail.getCurrencyValue())
-                        .eventName(WebEngageEventsEnum.REWARD_EARNED.toString())
-                        .rewardType(rewardTransactionDetail.getRewardType())
-                        .createdOn(rewardTransactionDetail.getCreatedOn())
-                        .build();
-
-                //Send Event and user attribute to web engage//
-                rewardAsyncService.sendEventAndUserAttributeToWebEngage(webEngageEvent);
-                String checkEligibleMessage = getEligibleMessage(transactionSubType, false, ModuleNameEnum.BBPS.getValue().toUpperCase());
-
-                return new RewardEventResponse(true, checkEligibleMessage, BbpsRewardEnum.EVENT_TYPE.getValue());
-
-            } else {
-
-                loggerUtils.printLogStatement(LogLevelEnum.INFO, "No Reward Eligible By Amount ");
-
+                }
             }
+            RewardTransactionCount rewardTransactionCount = checkBbpsTransactionCountEligibility(mobileNumber, eventType);
+
+            String checkEligibleMessage = getEligibleMessage(rewardTransactionCount.count(), ModuleNameEnum.BBPS.getValue());
+            loggerUtils.printLogStatement(LogLevelEnum.INFO, "isRewardEligible by TransactionCount:= {} : message = {} : count = {}  ", rewardTransactionCount.isEligible(), checkEligibleMessage, rewardTransactionCount.count());
+
+            return new RewardEventResponse(rewardTransactionCount.isEligible(), checkEligibleMessage, BbpsRewardEnum.EVENT_TYPE.getValue());
         }
 
-        updateRewardMessageIdIfTransactionIsEligible(rewardTransactionCount);
-        String checkEligibleMessage = getEligibleMessage(String.valueOf(rewardTransactionCount.count()), true, ModuleNameEnum.BBPS.getValue().toUpperCase());
-        loggerUtils.printLogStatement(LogLevelEnum.INFO, "isRewardEligible by TransactionCount:= {} : message = {} : count = {}  ", rewardTransactionCount.isEligible(), checkEligibleMessage, rewardTransactionCount.count());
+        loggerUtils.printLogStatement(LogLevelEnum.INFO, "No Record Found in Refer And Reward S3 File");
 
-        return new RewardEventResponse(rewardTransactionCount.isEligible(), checkEligibleMessage, BbpsRewardEnum.EVENT_TYPE.getValue());
+        return new RewardEventResponse(false, null, null);
+
     }
 
-    private void updateRewardMessageIdIfTransactionIsEligible(RewardTransactionCount rewardTransactionCount) {
-
-        Optional<RewardTransactionDetail> rewardTransactionDetail1 = rewardTransactionDetailRepository.findById(rewardTransactionCount.rewardTransactionDetailId());
-        if (rewardTransactionDetail1.isPresent() && rewardTransactionCount.isEligible()) {
-            RewardTransactionDetail rewardTransactionDetail2 = rewardTransactionDetail1.get();
-            rewardTransactionDetail2.setRewardMessageId(rewardTransactionCount.count());
-            rewardTransactionDetailRepository.save(rewardTransactionDetail2);
-            loggerUtils.printLogStatement(LogLevelEnum.INFO, "update message count based on transaction count : {}", rewardTransactionCount.count());
-        } else {
-            loggerUtils.printLogStatement(LogLevelEnum.INFO, "Reward is not eligible for this transaction: {} with count : {}", rewardTransactionCount.isEligible(), rewardTransactionCount.count());
-        }
+    private boolean isCategoryExist(String transactionSubType, Map<String, Object> paymentTypeCriteria) {
+        return paymentTypeCriteria.containsKey(transactionSubType);
     }
 
-    private String getEligibleMessage(String transactionSubType, boolean isCount, String moduleType) {
-        if (isCount) {
-            transactionSubType = transactionSubType.equals("1") ? transactionSubType + "st" : transactionSubType + "th";
-        }
-        Map<String, Object> rewardMessageMap = (Map<String, Object>) referAndRewardMessage.get(moduleType);
+    private void sendWebEngageEvent(String criteria, String mobileNumber,
+            RewardTransactionSummary rewardTransactionDetail) {
+
+        WebEngageEvent webEngageEvent = WebEngageEvent.builder().
+                criteria(criteria)
+                .mobileNumber(mobileNumber)
+                .expiryDate(rewardTransactionDetail.getExpiryDate())
+                .currency(rewardTransactionDetail.getCurrency())
+                .rewardAmount(rewardTransactionDetail.getCurrencyValue())
+                .eventName(WebEngageEventsEnum.REWARD_EARNED.toString())
+                .rewardType(rewardTransactionDetail.getRewardType())
+                .createdOn(rewardTransactionDetail.getCreatedOn())
+                .build();
+        rewardAsyncService.sendEventAndUserAttributeToWebEngage(webEngageEvent);
+    }
+
+    private String getEligibleMessage(String transactionSubType, String moduleType) {
+
+        Map<String, Object> rewardMessageMap = (Map<String, Object>) eligibilityMessage.get(StringConstants.CHECKELIGIBILITY_MESSAGE);
         if (!CollectionUtils.isEmpty(rewardMessageMap)) {
-            Map<String, Object> checkEligiblityMessageMap = (Map<String, Object>) rewardMessageMap.get(StringConstants.CHECKELIGIBILITY_MESSAGE);
+            Map<String, Object> checkEligiblityMessageMap = (Map<String, Object>) rewardMessageMap.get(moduleType);
             if (!CollectionUtils.isEmpty(checkEligiblityMessageMap)) {
                 Map<String, Object> categoriesMap = (Map<String, Object>) checkEligiblityMessageMap.get(transactionSubType);
                 if (!CollectionUtils.isEmpty(categoriesMap)) {
                     String message = categoriesMap.get(StringConstants.MESSAGE).toString();
                     message = message.contains(StringConstants.AMOUNT_KEY) ? message.replace(StringConstants.AMOUNT_KEY, categoriesMap.get("amount").toString()) : message;
                     return message;
-
                 }
             }
         }
         return null;
     }
 
-    private RewardTransactionCount checkBbpsTransactionCountEligibility(RewardEventRequest rewardEventRequest,
-            Map<String, Object> paymentTypeCriteria) {
+    private RewardTransactionCount checkBbpsTransactionCountEligibility(String mobileNumber, String eventType) {
 
-        ReferAndReward referAndReward = referAndRewardRepository.findByEventTypeAndMobileNumber(rewardEventRequest.getEventType(), rewardEventRequest.getMobileNumber()).orElse(null);
-        List<RewardTransactionDetail> rewardTransactionDetails = rewardTransactionDetailRepository.findByRewardId(referAndReward.getId());
-        long rewardTransactionDetailId = rewardTransactionDetails.stream().mapToLong(RewardTransactionDetail::getId).max().getAsLong();
-        if (Objects.isNull(referAndReward)) {
+        ReferAndReward referAndReward = referAndRewardRepository.findByEventTypeAndMobileNumber(eventType, mobileNumber).orElse(null);
+        if (Objects.nonNull(referAndReward)) {
+            List<RewardTransactionDetail> rewardTransactionDetails = rewardTransactionDetailRepository.findByRewardId(referAndReward.getId());
+            long rewardTransactionDetailId = rewardTransactionDetails.stream().mapToLong(RewardTransactionDetail::getId).max().orElseThrow();
+            if (Objects.isNull(referAndReward)) {
 
-            loggerUtils.printLogStatement(LogLevelEnum.INFO, "No Reward Found By EventType : {} |  and Mobile Number  : {}", rewardEventRequest.getEventType(), rewardEventRequest.getMobileNumber());
+                loggerUtils.printLogStatement(LogLevelEnum.INFO, "No Reward Found By EventType : {} |  and Mobile Number  : {}", eventType, mobileNumber);
 
-            return new RewardTransactionCount(false, 0, 0);
+                return new RewardTransactionCount(false, null, 0);
+            }
+
+            int totalTransaction = rewardTransactionDetailRepository.countByRewardIdAndTransactionTypeAndIsEligibleForRetryFalse(referAndReward.getId(), StringConstants.BBPS_TRANSACTION_TYPE);
+            String totalTransactions = String.valueOf(totalTransaction);
+            Map<String, Object> paymentTypeCriteria = (Map<String, Object>) referAndRewardData.get(StringConstants.BBPS);
+            List<String> transactionCriteria = (List<String>) paymentTypeCriteria.get("BillPayments");
+
+            loggerUtils.printLogStatement(LogLevelEnum.INFO, "Total Transaction : {}", totalTransaction);
+
+            boolean isEligible = transactionCriteria.contains(totalTransactions);
+
+            if (isEligible) {
+
+                String criteria = TriggerCriteriaConstants.BBPS_BILL_PAYMENT.replace("{count}", totalTransactions);
+
+                RewardTransactionSummary rewardTransactionDetail = rewardTransactionDetailRepository.findByRewardIdOrderByCreatedOnDesc(referAndReward.getId());
+                sendWebEngageEvent(criteria, mobileNumber, rewardTransactionDetail);
+            }
+
+            return new RewardTransactionCount(isEligible, totalTransactions.toLowerCase(), rewardTransactionDetailId);
         }
 
-        int totalTransaction = rewardTransactionDetailRepository.countByRewardIdAndTransactionTypeAndIsEligibleForRetryFalse(referAndReward.getId(), StringConstants.BBPS_TRANSACTION_TYPE);
-
-        List<String> transactionCriteria = (List<String>) paymentTypeCriteria.get("BillPayments");
-
-        loggerUtils.printLogStatement(LogLevelEnum.INFO, "Total Transaction : {}", totalTransaction);
-
-        boolean isEligible = transactionCriteria.contains(String.valueOf(totalTransaction));
-
-        if (isEligible) {
-
-            String criteria = TriggerCriteriaConstants.BBPS_BILL_PAYMENT.replace("{count}", String.valueOf(totalTransaction));
-
-            RewardTransactionSummary rewardTransactionDetail = rewardTransactionDetailRepository.findByRewardIdOrderByCreatedOnDesc(referAndReward.getId());
-
-            WebEngageEvent webEngageEvent = WebEngageEvent.builder().
-                    criteria(criteria)
-                    .mobileNumber(referAndReward.getMobileNumber())
-                    .expiryDate(rewardTransactionDetail.getExpiryDate())
-                    .currency(rewardTransactionDetail.getCurrency())
-                    .rewardAmount(rewardTransactionDetail.getCurrencyValue())
-                    .eventName(WebEngageEventsEnum.REWARD_EARNED.toString())
-                    .rewardType(rewardTransactionDetail.getRewardType())
-                    .createdOn(rewardTransactionDetail.getCreatedOn())
-                    .build();
-            //Send Event and user attribute to web engage//
-            rewardAsyncService.sendEventAndUserAttributeToWebEngage(webEngageEvent);
-        }
-
-        return new RewardTransactionCount(isEligible, totalTransaction, rewardTransactionDetailId);
-
+        return null;
     }
 
     private boolean isRewardEligibleByAmount(double amountCriteria, String eligibleAmount) {
@@ -443,5 +356,73 @@ public class RewardEligibilityService {
         }
 
         return referAndReward.getTransactionDetailList().stream().anyMatch(RewardTransactionDetail::isEligibleForReferAndReward);
+    }
+
+    @Async
+    public void assignRewardMessageId(ReferAndReward referAndReward, String transactionType,
+            double transactionAmount) {
+        String eventType = referAndReward.getEventType();
+        if (BankingRewardEnum.IMPS_TRANSFER.getValue().equalsIgnoreCase(transactionType)
+                || BankingRewardEnum.NEFT_TRANSFER.getValue().equalsIgnoreCase(transactionType)
+                || BankingRewardEnum.RTGS_TRANSFER.getValue().equalsIgnoreCase(transactionType) || BankingRewardEnum.PAYEE_ADDITION.getValue().equalsIgnoreCase(referAndReward.getEventType())) {
+
+            Map<String, String> criteriaMap = (Map<String, String>) referAndRewardData.get(StringConstants.BANK);
+            String transactionSubTypeAmount = criteriaMap.get(transactionType);
+            double amount = Optional.of(transactionAmount).orElse(0.0);
+            handleBankingTransaction(referAndReward, transactionSubTypeAmount, amount, transactionType);
+
+        } else if (WebEngageEventType.SA_AGGREGATOR.getValue().equalsIgnoreCase(eventType)) {
+            updateMessageId(RewardEventMessageEnum.SA_AGGREGATOR.getValue(), referAndReward);
+        } else if (WebEngageEventType.FULL_KYC_COMPLETION.getValue().equalsIgnoreCase(eventType)) {
+            updateMessageId(RewardEventMessageEnum.FULL_KYC_COMPLETION.getValue(), referAndReward);
+        } else if (WebEngageEventType.ONBOARDING.getValue().equalsIgnoreCase(eventType)) {
+            updateMessageId(WebEngageEventType.ONBOARDING.getValue(), referAndReward);
+        } else if (BbpsRewardEnum.EVENT_TYPE.getValue().equalsIgnoreCase(eventType)) {
+            Map<String, Object> paymentTypeCriteria = (Map<String, Object>) referAndRewardData.get(StringConstants.BBPS);
+            var eligibleAmount = (String) paymentTypeCriteria.get(transactionType);
+
+            if (isCategoryExist(transactionType, paymentTypeCriteria) && isRewardEligibleByAmount(transactionAmount, eligibleAmount)) {
+                updateMessageId(transactionType.toLowerCase(), referAndReward);
+                return;
+            }
+            RewardTransactionCount rewardTransactionCount = checkBbpsTransactionCountEligibility(referAndReward.getMobileNumber(), referAndReward.getEventType());
+            if (Objects.nonNull(rewardTransactionCount)) {
+                updateMessageId(rewardTransactionCount.count().toLowerCase(), referAndReward);
+            }
+        }
+    }
+
+    private void handleBankingTransaction(ReferAndReward referAndReward, String bankTransferEligibleAmount,
+            double transactionAmount, String type) {
+
+        double amount = Optional.of(transactionAmount).orElse(0.0);
+
+        int totalTransactions = rewardTransactionDetailRepository
+                .countByRewardAndTransactionSubTypeAndTransactionAmountGreaterThanEqualAndIsEligibleForRetryFalse(
+                        referAndReward, type, BigDecimal.valueOf(transactionAmount));
+
+        loggerUtils.printLogStatement(LogLevelEnum.INFO,
+                "Total transactions found for type {} and amount >= {}: {}",
+                bankTransferEligibleAmount, amount, totalTransactions);
+        if (totalTransactions == 1 && BankingRewardEnum.PAYEE_ADDITION.getValue().equals(referAndReward.getEventType())) {
+            updateMessageId("payeeaddition", referAndReward);
+        } else if (totalTransactions == 1 && StringUtils.hasText(bankTransferEligibleAmount) && amount >= Double.parseDouble(bankTransferEligibleAmount)) {
+            updateMessageId(type.toLowerCase().substring(0, 4), referAndReward);
+        }
+    }
+
+    private void updateMessageId(String messageId, ReferAndReward referAndReward) {
+        List<RewardTransactionDetail> rewardTransactionDetail = referAndReward.getTransactionDetailList();
+        rewardTransactionDetail.stream().filter(rewardDetail ->
+                (StringConstants.PROVISIONAL_POINT_STATUS.equalsIgnoreCase(rewardDetail.getPointStatus()) ||
+                        StringConstants.ACTIVE_POINT_STATUS.equalsIgnoreCase(rewardDetail.getPointStatus())) &&
+                        !StringUtils.hasText(rewardDetail.getRewardMessageId())).forEach(rewardDetail -> {
+            RewardTransactionDetail existingTransaction = rewardTransactionDetailRepository.findById(rewardDetail.getId()).orElse(null);
+
+            if (Objects.nonNull(existingTransaction)) {
+                existingTransaction.setRewardMessageId(messageId);
+                rewardTransactionDetailRepository.save(existingTransaction);
+            }
+        });
     }
 }

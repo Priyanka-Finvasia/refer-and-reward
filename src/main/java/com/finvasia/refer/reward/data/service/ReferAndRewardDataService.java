@@ -10,7 +10,6 @@ import com.finvasia.common.logging.LoggerUtils;
 import com.finvasia.common.utils.DateUtils;
 import com.finvasia.common.utils.RestUtils;
 import com.finvasia.nbdb.entity.ReferAndReward;
-import com.finvasia.nbdb.entity.RefereeDetails;
 import com.finvasia.nbdb.entity.RewardTransactionDetail;
 import com.finvasia.nbdb.model.rr.LkycEventData;
 import com.finvasia.nbdb.repository.ReferAndRewardRepository;
@@ -39,6 +38,7 @@ import com.finvasia.refer.reward.data.util.Converter;
 import com.finvasia.refer.reward.data.util.DateTimeUtils;
 import com.finvasia.refer.reward.data.util.EncryptDecryptUtil;
 import com.finvasia.refer.reward.data.util.RandomNumberUtility;
+import lombok.Getter;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.http.HttpEntity;
@@ -89,7 +89,8 @@ public class ReferAndRewardDataService {
     private final ReferralRewardService referralRewardService;
 
     private final ProcessCustomerService processCustomerService;
-
+    @Getter
+    private Map<String, Object> referAndRewardData;
     private static final Set<String> ALLOWED_EVENTS = Set.of(TpapRewardEnum.UPI.getValue(),
             TpapRewardEnum.UPI_REGISTRATION.getValue(),
             TpapRewardEnum.RUPAY_CC.getValue(), OnboardingRewardEnum.ONBOARDING.getValue());
@@ -102,7 +103,7 @@ public class ReferAndRewardDataService {
             RewardEligibilityService rewardEligibilityService,
             @Qualifier("referAndRewardData") Map<String, Object> referAndRewardFileMap,
             @Lazy RewardAsyncService rewardAsyncService, ReferralRewardService referralRewardService,
-            @Lazy ProcessCustomerService processCustomerService
+            @Lazy ProcessCustomerService processCustomerService, @Lazy Map<String, Object> referAndRewardData
     ) {
         super();
         this.loggerUtils = loggerUtils;
@@ -119,6 +120,7 @@ public class ReferAndRewardDataService {
         this.rewardAsyncService = rewardAsyncService;
         this.referralRewardService = referralRewardService;
         this.processCustomerService = processCustomerService;
+        this.referAndRewardData = referAndRewardData;
     }
 
     @Retryable(retryFor = {HttpClientErrorException.class,
@@ -146,7 +148,7 @@ public class ReferAndRewardDataService {
 
         CustomerProfileRequest customerProfileRequest = createCustomerProfileRequest(customerReferAndRewardRequest, requestId, mobileNumber);
 
-        RefereeDetails refereeDetails = referralRewardService.checkIfReferralApplicable(customerProfileRequest);
+        // RefereeDetails refereeDetails = referralRewardService.checkIfReferralApplicable(customerProfileRequest);
 
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "processCustomerRequest :: customerProfileRequest :: {}", customerProfileRequest);
 
@@ -156,9 +158,9 @@ public class ReferAndRewardDataService {
             loggerUtils.printLogStatement(LogLevelEnum.ERROR, "Failed to process event: vendor api response is null : mobileNumber={}", mobileNumber);
             return false;
         }
-        if (Objects.nonNull(refereeDetails)) {
-            referralRewardService.markReferralCodeAsUsed(refereeDetails);
-        }
+//        if (Objects.nonNull(refereeDetails)) {
+//            referralRewardService.markReferralCodeAsUsed(refereeDetails);
+//        }
 
         saveReferAndReward(commonReferAndRewardResponse, mobileNumber, StringConstants.CUSTOMER_REGISTER, requestId, Objects.isNull(commonReferAndRewardResponse), customerReferAndRewardRequest, alreadySaved);
 
@@ -342,6 +344,7 @@ public class ReferAndRewardDataService {
         String eventType = null;
         String transactionType = null;
         double transactionAmount = 0.0;
+        String subTransactionType = null;
         RewardEventResponse eligibilityResponse = null;
 
         rewardTransactionDetail.setRequestId(requestId);
@@ -353,10 +356,11 @@ public class ReferAndRewardDataService {
 
         } else if (request instanceof CustomerTransactionRequest transactionRequest) {
             transactionType = transactionRequest.getTransactionType();
+            subTransactionType = transactionRequest.getTransactionSubType();
             transactionAmount = transactionRequest.getTransactionAmount();
             rewardTransactionDetail.setTransactionAmount(BigDecimal.valueOf(transactionAmount));
             rewardTransactionDetail.setTransactionType(transactionType);
-            rewardTransactionDetail.setTransactionSubType(transactionRequest.getTransactionSubType());
+            rewardTransactionDetail.setTransactionSubType(subTransactionType);
             rewardTransactionDetail.setTransactionId(transactionRequest.getTransactionId());
             eventType = transactionRequest.getEventType();
 
@@ -392,11 +396,8 @@ public class ReferAndRewardDataService {
         ReferAndReward referAndReward = referAndRewardRepository.findByEventTypeAndMobileNumber(eventType, mobileNumber).orElseGet(ReferAndReward::new);
 
         referAndReward.setMobileNumber(mobileNumber);
-
         referAndReward.setRequestType(requestType);
-
         referAndReward.setBalance(BigDecimal.ZERO);
-
         referAndReward.setEventType(eventType);
 
         if (!StringConstants.CUSTOMER_REGISTER.equalsIgnoreCase(eventType)) {
@@ -405,9 +406,12 @@ public class ReferAndRewardDataService {
             referAndReward.setTransactionDetailList(transactionDetailList);
             rewardTransactionDetail.setReward(referAndReward);
         }
-        referAndRewardRepository.save(referAndReward);
+        ReferAndReward reward = referAndRewardRepository.save(referAndReward);
+        rewardEligibilityService.assignRewardMessageId(reward, subTransactionType, transactionAmount);
+        if (WebEngageEventType.SA_AGGREGATOR.getValue().equalsIgnoreCase(eventType) || WebEngageEventType.FULL_KYC_COMPLETION.getValue().equalsIgnoreCase(eventType)) {
+            sendWebEngageEvent(referAndReward, rewardTransactionDetail);
+        }
 
-        sendWebEngageEvent(referAndReward, rewardTransactionDetail);
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "Refer and Reward record saved successfully for mobileNumber={}, requestId={}", mobileNumber, requestId);
 
         if (TpapRewardEnum.UPI.getValue().equalsIgnoreCase(eventType) || TpapRewardEnum.UPI_REGISTRATION.getValue().equalsIgnoreCase(eventType) || TpapRewardEnum.RUPAY_CC.getValue().equalsIgnoreCase(eventType)) {
@@ -418,6 +422,7 @@ public class ReferAndRewardDataService {
         }
         return new ReferAndRewardResult(referAndReward, eligibilityResponse);
     }
+
 
     private void sendWebEngageEvent(ReferAndReward referAndReward, RewardTransactionDetail rewardTransactionDetail) {
 
@@ -437,13 +442,11 @@ public class ReferAndRewardDataService {
 
     public void checkAndSendAggregatorEvent(RewardTransactionDetail rewardTransactionDetail,
             ReferAndReward referAndReward) {
-        int linkedAccounts = referAndRewardRepository.countByEventTypeAndMobileNumber(
-                WebEngageEventType.SA_AGGREGATOR.getValue(), referAndReward.getMobileNumber());
+        int linkedAccounts = rewardTransactionDetailRepository.countByReward(referAndReward);
 
         String mimiMumBankAccountLinked = (String) referAndRewardFileMap.get("bankAccountsLinked");
 
         if (linkedAccounts >= Integer.parseInt(mimiMumBankAccountLinked)) {
-
             WebEngageEvent webEngageEvent = WebEngageEvent.builder().
                     criteria(Constants.TriggerCriteriaConstants.ACCOUNT_AGGREGATOR)
                     .mobileNumber(rewardTransactionDetail.getReward().getMobileNumber())
@@ -479,7 +482,6 @@ public class ReferAndRewardDataService {
         long fkycCompletedWithIn = ChronoUnit.MONTHS.between(onBoardingCreatedOn, fkyCreatedOn);
 
         String lkycCompletionMonthDuration = (String) referAndRewardFileMap.get("monthsAllowedForLkycCompletion");
-
         if (fkycCompletedWithIn <= Long.parseLong(lkycCompletionMonthDuration)) {
             //Send Event and user attribute to web engage//
 
