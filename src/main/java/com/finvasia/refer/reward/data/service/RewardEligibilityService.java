@@ -1,5 +1,6 @@
 package com.finvasia.refer.reward.data.service;
 
+import com.finvasia.common.dto.reward.RewardEventResponse;
 import com.finvasia.common.enums.BankingRewardEnum;
 import com.finvasia.common.enums.BbpsRewardEnum;
 import com.finvasia.common.enums.LogLevelEnum;
@@ -18,8 +19,8 @@ import com.finvasia.refer.reward.data.config.PropertiesConfig;
 import com.finvasia.refer.reward.data.constants.Constants.StringConstants;
 import com.finvasia.refer.reward.data.constants.Constants.TriggerCriteriaConstants;
 import com.finvasia.refer.reward.data.dto.MonthlyUpiRewardStats;
+import com.finvasia.refer.reward.data.dto.RewardEligibilityMessage;
 import com.finvasia.refer.reward.data.dto.RewardEventRequest;
-import com.finvasia.refer.reward.data.dto.RewardEventResponse;
 import com.finvasia.refer.reward.data.dto.RewardTransactionCount;
 import com.finvasia.refer.reward.data.enums.RewardEventMessageEnum;
 import com.finvasia.refer.reward.data.enums.WebEngageEventType;
@@ -131,8 +132,9 @@ public class RewardEligibilityService {
                 if (BankingRewardEnum.PAYEE_ADDITION.getValue().equals(eventType)) {
                     transactionType = BankingRewardEnum.PAYEE_ADDITION.getValue().toUpperCase();
                 }
-                rewardEventResponse.setMessage(getEligibleMessage(transactionType, StringConstants.BANK.toLowerCase()));
-                rewardEventResponse.setEventType(BankingRewardEnum.BANK_TRANSFER.getValue());
+                RewardEligibilityMessage rewardEligiblityMessage = getEligibleMessage(transactionType, StringConstants.BANK.toLowerCase());
+                rewardEventResponse.setMessage(rewardEligiblityMessage.message());
+                rewardEventResponse.setTitle(rewardEligiblityMessage.title());
             }
         } else {
             loggerUtils.printLogStatement(LogLevelEnum.INFO, "Refer And Reward Criteria File is Empty");
@@ -168,8 +170,8 @@ public class RewardEligibilityService {
                     if (Objects.nonNull(transactionDetail)) {
                         sendWebEngageEvent(criteria, mobileNumber, transactionDetail);
                     }
-                    String checkEligibleMessage = getEligibleMessage(transactionSubType.toLowerCase(), ModuleNameEnum.BBPS.getValue());
-                    return new RewardEventResponse(true, checkEligibleMessage, BbpsRewardEnum.EVENT_TYPE.getValue());
+                    RewardEligibilityMessage checkEligibleMessage = getEligibleMessage(transactionSubType.toLowerCase(), ModuleNameEnum.BBPS.getValue());
+                    return new RewardEventResponse(true, checkEligibleMessage.message(), checkEligibleMessage.title());
 
                 } else {
 
@@ -178,11 +180,12 @@ public class RewardEligibilityService {
                 }
             }
             RewardTransactionCount rewardTransactionCount = checkBbpsTransactionCountEligibility(mobileNumber, eventType);
+            RewardEligibilityMessage rewardEligiblityMessage = getEligibleMessage(rewardTransactionCount.count(), ModuleNameEnum.BBPS.getValue());
 
-            String checkEligibleMessage = getEligibleMessage(rewardTransactionCount.count(), ModuleNameEnum.BBPS.getValue());
-            loggerUtils.printLogStatement(LogLevelEnum.INFO, "isRewardEligible by TransactionCount:= {} : message = {} : count = {}  ", rewardTransactionCount.isEligible(), checkEligibleMessage, rewardTransactionCount.count());
 
-            return new RewardEventResponse(rewardTransactionCount.isEligible(), checkEligibleMessage, BbpsRewardEnum.EVENT_TYPE.getValue());
+            loggerUtils.printLogStatement(LogLevelEnum.INFO, "isRewardEligible by TransactionCount:= {} : message = {} : count = {}  ", rewardTransactionCount.isEligible(), rewardEligiblityMessage.message(), rewardTransactionCount.count());
+
+            return new RewardEventResponse(rewardTransactionCount.isEligible(), rewardEligiblityMessage.message(), rewardEligiblityMessage.title());
         }
 
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "No Record Found in Refer And Reward S3 File");
@@ -211,7 +214,7 @@ public class RewardEligibilityService {
         rewardAsyncService.sendEventAndUserAttributeToWebEngage(webEngageEvent);
     }
 
-    private String getEligibleMessage(String transactionSubType, String moduleType) {
+    private RewardEligibilityMessage getEligibleMessage(String transactionSubType, String moduleType) {
 
         Map<String, Object> rewardMessageMap = (Map<String, Object>) eligibilityMessage.get(StringConstants.CHECK_ELIGIBILITY_MESSAGE);
         if (!CollectionUtils.isEmpty(rewardMessageMap)) {
@@ -220,8 +223,8 @@ public class RewardEligibilityService {
                 Map<String, Object> categoriesMap = (Map<String, Object>) checkEligiblityMessageMap.get(transactionSubType);
                 if (!CollectionUtils.isEmpty(categoriesMap)) {
                     String message = categoriesMap.get(StringConstants.MESSAGE).toString();
-                    message = message.contains(StringConstants.AMOUNT_KEY) ? message.replace(StringConstants.AMOUNT_KEY, categoriesMap.get("amount").toString()) : message;
-                    return message;
+
+                    return new RewardEligibilityMessage(message.contains(StringConstants.AMOUNT_KEY) ? message.replace(StringConstants.AMOUNT_KEY, categoriesMap.get("amount").toString()) : message, categoriesMap.get(StringConstants.REWARD_TITLE).toString());
                 }
             }
         }

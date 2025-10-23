@@ -97,6 +97,7 @@ public interface Constants {
         public static final String PROVISIONAL_POINT_STATUS = "PROVISIONAL";
         public static final String ACTIVE_POINT_STATUS = "ACTIVE";
         public static final String CHECK_ELIGIBILITY_MESSAGE = "checkEligiblityMessage";
+        public static final String REWARD_TITLE = "title";
 
         private StringConstants() {
         }
