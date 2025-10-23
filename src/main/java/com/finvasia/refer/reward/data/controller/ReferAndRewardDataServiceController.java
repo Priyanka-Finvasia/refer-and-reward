@@ -47,7 +47,7 @@ public class ReferAndRewardDataServiceController extends GenericController {
             HttpServletRequest httpServletRequest) {
         ReferAndRewardResult referAndRewardResult = referAndRewardDataService.processTransactionRequest(customerTransactionRequest);
 
-        return sendResponse(Objects.nonNull(referAndRewardResult) ? referAndRewardResult.getEligibilityResponse().isRewardEligible() : StringMessageResponse.builder().message(ResponseMessageConstants.PROCESS_START_SUCCESS).build(), ResponseMessageConstants.RESPONSE_SUCCESS, httpServletRequest);
+        return sendResponse(Objects.nonNull(referAndRewardResult) ? referAndRewardResult.getEligibilityResponse() : StringMessageResponse.builder().message(ResponseMessageConstants.PROCESS_START_SUCCESS).build(), ResponseMessageConstants.RESPONSE_SUCCESS, httpServletRequest);
     }
 
     @PostMapping(ReferAndRewardDataServiceApi.API_PROCESS_EVENT)
