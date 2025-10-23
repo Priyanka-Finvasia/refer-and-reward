@@ -340,7 +340,7 @@ public class ReferAndRewardDashboardService {
     }
 
     private String getEligibleMessage(RewardTransactionDetail rewardTransactionDetail) {
-        Map<String, Object> rewardMessageMap = (Map<String, Object>) referAndRewardMessage.get("reward_message");
+        Map<String, Object> rewardMessageMap = (Map<String, Object>) referAndRewardMessage.get(StringConstants.REWARD_MESSAGE);
         if (!CollectionUtils.isEmpty(rewardMessageMap)) {
             Map<String, Object> categoriesMap = (Map<String, Object>) rewardMessageMap.get(rewardTransactionDetail.getRewardMessageId());
             if (!CollectionUtils.isEmpty(categoriesMap)) {
@@ -348,7 +348,7 @@ public class ReferAndRewardDashboardService {
                 if (rewardTransactionDetail.isUnlockRewardStatus() && rewardTransactionDetail.isRedeemed()) {
                     message = categoriesMap.get(StringConstants.REVELED_CARD_MESSAGE).toString();
                 } else {
-                    message = categoriesMap.get("revealingMessage").toString();
+                    message = categoriesMap.get(StringConstants.REVEALING_MESSAGE).toString();
                 }
 
                 return message.contains(StringConstants.AMOUNT_KEY)

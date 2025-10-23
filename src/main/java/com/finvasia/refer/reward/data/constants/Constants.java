@@ -92,12 +92,14 @@ public interface Constants {
         public static final String REFERRAL_VALIDATED = "Congratulations !!, Referral validated, referrer and you will earn boosts on completion of account opening.";
         public static final String MESSAGE = "message";
         public static final String AMOUNT_KEY = "[amount]";
-        public static final String REVELED_CARD_MESSAGE = "reveledCardMessage";
+        public static final String REVELED_CARD_MESSAGE = "revealedCardMessage";
         public static final CharSequence COIN_KEY = "[coin]";
         public static final String PROVISIONAL_POINT_STATUS = "PROVISIONAL";
         public static final String ACTIVE_POINT_STATUS = "ACTIVE";
         public static final String CHECK_ELIGIBILITY_MESSAGE = "checkEligiblityMessage";
         public static final String REWARD_TITLE = "title";
+        public static final String REWARD_MESSAGE = "reward_message";
+        public static final String REVEALING_MESSAGE = "revealingMessage";
 
         private StringConstants() {
         }
