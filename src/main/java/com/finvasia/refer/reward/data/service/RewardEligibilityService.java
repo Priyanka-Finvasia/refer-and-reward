@@ -213,7 +213,7 @@ public class RewardEligibilityService {
 
     private String getEligibleMessage(String transactionSubType, String moduleType) {
 
-        Map<String, Object> rewardMessageMap = (Map<String, Object>) eligibilityMessage.get(StringConstants.CHECKELIGIBILITY_MESSAGE);
+        Map<String, Object> rewardMessageMap = (Map<String, Object>) eligibilityMessage.get(StringConstants.CHECK_ELIGIBILITY_MESSAGE);
         if (!CollectionUtils.isEmpty(rewardMessageMap)) {
             Map<String, Object> checkEligiblityMessageMap = (Map<String, Object>) rewardMessageMap.get(moduleType);
             if (!CollectionUtils.isEmpty(checkEligiblityMessageMap)) {

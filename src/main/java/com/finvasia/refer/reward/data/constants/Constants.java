@@ -96,7 +96,7 @@ public interface Constants {
         public static final CharSequence COIN_KEY = "[coin]";
         public static final String PROVISIONAL_POINT_STATUS = "PROVISIONAL";
         public static final String ACTIVE_POINT_STATUS = "ACTIVE";
-        public static String CHECKELIGIBILITY_MESSAGE = "checkEligiblityMessage";
+        public static final String CHECK_ELIGIBILITY_MESSAGE = "checkEligiblityMessage";
 
         private StringConstants() {
         }

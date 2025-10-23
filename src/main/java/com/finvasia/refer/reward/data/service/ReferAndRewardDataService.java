@@ -62,6 +62,7 @@ import java.time.temporal.ChronoField;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -71,6 +72,9 @@ import java.util.Set;
 @Service
 public class ReferAndRewardDataService {
 
+    private static final Set<String> ALLOWED_EVENTS = Set.of(TpapRewardEnum.UPI.getValue(),
+            TpapRewardEnum.UPI_REGISTRATION.getValue(),
+            TpapRewardEnum.RUPAY_CC.getValue(), OnboardingRewardEnum.ONBOARDING.getValue());
     private final LoggerUtils loggerUtils;
     private final PropertiesConfig propertiesConfig;
     private final Converter converter;
@@ -80,20 +84,13 @@ public class ReferAndRewardDataService {
     private final RewardTransactionDetailRepository rewardTransactionDetailRepository;
     private final RandomNumberUtility randomNumberUtility;
     private final StaticConfig staticConfig;
-
     private final RewardEligibilityService rewardEligibilityService;
     private final Map<String, Object> referAndRewardFileMap;
-
     private final RewardAsyncService rewardAsyncService;
-
     private final ReferralRewardService referralRewardService;
-
     private final ProcessCustomerService processCustomerService;
     @Getter
     private Map<String, Object> referAndRewardData;
-    private static final Set<String> ALLOWED_EVENTS = Set.of(TpapRewardEnum.UPI.getValue(),
-            TpapRewardEnum.UPI_REGISTRATION.getValue(),
-            TpapRewardEnum.RUPAY_CC.getValue(), OnboardingRewardEnum.ONBOARDING.getValue());
 
     public ReferAndRewardDataService(LoggerUtils loggerUtils, PropertiesConfig propertiesConfig,
             Converter converter, RestUtils restUtils, EncryptDecryptUtil encryptDecryptUtil,
@@ -378,16 +375,20 @@ public class ReferAndRewardDataService {
             Payload payload = commonReferAndRewardResponse.getPayload();
 
             if (payload != null && payload.getRewards() != null && !payload.getRewards().isEmpty()) {
-                Reward reward = payload.getRewards().get(0);
-
-                rewardTransactionDetail.setDenomination(reward.getDenomination());
-                rewardTransactionDetail.setAccrualDate(converter.convertRewardReferDate(reward.getAccrualDate()));
-                rewardTransactionDetail.setExpiryDate(converter.convertRewardReferDate(reward.getExpiryDate()));
-                rewardTransactionDetail.setPointStatus(reward.getPointStatus());
-                rewardTransactionDetail.setOfferId(reward.getOfferId());
-                rewardTransactionDetail.setRewardType(reward.getKind());
-                rewardTransactionDetail.setCurrency(reward.getCurrency());
-                rewardTransactionDetail.setCurrencyValue(reward.getCurrencyValue());
+                List<Reward> rewards = payload.getRewards();
+                Optional<Reward> maxPointReward = rewards.stream().max(Comparator.comparing(Reward::getCurrencyValue));
+                if (maxPointReward.isPresent()) {
+                    Reward reward = maxPointReward.get();
+                    loggerUtils.printLogStatement(LogLevelEnum.INFO, "Reward based on the point : {}", reward.getCurrencyValue());
+                    rewardTransactionDetail.setDenomination(reward.getDenomination());
+                    rewardTransactionDetail.setAccrualDate(converter.convertRewardReferDate(reward.getAccrualDate()));
+                    rewardTransactionDetail.setExpiryDate(converter.convertRewardReferDate(reward.getExpiryDate()));
+                    rewardTransactionDetail.setPointStatus(reward.getPointStatus());
+                    rewardTransactionDetail.setOfferId(reward.getOfferId());
+                    rewardTransactionDetail.setRewardType(reward.getKind());
+                    rewardTransactionDetail.setCurrency(reward.getCurrency());
+                    rewardTransactionDetail.setCurrencyValue(reward.getCurrencyValue());
+                }
             }
             rewardTransactionDetail.setEligibleForRetry(false);
         } else {
@@ -447,19 +448,8 @@ public class ReferAndRewardDataService {
         String mimiMumBankAccountLinked = (String) referAndRewardFileMap.get("bankAccountsLinked");
 
         if (linkedAccounts >= Integer.parseInt(mimiMumBankAccountLinked)) {
-            WebEngageEvent webEngageEvent = WebEngageEvent.builder().
-                    criteria(Constants.TriggerCriteriaConstants.ACCOUNT_AGGREGATOR)
-                    .mobileNumber(rewardTransactionDetail.getReward().getMobileNumber())
-                    .expiryDate(rewardTransactionDetail.getExpiryDate())
-                    .currency(rewardTransactionDetail.getCurrency())
-                    .rewardAmount(rewardTransactionDetail.getCurrencyValue())
-                    .eventName(WebEngageEventsEnum.REWARD_EARNED.toString())
-                    .rewardType(rewardTransactionDetail.getRewardType())
-                    .createdOn(rewardTransactionDetail.getCreatedOn())
-                    .build();
 
-            //Send Event and user attribute to web engage//
-            rewardAsyncService.sendEventAndUserAttributeToWebEngage(webEngageEvent);
+            sendWebEngageEvent(Constants.TriggerCriteriaConstants.ACCOUNT_AGGREGATOR, rewardTransactionDetail);
         }
     }
 
@@ -484,19 +474,7 @@ public class ReferAndRewardDataService {
         String lkycCompletionMonthDuration = (String) referAndRewardFileMap.get("monthsAllowedForLkycCompletion");
         if (fkycCompletedWithIn <= Long.parseLong(lkycCompletionMonthDuration)) {
             //Send Event and user attribute to web engage//
-
-            WebEngageEvent webEngageEvent = WebEngageEvent.builder().
-                    criteria(Constants.TriggerCriteriaConstants.KYC_COMPLETION)
-                    .mobileNumber(referAndReward.getMobileNumber())
-                    .expiryDate(rewardTransactionDetail.getExpiryDate())
-                    .currency(rewardTransactionDetail.getCurrency())
-                    .rewardAmount(rewardTransactionDetail.getCurrencyValue())
-                    .eventName(WebEngageEventsEnum.REWARD_EARNED.toString())
-                    .rewardType(rewardTransactionDetail.getRewardType())
-                    .createdOn(rewardTransactionDetail.getCreatedOn())
-                    .build();
-
-            rewardAsyncService.sendEventAndUserAttributeToWebEngage(webEngageEvent);
+            sendWebEngageEvent(Constants.TriggerCriteriaConstants.KYC_COMPLETION, rewardTransactionDetail);
         }
     }
 
@@ -605,4 +583,19 @@ public class ReferAndRewardDataService {
         return new HttpEntity<>(requestBodyAsJsonString, httpHeaders);
     }
 
+    public void sendWebEngageEvent(String criteria, RewardTransactionDetail rewardTransactionDetail) {
+        WebEngageEvent webEngageEvent = WebEngageEvent.builder().
+                criteria(criteria)
+                .mobileNumber(rewardTransactionDetail.getReward().getMobileNumber())
+                .expiryDate(rewardTransactionDetail.getExpiryDate())
+                .currency(rewardTransactionDetail.getCurrency())
+                .rewardAmount(rewardTransactionDetail.getCurrencyValue())
+                .eventName(WebEngageEventsEnum.REWARD_EARNED.toString())
+                .rewardType(rewardTransactionDetail.getRewardType())
+                .createdOn(rewardTransactionDetail.getCreatedOn())
+                .build();
+
+        //Send Event and user attribute to web engage//
+        rewardAsyncService.sendEventAndUserAttributeToWebEngage(webEngageEvent);
+    }
 }

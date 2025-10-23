@@ -27,7 +27,6 @@ import com.finvasia.refer.reward.data.model.UserProfile;
 import com.finvasia.refer.reward.data.model.WebEngageEvent;
 import com.finvasia.refer.reward.data.util.Converter;
 import com.finvasia.refer.reward.data.util.DateTimeUtils;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -55,7 +54,7 @@ public class ReferAndRewardDashboardService {
     private final UserProfile userProfile;
     private final LoggerUtils loggerUtils;
     private final DateTimeUtils dateTimeUtils;
-    private Map<String, Object> referAndRewardData;
+
     private final ReferAndRewardDataService referAndRewardDataService;
     private final PropertiesConfig propertiesConfig;
     private final Converter converter;
@@ -66,7 +65,7 @@ public class ReferAndRewardDashboardService {
     public ReferAndRewardDashboardService(ReferAndRewardRepository referAndRewardRepository,
             RewardTransactionDetailRepository rewardTransactionDetailRepository, UserProfile userProfile,
             LoggerUtils loggerUtils,
-            DateTimeUtils dateTimeUtils, @Qualifier("referAndRewardData") Map<String, Object> referAndRewardData,
+            DateTimeUtils dateTimeUtils,
             ReferAndRewardDataService referAndRewardDataService, PropertiesConfig propertiesConfig,
             Converter converter, @Lazy RewardAsyncService rewardAsyncService,
             Map<String, Object> referAndRewardMessage) {
@@ -75,8 +74,6 @@ public class ReferAndRewardDashboardService {
         this.userProfile = userProfile;
         this.loggerUtils = loggerUtils;
         this.dateTimeUtils = dateTimeUtils;
-
-        this.referAndRewardData = referAndRewardData;
         this.referAndRewardDataService = referAndRewardDataService;
         this.propertiesConfig = propertiesConfig;
         this.converter = converter;
@@ -233,7 +230,7 @@ public class ReferAndRewardDashboardService {
                 || Objects.isNull(commonReferAndRewardResponse.getPayload())
                 || CollectionUtils.isEmpty(commonReferAndRewardResponse.getPayload().getRewards())) {
 
-            loggerUtils.printLogStatement(LogLevelEnum.INFO, "Refer and reward response is null or no point_status is active");
+            loggerUtils.printLogStatement(LogLevelEnum.INFO, "Refer and reward response is null or no point_status is active {}", userProfile.getMobileNumber());
             throw new ValidationException(ReferAndRewardDataServiceErrorMessageCodeEnum.INTERNAL_SERVICE_ERROR);
 
         }
@@ -351,7 +348,7 @@ public class ReferAndRewardDashboardService {
                 if (rewardTransactionDetail.isUnlockRewardStatus() && rewardTransactionDetail.isRedeemed()) {
                     message = categoriesMap.get(StringConstants.REVELED_CARD_MESSAGE).toString();
                 } else {
-                    message = categoriesMap.get("revelingMessage").toString();
+                    message = categoriesMap.get("revealingMessage").toString();
                 }
 
                 return message.contains(StringConstants.AMOUNT_KEY)
