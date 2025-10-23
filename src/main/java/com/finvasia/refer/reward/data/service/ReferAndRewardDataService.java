@@ -39,7 +39,6 @@ import com.finvasia.refer.reward.data.util.Converter;
 import com.finvasia.refer.reward.data.util.DateTimeUtils;
 import com.finvasia.refer.reward.data.util.EncryptDecryptUtil;
 import com.finvasia.refer.reward.data.util.RandomNumberUtility;
-import lombok.Getter;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.http.HttpEntity;
@@ -90,8 +89,7 @@ public class ReferAndRewardDataService {
     private final RewardAsyncService rewardAsyncService;
     private final ReferralRewardService referralRewardService;
     private final ProcessCustomerService processCustomerService;
-    @Getter
-    private Map<String, Object> referAndRewardData;
+
 
     public ReferAndRewardDataService(LoggerUtils loggerUtils, PropertiesConfig propertiesConfig,
             Converter converter, RestUtils restUtils, EncryptDecryptUtil encryptDecryptUtil,
@@ -118,7 +116,7 @@ public class ReferAndRewardDataService {
         this.rewardAsyncService = rewardAsyncService;
         this.referralRewardService = referralRewardService;
         this.processCustomerService = processCustomerService;
-        this.referAndRewardData = referAndRewardData;
+
     }
 
     @Retryable(retryFor = {HttpClientErrorException.class,
