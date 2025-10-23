@@ -32,7 +32,6 @@ import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Lazy;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
@@ -218,10 +217,13 @@ public class RewardEligibilityService {
 
         Map<String, Object> rewardMessageMap = (Map<String, Object>) eligibilityMessage.get(StringConstants.CHECK_ELIGIBILITY_MESSAGE);
         if (!CollectionUtils.isEmpty(rewardMessageMap)) {
+
             Map<String, Object> checkEligiblityMessageMap = (Map<String, Object>) rewardMessageMap.get(moduleType);
             if (!CollectionUtils.isEmpty(checkEligiblityMessageMap)) {
+
                 Map<String, Object> categoriesMap = (Map<String, Object>) checkEligiblityMessageMap.get(transactionSubType);
                 if (!CollectionUtils.isEmpty(categoriesMap)) {
+
                     String message = categoriesMap.get(StringConstants.MESSAGE).toString();
 
                     return new RewardEligibilityMessage(message.contains(StringConstants.AMOUNT_KEY) ? message.replace(StringConstants.AMOUNT_KEY, categoriesMap.get("amount").toString()) : message, categoriesMap.get(StringConstants.REWARD_TITLE).toString());
@@ -273,7 +275,8 @@ public class RewardEligibilityService {
 
     public void refreshRewardFile() {
         String rewardString = awsUtils.readFileAsStringFromS3(propertiesConfig.getS3BucketName(), propertiesConfig.getReferAndRewardFileUrl());
-
+        awsUtils.readFileAsStringFromS3(propertiesConfig.getS3BucketName(), propertiesConfig.getEligibilityRewardMessageFileUrl());
+        awsUtils.readFileAsStringFromS3(propertiesConfig.getS3BucketName(), propertiesConfig.getEligibilityRewardMessageFileUrl());
         referAndRewardData = convertUtils.convertStringToJson(rewardString);
 
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "file Data : {}", referAndRewardData);
@@ -284,7 +287,10 @@ public class RewardEligibilityService {
 
         if (TpapRewardEnum.UPI_REGISTRATION.getValue().equalsIgnoreCase(referAndReward.getEventType()) ||
                 TpapRewardEnum.RUPAY_CC.getValue().equalsIgnoreCase(referAndReward.getEventType())) {
-            return new RewardEventResponse(true, null, null);
+
+
+            RewardEligibilityMessage rewardEligibilityMessage = getEligibleMessage(TpapRewardEnum.UPI_REGISTRATION.getValue().equalsIgnoreCase(referAndReward.getEventType()) ? TpapRewardEnum.UPI_REGISTRATION.getMessageId() : TpapRewardEnum.RUPAY_CC.getMessageId(), TpapRewardEnum.UPI.getValue().toLowerCase());
+            return new RewardEventResponse(true, rewardEligibilityMessage.message(), rewardEligibilityMessage.title());
         }
         Date startDate = dateTimeUtils.startOfMonth();
         Date endDate = dateTimeUtils.currentDate();
@@ -309,8 +315,9 @@ public class RewardEligibilityService {
             if (criteria.getFirstP2PAndP2MTransaction() == totalTxn) {
 
                 loggerUtils.printLogStatement(LogLevelEnum.INFO, "First P2P or P2M transaction");
-
-                return new RewardEventResponse(true, null, null);
+                assignRewardMessageId(referAndReward, String.valueOf(monthlyUpiTransactionStats.getHighValueTxnCount()), 0.0);
+                RewardEligibilityMessage rewardEligibilityMessage = getEligibleMessage(transactionType.toLowerCase(), TpapRewardEnum.UPI.getValue().toLowerCase());
+                return new RewardEventResponse(true, rewardEligibilityMessage.message(), rewardEligibilityMessage.title());
 
             }
 
@@ -331,14 +338,18 @@ public class RewardEligibilityService {
             loggerUtils.printLogStatement(LogLevelEnum.INFO, "upi per month transaction criteria count :{}", monthlyUpiTransactionStats.getHighValueTxnCount());
 
             if (comboEligible || Objects.equals(monthlyUpiTransactionStats.getHighValueTxnCount(), upiPerMonthHighTxnCriteriaCount)) {
-                return new RewardEventResponse(true, null, null);
+                assignRewardMessageId(referAndReward, String.valueOf(monthlyUpiTransactionStats.getHighValueTxnCount()), 0.0);
+                RewardEligibilityMessage rewardEligibilityMessage = getEligibleMessage(String.valueOf(monthlyUpiTransactionStats.getHighValueTxnCount()), TpapRewardEnum.UPI.getValue().toLowerCase());
+                return new RewardEventResponse(true, rewardEligibilityMessage.message(), rewardEligibilityMessage.title());
 
             }
 
             Long seventhMonthlyUpiTransaction = criteria.getSeventMonthlyUpiTransaction();
             if (Objects.equals(monthlyUpiTransactionStats.getTotalTxnCount(), seventhMonthlyUpiTransaction)) {
                 loggerUtils.printLogStatement(LogLevelEnum.INFO, "seventh monthly upi transaction");
-                return new RewardEventResponse(true, null, null);
+                assignRewardMessageId(referAndReward, String.valueOf(seventhMonthlyUpiTransaction), 0.0);
+                RewardEligibilityMessage rewardEligibilityMessage = getEligibleMessage(String.valueOf(seventhMonthlyUpiTransaction), TpapRewardEnum.UPI.getValue().toLowerCase());
+                return new RewardEventResponse(true, rewardEligibilityMessage.message(), rewardEligibilityMessage.title());
 
             }
         }
@@ -346,6 +357,7 @@ public class RewardEligibilityService {
         return new RewardEventResponse(false
                 , null, null);
     }
+
 
     @Transactional(readOnly = true)
     public boolean checkIfAlreadyProcessed(String eventType, String mobileNumber) {
@@ -361,10 +373,11 @@ public class RewardEligibilityService {
         return referAndReward.getTransactionDetailList().stream().anyMatch(RewardTransactionDetail::isEligibleForReferAndReward);
     }
 
-    @Async
+
     public void assignRewardMessageId(ReferAndReward referAndReward, String transactionType,
             double transactionAmount) {
         String eventType = referAndReward.getEventType();
+
         if (BankingRewardEnum.IMPS_TRANSFER.getValue().equalsIgnoreCase(transactionType)
                 || BankingRewardEnum.NEFT_TRANSFER.getValue().equalsIgnoreCase(transactionType)
                 || BankingRewardEnum.RTGS_TRANSFER.getValue().equalsIgnoreCase(transactionType) || BankingRewardEnum.PAYEE_ADDITION.getValue().equalsIgnoreCase(referAndReward.getEventType())) {
@@ -392,7 +405,18 @@ public class RewardEligibilityService {
             if (Objects.nonNull(rewardTransactionCount)) {
                 updateMessageId(rewardTransactionCount.count().toLowerCase(), referAndReward);
             }
+        } else if (TpapRewardEnum.UPI.getValue().equalsIgnoreCase(eventType)) {
+            updateMessageId(TpapRewardEnum.UPI.getMessageId(), referAndReward);
+        } else if (TpapRewardEnum.RUPAY_CC.getValue().equalsIgnoreCase(eventType)) {
+            updateMessageId(TpapRewardEnum.RUPAY_CC.getMessageId(), referAndReward);
+        } else if (TpapRewardEnum.UPI_REGISTRATION.getValue().equalsIgnoreCase(eventType)) {
+            updateMessageId(TpapRewardEnum.UPI_REGISTRATION.getMessageId(), referAndReward);
+        } else if (TpapRewardEnum.P2M.getValue().equalsIgnoreCase(eventType)) {
+            updateMessageId(TpapRewardEnum.P2M.getMessageId(), referAndReward);
+        } else if (TpapRewardEnum.P2P.getValue().equalsIgnoreCase(eventType)) {
+            updateMessageId(TpapRewardEnum.P2P.getMessageId(), referAndReward);
         }
+
     }
 
     private void handleBankingTransaction(ReferAndReward referAndReward, String bankTransferEligibleAmount,

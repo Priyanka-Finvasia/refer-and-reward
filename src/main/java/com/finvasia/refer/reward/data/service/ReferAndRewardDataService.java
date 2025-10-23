@@ -1,5 +1,6 @@
 package com.finvasia.refer.reward.data.service;
 
+import com.finvasia.common.dto.reward.RewardEventResponse;
 import com.finvasia.common.enums.LogLevelEnum;
 import com.finvasia.common.enums.OnboardingRewardEnum;
 import com.finvasia.common.enums.TpapRewardEnum;
@@ -10,6 +11,7 @@ import com.finvasia.common.logging.LoggerUtils;
 import com.finvasia.common.utils.DateUtils;
 import com.finvasia.common.utils.RestUtils;
 import com.finvasia.nbdb.entity.ReferAndReward;
+import com.finvasia.nbdb.entity.RefereeDetails;
 import com.finvasia.nbdb.entity.RewardTransactionDetail;
 import com.finvasia.nbdb.model.rr.LkycEventData;
 import com.finvasia.nbdb.repository.ReferAndRewardRepository;
@@ -99,7 +101,7 @@ public class ReferAndRewardDataService {
             RewardEligibilityService rewardEligibilityService,
             @Qualifier("referAndRewardData") Map<String, Object> referAndRewardFileMap,
             @Lazy RewardAsyncService rewardAsyncService, ReferralRewardService referralRewardService,
-            @Lazy ProcessCustomerService processCustomerService, @Lazy Map<String, Object> referAndRewardData
+            @Lazy ProcessCustomerService processCustomerService
     ) {
         super();
         this.loggerUtils = loggerUtils;
@@ -144,7 +146,7 @@ public class ReferAndRewardDataService {
 
         CustomerProfileRequest customerProfileRequest = createCustomerProfileRequest(customerReferAndRewardRequest, requestId, mobileNumber);
 
-        // RefereeDetails refereeDetails = referralRewardService.checkIfReferralApplicable(customerProfileRequest);
+        RefereeDetails refereeDetails = referralRewardService.checkIfReferralApplicable(customerProfileRequest);
 
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "processCustomerRequest :: customerProfileRequest :: {}", customerProfileRequest);
 
@@ -154,9 +156,9 @@ public class ReferAndRewardDataService {
             loggerUtils.printLogStatement(LogLevelEnum.ERROR, "Failed to process event: vendor api response is null : mobileNumber={}", mobileNumber);
             return false;
         }
-//        if (Objects.nonNull(refereeDetails)) {
-//            referralRewardService.markReferralCodeAsUsed(refereeDetails);
-//        }
+        if (Objects.nonNull(refereeDetails)) {
+            referralRewardService.markReferralCodeAsUsed(refereeDetails);
+        }
 
         saveReferAndReward(commonReferAndRewardResponse, mobileNumber, StringConstants.CUSTOMER_REGISTER, requestId, Objects.isNull(commonReferAndRewardResponse), customerReferAndRewardRequest, alreadySaved);
 
@@ -408,6 +410,7 @@ public class ReferAndRewardDataService {
         }
         ReferAndReward reward = referAndRewardRepository.save(referAndReward);
         rewardEligibilityService.assignRewardMessageId(reward, subTransactionType, transactionAmount);
+
         if (WebEngageEventType.SA_AGGREGATOR.getValue().equalsIgnoreCase(eventType) || WebEngageEventType.FULL_KYC_COMPLETION.getValue().equalsIgnoreCase(eventType)) {
             sendWebEngageEvent(referAndReward, rewardTransactionDetail);
         }

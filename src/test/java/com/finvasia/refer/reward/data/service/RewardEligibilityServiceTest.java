@@ -1,6 +1,7 @@
 package com.finvasia.refer.reward.data.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.finvasia.common.dto.reward.RewardEventResponse;
 import com.finvasia.common.enums.BankingRewardEnum;
 import com.finvasia.common.logging.LoggerUtils;
 import com.finvasia.common.utils.AmazonS3Utils;
