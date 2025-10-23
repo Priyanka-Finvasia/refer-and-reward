@@ -63,25 +63,26 @@ public class BeanConfig {
     @Bean(name = "referAndRewardData")
     @RefreshScope
     public Map<String, Object> referAndRewardData() {
-        String rewardString = amazonS3Utils.readFileAsStringFromS3(propertiesConfig.getS3BucketName(), propertiesConfig.getReferAndRewardFileUrl());
 
-        return gson.fromJson(rewardString, new TypeToken<Map<String, Object>>() {
-        }.getType());
+        return convertStringToMap(propertiesConfig.getReferAndRewardFileUrl(), propertiesConfig.getS3BucketName());
+
     }
 
     @Bean(name = "referAndRewardMessage")
     @RefreshScope
     public Map<String, Object> referAndRewardMessage() {
-        String rewardString = amazonS3Utils.readFileAsStringFromS3(propertiesConfig.getS3BucketName(), propertiesConfig.getRewardMessageFileUrl());
+        return convertStringToMap(propertiesConfig.getRewardMessageFileUrl(), propertiesConfig.getS3BucketName());
 
-        return gson.fromJson(rewardString, new TypeToken<Map<String, Object>>() {
-        }.getType());
     }
 
     @Bean(name = "eligibilityMessage")
     @RefreshScope
     public Map<String, Object> eligibilityMessage() {
-        String rewardString = amazonS3Utils.readFileAsStringFromS3(propertiesConfig.getS3BucketName(), propertiesConfig.getEligibilityRewardMessageFileUrl());
+        return convertStringToMap(propertiesConfig.getEligibilityRewardMessageFileUrl(), propertiesConfig.getS3BucketName());
+    }
+
+    private Map<String, Object> convertStringToMap(String eligibilityRewardMessageFileUrl, String s3BucketName) {
+        String rewardString = amazonS3Utils.readFileAsStringFromS3(s3BucketName, eligibilityRewardMessageFileUrl);
 
         return gson.fromJson(rewardString, new TypeToken<Map<String, Object>>() {
         }.getType());
