@@ -6,6 +6,7 @@ import com.google.gson.reflect.TypeToken;
 import com.zaxxer.hikari.HikariDataSource;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.jdbc.DataSourceBuilder;
+import org.springframework.cloud.context.config.annotation.RefreshScope;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.task.TaskExecutor;
@@ -60,8 +61,28 @@ public class BeanConfig {
     }
 
     @Bean(name = "referAndRewardData")
+    @RefreshScope
     public Map<String, Object> referAndRewardData() {
-        String rewardString = amazonS3Utils.readFileAsStringFromS3(propertiesConfig.getS3BucketName(), propertiesConfig.getReferAndRewardFileUrl());
+
+        return convertStringToMap(propertiesConfig.getReferAndRewardFileUrl(), propertiesConfig.getS3BucketName());
+
+    }
+
+    @Bean(name = "referAndRewardMessage")
+    @RefreshScope
+    public Map<String, Object> referAndRewardMessage() {
+        return convertStringToMap(propertiesConfig.getRewardMessageFileUrl(), propertiesConfig.getS3BucketName());
+
+    }
+
+    @Bean(name = "eligibilityMessage")
+    @RefreshScope
+    public Map<String, Object> eligibilityMessage() {
+        return convertStringToMap(propertiesConfig.getEligibilityRewardMessageFileUrl(), propertiesConfig.getS3BucketName());
+    }
+
+    private Map<String, Object> convertStringToMap(String eligibilityRewardMessageFileUrl, String s3BucketName) {
+        String rewardString = amazonS3Utils.readFileAsStringFromS3(s3BucketName, eligibilityRewardMessageFileUrl);
 
         return gson.fromJson(rewardString, new TypeToken<Map<String, Object>>() {
         }.getType());

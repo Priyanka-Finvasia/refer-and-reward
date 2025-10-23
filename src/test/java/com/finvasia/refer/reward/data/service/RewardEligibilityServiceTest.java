@@ -1,6 +1,7 @@
 package com.finvasia.refer.reward.data.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.finvasia.common.dto.reward.RewardEventResponse;
 import com.finvasia.common.enums.BankingRewardEnum;
 import com.finvasia.common.logging.LoggerUtils;
 import com.finvasia.common.utils.AmazonS3Utils;
@@ -10,7 +11,6 @@ import com.finvasia.nbdb.repository.RewardTransactionDetailRepository;
 import com.finvasia.refer.reward.data.config.PropertiesConfig;
 import com.finvasia.refer.reward.data.constants.Constants.StringConstants;
 import com.finvasia.refer.reward.data.dto.RewardEventRequest;
-import com.finvasia.refer.reward.data.dto.RewardEventResponse;
 import com.finvasia.refer.reward.data.mockObjects.MockReferAndRewardEventRequest;
 import com.finvasia.refer.reward.data.util.Converter;
 import com.finvasia.refer.reward.data.util.DateTimeUtils;

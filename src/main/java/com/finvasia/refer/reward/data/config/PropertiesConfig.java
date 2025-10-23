@@ -82,6 +82,8 @@ public class PropertiesConfig {
     private final int queueCapacity;
     private final int referralPointsEarned;
     private final List<String> eventTypeList;
+    private final String rewardMessageFileUrl;
+    private final String eligibilityRewardMessageFileUrl;
 
     public PropertiesConfig(AwsSecretManagerUtil awsSecretManagerUtil,
             @Value("${fv.timestamp.buffer.count}") int fvTimestampBuffer,
@@ -147,7 +149,9 @@ public class PropertiesConfig {
             @Value("${async.request.poolsize}") int poolSize,
             @Value("${async.request.queuesize}") int queueCapacity,
             @Value("${referral.points.earned:100}") int referralPointsEarned,
-            @Value("${customer.register.event.type}") List<String> eventTypeList
+            @Value("${customer.register.event.type}") List<String> eventTypeList,
+            @Value("${refer.reward.message.file.url}") String rewardMessageFileUrl,
+            @Value("${refer.reward.eligibility.message.file.url}") String eligibilityRewardMessageFileUrl
     ) {
         super();
 
@@ -158,6 +162,8 @@ public class PropertiesConfig {
         this.statementApiUrl = statementApiUrl;
         this.poolSize = poolSize;
         this.queueCapacity = queueCapacity;
+        this.rewardMessageFileUrl = rewardMessageFileUrl;
+        this.eligibilityRewardMessageFileUrl = eligibilityRewardMessageFileUrl;
 
 
         /*

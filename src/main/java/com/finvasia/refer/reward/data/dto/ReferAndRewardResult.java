@@ -1,5 +1,6 @@
 package com.finvasia.refer.reward.data.dto;
 
+import com.finvasia.common.dto.reward.RewardEventResponse;
 import com.finvasia.nbdb.entity.ReferAndReward;
 import lombok.AllArgsConstructor;
 import lombok.Getter;

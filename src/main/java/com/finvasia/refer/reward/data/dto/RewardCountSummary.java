@@ -7,7 +7,7 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class RewardEventResponse {
-
-    private boolean isRewardEligible;
+public class RewardCountSummary {
+    private int count;
+    private long id;
 }
