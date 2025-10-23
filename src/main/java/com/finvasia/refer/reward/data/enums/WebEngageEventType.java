@@ -3,7 +3,7 @@ package com.finvasia.refer.reward.data.enums;
 public enum WebEngageEventType {
     ONBOARDING("Onboarding"),
     SA_AGGREGATOR("SA_Aggregator"),
-    FULL_KYC_COMPLETION("Full_KYC_Completion");
+    FULL_KYC_COMPLETION("Full KYC Completion");
 
     private final String value;
 

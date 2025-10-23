@@ -2,10 +2,10 @@ package com.finvasia.refer.reward.data.controller;
 
 import com.finvasia.common.controller.GenericController;
 import com.finvasia.common.dto.ResponseBO;
+import com.finvasia.common.dto.reward.RewardEventResponse;
 import com.finvasia.refer.reward.data.constants.Constants.ResponseMessageConstants;
 import com.finvasia.refer.reward.data.constants.Constants.RewardEligibilityApi;
 import com.finvasia.refer.reward.data.dto.RewardEventRequest;
-import com.finvasia.refer.reward.data.dto.RewardEventResponse;
 import com.finvasia.refer.reward.data.service.RewardEligibilityService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
