@@ -60,7 +60,7 @@ public class ReferAndRewardDashboardService {
     private final Converter converter;
     private final RewardAsyncService rewardAsyncService;
     private final Map<String, Object> referAndRewardMessage;
-    ;
+     
 
     public ReferAndRewardDashboardService(ReferAndRewardRepository referAndRewardRepository,
             RewardTransactionDetailRepository rewardTransactionDetailRepository, UserProfile userProfile,
