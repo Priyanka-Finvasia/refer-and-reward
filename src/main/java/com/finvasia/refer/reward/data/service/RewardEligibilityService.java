@@ -132,8 +132,12 @@ public class RewardEligibilityService {
                     transactionType = BankingRewardEnum.PAYEE_ADDITION.getValue().toUpperCase();
                 }
                 RewardEligibilityMessage rewardEligiblityMessage = getEligibleMessage(transactionType, StringConstants.BANK.toLowerCase());
-                rewardEventResponse.setMessage(rewardEligiblityMessage.message());
-                rewardEventResponse.setTitle(rewardEligiblityMessage.title());
+
+                String message = StringUtils.hasText(rewardEligiblityMessage.message()) ? rewardEligiblityMessage.message() : null;
+                String title = StringUtils.hasText(rewardEligiblityMessage.title()) ? rewardEligiblityMessage.title() : null;
+
+                rewardEventResponse.setMessage(message);
+                rewardEventResponse.setTitle(title);
             }
         } else {
             loggerUtils.printLogStatement(LogLevelEnum.INFO, "Refer And Reward Criteria File is Empty");
@@ -180,11 +184,11 @@ public class RewardEligibilityService {
             }
             RewardTransactionCount rewardTransactionCount = checkBbpsTransactionCountEligibility(mobileNumber, eventType);
             RewardEligibilityMessage rewardEligiblityMessage = getEligibleMessage(rewardTransactionCount.count(), ModuleNameEnum.BBPS.getValue());
+            String message = StringUtils.hasText(rewardEligiblityMessage.message()) ? rewardEligiblityMessage.message() : null;
+            String title = StringUtils.hasText(rewardEligiblityMessage.title()) ? rewardEligiblityMessage.title() : null;
+            loggerUtils.printLogStatement(LogLevelEnum.INFO, "isRewardEligible by TransactionCount:= {} : message = {} : count = {}  ", rewardTransactionCount.isEligible(), message, rewardTransactionCount.count());
 
-
-            loggerUtils.printLogStatement(LogLevelEnum.INFO, "isRewardEligible by TransactionCount:= {} : message = {} : count = {}  ", rewardTransactionCount.isEligible(), rewardEligiblityMessage.message(), rewardTransactionCount.count());
-
-            return new RewardEventResponse(rewardTransactionCount.isEligible(), rewardEligiblityMessage.message(), rewardEligiblityMessage.title());
+            return new RewardEventResponse(rewardTransactionCount.isEligible(), message, title);
         }
 
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "No Record Found in Refer And Reward S3 File");
