@@ -37,6 +37,7 @@ import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
@@ -60,7 +61,7 @@ public class ReferAndRewardDashboardService {
     private final Converter converter;
     private final RewardAsyncService rewardAsyncService;
     private final Map<String, Object> referAndRewardMessage;
-     
+
 
     public ReferAndRewardDashboardService(ReferAndRewardRepository referAndRewardRepository,
             RewardTransactionDetailRepository rewardTransactionDetailRepository, UserProfile userProfile,
@@ -150,7 +151,7 @@ public class ReferAndRewardDashboardService {
 
         referRewardDashboardResponse.setCurrencyValue(Objects.requireNonNullElse(rewardTransactionDetail.getCurrencyValue(), BigDecimal.ZERO));
 
-        String message = getEligibleMessage(rewardTransactionDetail);
+        String message = getEligibleMessage(rewardTransactionDetail, StringConstants.REVELED_CARD_MESSAGE);
 
         if (isPointReward(rewardTransactionDetail.getRewardType())) {
 
@@ -213,7 +214,7 @@ public class ReferAndRewardDashboardService {
         UnlockRewardResponse unlockRewardResponse = new UnlockRewardResponse();
 
         RewardTransactionDetail rewardTransactionDetail = rewardTransactionDetailRepository.findById(Long.valueOf(referRewardsId)).orElseThrow(() -> new ValidationException(ReferAndRewardDataServiceErrorMessageCodeEnum.NO_REWARD_FOUND));
-
+        String rewardsMessage = getEligibleMessage(rewardTransactionDetail, StringConstants.REVEALING_MESSAGE);
         Date rewardExpiredDate = Optional.ofNullable(rewardTransactionDetail.getExpiryDate())
                 .orElseGet(() -> dateTimeUtils.getExpireDateIfNull(rewardTransactionDetail.getCreatedOn()));
 
@@ -242,7 +243,8 @@ public class ReferAndRewardDashboardService {
             loggerUtils.printLogStatement(LogLevelEnum.INFO, "User UnlockRewardStatus updated for ID: {}", rewardTransactionDetail.getId());
 
             int coinsValue = reward.getDenomination().intValue();
-            String rewardsMessage = StringConstants.SUCCESS_REWARDS_MESSAGE.replace("{coins}", String.valueOf(coinsValue));
+            loggerUtils.printLogStatement(LogLevelEnum.INFO, "Unlock Reward message  = {}", rewardsMessage);
+
             unlockRewardResponse.setMessage(rewardsMessage);
             unlockRewardResponse.setCoinsValue(coinsValue);
 
@@ -339,21 +341,16 @@ public class ReferAndRewardDashboardService {
 
     }
 
-    private String getEligibleMessage(RewardTransactionDetail rewardTransactionDetail) {
+    private String getEligibleMessage(RewardTransactionDetail rewardTransactionDetail, String messageType) {
         Map<String, Object> rewardMessageMap = (Map<String, Object>) referAndRewardMessage.get(StringConstants.REWARD_MESSAGE);
         if (!CollectionUtils.isEmpty(rewardMessageMap)) {
             Map<String, Object> categoriesMap = (Map<String, Object>) rewardMessageMap.get(rewardTransactionDetail.getRewardMessageId());
             if (!CollectionUtils.isEmpty(categoriesMap)) {
-                String message;
-                if (rewardTransactionDetail.isUnlockRewardStatus() && rewardTransactionDetail.isRedeemed()) {
-                    message = categoriesMap.get(StringConstants.REVELED_CARD_MESSAGE).toString();
-                } else {
-                    message = categoriesMap.get(StringConstants.REVEALING_MESSAGE).toString();
-                }
-
+                String message = categoriesMap.get(messageType).toString();
+                String currencyValue = Objects.nonNull(rewardTransactionDetail.getCurrencyValue()) ? String.valueOf(rewardTransactionDetail.getCurrencyValue().setScale(0, RoundingMode.DOWN)) : "0";
                 return message.contains(StringConstants.AMOUNT_KEY)
                         ? message.replace(StringConstants.AMOUNT_KEY, categoriesMap.get("amount").toString()) : message.contains(StringConstants.COIN_KEY)
-                        ? message.replace(StringConstants.COIN_KEY, Objects.nonNull(rewardTransactionDetail.getCurrencyValue()) ? rewardTransactionDetail.getCurrencyValue().toString() : BigDecimal.ZERO.toString())
+                        ? message.replace(StringConstants.COIN_KEY, currencyValue)
                         : message;
 
             }
