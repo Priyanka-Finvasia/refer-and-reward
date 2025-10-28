@@ -100,6 +100,7 @@ public interface Constants {
         public static final String REWARD_TITLE = "title";
         public static final String REWARD_MESSAGE = "reward_message";
         public static final String REVEALING_MESSAGE = "revealingMessage";
+        public static final String REFERRAL_MESSAGE_ID = "referral";
 
         private StringConstants() {
         }

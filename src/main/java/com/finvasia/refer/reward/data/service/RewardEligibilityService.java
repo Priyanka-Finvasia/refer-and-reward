@@ -133,7 +133,7 @@ public class RewardEligibilityService {
                 }
                 RewardEligibilityMessage rewardEligiblityMessage = getEligibleMessage(transactionType, StringConstants.BANK.toLowerCase());
                 if (Objects.nonNull(rewardEligiblityMessage)) {
-                    
+
                     String message = StringUtils.hasText(rewardEligiblityMessage.message()) ? rewardEligiblityMessage.message() : null;
                     String title = StringUtils.hasText(rewardEligiblityMessage.title()) ? rewardEligiblityMessage.title() : null;
 
