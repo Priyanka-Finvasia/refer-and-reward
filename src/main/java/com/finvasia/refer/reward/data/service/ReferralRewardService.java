@@ -280,6 +280,8 @@ public class ReferralRewardService {
                 .isUnlockRewardStatus(true)
                 .isRedeemed(true)
                 .rewardType(Constants.StringConstants.POINT)
+                .pointStatus(Constants.StringConstants.ACTIVE_POINT_STATUS)
+                .rewardMessageId(Constants.StringConstants.REFERRAL_MESSAGE_ID)
                 .currency(OnboardingRewardEnum.REWARD_CURRENCY_INR.getValue())
                 .currencyValue(BigDecimal.valueOf(propertiesConfig.getReferralPointsEarned()))
                 .accrualDate(new Date())
