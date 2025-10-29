@@ -31,7 +31,8 @@ public class ApplicationConfig implements WebMvcConfigurer {
         GsonBuilder gsonBuilder = new GsonBuilder()
                 .setFieldNamingStrategy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)
                 .setDateFormat("yyyy-MM-dd HH:mm:ss").setObjectToNumberStrategy(ToNumberPolicy.LONG_OR_DOUBLE)
-                .setPrettyPrinting();
+                .setPrettyPrinting()
+                .serializeNulls();
         return gsonBuilder.create();
     }
 
