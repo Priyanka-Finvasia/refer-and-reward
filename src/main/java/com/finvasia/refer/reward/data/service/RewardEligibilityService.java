@@ -5,6 +5,7 @@ import com.finvasia.common.enums.BankingRewardEnum;
 import com.finvasia.common.enums.BbpsRewardEnum;
 import com.finvasia.common.enums.LogLevelEnum;
 import com.finvasia.common.enums.ModuleNameEnum;
+import com.finvasia.common.enums.OnboardingRewardEnum;
 import com.finvasia.common.enums.TpapRewardEnum;
 import com.finvasia.common.enums.WebEngageEventsEnum;
 import com.finvasia.common.logging.LoggerUtils;
@@ -401,7 +402,7 @@ public class RewardEligibilityService {
             updateMessageId(RewardEventMessageEnum.SA_AGGREGATOR.getValue(), referAndReward);
         } else if (WebEngageEventType.FULL_KYC_COMPLETION.getValue().equalsIgnoreCase(eventType)) {
             updateMessageId(RewardEventMessageEnum.FULL_KYC_COMPLETION.getValue(), referAndReward);
-        } else if (WebEngageEventType.ONBOARDING.getValue().equalsIgnoreCase(eventType)) {
+        } else if (OnboardingRewardEnum.ALL_IN_ONE_ACCOUNT_OPEN.getValue().equalsIgnoreCase(eventType)) {
             updateMessageId(WebEngageEventType.ONBOARDING.getValue(), referAndReward);
         } else if (BbpsRewardEnum.EVENT_TYPE.getValue().equalsIgnoreCase(eventType)) {
             Map<String, Object> paymentTypeCriteria = (Map<String, Object>) referAndRewardData.get(StringConstants.BBPS);
