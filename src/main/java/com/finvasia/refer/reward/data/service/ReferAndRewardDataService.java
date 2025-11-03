@@ -1,6 +1,7 @@
 package com.finvasia.refer.reward.data.service;
 
 import com.finvasia.common.dto.reward.RewardEventResponse;
+import com.finvasia.common.enums.BankingRewardEnum;
 import com.finvasia.common.enums.LogLevelEnum;
 import com.finvasia.common.enums.OnboardingRewardEnum;
 import com.finvasia.common.enums.TpapRewardEnum;
@@ -282,7 +283,10 @@ public class ReferAndRewardDataService {
 
             return false;
         }
-        return transactionDetailList.stream().anyMatch(rewardDetail -> fipId.equalsIgnoreCase(rewardDetail.getFipId()) && accountNumber.equalsIgnoreCase(rewardDetail.getAccountNumber()) && !rewardDetail.isEligibleForReferAndReward());
+        if (!BankingRewardEnum.PAYEE_ADDITION.getValue().equalsIgnoreCase(eventType)) {
+            return transactionDetailList.stream().anyMatch(rewardDetail -> fipId.equalsIgnoreCase(rewardDetail.getFipId()) && accountNumber.equalsIgnoreCase(rewardDetail.getAccountNumber()) && !rewardDetail.isEligibleForRetry());
+        }
+        return false;
     }
 
     private EventRequest createEventRequest(CustomerEventRequest customerEventRequest, String requestId,
@@ -409,6 +413,11 @@ public class ReferAndRewardDataService {
         ReferAndReward reward = referAndRewardRepository.save(referAndReward);
         rewardEligibilityService.assignRewardMessageId(reward, subTransactionType, transactionAmount);
 
+        int countReward = rewardTransactionDetailRepository.countByReward(referAndReward);
+        if (countReward == 1) {
+
+            rewardEligibilityService.processAndUpdateIsReferAndRewardEligibleFofPayAddition(referAndReward, true);
+        }
         if (WebEngageEventType.SA_AGGREGATOR.getValue().equalsIgnoreCase(eventType) || WebEngageEventType.FULL_KYC_COMPLETION.getValue().equalsIgnoreCase(eventType)) {
             sendWebEngageEvent(referAndReward, rewardTransactionDetail);
         }
@@ -418,7 +427,7 @@ public class ReferAndRewardDataService {
         if (TpapRewardEnum.UPI.getValue().equalsIgnoreCase(eventType) || TpapRewardEnum.UPI_REGISTRATION.getValue().equalsIgnoreCase(eventType) || TpapRewardEnum.RUPAY_CC.getValue().equalsIgnoreCase(eventType)) {
 
             eligibilityResponse = rewardEligibilityService.checkTpapRewardEligibility(referAndReward, transactionType != null ? transactionType : "", transactionAmount);
-        } else if (OnboardingRewardEnum.ONBOARDING.getValue().equalsIgnoreCase(eventType)) {
+        } else if (OnboardingRewardEnum.ALL_IN_ONE_ACCOUNT_OPEN.getValue().equalsIgnoreCase(eventType)) {
             return new ReferAndRewardResult(referAndReward, new RewardEventResponse(true, null, null));
         }
         return new ReferAndRewardResult(referAndReward, eligibilityResponse);
