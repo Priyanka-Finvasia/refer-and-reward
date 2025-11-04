@@ -87,6 +87,7 @@ public class RewardAsyncService {
                 .filter(el -> el.isRedeemed() == isRedeemed)
                 .filter(el -> el.isUnlockRewardStatus() == isUnlockRewardStatus)
                 .filter(el -> converter.isPointReward(el.getRewardType()) == isPointReward)
-                .map(RewardTransactionDetail::getCurrencyValue).reduce(BigDecimal.ZERO, BigDecimal::add);
+                .map(el -> el.getCurrencyValue() != null ? el.getCurrencyValue() : BigDecimal.ZERO)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 }
