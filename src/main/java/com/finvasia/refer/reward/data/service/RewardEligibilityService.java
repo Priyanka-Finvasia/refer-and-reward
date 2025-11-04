@@ -425,7 +425,7 @@ public class RewardEligibilityService {
         } else if (WebEngageEventType.FULL_KYC_COMPLETION.getValue().equalsIgnoreCase(eventType)) {
             updateMessageId(RewardEventMessageEnum.FULL_KYC_COMPLETION.getValue(), referAndReward);
         } else if (OnboardingRewardEnum.ALL_IN_ONE_ACCOUNT_OPEN.getValue().equalsIgnoreCase(eventType)) {
-            updateMessageId(WebEngageEventType.ONBOARDING.getValue(), referAndReward);
+            updateMessageId(WebEngageEventType.ONBOARDING.getValue().toLowerCase(), referAndReward);
         } else if (BbpsRewardEnum.EVENT_TYPE.getValue().equalsIgnoreCase(eventType)) {
             processBbpsTransaction(transactionType, transactionAmount, referAndReward);
         } else if (TpapRewardEnum.UPI.getValue().equalsIgnoreCase(eventType)) {
