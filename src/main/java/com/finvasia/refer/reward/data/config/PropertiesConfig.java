@@ -24,7 +24,6 @@ public class PropertiesConfig {
     private final String springActiveProfile;
     private final String userAllowedStatuses;
     private final String s3BucketName;
-    private final String userAuthDynamoTableName;
     private final String grantType;
     private final String clientId;
     private final String clientSecret;
@@ -62,7 +61,6 @@ public class PropertiesConfig {
         @Value("${internal.api.key}") String internalApiKey,
         @Value("${internal.api.secret}") String internalApiSecret,
         @Value("${s3.bucket.name}") String s3BucketName,
-        @Value("${user.auth.dynamo.table.name}") String userAuthDynamoTableName,
         @Value("${grant.type}") String grantType,
         @Value("${client.id}") String clientId,
         @Value("${client.secret}") String clientSecret,
@@ -116,7 +114,6 @@ public class PropertiesConfig {
         this.springActiveProfile = springActiveProfile;
         this.userAllowedStatuses = userAllowedStatuses;
         this.s3BucketName = s3BucketName;
-        this.userAuthDynamoTableName = userAuthDynamoTableName;
         this.referAndRewardAuthTokenApiUrl = referAndRewardAuthTokenApiUrl;
         this.referAndRewardProcessCustomerApiUrl = referAndRewardProcessCustomerApiUrl;
         this.referAndRewardProcessTransactionApiUrl = referAndRewardProcessTransactionApiUrl;

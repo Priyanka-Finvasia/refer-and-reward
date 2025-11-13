@@ -1,6 +1,7 @@
 package com.finvasia.refer.reward.data.config.interceptor;
 
-import com.finvasia.nbauth.model.UserData;
+
+import com.finvasia.common.model.UserData;
 import com.finvasia.nbauth.util.HeaderValidationUtility;
 import com.finvasia.refer.reward.data.config.PropertiesConfig;
 import com.finvasia.refer.reward.data.model.UserProfile;
@@ -33,7 +34,7 @@ public class ApplicationInterceptor implements HandlerInterceptor {
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response,
             Object handler) throws Exception {
 
-        UserData userData = headerValidationUtility.commonValidation(propertiesConfig.getHashDigestSecretKey(), propertiesConfig.getAuthTokenSecretKey(), request, propertiesConfig.getUserAuthDynamoTableName(), propertiesConfig.getFvTimestampBuffer(), propertiesConfig.getUserAllowedStatuses(), propertiesConfig.isUserStageCheckBypassEnable());
+        UserData userData = headerValidationUtility.commonValidation(propertiesConfig.getHashDigestSecretKey(), propertiesConfig.getAuthTokenSecretKey(), request, propertiesConfig.getFvTimestampBuffer(), propertiesConfig.getUserAllowedStatuses(), propertiesConfig.isUserStageCheckBypassEnable());
 
         if (userData != null) {
             BeanUtils.copyProperties(userData, userProfile);
