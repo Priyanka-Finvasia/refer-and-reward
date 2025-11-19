@@ -29,6 +29,12 @@ import com.finvasia.refer.reward.data.model.WebEngageEvent;
 import com.finvasia.refer.reward.data.util.Converter;
 import com.finvasia.refer.reward.data.util.DateTimeUtils;
 import com.google.gson.Gson;
+import java.math.BigDecimal;
+import java.util.Date;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -37,13 +43,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
-
-import java.math.BigDecimal;
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Optional;
 
 @Slf4j
 @Service
@@ -305,7 +304,7 @@ public class RewardEligibilityService {
     }
 
     private boolean isRewardEligibleByAmount(double amountCriteria, String eligibleAmount) {
-        return amountCriteria >= Double.parseDouble(eligibleAmount);
+        return amountCriteria > Double.parseDouble(eligibleAmount);
     }
 
     public void refreshRewardFile() {
