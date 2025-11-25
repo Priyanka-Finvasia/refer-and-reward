@@ -5,14 +5,15 @@ import com.finvasia.common.exceptions.ValidationException;
 import com.finvasia.common.logging.LoggerUtils;
 import com.finvasia.refer.reward.data.config.PropertiesConfig;
 import java.text.SimpleDateFormat;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 import java.util.Date;
 import java.util.Objects;
-import java.util.concurrent.TimeUnit;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -64,13 +65,25 @@ public class DateTimeUtils {
             return 0;
         }
         try {
-            long diffInMillis = expiryDate.getTime() - currentDate.getTime();
-            return Math.max(TimeUnit.MILLISECONDS.toDays(diffInMillis), 0);
+            loggerUtils.printLogStatement(LogLevelEnum.INFO,"Current Date and Expiry Date :{} {}",currentDate,expiryDate);
+            LocalDate current = convertDateTimeToLocalDate(currentDate.getTime());
+            LocalDate expiry = convertDateTimeToLocalDate(expiryDate.getTime());
+
+            long days = ChronoUnit.DAYS.between(current, expiry);
+            loggerUtils.printLogStatement(LogLevelEnum.INFO,"Expired Day : {}",days);
+
+            return Math.max(days,0);
         } catch (Exception exception) {
             loggerUtils.printExceptionLogStatement(LogLevelEnum.INFO,
                     "Failed to convert the date format :: {} ", exception);
             return 0;
         }
+    }
+
+    private LocalDate convertDateTimeToLocalDate(long time) {
+        return  Instant.ofEpochMilli(time)
+            .atZone(ZoneId.systemDefault())
+            .toLocalDate();
     }
 
     public Date getExpireDateIfNull(Date createdOn) {
