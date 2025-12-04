@@ -13,7 +13,9 @@ import com.finvasia.refer.reward.data.model.SsoAuthTokenResponse;
 import com.finvasia.refer.reward.data.model.UserProfile;
 import com.finvasia.refer.reward.data.util.Converter;
 import com.finvasia.refer.reward.data.util.EncryptDecryptUtil;
+import com.google.gson.Gson;
 import jakarta.servlet.http.HttpServletRequest;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -25,6 +27,7 @@ import java.util.List;
 import java.util.UUID;
 
 @Service
+@RequiredArgsConstructor
 public class AuthenticationService {
 
     private final LoggerUtils loggerUtils;
@@ -34,20 +37,7 @@ public class AuthenticationService {
     private final EncryptDecryptUtil encryptDecryptUtil;
     private final HmacSignatureService hmacSignatureService;
     private final UserProfile userProfile;
-
-    public AuthenticationService(LoggerUtils loggerUtils, PropertiesConfig propertiesConfig,
-                                 Converter converter, RestUtils restUtils,
-                                 EncryptDecryptUtil encryptDecryptUtil,
-                                 HmacSignatureService hmacSignatureService, UserProfile userProfile) {
-        super();
-        this.loggerUtils = loggerUtils;
-        this.propertiesConfig = propertiesConfig;
-        this.converter = converter;
-        this.restUtils = restUtils;
-        this.encryptDecryptUtil = encryptDecryptUtil;
-        this.hmacSignatureService = hmacSignatureService;
-        this.userProfile = userProfile;
-    }
+    private final Gson gson;
 
     public AccessTokenResponse getAuthToken(HttpServletRequest httpServletRequest) {
 
@@ -161,7 +151,7 @@ public class AuthenticationService {
             loggerUtils.printLogStatement(LogLevelEnum.INFO, "Decrypted Response Body: {}",
                     decryptedResponse);
 
-            return converter.convertJsonToObject(decryptedResponse, responseClass);
+            return gson.fromJson(decryptedResponse, responseClass);
         } else {
             loggerUtils.printLogStatement(LogLevelEnum.ERROR,
                     "Error calling integration API at: {}. Status code: {}", apiUrl,

@@ -1,7 +1,6 @@
 package com.finvasia.refer.reward.data.dto;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.fasterxml.jackson.annotation.JsonProperty;
+import com.google.gson.annotations.SerializedName;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -9,26 +8,25 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-@JsonIgnoreProperties(ignoreUnknown = true)
 public class TransactionRequest extends CommonRequestParameter {
 
-    @JsonProperty("transactionAmount")
+    @SerializedName("transactionAmount")
     private long transactionAmount;
-    @JsonProperty("transactionType")
+    @SerializedName("transactionType")
     private String transactionType;
-    @JsonProperty("transactionId")
+    @SerializedName("transactionId")
     private String transactionId;
     private String product;
-    @JsonProperty("accountNumber")
+    @SerializedName("accountNumber")
     private String accountNumber;
-    @JsonProperty("transactionDate")
+    @SerializedName("transactionDate")
     private String transactionDate;
     private String source;
-    @JsonProperty("merchantCategoryCode")
+    @SerializedName("merchantCategoryCode")
     private String merchantCategoryCode;
-    @JsonProperty("merchantId")
+    @SerializedName("merchantId")
     private String merchantId;
-    @JsonProperty("merchantName")
+    @SerializedName("merchantName")
     private String merchantName;
 
 }

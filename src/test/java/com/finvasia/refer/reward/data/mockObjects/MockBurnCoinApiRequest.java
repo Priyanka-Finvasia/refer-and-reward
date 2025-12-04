@@ -1,7 +1,7 @@
 package com.finvasia.refer.reward.data.mockObjects;
 
-import com.finvasia.refer.reward.data.dto.BalanceCheckRequest;
-import com.finvasia.refer.reward.data.dto.CoinBurnRequest;
+import com.finvasia.refer.reward.data.model.games.BalanceCheckRequest;
+import com.finvasia.refer.reward.data.model.games.CoinBurnRequest;
 import com.finvasia.refer.reward.data.dto.ConfirmOrderRequest;
 import com.finvasia.refer.reward.data.dto.SsoTokenResponse;
 import com.finvasia.refer.reward.data.model.SsoAuthTokenResponse;

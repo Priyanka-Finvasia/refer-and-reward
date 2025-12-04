@@ -14,10 +14,10 @@ import com.finvasia.refer.reward.data.config.PropertiesConfig;
 import com.finvasia.refer.reward.data.constants.Constants;
 import com.finvasia.refer.reward.data.constants.Constants.StringConstants;
 import com.finvasia.refer.reward.data.dto.BalanceApiRequest;
-import com.finvasia.refer.reward.data.dto.BalanceApiResponse;
-import com.finvasia.refer.reward.data.dto.BalanceCheckRequest;
-import com.finvasia.refer.reward.data.dto.CheckBalanceDataResponse;
-import com.finvasia.refer.reward.data.dto.CoinBurnRequest;
+import com.finvasia.refer.reward.data.model.games.BalanceApiResponse;
+import com.finvasia.refer.reward.data.model.games.BalanceCheckRequest;
+import com.finvasia.refer.reward.data.model.games.CheckBalanceDataResponse;
+import com.finvasia.refer.reward.data.model.games.CoinBurnRequest;
 import com.finvasia.refer.reward.data.dto.ConfirmDataResponse;
 import com.finvasia.refer.reward.data.dto.ConfirmOrderRequest;
 import com.finvasia.refer.reward.data.dto.ConfirmOrderResponse;
@@ -35,6 +35,9 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+
+import com.google.gson.Gson;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -44,6 +47,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
 @Service
+@RequiredArgsConstructor
 public class BurnCoinApiService {
 
     private final LoggerUtils loggerUtils;
@@ -54,21 +58,7 @@ public class BurnCoinApiService {
     private final RandomNumberUtility randomNumberUtility;
     private final ReferAndRewardRepository referAndRewardRepository;
     private final HmacSignatureService hmacSignatureService;
-
-    public BurnCoinApiService(LoggerUtils loggerUtils, PropertiesConfig propertiesConfig,
-                              Converter converter, RestUtils restUtils, EncryptDecryptUtil encryptDecryptUtil,
-                              RandomNumberUtility randomNumberUtility, HmacSignatureService hmacSignatureService, ReferAndRewardRepository referAndRewardRepository) {
-        super();
-        this.loggerUtils = loggerUtils;
-        this.propertiesConfig = propertiesConfig;
-        this.converter = converter;
-        this.restUtils = restUtils;
-        this.encryptDecryptUtil = encryptDecryptUtil;
-        this.randomNumberUtility = randomNumberUtility;
-        this.hmacSignatureService = hmacSignatureService;
-        this.referAndRewardRepository = referAndRewardRepository;
-
-    }
+    private final Gson gson;
 
     public CheckBalanceDataResponse getBalanceCheck(BalanceCheckRequest balanceCheckRequest) {
 
@@ -91,7 +81,7 @@ public class BurnCoinApiService {
                     .customerIdentificationMethod(propertiesConfig.getBurnCoinCustomerIdentificationMethod())
                     .invoiceAmt(AMOUNT).build();
 
-            String requestBody = converter.convertJsonToObject(balanceRequest);
+            String requestBody = gson.toJson(balanceRequest);
 
             String burnCoinBalanceApiUrl = propertiesConfig.getBurnCoinBalanceApiUrl();
 
@@ -141,7 +131,7 @@ public class BurnCoinApiService {
             InitiateOrderRequest initiateOrderRequest = createInitiateOrderRequest(
                     randomNumberUtility.getRandomNumberGenerate(), coinBurnRequest);
 
-            String requestBody = converter.convertJsonToObject(initiateOrderRequest);
+            String requestBody = gson.toJson(initiateOrderRequest);
 
             String token = ssoTokenResponse.getData().getAccessToken();
 
@@ -212,7 +202,7 @@ public class BurnCoinApiService {
         long timestampBalance = Instant.now().getEpochSecond();
         ConfirmOrderRequest confirmOrderRequest = ConfirmOrderRequest.builder().otp(propertiesConfig.getBurnCoinOtp()).epayId(epayId).build();
         String burnCoinConfirmOrderApiUrl = propertiesConfig.getBurnCoinConfirmOrderApiUrl();
-        String requestBody = converter.convertJsonToObject(confirmOrderRequest);
+        String requestBody = gson.toJson(confirmOrderRequest);
 
         String signAuthBalance = hmacSignatureService.generateHmacSignature(
                 StringConstants.HTTP_METHOD, nonceBalance, timestampBalance, burnCoinConfirmOrderApiUrl, requestBody, clientId, clientSecret, clientKey
@@ -296,7 +286,7 @@ public class BurnCoinApiService {
             loggerUtils.printLogStatement(LogLevelEnum.INFO, "Decrypted Response Body: {}",
                     decryptedResponse);
 
-            return converter.convertJsonToObject(decryptedResponse, responseClass);
+            return gson.fromJson(decryptedResponse, responseClass);
         } else {
             loggerUtils.printLogStatement(LogLevelEnum.ERROR,
                     "Error calling integration API at: {}. Status code: {}", apiUrl,
@@ -333,7 +323,7 @@ public class BurnCoinApiService {
                         propertiesConfig.getBurnCoinProgramCode())
                 .customerIdentificationMethod(propertiesConfig.getBurnCoinCustomerIdentificationMethod())
                 .orderNo(requestId)
-                .invoiceAmt(Double.parseDouble(coinBurnRequest.getAmount())).build();
+                .invoiceAmt(Double.valueOf(coinBurnRequest.getAmount())).build();
     }
 
 
@@ -395,7 +385,7 @@ public class BurnCoinApiService {
             throw new ValidationException(ReferAndRewardDataServiceErrorMessageCodeEnum.NO_DATA_FOUND);
         }
 
-        Object parsedResponse = converter.convertJsonToObject(decryptedResponse, responseClass);
+        Object parsedResponse = gson.fromJson(decryptedResponse, responseClass);
 
         if (parsedResponse == null) {
             throw new ValidationException("Failed to parse decrypted API response");

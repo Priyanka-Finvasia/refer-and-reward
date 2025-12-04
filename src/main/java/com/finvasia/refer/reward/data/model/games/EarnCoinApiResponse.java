@@ -1,4 +1,4 @@
-package com.finvasia.refer.reward.data.dto;
+package com.finvasia.refer.reward.data.model.games;
 
 import lombok.Builder;
 import lombok.Data;

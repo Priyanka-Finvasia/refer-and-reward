@@ -1,8 +1,9 @@
-package com.finvasia.refer.reward.data.dto;
+package com.finvasia.refer.reward.data.model.games;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.google.gson.annotations.SerializedName;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -12,18 +13,16 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@JsonIgnoreProperties(ignoreUnknown = true)
-@JsonInclude(JsonInclude.Include.NON_NULL)
 public class BalanceApiResponse {
-    @JsonProperty("Code")
+    @SerializedName("Code")
     private int code;
-    @JsonProperty("Message")
+    @SerializedName("Message")
     private String message;
-    @JsonProperty("Success")
+    @SerializedName("Success")
     private boolean success;
-    @JsonProperty("Data")
+    @SerializedName("Data")
     private CheckBalanceDataResponse data;
-    @JsonProperty("FailureReasons")
+    @SerializedName("FailureReasons")
     private Object failureReasons;
 
 }

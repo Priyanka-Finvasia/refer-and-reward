@@ -27,6 +27,8 @@ import com.finvasia.refer.reward.data.model.UserProfile;
 import com.finvasia.refer.reward.data.model.WebEngageEvent;
 import com.finvasia.refer.reward.data.util.Converter;
 import com.finvasia.refer.reward.data.util.DateTimeUtils;
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -61,6 +63,7 @@ public class ReferAndRewardDashboardService {
     private final Converter converter;
     private final RewardAsyncService rewardAsyncService;
     private final Map<String, Object> referAndRewardMessage;
+    private final Gson gson;
 
 
     public ReferAndRewardDashboardService(ReferAndRewardRepository referAndRewardRepository,
@@ -69,7 +72,7 @@ public class ReferAndRewardDashboardService {
             DateTimeUtils dateTimeUtils,
             ReferAndRewardDataService referAndRewardDataService, PropertiesConfig propertiesConfig,
             Converter converter, @Lazy RewardAsyncService rewardAsyncService,
-            Map<String, Object> referAndRewardMessage) {
+            Map<String, Object> referAndRewardMessage, Gson gson) {
         this.referAndRewardRepository = referAndRewardRepository;
         this.rewardTransactionDetailRepository = rewardTransactionDetailRepository;
         this.userProfile = userProfile;
@@ -80,6 +83,7 @@ public class ReferAndRewardDashboardService {
         this.converter = converter;
         this.rewardAsyncService = rewardAsyncService;
         this.referAndRewardMessage = referAndRewardMessage;
+        this.gson = gson;
     }
 
     public DashboardResponse getReferAndRewardList(RewardListRequest rewardListRequest) {
@@ -272,8 +276,12 @@ public class ReferAndRewardDashboardService {
     private CommonReferAndRewardResponse activeRewardPoints(RewardTransactionDetail rewardTransactionDetail) {
         String mobileNumber = rewardTransactionDetail.getReward().getMobileNumber();
         ActivationPayload payload = buildActivationPayload(rewardTransactionDetail);
-
-        return referAndRewardDataService.callVendorApi(payload.getRequest(), mobileNumber, payload.getApiUrl());
+        PointActivationRequest pointActivationRequest = payload.getRequest();
+        Gson gsonIgnoreNulls = new GsonBuilder().create();
+        String filteredJson = gsonIgnoreNulls.toJson(pointActivationRequest);
+        Map<String, Object> filteredMap = gsonIgnoreNulls.fromJson(filteredJson, Map.class);
+        return referAndRewardDataService.callVendorApi(filteredMap
+                , mobileNumber, payload.getApiUrl());
     }
 
     private ActivationPayload buildActivationPayload(RewardTransactionDetail rewardTransactionDetail) {

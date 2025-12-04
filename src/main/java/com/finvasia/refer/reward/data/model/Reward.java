@@ -1,9 +1,8 @@
 package com.finvasia.refer.reward.data.model;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.annotation.JsonProperty;
 import java.math.BigDecimal;
+
+import com.google.gson.annotations.SerializedName;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -13,32 +12,30 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@JsonIgnoreProperties(ignoreUnknown = true)
-@JsonInclude(JsonInclude.Include.NON_NULL)
 public class Reward {
 
-    @JsonProperty("denomination")
+    @SerializedName("denomination")
     private BigDecimal denomination;
 
-    @JsonProperty("accrualDate")
+    @SerializedName("accrualDate")
     private String accrualDate;
 
-    @JsonProperty("expiryDate")
+    @SerializedName("expiryDate")
     private String expiryDate;
 
-    @JsonProperty("pointStatus")
+    @SerializedName("pointStatus")
     private String pointStatus;
 
-    @JsonProperty("offerId")
+    @SerializedName("offerId")
     private String offerId;
 
-    @JsonProperty("kind")
+    @SerializedName("kind")
     private String kind;
 
-    @JsonProperty("currency")
+    @SerializedName("currency")
     private String currency;
 
-    @JsonProperty("currencyValue")
+    @SerializedName("currencyValue")
     private BigDecimal currencyValue;
 
 }

@@ -1,8 +1,7 @@
 package com.finvasia.refer.reward.data.model;
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
+
+import com.google.gson.annotations.SerializedName;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -12,17 +11,15 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@JsonIgnoreProperties(ignoreUnknown = true)
-@JsonInclude(JsonInclude.Include.NON_NULL)
 public class Payload {
 
-    @JsonProperty("requestId")
+    @SerializedName("requestId")
     private String requestId;
 
-    @JsonProperty("rewards")
+    @SerializedName("rewards")
     private List<Reward> rewards;
 
-    @JsonProperty("failureReason")
+    @SerializedName("failureReason")
     private String failureReason;
 
 }

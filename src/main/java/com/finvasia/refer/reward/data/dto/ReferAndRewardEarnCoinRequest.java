@@ -1,12 +1,6 @@
 package com.finvasia.refer.reward.data.dto;
 
-import com.fasterxml.jackson.annotation.JsonAlias;
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.annotation.JsonProperty;
-import com.finvasia.refer.reward.data.constants.Constants;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Pattern;
+import com.google.gson.annotations.SerializedName;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -17,19 +11,26 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@JsonIgnoreProperties(ignoreUnknown = true)
-@JsonInclude(JsonInclude.Include.NON_NULL)
 public class ReferAndRewardEarnCoinRequest {
 
+    @SerializedName("requestId")
     private String requestId;
+    @SerializedName("uniqueCustomerId")
     private String uniqueCustomerId;
     private String narration;
+    @SerializedName("activityDate")
     private String activityDate;
+    @SerializedName("activityId")
     private String activityId;
+    @SerializedName("activityTime")
     private String activityTime;
+    @SerializedName("pointTobePosted")
     private int pointTobePosted;
+    @SerializedName("reportIdentifier1")
     private String reportIdentifier1;
+    @SerializedName("reportIdentifier2")
     private String reportIdentifier2;
+    @SerializedName("pointValidity")
     private int pointValidity;
 
 }

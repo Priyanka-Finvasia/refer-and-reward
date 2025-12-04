@@ -1,5 +1,6 @@
 package com.finvasia.refer.reward.data.config;
 
+import com.finvasia.refer.reward.data.util.DualNamingAdapterFactory;
 import com.google.gson.FieldNamingPolicy;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -23,17 +24,19 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ApplicationConfig implements WebMvcConfigurer {
 
-    private final Gson defaultGson;
-
     @Primary
     @Bean("defaultGson")
-    Gson getDefaultGson() {
-        GsonBuilder gsonBuilder = new GsonBuilder()
-                .setFieldNamingStrategy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)
-                .setDateFormat("yyyy-MM-dd HH:mm:ss").setObjectToNumberStrategy(ToNumberPolicy.LONG_OR_DOUBLE)
+    public Gson getDefaultGson() {
+        Gson gson = new GsonBuilder()
+                .registerTypeAdapterFactory(new DualNamingAdapterFactory())
+                .setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)
+                .setDateFormat("yyyy-MM-dd HH:mm:ss")
+                .setObjectToNumberStrategy(ToNumberPolicy.LONG_OR_DOUBLE)
                 .setPrettyPrinting()
-                .serializeNulls();
-        return gsonBuilder.create();
+                .serializeNulls()
+                .create();
+        return gson;
+
     }
 
     @Override
@@ -45,8 +48,9 @@ public class ApplicationConfig implements WebMvcConfigurer {
         converters.add(new ByteArrayHttpMessageConverter());
         converters.add(new SourceHttpMessageConverter<>());
         GsonHttpMessageConverter gsonHttpMessageConverter = new GsonHttpMessageConverter();
-        gsonHttpMessageConverter.setGson(defaultGson);
+        gsonHttpMessageConverter.setGson(getDefaultGson());
         gsonHttpMessageConverter.setSupportedMediaTypes(List.of(MediaType.APPLICATION_JSON));
         converters.add(gsonHttpMessageConverter);
     }
+
 }

@@ -39,6 +39,7 @@ import com.finvasia.refer.reward.data.util.Converter;
 import com.finvasia.refer.reward.data.util.DateTimeUtils;
 import com.finvasia.refer.reward.data.util.EncryptDecryptUtil;
 import com.finvasia.refer.reward.data.util.RandomNumberUtility;
+import com.google.gson.Gson;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.http.HttpEntity;
@@ -89,6 +90,7 @@ public class ReferAndRewardDataService {
     private final RewardAsyncService rewardAsyncService;
     private final ReferralRewardService referralRewardService;
     private final ProcessCustomerService processCustomerService;
+    private final Gson gson;
 
 
     public ReferAndRewardDataService(LoggerUtils loggerUtils, PropertiesConfig propertiesConfig,
@@ -99,7 +101,7 @@ public class ReferAndRewardDataService {
             RewardEligibilityService rewardEligibilityService,
             @Qualifier("referAndRewardData") Map<String, Object> referAndRewardFileMap,
             @Lazy RewardAsyncService rewardAsyncService, ReferralRewardService referralRewardService,
-            @Lazy ProcessCustomerService processCustomerService
+            @Lazy ProcessCustomerService processCustomerService, Gson gson
     ) {
         super();
         this.loggerUtils = loggerUtils;
@@ -116,7 +118,7 @@ public class ReferAndRewardDataService {
         this.rewardAsyncService = rewardAsyncService;
         this.referralRewardService = referralRewardService;
         this.processCustomerService = processCustomerService;
-
+        this.gson = gson;
     }
 
     @Retryable(retryFor = {HttpClientErrorException.class,
@@ -521,7 +523,6 @@ public class ReferAndRewardDataService {
 
             HttpEntity<String> httpEntity = prepareHttpEntityForAPI(requestBody, authTokenHeaderRequired,
                     encryptedBody);
-
             LocalDateTime startTime = LocalDateTime.now();
             loggerUtils.printLogStatement(LogLevelEnum.INFO, "Calling vendor API at: {}, URL: {}", startTime, apiUrl);
 
@@ -537,7 +538,7 @@ public class ReferAndRewardDataService {
                 response = decryptAndVerifyResponse(response);
             }
 
-            return StringUtils.hasText(response) ? converter.convertJsonToObject(response, responseClass) : null;
+            return StringUtils.hasText(response) ?  gson.fromJson(response, responseClass) : null;
 
         } catch (Exception exception) {
             loggerUtils.printExceptionLogStatement(LogLevelEnum.ERROR, "Encountered exception :: ", exception);
@@ -565,7 +566,7 @@ public class ReferAndRewardDataService {
             loggerUtils.printLogStatement(LogLevelEnum.INFO, "Request body before encryption: {}, Headers: {}", requestBody, httpHeaders);
 
             String encryptedRequestBody = encryptDecryptUtil.encryption(
-                    converter.convertJsonToObject(Collections.singletonMap("apiBody", requestBody)),
+                    gson.toJson(Collections.singletonMap("apiBody", requestBody)),
                     propertiesConfig.getEncryptionDecryptionSecretKeyIv(),
                     propertiesConfig.getEncryptionDecryptionSecretKey());
 
@@ -576,7 +577,7 @@ public class ReferAndRewardDataService {
             return new HttpEntity<>(encryptedRequestBody, httpHeaders);
         }
 
-        String requestBodyAsJsonString = converter.convertJsonToObject(requestBody);
+        String requestBodyAsJsonString = gson.toJson(requestBody);
 
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "requestBodyAsJsonString: {}, Headers: {}, Complete request: {}", requestBodyAsJsonString, httpHeaders, requestBody);
 

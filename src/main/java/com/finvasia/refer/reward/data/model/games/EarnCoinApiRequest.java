@@ -1,6 +1,5 @@
-package com.finvasia.refer.reward.data.dto;
+package com.finvasia.refer.reward.data.model.games;
 
-import com.fasterxml.jackson.annotation.JsonAlias;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -16,13 +15,16 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@JsonIgnoreProperties(ignoreUnknown = true)
-@JsonInclude(JsonInclude.Include.NON_NULL)
-public class BalanceCheckRequest{
+public class EarnCoinApiRequest {
 
-    @JsonProperty("mobileNumber")
-    @JsonAlias("mobile_number")
+    @NotNull(message = "score is mandatory")
+    @Pattern(regexp = Constants.RegexpPattern.AMOUNT_PATTERN,
+            message = "score must be a decimal number with up to 18 digits before the decimal and up to 2 decimal places"
+    )
+    private String score;
+
     @NotNull(message = "mobile_number is mandatory")
     @Pattern(regexp = Constants.RegexpPattern.MOBILE_PATTERN, message = "mobile_number is not valid.")
     private String mobileNumber;
+
 }

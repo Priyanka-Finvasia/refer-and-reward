@@ -1,8 +1,6 @@
 package com.finvasia.refer.reward.data.dto;
 
-import com.fasterxml.jackson.annotation.JsonAlias;
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.fasterxml.jackson.annotation.JsonProperty;
+import com.google.gson.annotations.SerializedName;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -10,31 +8,28 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-@JsonIgnoreProperties(ignoreUnknown = true)
 public class CustomerProfileRequest extends CommonRequestParameter {
 
-    @JsonProperty("customerName")
-    @JsonAlias("customerName")
+    @SerializedName("customerName")
     private String customerName;
-    @JsonProperty("registrationDate")
-    @JsonAlias("registrationDate")
+    @SerializedName("registrationDate")
     private String registrationDate;
-    @JsonProperty("mobileNumber")
+    @SerializedName("mobileNumber")
     private String mobileNumber;
-    @JsonProperty("registrationSource")
+    @SerializedName("registrationSource")
     private String registrationSource;
-    @JsonProperty("referrerCode")
+    @SerializedName("referrerCode")
     private String referrerCode;
-    @JsonProperty("referrerProgramType")
+    @SerializedName("referrerProgramType")
     private String referrerProgramType;
-    @JsonProperty("customerStatus")
+    @SerializedName("customerStatus")
     private String customerStatus;
-    @JsonProperty("tier")
+    @SerializedName("tier")
     private String tier;
-    @JsonProperty("accrualBlackList")
+    @SerializedName("accrualBlackList")
     private String accrualBlackList;
-    @JsonProperty("redemptionBlackList")
+    @SerializedName("redemptionBlackList")
     private String redemptionBlackList;
-    @JsonProperty("email")
+    @SerializedName("email")
     private String email;
 }

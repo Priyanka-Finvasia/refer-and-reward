@@ -1,7 +1,7 @@
 package com.finvasia.refer.reward.data.mockObjects;
 
-import com.finvasia.refer.reward.data.dto.BalanceApiResponse;
-import com.finvasia.refer.reward.data.dto.CheckBalanceDataResponse;
+import com.finvasia.refer.reward.data.model.games.BalanceApiResponse;
+import com.finvasia.refer.reward.data.model.games.CheckBalanceDataResponse;
 import com.finvasia.refer.reward.data.dto.ConfirmDataResponse;
 import com.finvasia.refer.reward.data.dto.ConfirmOrderResponse;
 import com.finvasia.refer.reward.data.dto.InitiateOrderDataResponse;

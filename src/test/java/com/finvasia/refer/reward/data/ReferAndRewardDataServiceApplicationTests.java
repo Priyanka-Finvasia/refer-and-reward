@@ -129,7 +129,7 @@ class ReferAndRewardDataServiceApplicationTests {
         encryptDecryptUtil = new EncryptDecryptUtil(loggerUtils);
         referAndRewardDataService = new ReferAndRewardDataService(loggerUtils, propertiesConfig,
                 converter, restUtils, encryptDecryptUtil, referAndRewardRepository, transactionDetailRepository,
-                randomNumberUtility, staticConfig, rewardEligibilityService, null, rewardAsyncService, referralRewardService, processCustomerService);
+                randomNumberUtility, staticConfig, rewardEligibilityService, null, rewardAsyncService, referralRewardService, processCustomerService,gson);
         ReflectionTestUtils.setField(referAndRewardDataService, "propertiesConfig",
                 propertiesConfig);
         ReflectionTestUtils.setField(referAndRewardDataService, "restUtils", restUtils);
@@ -180,7 +180,7 @@ class ReferAndRewardDataServiceApplicationTests {
         apiHeaders.setContentType(MediaType.TEXT_PLAIN);
         apiHeaders.set("clientId", propertiesConfig.getClientId());
 
-        String requestBody = encryptDecryptUtil.encryption(converter.convertJsonToObject(
+        String requestBody = encryptDecryptUtil.encryption(gson.toJson(
                         Collections.singletonMap("apiBody", customerProfileRequest)),
                 propertiesConfig.getEncryptionDecryptionSecretKeyIv(),
                 propertiesConfig.getEncryptionDecryptionSecretKey());
@@ -230,7 +230,7 @@ class ReferAndRewardDataServiceApplicationTests {
         apiHeaders.set("clientId", propertiesConfig.getClientId());
 
         String requestBody = encryptDecryptUtil.encryption(
-                converter.convertJsonToObject(Collections.singletonMap("apiBody", transactionRequest)),
+                gson.toJson(Collections.singletonMap("apiBody", transactionRequest)),
                 propertiesConfig.getEncryptionDecryptionSecretKeyIv(),
                 propertiesConfig.getEncryptionDecryptionSecretKey());
         String responseBody = encryptDecryptUtil.encryption(
@@ -270,7 +270,7 @@ class ReferAndRewardDataServiceApplicationTests {
         apiHeaders.set("clientId", propertiesConfig.getClientId());
 
         String requestBody = encryptDecryptUtil.encryption(
-                converter.convertJsonToObject(Collections.singletonMap("apiBody", eventRequest)),
+                gson.toJson(Collections.singletonMap("apiBody", eventRequest)),
                 propertiesConfig.getEncryptionDecryptionSecretKeyIv(),
                 propertiesConfig.getEncryptionDecryptionSecretKey());
         String responseBody = encryptDecryptUtil.encryption(
