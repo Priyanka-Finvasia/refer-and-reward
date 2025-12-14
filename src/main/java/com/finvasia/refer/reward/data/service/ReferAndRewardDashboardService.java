@@ -27,15 +27,6 @@ import com.finvasia.refer.reward.data.model.UserProfile;
 import com.finvasia.refer.reward.data.model.WebEngageEvent;
 import com.finvasia.refer.reward.data.util.Converter;
 import com.finvasia.refer.reward.data.util.DateTimeUtils;
-import org.springframework.context.annotation.Lazy;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.util.CollectionUtils;
-import org.springframework.util.StringUtils;
-
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
@@ -46,6 +37,14 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.context.annotation.Lazy;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
+import org.springframework.util.StringUtils;
 
 @Service
 public class ReferAndRewardDashboardService {
@@ -106,30 +105,31 @@ public class ReferAndRewardDashboardService {
 
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "mobile_number: {}: Reward List size: {}: ", mobileNumber, rewardsList.size());
 
-        List<ReferRewardDashboardResponse> referRewardDashboardResponseList = getReferRewardDashBoardResponse(transactionDetailList);
+        List<ReferRewardDashboardResponse> referRewardDashboardResponseList = getReferRewardDashBoardResponse(transactionDetailList,dashboardSummary);
 
         if (CollectionUtils.isEmpty(referRewardDashboardResponseList)) {
 
             loggerUtils.printLogStatement(LogLevelEnum.INFO, " No Rewards found : mobile_number: {} ", mobileNumber);
 
-            return new DashboardResponse(rewardTransactionCount.getTotalCount(), dashboardSummary, referRewardDashboardResponseList);
+            return new DashboardResponse(0, null, Collections.emptyList());
         }
 
         return new DashboardResponse(rewardTransactionCount.getTotalCount(), dashboardSummary, referRewardDashboardResponseList);
     }
 
     private List<ReferRewardDashboardResponse> getReferRewardDashBoardResponse(
-            List<RewardTransactionDetail> transactionDetailList) {
+            List<RewardTransactionDetail> transactionDetailList, DashboardSummary dashboardSummary) {
 
         List<ReferRewardDashboardResponse> referRewardDashboardResponseList = new ArrayList<>();
 
 
         if (!CollectionUtils.isEmpty(transactionDetailList)) {
 
-            transactionDetailList.stream().filter(detail -> !detail.isEligibleForRetry()).forEach(detail -> {
+            transactionDetailList.stream().filter(detail ->
+                !detail.isEligibleForRetry()).forEach(detail -> {
                 ReferRewardDashboardResponse response = new ReferRewardDashboardResponse();
                 setReferAndRewardDashboardResponse(response, detail);
-                updateRewardExpiryDetails(response, detail);
+                updateRewardExpiryDetails(response, detail,dashboardSummary);
                 referRewardDashboardResponseList.add(response);
             });
 
@@ -194,13 +194,18 @@ public class ReferAndRewardDashboardService {
     }
 
     private void updateRewardExpiryDetails(ReferRewardDashboardResponse referRewardDashboardResponse,
-            RewardTransactionDetail rewardTransactionDetail) {
+            RewardTransactionDetail rewardTransactionDetail, DashboardSummary dashboardSummary) {
         Date current = new Date();
         Date expiry = rewardTransactionDetail.getExpiryDate() != null ? rewardTransactionDetail.getExpiryDate() : dateTimeUtils.getExpireDateIfNull(rewardTransactionDetail.getCreatedOn());
 
         long daysLeft = dateTimeUtils.getRemainingDays(current, expiry);
 
         boolean isExpired = dateTimeUtils.isExpiredRewards(current, expiry);
+
+        if(isExpired){
+            BigDecimal availablePoint = dashboardSummary.getBoost().subtract(rewardTransactionDetail.getDenomination());
+            dashboardSummary.setBoost(availablePoint);
+        }
 
         referRewardDashboardResponse.setExpired(isExpired);
 

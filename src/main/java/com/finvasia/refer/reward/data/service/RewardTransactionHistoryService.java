@@ -6,30 +6,32 @@ import com.finvasia.nbdb.entity.ReferAndReward;
 import com.finvasia.nbdb.model.rr.RewardTransactionProjection;
 import com.finvasia.nbdb.repository.ReferAndRewardRepository;
 import com.finvasia.nbdb.repository.RewardTransactionDetailRepository;
-import com.finvasia.refer.reward.data.constants.Constants;
 import com.finvasia.refer.reward.data.constants.Constants.StringConstants;
 import com.finvasia.refer.reward.data.dto.RewardHistoryResponse;
 import com.finvasia.refer.reward.data.dto.RewardTransactionHistory;
 import com.finvasia.refer.reward.data.dto.TransactionHistoryDetail;
 import com.finvasia.refer.reward.data.dto.TransactionHistoryRequest;
 import com.finvasia.refer.reward.data.model.UserProfile;
-import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
-import org.springframework.stereotype.Service;
-import org.springframework.util.CollectionUtils;
-
+import com.finvasia.refer.reward.data.util.DateTimeUtils;
+import jakarta.annotation.PostConstruct;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.AbstractMap;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Service;
+import org.springframework.util.CollectionUtils;
+import org.springframework.util.StringUtils;
 
 @Service
 @RequiredArgsConstructor
@@ -43,6 +45,15 @@ public class RewardTransactionHistoryService {
 
     private final ReferAndRewardRepository referAndRewardRepository;
 
+    private final DateTimeUtils dateTimeUtils;
+
+    private final Map<String, Object> referAndRewardMessage;
+
+    private Map<String,Object> rewardMessageMap;
+    @PostConstruct
+    public void init(){
+        rewardMessageMap = (Map<String, Object>) referAndRewardMessage.get("reward_transaction_history");
+    }
 
     public RewardTransactionHistory getRewardTransactionHistory(TransactionHistoryRequest transactionHistoryRequest) {
 
@@ -99,7 +110,18 @@ public class RewardTransactionHistoryService {
     private RewardHistoryResponse getRewardHistory(RewardTransactionProjection transactionDetail) {
         RewardHistoryResponse rewardHistoryResponse = new RewardHistoryResponse();
 
-        rewardHistoryResponse.setDescription(" Redemption of amount Rs. " + transactionDetail.getCurrencyValue() + " at Jumpp Mobile App");
+        String message = "";
+
+       if(StringUtils.hasText(transactionDetail.getRewardMessageId())){
+           message = rewardMessageMap.get(transactionDetail.getRewardMessageId()).toString().replace("[POINT]",transactionDetail.getCurrencyValue().toString());
+       }
+           message =  StringUtils.hasText(message) ? message :  rewardMessageMap.get("message").toString().replace("[POINT]",transactionDetail.getCurrencyValue().toString());
+
+
+        boolean isExpired = dateTimeUtils.isExpiredRewards(new Date(), transactionDetail.getExpiryDate());
+
+        rewardHistoryResponse.setRewardExpired(isExpired);
+       rewardHistoryResponse.setDescription(message);
 
         rewardHistoryResponse.setType(StringConstants.BURN.equalsIgnoreCase(transactionDetail.getTransactionType()) ? "debit" : "credit");
 
@@ -147,13 +169,13 @@ public class RewardTransactionHistoryService {
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "mapRewardHistoryResponse Details :");
 
         RewardHistoryResponse response = new RewardHistoryResponse();
-        response.setDescription(String.format("Redemption of amount Rs. %s at Jumpp Mobile App",
-                transaction.getPoints()));
-        response.setType(Constants.StringConstants.BURN.equalsIgnoreCase(transaction.getType())
+        response.setDescription(transaction.getDescription());
+        response.setType(StringConstants.BURN.equalsIgnoreCase(transaction.getType())
                 ? "debit" : "credit");
         response.setPoints(transaction.getPoints());
         response.setTransactionDate(transaction.getTransactionDate());
         response.setRewardId(transaction.getRewardId());
+        response.setRewardExpired(transaction.isRewardExpired());
 
         return response;
     }
