@@ -7,7 +7,6 @@ import com.finvasia.common.logging.LoggerMasking;
 import com.finvasia.common.logging.LoggerUtils;
 import com.finvasia.nbdb.entity.ReferAndReward;
 import com.finvasia.nbdb.entity.RewardTransactionDetail;
-import com.finvasia.nbdb.model.rr.RewardTransactionCount;
 import com.finvasia.nbdb.repository.ReferAndRewardRepository;
 import com.finvasia.nbdb.repository.RewardTransactionDetailRepository;
 import com.finvasia.refer.reward.data.config.PropertiesConfig;
@@ -87,7 +86,6 @@ public class ReferAndRewardDashboardService {
 
         List<ReferAndReward> rewardsList = referAndRewardRepository.findByMobileNumber(mobileNumber);
 
-        RewardTransactionCount rewardTransactionCount = rewardTransactionDetailRepository.countTotalRecordAndPointAndCashBack(rewardsList);
 
         if (CollectionUtils.isEmpty(rewardsList)) {
 
@@ -101,11 +99,9 @@ public class ReferAndRewardDashboardService {
 
         List<RewardTransactionDetail> transactionDetailList = rewardTransactionDetailRepository.findFilteredRewardTransactions(rewardsList, pageable);
 
-        DashboardSummary dashboardSummary = getDashboardSummary(transactionDetailList, rewardTransactionCount);
-
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "mobile_number: {}: Reward List size: {}: ", mobileNumber, rewardsList.size());
 
-        List<ReferRewardDashboardResponse> referRewardDashboardResponseList = getReferRewardDashBoardResponse(transactionDetailList,dashboardSummary);
+        List<ReferRewardDashboardResponse> referRewardDashboardResponseList = getReferRewardDashBoardResponse(transactionDetailList);
 
         if (CollectionUtils.isEmpty(referRewardDashboardResponseList)) {
 
@@ -114,14 +110,31 @@ public class ReferAndRewardDashboardService {
             return new DashboardResponse(0, null, Collections.emptyList());
         }
 
-        return new DashboardResponse(rewardTransactionCount.getTotalCount(), dashboardSummary, referRewardDashboardResponseList);
+        return new DashboardResponse(transactionDetailList.size(),getDashboardSummary(transactionDetailList), referRewardDashboardResponseList);
     }
 
+    private DashboardSummary getDashboardSummary(List<RewardTransactionDetail> transactionDetailList) {
+        DashboardSummary dashboardSummary = new DashboardSummary();
+        BigDecimal totalPoint  = BigDecimal.ZERO;
+        for (RewardTransactionDetail rewardTransactionDetail : transactionDetailList) {
+            Date current = new Date();
+            Date expiry = rewardTransactionDetail.getExpiryDate() ;
+            boolean isExpired = dateTimeUtils.isExpiredRewards(current, expiry);
+
+            if (!isExpired) {
+                totalPoint =totalPoint.add(rewardTransactionDetail.getDenomination());
+            }
+            dashboardSummary.setBoost(totalPoint);
+            dashboardSummary.setCashback(BigDecimal.ZERO);
+        }
+        return dashboardSummary;
+    }
+
+
+
     private List<ReferRewardDashboardResponse> getReferRewardDashBoardResponse(
-            List<RewardTransactionDetail> transactionDetailList, DashboardSummary dashboardSummary) {
-
+            List<RewardTransactionDetail> transactionDetailList) {
         List<ReferRewardDashboardResponse> referRewardDashboardResponseList = new ArrayList<>();
-
 
         if (!CollectionUtils.isEmpty(transactionDetailList)) {
 
@@ -129,7 +142,7 @@ public class ReferAndRewardDashboardService {
                 !detail.isEligibleForRetry()).forEach(detail -> {
                 ReferRewardDashboardResponse response = new ReferRewardDashboardResponse();
                 setReferAndRewardDashboardResponse(response, detail);
-                updateRewardExpiryDetails(response, detail,dashboardSummary);
+                updateRewardExpiryDetails(response, detail);
                 referRewardDashboardResponseList.add(response);
             });
 
@@ -166,46 +179,19 @@ public class ReferAndRewardDashboardService {
         }
     }
 
-    private DashboardSummary getDashboardSummary(List<RewardTransactionDetail> referAndRewardSummaries,
-            RewardTransactionCount rewardTransactionCount) {
-
-        loggerUtils.printLogStatement(LogLevelEnum.INFO, "Dashboard Summary: start");
-
-
-        if (CollectionUtils.isEmpty(referAndRewardSummaries)) {
-
-            loggerUtils.printLogStatement(LogLevelEnum.INFO, "No Summary Found by mobile_number : {} ", userProfile.getMobileNumber());
-
-            return new DashboardSummary(rewardTransactionCount.getTotalPoint(), rewardTransactionCount.getTotalCashBack());
-
-        }
-
-        BigDecimal unlockedBoost = rewardTransactionCount.getTotalPoint();
-
-        BigDecimal cashback = rewardTransactionCount.getTotalCashBack();
-
-        loggerUtils.printLogStatement(LogLevelEnum.INFO, "unlockedBoost: {} | cashback: {}", unlockedBoost, cashback);
-
-        return new DashboardSummary(unlockedBoost, cashback);
-    }
 
     private boolean isPointReward(String rewardType) {
         return !StringUtils.hasText(rewardType) || StringConstants.POINT.equalsIgnoreCase(rewardType);
     }
 
     private void updateRewardExpiryDetails(ReferRewardDashboardResponse referRewardDashboardResponse,
-            RewardTransactionDetail rewardTransactionDetail, DashboardSummary dashboardSummary) {
+            RewardTransactionDetail rewardTransactionDetail) {
         Date current = new Date();
         Date expiry = rewardTransactionDetail.getExpiryDate() != null ? rewardTransactionDetail.getExpiryDate() : dateTimeUtils.getExpireDateIfNull(rewardTransactionDetail.getCreatedOn());
 
         long daysLeft = dateTimeUtils.getRemainingDays(current, expiry);
 
         boolean isExpired = dateTimeUtils.isExpiredRewards(current, expiry);
-
-        if(isExpired){
-            BigDecimal availablePoint = dashboardSummary.getBoost().subtract(rewardTransactionDetail.getDenomination());
-            dashboardSummary.setBoost(availablePoint);
-        }
 
         referRewardDashboardResponse.setExpired(isExpired);
 

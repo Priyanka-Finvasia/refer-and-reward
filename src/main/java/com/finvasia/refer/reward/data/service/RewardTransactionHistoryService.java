@@ -2,10 +2,12 @@ package com.finvasia.refer.reward.data.service;
 
 import com.finvasia.common.enums.LogLevelEnum;
 import com.finvasia.common.logging.LoggerUtils;
+import com.finvasia.common.utils.AmazonS3Utils;
 import com.finvasia.nbdb.entity.ReferAndReward;
 import com.finvasia.nbdb.model.rr.RewardTransactionProjection;
 import com.finvasia.nbdb.repository.ReferAndRewardRepository;
 import com.finvasia.nbdb.repository.RewardTransactionDetailRepository;
+import com.finvasia.refer.reward.data.config.PropertiesConfig;
 import com.finvasia.refer.reward.data.constants.Constants.StringConstants;
 import com.finvasia.refer.reward.data.dto.RewardHistoryResponse;
 import com.finvasia.refer.reward.data.dto.RewardTransactionHistory;
@@ -13,6 +15,8 @@ import com.finvasia.refer.reward.data.dto.TransactionHistoryDetail;
 import com.finvasia.refer.reward.data.dto.TransactionHistoryRequest;
 import com.finvasia.refer.reward.data.model.UserProfile;
 import com.finvasia.refer.reward.data.util.DateTimeUtils;
+import com.google.gson.Gson;
+import com.google.gson.reflect.TypeToken;
 import jakarta.annotation.PostConstruct;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
@@ -47,12 +51,22 @@ public class RewardTransactionHistoryService {
 
     private final DateTimeUtils dateTimeUtils;
 
-    private final Map<String, Object> referAndRewardMessage;
+    private final AmazonS3Utils amazonS3Utils;
+    private final PropertiesConfig propertiesConfig;
+    private final Gson gson;
 
-    private Map<String,Object> rewardMessageMap;
+    private Map<String,String> rewardMessageMap;
     @PostConstruct
     public void init(){
-        rewardMessageMap = (Map<String, Object>) referAndRewardMessage.get("reward_transaction_history");
+        rewardMessageMap = initiateTransactionHistoryMessageFile();
+    }
+
+    private Map<String, String> initiateTransactionHistoryMessageFile() {
+        String rewardString = amazonS3Utils.readFileAsStringFromS3(propertiesConfig.getS3BucketName(),
+            propertiesConfig.getTransactionHisotryMessageFileUrl());
+
+        return gson.fromJson(rewardString, new TypeToken<Map<String, Object>>() {
+        }.getType());
     }
 
     public RewardTransactionHistory getRewardTransactionHistory(TransactionHistoryRequest transactionHistoryRequest) {
