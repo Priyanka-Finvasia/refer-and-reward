@@ -121,7 +121,7 @@ public class ReferAndRewardDashboardService {
             Date expiry = rewardTransactionDetail.getExpiryDate() ;
             boolean isExpired = dateTimeUtils.isExpiredRewards(current, expiry);
 
-            if (!isExpired) {
+            if (!isExpired && rewardTransactionDetail.getPointStatus().equals(StringConstants.ACTIVE_POINT_STATUS)) {
                 totalPoint =totalPoint.add(rewardTransactionDetail.getDenomination());
             }
             dashboardSummary.setBoost(totalPoint);
