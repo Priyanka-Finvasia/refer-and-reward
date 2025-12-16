@@ -7,6 +7,7 @@ import com.finvasia.common.logging.LoggerMasking;
 import com.finvasia.common.logging.LoggerUtils;
 import com.finvasia.nbdb.entity.ReferAndReward;
 import com.finvasia.nbdb.entity.RewardTransactionDetail;
+import com.finvasia.nbdb.model.rr.DashboardSummaryProjection;
 import com.finvasia.nbdb.repository.ReferAndRewardRepository;
 import com.finvasia.nbdb.repository.RewardTransactionDetailRepository;
 import com.finvasia.refer.reward.data.config.PropertiesConfig;
@@ -103,22 +104,23 @@ public class ReferAndRewardDashboardService {
             loggerUtils.printLogStatement(LogLevelEnum.INFO, " No Rewards found : mobile_number: {} ", mobileNumber);
             return buildEmptyDashboardResponse();
         }
-        return new DashboardResponse(transactionDetailList.size(),getDashboardSummary(transactionDetailList), referRewardDashboardResponseList);
+        return new DashboardResponse(transactionDetailList.size(),getDashboardSummary(rewardsList), referRewardDashboardResponseList);
     }
 
     private DashboardResponse buildEmptyDashboardResponse() {
       return new DashboardResponse(0, null, Collections.emptyList());
     }
 
-    private DashboardSummary getDashboardSummary(List<RewardTransactionDetail> transactionDetailList) {
+    private DashboardSummary getDashboardSummary(List<ReferAndReward> rewardsList) {
+        List<DashboardSummaryProjection> transactionDetailList = rewardTransactionDetailRepository.findTotalPointValue(rewardsList);
         DashboardSummary dashboardSummary = new DashboardSummary();
         BigDecimal totalPoint  = BigDecimal.ZERO;
         Date current = new Date();
-        for (RewardTransactionDetail rewardTransactionDetail : transactionDetailList) {
+        for (DashboardSummaryProjection rewardTransactionDetail : transactionDetailList) {
             Date expiry = rewardTransactionDetail.getExpiryDate() ;
             boolean isExpired = dateTimeUtils.isExpiredRewards(current, expiry);
 
-            if (!isExpired && StringConstants.ACTIVE_POINT_STATUS.equals(rewardTransactionDetail.getPointStatus())) {
+            if (!isExpired) {
                 totalPoint =totalPoint.add(rewardTransactionDetail.getDenomination());
             }
         }
