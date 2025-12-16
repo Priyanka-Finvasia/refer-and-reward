@@ -91,7 +91,7 @@ public class ReferAndRewardDashboardService {
 
             loggerUtils.printLogStatement(LogLevelEnum.INFO, " No Rewards found : mobile_number: {} ", mobileNumber);
 
-            return new DashboardResponse(0, null, Collections.emptyList());
+            return buildEmptyDashboardResponse();
         }
 
 
@@ -107,10 +107,14 @@ public class ReferAndRewardDashboardService {
 
             loggerUtils.printLogStatement(LogLevelEnum.INFO, " No Rewards found : mobile_number: {} ", mobileNumber);
 
-            return new DashboardResponse(0, null, Collections.emptyList());
+            return buildEmptyDashboardResponse();
         }
 
         return new DashboardResponse(transactionDetailList.size(),getDashboardSummary(transactionDetailList), referRewardDashboardResponseList);
+    }
+
+    private DashboardResponse buildEmptyDashboardResponse() {
+      return   new DashboardResponse(0, null, Collections.emptyList());
     }
 
     private DashboardSummary getDashboardSummary(List<RewardTransactionDetail> transactionDetailList) {
@@ -124,9 +128,9 @@ public class ReferAndRewardDashboardService {
             if (!isExpired && rewardTransactionDetail.getPointStatus().equals(StringConstants.ACTIVE_POINT_STATUS)) {
                 totalPoint =totalPoint.add(rewardTransactionDetail.getDenomination());
             }
-            dashboardSummary.setBoost(totalPoint);
-            dashboardSummary.setCashback(BigDecimal.ZERO);
         }
+        dashboardSummary.setBoost(totalPoint);
+        dashboardSummary.setCashback(BigDecimal.ZERO);
         return dashboardSummary;
     }
 
@@ -136,6 +140,7 @@ public class ReferAndRewardDashboardService {
             List<RewardTransactionDetail> transactionDetailList) {
 
         if (!CollectionUtils.isEmpty(transactionDetailList)) {
+
             List<ReferRewardDashboardResponse> referRewardDashboardResponseList = new ArrayList<>();
             transactionDetailList.stream().filter(detail ->
                 !detail.isEligibleForRetry()).forEach(detail -> {
