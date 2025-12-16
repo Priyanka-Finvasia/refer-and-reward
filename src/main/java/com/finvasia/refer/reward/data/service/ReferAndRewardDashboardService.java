@@ -99,7 +99,7 @@ public class ReferAndRewardDashboardService {
 
         List<RewardTransactionDetail> transactionDetailList = rewardTransactionDetailRepository.findFilteredRewardTransactions(rewardsList, pageable);
 
-        loggerUtils.printLogStatement(LogLevelEnum.INFO, "mobile_number: {}: Reward List size: {}: ", mobileNumber, rewardsList.size());
+        loggerUtils.printLogStatement(LogLevelEnum.INFO, "mobile_number: {}: Reward List size: {}: ", mobileNumber, transactionDetailList.size());
 
         List<ReferRewardDashboardResponse> referRewardDashboardResponseList = getReferRewardDashBoardResponse(transactionDetailList);
 
@@ -116,8 +116,8 @@ public class ReferAndRewardDashboardService {
     private DashboardSummary getDashboardSummary(List<RewardTransactionDetail> transactionDetailList) {
         DashboardSummary dashboardSummary = new DashboardSummary();
         BigDecimal totalPoint  = BigDecimal.ZERO;
+        Date current = new Date();
         for (RewardTransactionDetail rewardTransactionDetail : transactionDetailList) {
-            Date current = new Date();
             Date expiry = rewardTransactionDetail.getExpiryDate() ;
             boolean isExpired = dateTimeUtils.isExpiredRewards(current, expiry);
 
@@ -134,10 +134,9 @@ public class ReferAndRewardDashboardService {
 
     private List<ReferRewardDashboardResponse> getReferRewardDashBoardResponse(
             List<RewardTransactionDetail> transactionDetailList) {
-        List<ReferRewardDashboardResponse> referRewardDashboardResponseList = new ArrayList<>();
 
         if (!CollectionUtils.isEmpty(transactionDetailList)) {
-
+            List<ReferRewardDashboardResponse> referRewardDashboardResponseList = new ArrayList<>();
             transactionDetailList.stream().filter(detail ->
                 !detail.isEligibleForRetry()).forEach(detail -> {
                 ReferRewardDashboardResponse response = new ReferRewardDashboardResponse();
