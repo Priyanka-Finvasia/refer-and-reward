@@ -1,13 +1,12 @@
 package com.finvasia.refer.reward.data.config;
 
 import com.finvasia.common.utils.AwsSecretManagerUtil;
+import java.util.List;
+import java.util.Map;
 import lombok.Getter;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cloud.context.config.annotation.RefreshScope;
 import org.springframework.context.annotation.Configuration;
-
-import java.util.List;
-import java.util.Map;
 
 @Configuration
 @Getter
@@ -84,6 +83,7 @@ public class PropertiesConfig {
     private final List<String> eventTypeList;
     private final String rewardMessageFileUrl;
     private final String eligibilityRewardMessageFileUrl;
+    private final String transactionHisotryMessageFileUrl;
 
     public PropertiesConfig(AwsSecretManagerUtil awsSecretManagerUtil,
             @Value("${fv.timestamp.buffer.count}") int fvTimestampBuffer,
@@ -151,7 +151,8 @@ public class PropertiesConfig {
             @Value("${referral.points.earned:100}") int referralPointsEarned,
             @Value("${customer.register.event.type}") List<String> eventTypeList,
             @Value("${refer.reward.message.file.url}") String rewardMessageFileUrl,
-            @Value("${refer.reward.eligibility.message.file.url}") String eligibilityRewardMessageFileUrl
+            @Value("${refer.reward.eligibility.message.file.url}") String eligibilityRewardMessageFileUrl,
+            @Value("${refer.reward.transaction.history.message.file.url}") String transactionHistoryMessageFileUrl
     ) {
         super();
 
@@ -164,6 +165,7 @@ public class PropertiesConfig {
         this.queueCapacity = queueCapacity;
         this.rewardMessageFileUrl = rewardMessageFileUrl;
         this.eligibilityRewardMessageFileUrl = eligibilityRewardMessageFileUrl;
+        this.transactionHisotryMessageFileUrl = transactionHistoryMessageFileUrl;
 
 
         /*
