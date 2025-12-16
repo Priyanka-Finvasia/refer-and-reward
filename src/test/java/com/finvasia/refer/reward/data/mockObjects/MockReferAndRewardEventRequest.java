@@ -7,7 +7,6 @@ import com.finvasia.nbdb.model.rr.RewardTransactionProjection;
 import com.finvasia.refer.reward.data.constants.Constants.StringConstants;
 import com.finvasia.refer.reward.data.dto.RewardEventRequest;
 import com.finvasia.refer.reward.data.dto.TransactionHistoryRequest;
-
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -81,6 +80,16 @@ public class MockReferAndRewardEventRequest {
             @Override
             public String getRewardType() {
                 return rewardType;
+            }
+
+            @Override
+            public Date getExpiryDate() {
+                return null;
+            }
+
+            @Override
+            public String getRewardMessageId() {
+                return "";
             }
 
             @Override
