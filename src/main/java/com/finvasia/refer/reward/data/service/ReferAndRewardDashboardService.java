@@ -114,6 +114,12 @@ public class ReferAndRewardDashboardService {
     private DashboardSummary getDashboardSummary(List<ReferAndReward> rewardsList) {
         List<DashboardSummaryProjection> transactionDetailList = rewardTransactionDetailRepository.findTotalPointValue(rewardsList);
         DashboardSummary dashboardSummary = new DashboardSummary();
+            if(CollectionUtils.isEmpty(transactionDetailList)){
+                dashboardSummary.setBoost(BigDecimal.ZERO);
+                dashboardSummary.setCashback(BigDecimal.ZERO);
+            return dashboardSummary;
+        }
+
         BigDecimal totalPoint  = BigDecimal.ZERO;
         Date current = new Date();
         for (DashboardSummaryProjection rewardTransactionDetail : transactionDetailList) {

@@ -1,5 +1,7 @@
 package com.finvasia.refer.reward.data.service;
 
+import static com.finvasia.refer.reward.data.constants.Constants.StringConstants.REFERRAL_VALIDATED;
+
 import com.finvasia.common.enums.LogLevelEnum;
 import com.finvasia.common.enums.OnboardingRewardEnum;
 import com.finvasia.common.enums.WebEngageEventsEnum;
@@ -28,19 +30,16 @@ import com.finvasia.refer.reward.data.model.UserProfile;
 import com.finvasia.refer.reward.data.model.WebEngageEvent;
 import com.finvasia.refer.reward.data.util.RandomNumberUtility;
 import com.google.gson.Gson;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.Date;
+import java.util.Optional;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
-
-import java.math.BigDecimal;
-import java.time.LocalDateTime;
-import java.util.Date;
-import java.util.Optional;
-
-import static com.finvasia.refer.reward.data.constants.Constants.StringConstants.REFERRAL_VALIDATED;
 
 @Service
 public class ReferralRewardService {
@@ -283,7 +282,7 @@ public class ReferralRewardService {
                 .pointStatus(Constants.StringConstants.ACTIVE_POINT_STATUS)
                 .rewardMessageId(Constants.StringConstants.REFERRAL_MESSAGE_ID)
                 .currency(OnboardingRewardEnum.REWARD_CURRENCY_INR.getValue())
-                .currencyValue(BigDecimal.valueOf(propertiesConfig.getReferralPointsEarned()))
+                .currencyValue(BigDecimal.valueOf(propertiesConfig.getReferralPointsEarned())).denomination(BigDecimal.valueOf(propertiesConfig.getReferralPointsEarned()))
                 .accrualDate(new Date())
                 .transactionType(OnboardingRewardEnum.REFERRAL_TRANSACTION_TYPE.getValue())
                 .transactionSubType(OnboardingRewardEnum.REFERRAL_REWARD_EARNED_TRANSACTION_SUB_TYPE.getValue())
