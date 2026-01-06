@@ -106,10 +106,11 @@ public class RewardTransactionHistoryService {
         String message = "";
 
        if(StringUtils.hasText(transactionDetail.getRewardMessageId())){
-           message = rewardMessageMap.get(transactionDetail.getRewardMessageId()).toString().replace("[POINT]",transactionDetail.getCurrencyValue().toString());
+           if(rewardMessageMap.containsKey(transactionDetail.getRewardMessageId())){
+               message =  rewardMessageMap.get(transactionDetail.getRewardMessageId());
+           }
        }
-           message =  StringUtils.hasText(message) ? message :  rewardMessageMap.get("message").toString().replace("[POINT]",transactionDetail.getCurrencyValue().toString());
-
+           message =  StringUtils.hasText(message) ? message :  rewardMessageMap.get("message").replace("[POINT]",transactionDetail.getCurrencyValue().toString());
 
         boolean isExpired = dateTimeUtils.isExpiredRewards(new Date(), transactionDetail.getExpiryDate());
 
