@@ -65,13 +65,13 @@ public class RewardTransactionHistoryService {
         }
         long totalTransaction = rewardTransactionDetailRepository.countTotalReward(rewardsList);
 
-        List<RewardTransactionProjection> transactionDetailList = rewardTransactionDetailRepository.findByRewardInAndIsUnlockRewardStatusTrueAndIsRedeemedTrue(rewardsList, pageable);
+        List<RewardTransactionProjection> transactionDetailList = rewardTransactionDetailRepository.findByPointStatusActiveAndRewardIdIn(rewardsList, pageable);
 
         if (CollectionUtils.isEmpty(transactionDetailList)) {
 
             loggerUtils.printLogStatement(LogLevelEnum.INFO, "No Reward Transaction Found by mobileNumber : {} ", mobileNumber);
 
-            return new RewardTransactionHistory(0, Collections.emptyList(), Collections.emptyList());
+            return new RewardTransactionHistory(totalTransaction, Collections.emptyList(), Collections.emptyList());
         }
 
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "Transaction Details List size  : {} ", transactionDetailList.size());
