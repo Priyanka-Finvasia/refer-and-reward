@@ -65,7 +65,7 @@ public class RewardTransactionHistoryService {
         }
         long totalTransaction = rewardTransactionDetailRepository.countTotalReward(rewardsList);
 
-        List<RewardTransactionProjection> transactionDetailList = rewardTransactionDetailRepository.findByRewardInAndIsUnlockRewardStatusTrueAndIsRedeemedTrue(rewardsList, pageable);
+        List<RewardTransactionProjection> transactionDetailList = rewardTransactionDetailRepository.findByPointStatusActiveAndRewardIdIn(rewardsList, pageable);
 
         if (CollectionUtils.isEmpty(transactionDetailList)) {
 
