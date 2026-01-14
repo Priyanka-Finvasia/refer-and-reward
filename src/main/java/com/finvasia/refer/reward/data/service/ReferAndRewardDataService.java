@@ -40,20 +40,6 @@ import com.finvasia.refer.reward.data.util.Converter;
 import com.finvasia.refer.reward.data.util.DateTimeUtils;
 import com.finvasia.refer.reward.data.util.EncryptDecryptUtil;
 import com.finvasia.refer.reward.data.util.RandomNumberUtility;
-import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.context.annotation.Lazy;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.MediaType;
-import org.springframework.retry.annotation.Backoff;
-import org.springframework.retry.annotation.Retryable;
-import org.springframework.stereotype.Service;
-import org.springframework.util.CollectionUtils;
-import org.springframework.util.StringUtils;
-import org.springframework.web.client.HttpClientErrorException;
-import org.springframework.web.client.HttpServerErrorException;
-
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.LocalDateTime;
@@ -69,6 +55,19 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.context.annotation.Lazy;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
+import org.springframework.retry.annotation.Backoff;
+import org.springframework.retry.annotation.Retryable;
+import org.springframework.stereotype.Service;
+import org.springframework.util.CollectionUtils;
+import org.springframework.util.StringUtils;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.HttpServerErrorException;
 
 @Service
 public class ReferAndRewardDataService {
@@ -175,6 +174,9 @@ public class ReferAndRewardDataService {
         customerProfileRequest.setRegistrationDate(converter.currentDate());
         customerProfileRequest.setCustomerName(customerReferAndRewardRequest.getCustomerName());
         customerProfileRequest.setMobileNumber(mobileNumber);
+        if(propertiesConfig.isRangeParameterEnable()){
+            customerProfileRequest.setRange("F");
+        }
         return customerProfileRequest;
     }
 
@@ -225,6 +227,9 @@ public class ReferAndRewardDataService {
         transactionRequest.setTransactionType(customerTransactionRequest.getTransactionType());
         transactionRequest.setTransactionId(customerTransactionRequest.getTransactionId());
         transactionRequest.setProduct(customerTransactionRequest.getTransactionSubType());
+        if(propertiesConfig.isRangeParameterEnable()){
+            transactionRequest.setRange("F");
+        }
         return transactionRequest;
     }
 
@@ -291,8 +296,11 @@ public class ReferAndRewardDataService {
 
     private EventRequest createEventRequest(CustomerEventRequest customerEventRequest, String requestId,
             String mobileNumber) {
-
-        return new EventRequest(requestId, mobileNumber, converter.currentDate(), customerEventRequest.getActivityId(), customerEventRequest.getEventType(), "SA");
+            String rangeParameter = null;
+            if(propertiesConfig.isRangeParameterEnable()){
+                rangeParameter = "F";
+            }
+        return new EventRequest(requestId, mobileNumber, converter.currentDate(), customerEventRequest.getActivityId(), customerEventRequest.getEventType(), "SA",rangeParameter);
     }
 
     private boolean checkIfSuccess(CommonReferAndRewardResponse commonReferAndRewardResponse, String userMobileNumber) {
