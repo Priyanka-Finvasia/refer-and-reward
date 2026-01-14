@@ -18,8 +18,8 @@ public class EventRequest extends CommonRequestParameter {
 
     private String subTypeOfActivity;
 
-    public EventRequest(String requestId, String uniqueCustomerId, String activityDate, String activityId, String typeOfEvent, String subTypeOfActivity) {
-        super(requestId, uniqueCustomerId);
+    public EventRequest(String requestId, String uniqueCustomerId, String activityDate, String activityId, String typeOfEvent, String subTypeOfActivity,String range) {
+        super(requestId, uniqueCustomerId,range);
         this.activityDate = activityDate;
         this.activityId = activityId;
         this.typeOfEvent = typeOfEvent;
