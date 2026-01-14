@@ -175,7 +175,7 @@ public class ReferAndRewardDataService {
         customerProfileRequest.setCustomerName(customerReferAndRewardRequest.getCustomerName());
         customerProfileRequest.setMobileNumber(mobileNumber);
         if(propertiesConfig.isRangeParameterEnable()){
-            customerProfileRequest.setRange("F");
+            customerProfileRequest.setRange("f");
         }
         return customerProfileRequest;
     }
@@ -228,7 +228,7 @@ public class ReferAndRewardDataService {
         transactionRequest.setTransactionId(customerTransactionRequest.getTransactionId());
         transactionRequest.setProduct(customerTransactionRequest.getTransactionSubType());
         if(propertiesConfig.isRangeParameterEnable()){
-            transactionRequest.setRange("F");
+            transactionRequest.setRange("f");
         }
         return transactionRequest;
     }
@@ -298,7 +298,7 @@ public class ReferAndRewardDataService {
             String mobileNumber) {
             String rangeParameter = null;
             if(propertiesConfig.isRangeParameterEnable()){
-                rangeParameter = "F";
+                rangeParameter = "f";
             }
         return new EventRequest(requestId, mobileNumber, converter.currentDate(), customerEventRequest.getActivityId(), customerEventRequest.getEventType(), "SA",rangeParameter);
     }
