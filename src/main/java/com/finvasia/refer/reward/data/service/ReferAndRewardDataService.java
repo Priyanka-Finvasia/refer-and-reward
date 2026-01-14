@@ -40,6 +40,7 @@ import com.finvasia.refer.reward.data.util.Converter;
 import com.finvasia.refer.reward.data.util.DateTimeUtils;
 import com.finvasia.refer.reward.data.util.EncryptDecryptUtil;
 import com.finvasia.refer.reward.data.util.RandomNumberUtility;
+import com.google.gson.Gson;
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.LocalDateTime;
@@ -89,7 +90,7 @@ public class ReferAndRewardDataService {
     private final RewardAsyncService rewardAsyncService;
     private final ReferralRewardService referralRewardService;
     private final ProcessCustomerService processCustomerService;
-
+    private final Gson gson;
 
     public ReferAndRewardDataService(LoggerUtils loggerUtils, PropertiesConfig propertiesConfig,
             Converter converter, RestUtils restUtils, EncryptDecryptUtil encryptDecryptUtil,
@@ -99,7 +100,7 @@ public class ReferAndRewardDataService {
             RewardEligibilityService rewardEligibilityService,
             @Qualifier("referAndRewardData") Map<String, Object> referAndRewardFileMap,
             @Lazy RewardAsyncService rewardAsyncService, ReferralRewardService referralRewardService,
-            @Lazy ProcessCustomerService processCustomerService
+            @Lazy ProcessCustomerService processCustomerService, Gson gson
     ) {
         super();
         this.loggerUtils = loggerUtils;
@@ -116,7 +117,7 @@ public class ReferAndRewardDataService {
         this.rewardAsyncService = rewardAsyncService;
         this.referralRewardService = referralRewardService;
         this.processCustomerService = processCustomerService;
-
+        this.gson = gson;
     }
 
     @Retryable(retryFor = {HttpClientErrorException.class,
@@ -187,7 +188,7 @@ public class ReferAndRewardDataService {
             return null;
         }
 
-        loggerUtils.printLogStatement(LogLevelEnum.INFO, "callVendorApi :: user :: {}, apiUrl :: {}", mobileNumber, apiUrl);
+        loggerUtils.printLogStatement(LogLevelEnum.INFO, "callVendorApi :: user :: {}, apiUrl :: {} vendor Request json : {}", mobileNumber, apiUrl,gson.toJson(request));
 
         return callIntegrationApi(apiUrl, request, CommonReferAndRewardResponse.class, true, true);
 
@@ -579,7 +580,7 @@ public class ReferAndRewardDataService {
 
         if (encryptedBody) {
 
-            loggerUtils.printLogStatement(LogLevelEnum.INFO, "Request body before encryption: {}, Headers: {}", requestBody, httpHeaders);
+            loggerUtils.printLogStatement(LogLevelEnum.INFO, "Request body before encryption: {}, Headers: {}", gson.toJson(requestBody), httpHeaders);
 
             String encryptedRequestBody = encryptDecryptUtil.encryption(
                     converter.convertJsonToObject(Collections.singletonMap("apiBody", requestBody)),
