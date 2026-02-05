@@ -12,7 +12,6 @@ import com.finvasia.common.logging.LoggerUtils;
 import com.finvasia.common.utils.DateUtils;
 import com.finvasia.common.utils.RestUtils;
 import com.finvasia.nbdb.entity.ReferAndReward;
-import com.finvasia.nbdb.entity.RefereeDetails;
 import com.finvasia.nbdb.entity.RewardTransactionDetail;
 import com.finvasia.nbdb.model.rr.LkycEventData;
 import com.finvasia.nbdb.repository.ReferAndRewardRepository;
@@ -145,7 +144,7 @@ public class ReferAndRewardDataService {
 
         CustomerProfileRequest customerProfileRequest = createCustomerProfileRequest(customerReferAndRewardRequest, requestId, mobileNumber);
 
-        RefereeDetails refereeDetails = referralRewardService.checkIfReferralApplicable(customerProfileRequest);
+     //   RefereeDetails refereeDetails = referralRewardService.checkIfReferralApplicable(customerProfileRequest);
 
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "processCustomerRequest :: customerProfileRequest :: {}", customerProfileRequest);
 
@@ -155,9 +154,9 @@ public class ReferAndRewardDataService {
             loggerUtils.printLogStatement(LogLevelEnum.ERROR, "Failed to process event: vendor api response is null : mobileNumber={}", mobileNumber);
             return false;
         }
-        if (Objects.nonNull(refereeDetails)) {
-            referralRewardService.markReferralCodeAsUsed(refereeDetails);
-        }
+//        if (Objects.nonNull(refereeDetails)) {
+//            referralRewardService.markReferralCodeAsUsed(refereeDetails);
+//        }
 
         saveReferAndReward(commonReferAndRewardResponse, mobileNumber, StringConstants.CUSTOMER_REGISTER, requestId, Objects.isNull(commonReferAndRewardResponse), customerReferAndRewardRequest, alreadySaved);
 
@@ -175,9 +174,6 @@ public class ReferAndRewardDataService {
         customerProfileRequest.setRegistrationDate(converter.currentDate());
         customerProfileRequest.setCustomerName(customerReferAndRewardRequest.getCustomerName());
         customerProfileRequest.setMobileNumber(mobileNumber);
-        if(propertiesConfig.isRangeParameterEnable()){
-            customerProfileRequest.setRange("f");
-        }
         return customerProfileRequest;
     }
 
@@ -297,11 +293,8 @@ public class ReferAndRewardDataService {
 
     private EventRequest createEventRequest(CustomerEventRequest customerEventRequest, String requestId,
             String mobileNumber) {
-            String rangeParameter = null;
-            if(propertiesConfig.isRangeParameterEnable()){
-                rangeParameter = "f";
-            }
-        return new EventRequest(requestId, mobileNumber, converter.currentDate(), customerEventRequest.getActivityId(), customerEventRequest.getEventType(), "SA",rangeParameter);
+
+        return new EventRequest(requestId, mobileNumber, converter.currentDate(), customerEventRequest.getActivityId(), customerEventRequest.getEventType(), "SA",null);
     }
 
     private boolean checkIfSuccess(CommonReferAndRewardResponse commonReferAndRewardResponse, String userMobileNumber) {
