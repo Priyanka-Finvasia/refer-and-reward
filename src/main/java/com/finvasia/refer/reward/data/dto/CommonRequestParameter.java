@@ -18,5 +18,4 @@ public class CommonRequestParameter {
     private String uniqueCustomerId;
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private String range;
-
 }
