@@ -7,6 +7,7 @@ import com.finvasia.common.logging.LoggerMasking;
 import com.finvasia.common.logging.LoggerUtils;
 import com.finvasia.nbdb.entity.ReferAndReward;
 import com.finvasia.nbdb.entity.RewardTransactionDetail;
+import com.finvasia.nbdb.model.rr.DashboardSummaryProjection;
 import com.finvasia.nbdb.repository.ReferAndRewardRepository;
 import com.finvasia.nbdb.repository.RewardTransactionDetailRepository;
 import com.finvasia.refer.reward.data.config.PropertiesConfig;
@@ -28,7 +29,8 @@ import com.finvasia.refer.reward.data.util.Converter;
 import com.finvasia.refer.reward.data.util.DateTimeUtils;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
@@ -36,7 +38,6 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.context.annotation.Lazy;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -87,47 +88,68 @@ public class ReferAndRewardDashboardService {
         List<ReferAndReward> rewardsList = referAndRewardRepository.findByMobileNumber(mobileNumber);
         if (CollectionUtils.isEmpty(rewardsList)) {
             loggerUtils.printLogStatement(LogLevelEnum.INFO, " No Rewards found : mobile_number: {} ", mobileNumber);
-            return new DashboardResponse();
+            return buildEmptyDashboardResponse();
         }
+
 
         Pageable pageable = PageRequest.of(Integer.parseInt(rewardListRequest.getPageNumber()), Integer.parseInt(rewardListRequest.getPageSize()), Sort.by("id").descending());
-        List<String> statuses = List.of("ACTIVE", "PROVISIONAL");
 
-        Page<RewardTransactionDetail> page = rewardTransactionDetailRepository.findFilteredRewardTransactions(rewardsList, statuses, pageable);
-
-        if (page.isEmpty()) {
-            loggerUtils.printLogStatement(LogLevelEnum.INFO, " No Rewards found : mobile_number: {} ", mobileNumber);
-            return new DashboardResponse();
-        }
-        List<RewardTransactionDetail> transactionDetailList = page.getContent();
+        List<RewardTransactionDetail> transactionDetailList = rewardTransactionDetailRepository.findFilteredRewardTransactions(rewardsList, pageable);
 
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "mobile_number: {}: Reward List size: {}: ", mobileNumber, transactionDetailList.size());
 
         List<ReferRewardDashboardResponse> referRewardDashboardResponseList = getReferRewardDashBoardResponse(transactionDetailList);
 
-        DashboardSummary dashboardSummary = getDashboardSummary(transactionDetailList);
-        return new DashboardResponse(transactionDetailList.size(),dashboardSummary, referRewardDashboardResponseList);
+        if (CollectionUtils.isEmpty(referRewardDashboardResponseList)) {
+            loggerUtils.printLogStatement(LogLevelEnum.INFO, " No Rewards found : mobile_number: {} ", mobileNumber);
+            return buildEmptyDashboardResponse();
+        }
+        return new DashboardResponse(transactionDetailList.size(),getDashboardSummary(rewardsList), referRewardDashboardResponseList);
     }
 
-    private DashboardSummary getDashboardSummary(List<RewardTransactionDetail> transactionDetailList) {
+    private DashboardResponse buildEmptyDashboardResponse() {
+      return new DashboardResponse(0, null, Collections.emptyList());
+    }
+
+    private DashboardSummary getDashboardSummary(List<ReferAndReward> rewardsList) {
+        List<DashboardSummaryProjection> transactionDetailList = rewardTransactionDetailRepository.findTotalPointValue(rewardsList);
         DashboardSummary dashboardSummary = new DashboardSummary();
-        List<Long> transactionIds = transactionDetailList.stream()
-                .map(RewardTransactionDetail::getId)
-                .filter(Objects::nonNull)
-                .toList();
-        BigDecimal totalBoost = rewardTransactionDetailRepository.findActiveNonExpiredBoostByTransactionIds(transactionIds, new Date());
-        dashboardSummary.setBoost(totalBoost);
+            if(CollectionUtils.isEmpty(transactionDetailList)){
+                dashboardSummary.setBoost(BigDecimal.ZERO);
+                dashboardSummary.setCashback(BigDecimal.ZERO);
+            return dashboardSummary;
+        }
+
+        BigDecimal totalPoint  = BigDecimal.ZERO;
+        Date current = new Date();
+        for (DashboardSummaryProjection rewardTransactionDetail : transactionDetailList) {
+            Date expiry = rewardTransactionDetail.getExpiryDate() ;
+            boolean isExpired = dateTimeUtils.isExpiredRewards(current, expiry);
+
+            if (!isExpired) {
+                totalPoint =totalPoint.add(rewardTransactionDetail.getDenomination());
+            }
+        }
+        dashboardSummary.setBoost(totalPoint);
+        dashboardSummary.setCashback(BigDecimal.ZERO);
         return dashboardSummary;
     }
     private List<ReferRewardDashboardResponse> getReferRewardDashBoardResponse(
             List<RewardTransactionDetail> transactionDetailList) {
 
-            return transactionDetailList.stream().map(detail -> {
+        if (!CollectionUtils.isEmpty(transactionDetailList)) {
+
+            List<ReferRewardDashboardResponse> referRewardDashboardResponseList = new ArrayList<>();
+            transactionDetailList.stream().filter(detail ->
+                !detail.isEligibleForRetry()).forEach(detail -> {
                 ReferRewardDashboardResponse response = new ReferRewardDashboardResponse();
                 setReferAndRewardDashboardResponse(response, detail);
                 updateRewardExpiryDetails(response, detail);
-               return response;
-            }).toList();
+                referRewardDashboardResponseList.add(response);
+            });
+            return referRewardDashboardResponseList;
+        }
+        return Collections.emptyList();
     }
 
     private void setReferAndRewardDashboardResponse(ReferRewardDashboardResponse referRewardDashboardResponse,

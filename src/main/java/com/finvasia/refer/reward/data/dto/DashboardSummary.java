@@ -9,6 +9,6 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class DashboardSummary {
-    private BigDecimal boost = BigDecimal.ZERO;
-    private BigDecimal cashback = BigDecimal.ZERO;
+    private BigDecimal boost;
+    private BigDecimal cashback;
 }
