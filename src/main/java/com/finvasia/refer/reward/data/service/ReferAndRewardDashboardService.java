@@ -84,16 +84,10 @@ public class ReferAndRewardDashboardService {
     public DashboardResponse getReferAndRewardList(RewardListRequest rewardListRequest) {
 
         String mobileNumber = userProfile.getMobileNumber();
-        List<ReferAndReward> rewardsList = referAndRewardRepository.findByMobileNumber(mobileNumber);
-        if (CollectionUtils.isEmpty(rewardsList)) {
-            loggerUtils.printLogStatement(LogLevelEnum.INFO, " No Rewards found : mobile_number: {} ", mobileNumber);
-            return new DashboardResponse();
-        }
-
         Pageable pageable = PageRequest.of(Integer.parseInt(rewardListRequest.getPageNumber()), Integer.parseInt(rewardListRequest.getPageSize()), Sort.by("id").descending());
         List<String> statuses = List.of("ACTIVE", "PROVISIONAL");
 
-        Page<RewardTransactionDetail> page = rewardTransactionDetailRepository.findFilteredRewardTransactions(rewardsList, statuses, pageable);
+        Page<RewardTransactionDetail> page = rewardTransactionDetailRepository.findFilteredRewardTransactions(mobileNumber, statuses, pageable);
 
         if (page.isEmpty()) {
             loggerUtils.printLogStatement(LogLevelEnum.INFO, " No Rewards found : mobile_number: {} ", mobileNumber);
