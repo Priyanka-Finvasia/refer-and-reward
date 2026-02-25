@@ -75,7 +75,7 @@ public class ReferAndRewardDataService {
 
     private static final Set<String> ALLOWED_EVENTS = Set.of(TpapRewardEnum.UPI.getValue(),
             TpapRewardEnum.UPI_REGISTRATION.getValue(),
-            TpapRewardEnum.RUPAY_CC.getValue(), OnboardingRewardEnum.ONBOARDING.getValue());
+            TpapRewardEnum.RUPAY_CC.getValue(), OnboardingRewardEnum.ONBOARDING.getValue(), BankingRewardEnum.FD_CREATE.getValue());
     private final LoggerUtils loggerUtils;
     private final PropertiesConfig propertiesConfig;
     private final Converter converter;
@@ -432,6 +432,8 @@ public class ReferAndRewardDataService {
             eligibilityResponse = rewardEligibilityService.checkTpapRewardEligibility(referAndReward, transactionType != null ? transactionType : "", transactionAmount);
         } else if (OnboardingRewardEnum.ALL_IN_ONE_ACCOUNT_OPEN.getValue().equalsIgnoreCase(eventType)) {
             return new ReferAndRewardResult(referAndReward, new RewardEventResponse(true, null, null));
+        } else if(BankingRewardEnum.FD_CREATE.getValue().equalsIgnoreCase(eventType)) {
+            eligibilityResponse = rewardEligibilityService.handleDepositeEligibility(transactionAmount);
         }
         return new ReferAndRewardResult(referAndReward, eligibilityResponse);
     }

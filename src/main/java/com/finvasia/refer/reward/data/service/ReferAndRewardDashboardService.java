@@ -83,7 +83,7 @@ public class ReferAndRewardDashboardService {
 
     public DashboardResponse getReferAndRewardList(RewardListRequest rewardListRequest) {
 
-        String mobileNumber = userProfile.getMobileNumber();
+        String mobileNumber = "9977889977";
         Pageable pageable = PageRequest.of(Integer.parseInt(rewardListRequest.getPageNumber()), Integer.parseInt(rewardListRequest.getPageSize()), Sort.by("id").descending());
         List<String> statuses = List.of("ACTIVE", "PROVISIONAL");
 
@@ -191,7 +191,7 @@ public class ReferAndRewardDashboardService {
                 || CollectionUtils.isEmpty(commonReferAndRewardResponse.getPayload().getRewards())) {
 
             loggerUtils.printLogStatement(LogLevelEnum.INFO, "Refer and reward response is null or no point_status is active {}", userProfile.getMobileNumber());
-            throw new ValidationException(ReferAndRewardDataServiceErrorMessageCodeEnum.INTERNAL_SERVICE_ERROR);
+            throw new ValidationException(ReferAndRewardDataServiceErrorMessageCodeEnum.UNLOCK_REWARD_FAILURE);
 
         }
 
@@ -221,7 +221,7 @@ public class ReferAndRewardDashboardService {
             return unlockRewardResponse;
         }
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "Refer and reward response is null or no point_status is active = {}", commonReferAndRewardResponse);
-        throw new ValidationException(ReferAndRewardDataServiceErrorMessageCodeEnum.INTERNAL_SERVICE_ERROR);
+        throw new ValidationException(ReferAndRewardDataServiceErrorMessageCodeEnum.UNLOCK_REWARD_FAILURE);
     }
 
     private CommonReferAndRewardResponse activeRewardPoints(RewardTransactionDetail rewardTransactionDetail) {

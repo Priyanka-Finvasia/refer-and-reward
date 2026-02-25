@@ -412,12 +412,10 @@ public class RewardEligibilityService {
             double transactionAmount) {
         String eventType = referAndReward.getEventType();
 
-        if (BankingRewardEnum.BANK_TRANSFER.getValue().equalsIgnoreCase(referAndReward.getEventType()) || BankingRewardEnum.PAYEE_ADDITION.getValue().equalsIgnoreCase(referAndReward.getEventType())) {
-
-            Map<String, String> criteriaMap = (Map<String, String>) referAndRewardData.get(StringConstants.BANK);
-            String transactionSubTypeAmount = criteriaMap.get(transactionType);
-            double amount = Optional.of(transactionAmount).orElse(0.0);
-            handleBankingTransaction(referAndReward, transactionSubTypeAmount, amount, transactionType);
+        if (BankingRewardEnum.BANK_TRANSFER.getValue().equalsIgnoreCase(referAndReward.getEventType())
+                || BankingRewardEnum.PAYEE_ADDITION.getValue().equalsIgnoreCase(referAndReward.getEventType())
+                || BankingRewardEnum.FD_CREATE.getValue().equalsIgnoreCase(referAndReward.getEventType())) {
+            handleBankingTransaction(referAndReward, transactionType, transactionAmount);
 
         } else if (WebEngageEventType.SA_AGGREGATOR.getValue().equalsIgnoreCase(eventType)) {
             updateMessageId(RewardEventMessageEnum.SA_AGGREGATOR.getValue(), referAndReward);
@@ -456,19 +454,13 @@ public class RewardEligibilityService {
         }
     }
 
-    private void handleBankingTransaction(ReferAndReward referAndReward, String bankTransferEligibleAmount,
-            double transactionAmount, String type) {
+    private void handleBankingTransaction(ReferAndReward referAndReward, String type, Double transactionAmount) {
 
-        double amount = Optional.of(transactionAmount).orElse(0.0);
-
-        int totalTransactions = rewardTransactionDetailRepository.countEligibleTransactions(
-                referAndReward, type, BigDecimal.valueOf(transactionAmount));
-
-        loggerUtils.printLogStatement(LogLevelEnum.INFO,
-                "Total transactions found for type {} and amount >= {}: {}",
-                bankTransferEligibleAmount, amount, totalTransactions);
         if (BankingRewardEnum.PAYEE_ADDITION.getValue().equals(referAndReward.getEventType())) {
             updateMessageId("payeeaddition", referAndReward);
+        } else if (BankingRewardEnum.FD_CREATE.getValue().equals(referAndReward.getEventType())) {
+            String messageId = getFdTransactionSubType(transactionAmount);
+            updateMessageId(messageId,referAndReward);
         } else {
             updateMessageId(type.toLowerCase().substring(0, 4), referAndReward);
         }
@@ -494,5 +486,54 @@ public class RewardEligibilityService {
         if (BankingRewardEnum.PAYEE_ADDITION.getValue().equals(referAndReward.getEventType())) {
             rewardTransactionDetailRepository.updateIsReferAndRewardEligibleStatusByRewardId(referAndReward.getId(), status);
         }
+    }
+
+    public RewardEventResponse handleDepositeEligibility(Double fdAmount) {
+
+        if (fdAmount == null || fdAmount <= 0) {
+            return new RewardEventResponse(false, null, null);
+        }
+        String transactionSubType = getFdTransactionSubType(fdAmount);
+
+         if(transactionSubType == null) {
+            return new RewardEventResponse(false, null, null);
+        }
+
+        RewardEligibilityMessage rewardEligibilityMessage =
+                getEligibleMessage(transactionSubType, StringConstants.BANK.toLowerCase());
+
+        return new RewardEventResponse(
+                true,
+                rewardEligibilityMessage.message(),
+                rewardEligibilityMessage.title()
+        );
+    }
+
+    private String getFdTransactionSubType(Double fdAmount) {
+
+        if (fdAmount == null || fdAmount <= 0) {
+            return null;
+        }
+
+        if (fdAmount < 50000) {
+            return BankingRewardEnum.FD_BELOW_50K.getValue();
+
+        } else if (fdAmount < 100000) {
+            return BankingRewardEnum.FD_BETWEEN_50_1L.getValue();
+
+        } else if (fdAmount < 200000) {
+            return BankingRewardEnum.FD_BETWEEN_1_2L.getValue();
+
+        } else if (fdAmount < 300000) {
+            return BankingRewardEnum.FD_BETWEEN_2_3L.getValue();
+
+        } else if (fdAmount < 400000) {
+            return BankingRewardEnum.FD_BETWEEN_3_4L.getValue();
+
+        } else if (fdAmount <= 500000) {
+            return BankingRewardEnum.FD_BETWEEN_4_5L.getValue();
+        }
+
+        return null;
     }
 }
