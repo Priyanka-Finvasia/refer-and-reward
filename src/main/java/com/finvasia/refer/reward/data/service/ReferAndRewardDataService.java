@@ -421,7 +421,7 @@ public class ReferAndRewardDataService {
 
             rewardEligibilityService.processAndUpdateIsReferAndRewardEligibleFofPayAddition(referAndReward, true);
         }
-        if (WebEngageEventType.SA_AGGREGATOR.getValue().equalsIgnoreCase(eventType) || WebEngageEventType.FULL_KYC_COMPLETION.getValue().equalsIgnoreCase(eventType)) {
+        if (WebEngageEventType.SA_AGGREGATOR.getValue().equalsIgnoreCase(eventType) || WebEngageEventType.FULL_KYC_COMPLETION.getValue().equalsIgnoreCase(eventType) || WebEngageEventType.BANK_TRANSFER.getValue().equalsIgnoreCase(eventType)) {
             sendWebEngageEvent(referAndReward, rewardTransactionDetail);
         }
 
@@ -449,9 +449,38 @@ public class ReferAndRewardDataService {
         switch (webEngageEventType) {
             case SA_AGGREGATOR -> checkAndSendAggregatorEvent(rewardTransactionDetail, referAndReward);
             case FULL_KYC_COMPLETION -> sendLkycCompletionEvent(rewardTransactionDetail, referAndReward);
+            case BANK_TRANSFER ->  sendBankTransferEvent(rewardTransactionDetail, referAndReward);
         }
     }
 
+    public void sendBankTransferEvent(RewardTransactionDetail rewardTransactionDetail, ReferAndReward referAndReward){
+
+        boolean isValidTransaction = isValidTransaction(rewardTransactionDetail);
+
+        loggerUtils.printLogStatement(LogLevelEnum.DEBUG,
+                "WebEngage_Event :: { transactionId: {}, type: {}, subType: {}, status: {}, mobile: {} }",
+                rewardTransactionDetail.getTransactionId(),
+                rewardTransactionDetail.getTransactionType(),
+                rewardTransactionDetail.getTransactionSubType(),
+                rewardTransactionDetail.getPointStatus(),
+                referAndReward.getMobileNumber());
+
+        if (isValidTransaction) {
+            sendWebEngageEvent(Constants.TriggerCriteriaConstants.BANK_TRANSFER, rewardTransactionDetail);
+        }
+    }
+
+    private boolean isValidTransaction(RewardTransactionDetail rewardTransactionDetail) {
+        return "Savings".equalsIgnoreCase(rewardTransactionDetail.getTransactionType()) &&
+                isValidTransferType(rewardTransactionDetail.getTransactionSubType()) &&
+                "Provisional".equalsIgnoreCase(rewardTransactionDetail.getPointStatus());
+    }
+
+    private boolean isValidTransferType(String transactionSubType) {
+        return "IMPS_Transfer".equalsIgnoreCase(transactionSubType) ||
+                "NEFT_Transfer".equalsIgnoreCase(transactionSubType) ||
+                "RTGS_Transfer".equalsIgnoreCase(transactionSubType);
+    }
 
     public void checkAndSendAggregatorEvent(RewardTransactionDetail rewardTransactionDetail,
             ReferAndReward referAndReward) {
