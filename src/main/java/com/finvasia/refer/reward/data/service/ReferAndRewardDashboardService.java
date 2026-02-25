@@ -83,7 +83,7 @@ public class ReferAndRewardDashboardService {
 
     public DashboardResponse getReferAndRewardList(RewardListRequest rewardListRequest) {
 
-        String mobileNumber = "9977889977";
+        String mobileNumber = userProfile.getMobileNumber();
         Pageable pageable = PageRequest.of(Integer.parseInt(rewardListRequest.getPageNumber()), Integer.parseInt(rewardListRequest.getPageSize()), Sort.by("id").descending());
         List<String> statuses = List.of("ACTIVE", "PROVISIONAL");
 
