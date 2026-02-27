@@ -17,6 +17,7 @@ import com.finvasia.nbdb.model.rr.RewardTransactionSummary;
 import com.finvasia.nbdb.repository.ReferAndRewardRepository;
 import com.finvasia.nbdb.repository.RewardTransactionDetailRepository;
 import com.finvasia.refer.reward.data.config.PropertiesConfig;
+import com.finvasia.refer.reward.data.constants.Constants;
 import com.finvasia.refer.reward.data.constants.Constants.StringConstants;
 import com.finvasia.refer.reward.data.constants.Constants.TriggerCriteriaConstants;
 import com.finvasia.refer.reward.data.dto.MonthlyUpiRewardStats;
@@ -137,6 +138,21 @@ public class RewardEligibilityService {
 
             if (totalTransactions == 0 && StringUtils.hasText(transactionSubTypeAmount)
                     && transactionAmount > Double.parseDouble(transactionSubTypeAmount)) {
+
+                String criteria = Constants.TriggerCriteriaConstants.BANK_TRANSFER
+                        .replace("{type}", transactionType)
+                        .replace("{amount}", String.valueOf(transactionAmount));
+                String mobileNumber = rewardEventRequest.getMobileNumber();
+
+                RewardTransactionSummary rewardTransactionDetail = rewardTransactionDetailRepository
+                        .findBankTransaction(
+                                rewardEventRequest.getTransactionId(),
+                                rewardEventRequest.getTransactionType(),
+                                rewardEventRequest.getTransactionSubType());
+
+                if (Objects.nonNull(rewardTransactionDetail)) {
+                    sendWebEngageEvent(criteria, mobileNumber, rewardTransactionDetail);
+                }
                 return getRewardEventResponses(rewardEventResponse, transactionType);
             }
         }
@@ -163,7 +179,6 @@ public class RewardEligibilityService {
             rewardEventResponse.setRewardEligible(true);
             String message = StringUtils.hasText(rewardEligibilityMessage.message()) ? rewardEligibilityMessage.message() : null;
             String title = StringUtils.hasText(rewardEligibilityMessage.title()) ? rewardEligibilityMessage.title() : null;
-
             rewardEventResponse.setMessage(message);
             rewardEventResponse.setTitle(title);
             return rewardEventResponse;
