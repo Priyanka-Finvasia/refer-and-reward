@@ -32,6 +32,7 @@ import com.finvasia.refer.reward.data.util.RandomNumberUtility;
 import com.google.gson.Gson;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.Date;
 import java.util.Optional;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -266,6 +267,8 @@ public class ReferralRewardService {
 
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "addReferralRewardEarnedToHistory :: {}", referrerMobileNumber);
 
+        Date currentDate = new Date();
+
         Optional<ReferAndReward> referAndRewardOptional = referAndRewardRepository.findByEventTypeAndMobileNumber(OnboardingRewardEnum.REFERRAL_POINTS_EARNED_EVENT.getValue(), referrerMobileNumber);
 
         ReferAndReward referAndRewardRecord = referAndRewardOptional.orElseGet(() -> referAndRewardRepository.save(ReferAndReward.builder()
@@ -283,9 +286,13 @@ public class ReferralRewardService {
                 .rewardMessageId(Constants.StringConstants.REFERRAL_MESSAGE_ID)
                 .currency(OnboardingRewardEnum.REWARD_CURRENCY_INR.getValue())
                 .currencyValue(BigDecimal.valueOf(propertiesConfig.getReferralPointsEarned())).denomination(BigDecimal.valueOf(propertiesConfig.getReferralPointsEarned()))
-                .accrualDate(new Date())
+                .accrualDate(currentDate)
                 .transactionType(OnboardingRewardEnum.REFERRAL_TRANSACTION_TYPE.getValue())
                 .transactionSubType(OnboardingRewardEnum.REFERRAL_REWARD_EARNED_TRANSACTION_SUB_TYPE.getValue())
+                .expiryDate(Date.from(currentDate.toInstant()
+                                .atZone(ZoneId.systemDefault())
+                                .plusYears(1)
+                                .toInstant()))
                 .build();
 
         rewardTransactionDetailRepository.save(rewardTransactionDetail);
