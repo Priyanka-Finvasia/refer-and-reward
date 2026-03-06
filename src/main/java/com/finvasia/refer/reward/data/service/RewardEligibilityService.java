@@ -5,7 +5,6 @@ import com.finvasia.common.enums.BankingRewardEnum;
 import com.finvasia.common.enums.BbpsRewardEnum;
 import com.finvasia.common.enums.LogLevelEnum;
 import com.finvasia.common.enums.ModuleNameEnum;
-import com.finvasia.common.enums.OnboardingRewardEnum;
 import com.finvasia.common.enums.TpapRewardEnum;
 import com.finvasia.common.enums.WebEngageEventsEnum;
 import com.finvasia.common.logging.LoggerUtils;
@@ -23,8 +22,6 @@ import com.finvasia.refer.reward.data.dto.MonthlyUpiRewardStats;
 import com.finvasia.refer.reward.data.dto.RewardEligibilityMessage;
 import com.finvasia.refer.reward.data.dto.RewardEventRequest;
 import com.finvasia.refer.reward.data.dto.RewardTransactionCount;
-import com.finvasia.refer.reward.data.enums.RewardEventMessageEnum;
-import com.finvasia.refer.reward.data.enums.WebEngageEventType;
 import com.finvasia.refer.reward.data.model.WebEngageEvent;
 import com.finvasia.refer.reward.data.util.Converter;
 import com.finvasia.refer.reward.data.util.DateTimeUtils;
@@ -43,6 +40,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
+
+import static com.finvasia.refer.reward.data.service.RewardEventStaticConfig.BANKING_EVENTS;
+import static com.finvasia.refer.reward.data.service.RewardEventStaticConfig.EVENT_MESSAGE_MAP;
 
 @Slf4j
 @Service
@@ -408,37 +408,28 @@ public class RewardEligibilityService {
     }
 
 
-    public void assignRewardMessageId(ReferAndReward referAndReward, String transactionType,
-            double transactionAmount) {
-        String eventType = referAndReward.getEventType();
+    public void assignRewardMessageId(ReferAndReward referAndReward,
+                                      String transactionType,
+                                      double transactionAmount) {
 
-        if (BankingRewardEnum.BANK_TRANSFER.getValue().equalsIgnoreCase(referAndReward.getEventType()) || BankingRewardEnum.PAYEE_ADDITION.getValue().equalsIgnoreCase(referAndReward.getEventType())) {
+        String eventType = Optional.ofNullable(referAndReward.getEventType())
+                .map(String::toUpperCase)
+                .orElse("");
 
-            Map<String, String> criteriaMap = (Map<String, String>) referAndRewardData.get(StringConstants.BANK);
-            String transactionSubTypeAmount = criteriaMap.get(transactionType);
-            double amount = Optional.of(transactionAmount).orElse(0.0);
-            handleBankingTransaction(referAndReward, transactionSubTypeAmount, amount, transactionType);
-
-        } else if (WebEngageEventType.SA_AGGREGATOR.getValue().equalsIgnoreCase(eventType)) {
-            updateMessageId(RewardEventMessageEnum.SA_AGGREGATOR.getValue(), referAndReward);
-        } else if (WebEngageEventType.FULL_KYC_COMPLETION.getValue().equalsIgnoreCase(eventType)) {
-            updateMessageId(RewardEventMessageEnum.FULL_KYC_COMPLETION.getValue(), referAndReward);
-        } else if (OnboardingRewardEnum.ALL_IN_ONE_ACCOUNT_OPEN.getValue().equalsIgnoreCase(eventType)) {
-            updateMessageId(WebEngageEventType.ONBOARDING.getValue().toLowerCase(), referAndReward);
-        } else if (BbpsRewardEnum.EVENT_TYPE.getValue().equalsIgnoreCase(eventType)) {
-            processBbpsTransaction(transactionType, transactionAmount, referAndReward);
-        } else if (TpapRewardEnum.UPI.getValue().equalsIgnoreCase(eventType)) {
-            updateMessageId(TpapRewardEnum.UPI.getMessageId(), referAndReward);
-        } else if (TpapRewardEnum.RUPAY_CC.getValue().equalsIgnoreCase(eventType)) {
-            updateMessageId(TpapRewardEnum.RUPAY_CC.getMessageId(), referAndReward);
-        } else if (TpapRewardEnum.UPI_REGISTRATION.getValue().equalsIgnoreCase(eventType)) {
-            updateMessageId(TpapRewardEnum.UPI_REGISTRATION.getMessageId(), referAndReward);
-        } else if (TpapRewardEnum.P2M.getValue().equalsIgnoreCase(eventType)) {
-            updateMessageId(TpapRewardEnum.P2M.getMessageId(), referAndReward);
-        } else if (TpapRewardEnum.P2P.getValue().equalsIgnoreCase(eventType)) {
-            updateMessageId(TpapRewardEnum.P2P.getMessageId(), referAndReward);
+        if (BANKING_EVENTS.contains(eventType)) {
+            handleBankingTransaction(referAndReward, transactionType, transactionAmount);
+            return;
         }
 
+        if (BbpsRewardEnum.EVENT_TYPE.getValue().equalsIgnoreCase(eventType)) {
+            processBbpsTransaction(transactionType, transactionAmount, referAndReward);
+            return;
+        }
+
+        String messageId = EVENT_MESSAGE_MAP.get(eventType);
+        if (messageId != null) {
+            updateMessageId(messageId, referAndReward);
+        }
     }
 
     private void processBbpsTransaction(String transactionType, double transactionAmount,
@@ -456,19 +447,13 @@ public class RewardEligibilityService {
         }
     }
 
-    private void handleBankingTransaction(ReferAndReward referAndReward, String bankTransferEligibleAmount,
-            double transactionAmount, String type) {
+    private void handleBankingTransaction(ReferAndReward referAndReward, String type, Double transactionAmount) {
 
-        double amount = Optional.of(transactionAmount).orElse(0.0);
-
-        int totalTransactions = rewardTransactionDetailRepository.countEligibleTransactions(
-                referAndReward, type, BigDecimal.valueOf(transactionAmount));
-
-        loggerUtils.printLogStatement(LogLevelEnum.INFO,
-                "Total transactions found for type {} and amount >= {}: {}",
-                bankTransferEligibleAmount, amount, totalTransactions);
         if (BankingRewardEnum.PAYEE_ADDITION.getValue().equals(referAndReward.getEventType())) {
             updateMessageId("payeeaddition", referAndReward);
+        } else if (BankingRewardEnum.FD_CREATE.getValue().equals(referAndReward.getEventType())) {
+            String messageId = getFdTransactionSubType(transactionAmount);
+            updateMessageId(messageId,referAndReward);
         } else {
             updateMessageId(type.toLowerCase().substring(0, 4), referAndReward);
         }
@@ -494,5 +479,54 @@ public class RewardEligibilityService {
         if (BankingRewardEnum.PAYEE_ADDITION.getValue().equals(referAndReward.getEventType())) {
             rewardTransactionDetailRepository.updateIsReferAndRewardEligibleStatusByRewardId(referAndReward.getId(), status);
         }
+    }
+
+    public RewardEventResponse handleDepositEligibility(Double fdAmount) {
+
+        if (fdAmount == null || fdAmount <= 0) {
+            return new RewardEventResponse(false, null, null);
+        }
+        String transactionSubType = getFdTransactionSubType(fdAmount);
+
+         if(transactionSubType == null) {
+            return new RewardEventResponse(false, null, null);
+        }
+
+        RewardEligibilityMessage rewardEligibilityMessage =
+                getEligibleMessage(transactionSubType, StringConstants.BANK.toLowerCase());
+
+        return new RewardEventResponse(
+                true,
+                rewardEligibilityMessage.message(),
+                rewardEligibilityMessage.title()
+        );
+    }
+
+    private String getFdTransactionSubType(Double fdAmount) {
+
+        if (fdAmount == null || fdAmount <= 0) {
+            return null;
+        }
+
+        if (fdAmount < 50000) {
+            return BankingRewardEnum.FD_BELOW_50K.getValue();
+
+        } else if (fdAmount < 100000) {
+            return BankingRewardEnum.FD_BETWEEN_50_1L.getValue();
+
+        } else if (fdAmount < 200000) {
+            return BankingRewardEnum.FD_BETWEEN_1_2L.getValue();
+
+        } else if (fdAmount < 300000) {
+            return BankingRewardEnum.FD_BETWEEN_2_3L.getValue();
+
+        } else if (fdAmount < 400000) {
+            return BankingRewardEnum.FD_BETWEEN_3_4L.getValue();
+
+        } else if (fdAmount <= 500000) {
+            return BankingRewardEnum.FD_BETWEEN_4_5L.getValue();
+        }
+
+        return null;
     }
 }
