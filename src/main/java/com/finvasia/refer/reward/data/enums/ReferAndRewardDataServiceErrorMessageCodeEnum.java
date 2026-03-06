@@ -27,7 +27,8 @@ public enum ReferAndRewardDataServiceErrorMessageCodeEnum implements ErrorMessag
     INVALID_REFERRAL_CODE("Invalid referral code. Kindly enter a valid referral code and jumpp ahead !",90080024),
     REFERRAL_CODE_ALREADY_APPLIED_BY_REFEREE("Looks like you’ve already applied a referral code — you’re all set to jumpp ahead!",90080025),
     REFERRAL_CODE_ALREADY_USED("Referral code is already used, Kindly ask referrer for a fresh referral code and jumpp ahead !",90080026),
-    REFERRAL_CODE_EXPIRED("Referral code expired, Kindly enter a valid referral code and jumpp ahead !",90080027);
+    REFERRAL_CODE_EXPIRED("Referral code expired, Kindly enter a valid referral code and jumpp ahead !",90080027),
+    UNLOCK_REWARD_FAILURE("We couldn’t unlock your reward right now. Please try again.", 90080028);
 
     private final String message;
     private final int code;
