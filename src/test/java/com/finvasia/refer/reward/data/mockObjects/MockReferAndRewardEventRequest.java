@@ -93,6 +93,11 @@ public class MockReferAndRewardEventRequest {
             }
 
             @Override
+            public BigDecimal getDenomination() {
+                return value;
+            }
+
+            @Override
             public String getTransactionType() {
                 return "null";
             }
