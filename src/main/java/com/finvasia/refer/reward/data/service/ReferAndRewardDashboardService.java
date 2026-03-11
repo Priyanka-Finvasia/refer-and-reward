@@ -210,7 +210,7 @@ public class ReferAndRewardDashboardService {
                     criteria(rewardTransactionDetail.getTransactionSubType())
                     .mobileNumber(rewardTransactionDetail.getReward().getMobileNumber())
                     .expiryDate(rewardTransactionDetail.getExpiryDate())
-                    .currency(rewardTransactionDetail.getCurrency())
+                    .currency(rewardTransactionDetail.getDenomination().toString())
                     .rewardAmount(rewardTransactionDetail.getCurrencyValue())
                     .eventName(WebEngageEventsEnum.REWARD_CLAIMED.toString())
                     .rewardType(rewardTransactionDetail.getRewardType())
@@ -300,7 +300,7 @@ public class ReferAndRewardDashboardService {
             Map<String, Object> categoriesMap = (Map<String, Object>) rewardMessageMap.get(rewardTransactionDetail.getRewardMessageId());
             if (!CollectionUtils.isEmpty(categoriesMap)) {
                 String message = categoriesMap.get(messageType).toString();
-                String currencyValue = Objects.nonNull(rewardTransactionDetail.getCurrencyValue()) ? String.valueOf(rewardTransactionDetail.getCurrencyValue().setScale(0, RoundingMode.DOWN)) : "0";
+                String currencyValue = Objects.nonNull(rewardTransactionDetail.getDenomination()) ? String.valueOf(rewardTransactionDetail.getDenomination().setScale(0, RoundingMode.DOWN)) : "0";
                 return message.contains(StringConstants.AMOUNT_KEY)
                         ? message.replace(StringConstants.AMOUNT_KEY, categoriesMap.get("amount").toString()) : message.contains(StringConstants.COIN_KEY)
                         ? message.replace(StringConstants.COIN_KEY, currencyValue)
