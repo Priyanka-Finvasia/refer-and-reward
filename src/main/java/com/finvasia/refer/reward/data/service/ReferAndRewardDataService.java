@@ -1,5 +1,7 @@
 package com.finvasia.refer.reward.data.service;
 
+import static com.finvasia.refer.reward.data.service.RewardEventStaticConfig.ALLOWED_EVENTS;
+
 import com.finvasia.common.dto.reward.RewardEventResponse;
 import com.finvasia.common.enums.BankingRewardEnum;
 import com.finvasia.common.enums.LogLevelEnum;
@@ -68,8 +70,6 @@ import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpServerErrorException;
-
-import static com.finvasia.refer.reward.data.service.RewardEventStaticConfig.ALLOWED_EVENTS;
 
 @Service
 public class ReferAndRewardDataService {
@@ -547,7 +547,7 @@ public class ReferAndRewardDataService {
                 .mobileNumber(rewardTransactionDetail.getReward().getMobileNumber())
                 .expiryDate(rewardTransactionDetail.getExpiryDate())
                 .currency(rewardTransactionDetail.getCurrency())
-                .rewardAmount(rewardTransactionDetail.getCurrencyValue())
+                .rewardAmount(rewardTransactionDetail.getDenomination())
                 .eventName(WebEngageEventsEnum.REWARD_EARNED.toString())
                 .rewardType(rewardTransactionDetail.getRewardType())
                 .createdOn(rewardTransactionDetail.getCreatedOn())
@@ -600,10 +600,10 @@ public class ReferAndRewardDataService {
 
         if (payload != null && payload.getRewards() != null && !payload.getRewards().isEmpty()) {
             List<Reward> rewards = payload.getRewards();
-            Optional<Reward> maxPointReward = rewards.stream().max(Comparator.comparing(Reward::getCurrencyValue));
+            Optional<Reward> maxPointReward = rewards.stream().max(Comparator.comparing(Reward::getDenomination));
             if (maxPointReward.isPresent()) {
                 Reward reward = maxPointReward.get();
-                loggerUtils.printLogStatement(LogLevelEnum.INFO, "Reward based on the point : {}", reward.getCurrencyValue());
+                loggerUtils.printLogStatement(LogLevelEnum.INFO, "Reward based on the point : {}", reward.getDenomination());
                 rewardTransactionDetail.setDenomination(reward.getDenomination());
                 rewardTransactionDetail.setAccrualDate(converter.convertRewardReferDate(reward.getAccrualDate()));
                 rewardTransactionDetail.setExpiryDate(converter.convertRewardReferDate(reward.getExpiryDate()));
@@ -611,7 +611,7 @@ public class ReferAndRewardDataService {
                 rewardTransactionDetail.setOfferId(reward.getOfferId());
                 rewardTransactionDetail.setRewardType(reward.getKind());
                 rewardTransactionDetail.setCurrency(reward.getCurrency());
-                rewardTransactionDetail.setCurrencyValue(reward.getCurrencyValue());
+                rewardTransactionDetail.setCurrencyValue(reward.getDenomination());
             }
         }
         rewardTransactionDetail.setEligibleForRetry(false);
