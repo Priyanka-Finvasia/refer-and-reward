@@ -19,14 +19,13 @@ import com.finvasia.refer.reward.data.model.Payload;
 import com.finvasia.refer.reward.data.model.Reward;
 import com.finvasia.refer.reward.data.util.Converter;
 import com.finvasia.refer.reward.data.util.RandomNumberUtility;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
-
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
 
 @Service
 @RequiredArgsConstructor
@@ -95,7 +94,7 @@ public class EarnCoinApiService {
                 rewardTransactionDetail.setOfferId(reward.getOfferId());
                 rewardTransactionDetail.setRewardType(reward.getKind());
                 rewardTransactionDetail.setCurrency(reward.getCurrency());
-                rewardTransactionDetail.setCurrencyValue(reward.getCurrencyValue());
+                rewardTransactionDetail.setCurrencyValue(reward.getDenomination());
 
                 rewardTransactionDetailRepository.save(rewardTransactionDetail);
             }
