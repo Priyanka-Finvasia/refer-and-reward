@@ -89,7 +89,7 @@ public class RewardTransactionHistoryService {
     private Map<Boolean, List<RewardHistoryResponse>> mapRewardHistoryResponse(
             List<RewardTransactionProjection> transactionDetailList) {
 
-        return transactionDetailList.stream().filter(transactionDetail -> Objects.nonNull(transactionDetail.getCurrencyValue())).
+        return transactionDetailList.stream().filter(transactionDetail -> Objects.nonNull(transactionDetail.getDenomination())).
                 map(transactionDetail -> {
 
                     RewardHistoryResponse rewardHistoryResponse = getRewardHistory(transactionDetail);
@@ -110,7 +110,7 @@ public class RewardTransactionHistoryService {
                message =  rewardMessageMap.get(transactionDetail.getRewardMessageId());
            }
        }
-           message =  StringUtils.hasText(message) ? message :  rewardMessageMap.get("message").replace("[POINT]",transactionDetail.getCurrencyValue().toString());
+           message =  StringUtils.hasText(message) ? message :  rewardMessageMap.get("message").replace("[POINT]",transactionDetail.getDenomination().toString());
 
         boolean isExpired = dateTimeUtils.isExpiredRewards(new Date(), transactionDetail.getExpiryDate());
 
@@ -119,7 +119,7 @@ public class RewardTransactionHistoryService {
 
         rewardHistoryResponse.setType(StringConstants.BURN.equalsIgnoreCase(transactionDetail.getTransactionType()) ? "debit" : "credit");
 
-        rewardHistoryResponse.setPoints(transactionDetail.getCurrencyValue().intValue());
+        rewardHistoryResponse.setPoints(transactionDetail.getDenomination().intValue());
 
         rewardHistoryResponse.setTransactionDate(transactionDetail.getCreatedOn());
 
