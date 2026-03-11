@@ -25,16 +25,38 @@
         </encoder>
     </appender>
 
+    <appender name="Elk-RollingFile-Appender" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_PATH}/elk-${FILE_NAME}.log</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+            <fileNamePattern>${LOG_ARCHIVE}/elk-${FILE_NAME}-%d{yyyy-MM-dd}-%i.log</fileNamePattern>
+            <maxFileSize>50MB</maxFileSize>
+            <maxHistory>30</maxHistory>
+            <totalSizeCap>5GB</totalSizeCap>
+        </rollingPolicy>
+        <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+            <mdc/>
+            <includeMdc>true</includeMdc>
+            <customFields>{"application_name":"refer-and-reward"}</customFields>
+        </encoder>
+    </appender>
+
     <appender name="Async-Appender" class="ch.qos.logback.classic.AsyncAppender">
         <appender-ref ref="RollingFile-Appender"/>
     </appender>
 
+    <appender name="Async-Elk-Appender" class="ch.qos.logback.classic.AsyncAppender">
+        <appender-ref ref="Elk-RollingFile-Appender"/>
+    </appender>
+
     <root level="INFO">
         <appender-ref ref="Async-Appender"/>
+        <appender-ref ref="Async-Elk-Appender"/>
     </root>
+
     <springProfile name="local">
         <root level="INFO">
             <appender-ref ref="Async-Appender"/>
+            <appender-ref ref="Async-Elk-Appender"/>
             <appender-ref ref="Console-Appender"/>
         </root>
     </springProfile>
