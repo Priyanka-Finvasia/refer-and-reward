@@ -253,7 +253,7 @@ public class ReferralRewardService {
                 .criteria(Constants.TriggerCriteriaConstants.REFERRAL_POINTS_EARNED)
                 .mobileNumber(userReferralDetails.getReferrerMobileNumber())
                 .expiryDate(rewardTransactionDetail.getExpiryDate())
-                .rewardAmount(rewardTransactionDetail.getCurrencyValue())
+                .rewardAmount(rewardTransactionDetail.getDenomination())
                 .currency(rewardTransactionDetail.getCurrency())
                 .eventName(WebEngageEventsEnum.REWARD_EARNED.toString())
                 .rewardType(rewardTransactionDetail.getRewardType())
