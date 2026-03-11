@@ -209,7 +209,7 @@ public class ReferAndRewardDashboardService {
                     .mobileNumber(rewardTransactionDetail.getReward().getMobileNumber())
                     .expiryDate(rewardTransactionDetail.getExpiryDate())
                     .currency(rewardTransactionDetail.getDenomination().toString())
-                    .rewardAmount(rewardTransactionDetail.getCurrencyValue())
+                    .rewardAmount(rewardTransactionDetail.getDenomination())
                     .eventName(WebEngageEventsEnum.REWARD_CLAIMED.toString())
                     .rewardType(rewardTransactionDetail.getRewardType())
                     .createdOn(rewardTransactionDetail.getCreatedOn())
@@ -282,7 +282,7 @@ public class ReferAndRewardDashboardService {
                 rewardTransactionDetail.setOfferId(reward.getOfferId());
                 rewardTransactionDetail.setRewardType(reward.getKind());
                 rewardTransactionDetail.setCurrency(reward.getCurrency());
-                rewardTransactionDetail.setCurrencyValue(reward.getCurrencyValue());
+                rewardTransactionDetail.setCurrencyValue(reward.getDenomination());
                 rewardTransactionDetail.setUnlockRewardStatus(StringConstants.UNLOCK_REWARD);
                 rewardTransactionDetail.setRedeemed(isRedeemed);
                 rewardTransactionDetailRepository.save(rewardTransactionDetail);

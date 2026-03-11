@@ -13,15 +13,14 @@ import com.finvasia.refer.reward.data.enums.WebengageRequestFieldEnum;
 import com.finvasia.refer.reward.data.model.WebEngageEvent;
 import com.finvasia.refer.reward.data.util.Converter;
 import com.finvasia.refer.reward.data.util.DateTimeUtils;
-import lombok.RequiredArgsConstructor;
-import org.springframework.context.annotation.Lazy;
-import org.springframework.scheduling.annotation.Async;
-import org.springframework.stereotype.Service;
-
 import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import lombok.RequiredArgsConstructor;
+import org.springframework.context.annotation.Lazy;
+import org.springframework.scheduling.annotation.Async;
+import org.springframework.stereotype.Service;
 
 @Service
 @RequiredArgsConstructor
@@ -87,7 +86,7 @@ public class RewardAsyncService {
                 .filter(el -> el.isRedeemed() == isRedeemed)
                 .filter(el -> el.isUnlockRewardStatus() == isUnlockRewardStatus)
                 .filter(el -> converter.isPointReward(el.getRewardType()) == isPointReward)
-                .map(el -> el.getCurrencyValue() != null ? el.getCurrencyValue() : BigDecimal.ZERO)
+                .map(el -> el.getDenomination() != null ? el.getDenomination() : BigDecimal.ZERO)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 }

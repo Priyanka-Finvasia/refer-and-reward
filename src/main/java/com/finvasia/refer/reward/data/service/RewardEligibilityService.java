@@ -1,5 +1,8 @@
 package com.finvasia.refer.reward.data.service;
 
+import static com.finvasia.refer.reward.data.service.RewardEventStaticConfig.BANKING_EVENTS;
+import static com.finvasia.refer.reward.data.service.RewardEventStaticConfig.EVENT_MESSAGE_MAP;
+
 import com.finvasia.common.dto.reward.RewardEventResponse;
 import com.finvasia.common.enums.BankingRewardEnum;
 import com.finvasia.common.enums.BbpsRewardEnum;
@@ -41,9 +44,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
-
-import static com.finvasia.refer.reward.data.service.RewardEventStaticConfig.BANKING_EVENTS;
-import static com.finvasia.refer.reward.data.service.RewardEventStaticConfig.EVENT_MESSAGE_MAP;
 
 @Slf4j
 @Service
@@ -254,7 +254,7 @@ public class RewardEligibilityService {
                 .mobileNumber(mobileNumber)
                 .expiryDate(rewardTransactionDetail.getExpiryDate())
                 .currency(rewardTransactionDetail.getCurrency())
-                .rewardAmount(rewardTransactionDetail.getCurrencyValue())
+                .rewardAmount(rewardTransactionDetail.getDenomination())
                 .eventName(WebEngageEventsEnum.REWARD_EARNED.toString())
                 .rewardType(rewardTransactionDetail.getRewardType())
                 .createdOn(rewardTransactionDetail.getCreatedOn())
