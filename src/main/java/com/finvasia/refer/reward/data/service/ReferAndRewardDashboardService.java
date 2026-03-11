@@ -44,8 +44,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
-;
-
 @Service
 public class ReferAndRewardDashboardService {
 
