@@ -1,23 +1,28 @@
 package com.finvasia.refer.reward.data.config;
 
+import com.finvasia.common.utils.AmazonS3Utils;
+import com.google.gson.Gson;
+import com.google.gson.reflect.TypeToken;
 import com.zaxxer.hikari.HikariDataSource;
+import java.util.Map;
+import javax.sql.DataSource;
+import lombok.RequiredArgsConstructor;
 import org.springframework.boot.jdbc.DataSourceBuilder;
+import org.springframework.cloud.context.config.annotation.RefreshScope;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.task.TaskExecutor;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
-
-import javax.sql.DataSource;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 
 
 @Configuration
+@RequiredArgsConstructor
 public class BeanConfig {
 
     private final PropertiesConfig propertiesConfig;
-
-    public BeanConfig(PropertiesConfig propertiesConfig) {
-        super();
-        this.propertiesConfig = propertiesConfig;
-    }
+    private final AmazonS3Utils amazonS3Utils;
+    private final Gson gson;
 
     @Bean
     DataSource getDataSource() {
@@ -47,8 +52,56 @@ public class BeanConfig {
         if (propertiesConfig.getDbConnectionLeakThreshold() != 0) {
             dataSource.setLeakDetectionThreshold(propertiesConfig.getDbConnectionLeakThreshold());
         }
+        if (propertiesConfig.getDbConnectionKeepaliveTime() != 0) {
+            dataSource.setKeepaliveTime(propertiesConfig.getDbConnectionKeepaliveTime());
+        }
 
         return new TransactionAwareDataSourceProxy(dataSource);
     }
 
+    @Bean(name = "referAndRewardData")
+    @RefreshScope
+    public Map<String, Object> referAndRewardData() {
+
+        return convertStringToMap(propertiesConfig.getReferAndRewardFileUrl(), propertiesConfig.getS3BucketName());
+
+    }
+
+    @Bean(name = "referAndRewardMessage")
+    @RefreshScope
+    public Map<String, Object> referAndRewardMessage() {
+        return convertStringToMap(propertiesConfig.getRewardMessageFileUrl(), propertiesConfig.getS3BucketName());
+
+    }
+
+    @Bean(name = "eligibilityMessage")
+    @RefreshScope
+    public Map<String, Object> eligibilityMessage() {
+        return convertStringToMap(propertiesConfig.getEligibilityRewardMessageFileUrl(), propertiesConfig.getS3BucketName());
+    }
+
+    private Map<String, Object> convertStringToMap(String eligibilityRewardMessageFileUrl, String s3BucketName) {
+        String rewardString = amazonS3Utils.readFileAsStringFromS3(s3BucketName, eligibilityRewardMessageFileUrl);
+
+        return gson.fromJson(rewardString, new TypeToken<Map<String, Object>>() {
+        }.getType());
+    }
+
+    @Bean(name = "taskExecutor")
+    TaskExecutor taskExecutor() {
+        ThreadPoolTaskExecutor taskExecutor = new ThreadPoolTaskExecutor();
+        taskExecutor.setMaxPoolSize(propertiesConfig.getPoolSize());
+        taskExecutor.setQueueCapacity(propertiesConfig.getQueueCapacity());
+        taskExecutor.afterPropertiesSet();
+        return taskExecutor;
+    }
+
+     @Bean(name = "rewardMessageMap")
+    public Map<String, String> rewardMessageMap() {
+        String rewardString = amazonS3Utils.readFileAsStringFromS3(propertiesConfig.getS3BucketName(),
+            propertiesConfig.getTransactionHisotryMessageFileUrl());
+
+        return gson.fromJson(rewardString, new TypeToken<Map<String, String>>() {
+        }.getType());
+    }
 }

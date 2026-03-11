@@ -35,4 +35,12 @@ public class RandomNumberUtility {
 
         return sb.toString();
     }
+
+    public String generateReferralCode(int length) {
+        StringBuilder sb = new StringBuilder(length);
+        for (int i = 0; i < length; i++) {
+            sb.append(CHARACTERS.charAt(RANDOM.nextInt(CHARACTERS.length())));
+        }
+        return sb.toString();
+    }
 }

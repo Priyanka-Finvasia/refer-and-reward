@@ -4,6 +4,7 @@ import com.google.gson.FieldNamingPolicy;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.ToNumberPolicy;
+import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
@@ -19,13 +20,10 @@ import java.util.Collections;
 import java.util.List;
 
 @Configuration
+@RequiredArgsConstructor
 public class ApplicationConfig implements WebMvcConfigurer {
 
     private final Gson defaultGson;
-
-    public ApplicationConfig(Gson defaultGson) {
-        this.defaultGson = defaultGson;
-    }
 
     @Primary
     @Bean("defaultGson")
