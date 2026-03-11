@@ -28,7 +28,6 @@ import com.finvasia.refer.reward.data.util.Converter;
 import com.finvasia.refer.reward.data.util.DateTimeUtils;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
@@ -44,6 +43,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
+
+;
 
 @Service
 public class ReferAndRewardDashboardService {
@@ -134,7 +135,7 @@ public class ReferAndRewardDashboardService {
 
         referRewardDashboardResponse.setRewardUnlock(rewardTransactionDetail.isUnlockRewardStatus());
 
-        referRewardDashboardResponse.setCurrencyValue(Objects.requireNonNullElse(rewardTransactionDetail.getCurrencyValue(), BigDecimal.ZERO));
+        referRewardDashboardResponse.setCurrencyValue(Objects.requireNonNullElse(rewardTransactionDetail.getDenomination(), BigDecimal.ZERO));
 
         String message = getEligibleMessage(rewardTransactionDetail, StringConstants.REVELED_CARD_MESSAGE);
 
