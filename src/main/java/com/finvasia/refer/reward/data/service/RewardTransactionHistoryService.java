@@ -112,7 +112,7 @@ public class RewardTransactionHistoryService {
        }
         message =  StringUtils.hasText(message) ? message :  rewardMessageMap.get("message");
 
-        message = message.replace("[POINT]",transactionDetail.getCurrencyValue().toString());
+        message = message.replace("[POINT]",transactionDetail.getDenomination().toString());
 
         boolean isExpired = dateTimeUtils.isExpiredRewards(new Date(), transactionDetail.getExpiryDate());
         rewardHistoryResponse.setRewardExpired(isExpired);
