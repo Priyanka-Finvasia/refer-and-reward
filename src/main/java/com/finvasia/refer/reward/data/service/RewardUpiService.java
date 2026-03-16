@@ -7,6 +7,8 @@ import com.finvasia.nbdb.entity.RewardTransactionDetail;
 import com.finvasia.nbdb.repository.ReferAndRewardRepository;
 import com.finvasia.nbdb.repository.RewardTransactionDetailRepository;
 import com.finvasia.refer.reward.data.config.PropertiesConfig;
+import com.finvasia.refer.reward.data.constants.Constants;
+import com.finvasia.refer.reward.data.dto.RewardMessageDetailDTO;
 import com.finvasia.refer.reward.data.dto.RewardMilestone;
 import com.finvasia.refer.reward.data.dto.UpiRewardCampaignConfig;
 import com.finvasia.refer.reward.data.model.Reward;
@@ -15,6 +17,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -28,14 +31,16 @@ public class RewardUpiService {
     private final ReferAndRewardRepository referAndRewardRepository;
     private final RewardTransactionDetailRepository rewardTransactionDetailRepository;
     private final UpiRewardCampaignConfig upiRewardCampaignConfig;
+    private final Map<String, Object> referAndRewardMessage;
 
-    public RewardUpiService(ReferAndRewardRepository referAndRewardRepository, LoggerUtils loggerUtils, PropertiesConfig propertiesConfig, Converter convertUtils, RewardTransactionDetailRepository rewardTransactionDetailRepository, UpiRewardCampaignConfig upiRewardCampaignConfig) {
+    public RewardUpiService(ReferAndRewardRepository referAndRewardRepository, LoggerUtils loggerUtils, PropertiesConfig propertiesConfig, Converter convertUtils, RewardTransactionDetailRepository rewardTransactionDetailRepository, UpiRewardCampaignConfig upiRewardCampaignConfig, Map<String, Object> referAndRewardMessage) {
         this.referAndRewardRepository = referAndRewardRepository;
         this.loggerUtils = loggerUtils;
         this.propertiesConfig = propertiesConfig;
         this.convertUtils = convertUtils;
         this.rewardTransactionDetailRepository = rewardTransactionDetailRepository;
         this.upiRewardCampaignConfig = upiRewardCampaignConfig;
+        this.referAndRewardMessage = referAndRewardMessage;
     }
 
     public RewardEventResponse getUpiReward(ReferAndReward referAndReward, String transactionType, Double transactionAmount) {
@@ -79,7 +84,7 @@ public class RewardUpiService {
 
         return response;
     }
-}
+
 
     public Optional<RewardMilestone> evaluateReward(List<RewardTransactionDetail> transactions) {
 
@@ -186,6 +191,12 @@ public class RewardUpiService {
         Set<String> daysCompleted = transactions.stream().map(txn -> convertUtils.toLocalDate(txn.getCreatedOn()).getDayOfWeek().name()).collect(Collectors.toSet());
 
         return daysCompleted.containsAll(milestone.getDays());
+    }
+
+    private String getRewardMessage(String messageId) {
+        Map<String, RewardMessageDetailDTO> rewardMessages = (Map<String, RewardMessageDetailDTO>) referAndRewardMessage.get(Constants.StringConstants.REWARD_MESSAGE);
+        RewardMessageDetailDTO message = rewardMessages.get(messageId);
+        return message.getUnrevealedMessage();
     }
 
 }
