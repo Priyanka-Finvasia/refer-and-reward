@@ -1,11 +1,14 @@
 package com.finvasia.refer.reward.data.config;
 
 import com.finvasia.common.utils.AmazonS3Utils;
+import com.finvasia.refer.reward.data.dto.UpiRewardCampaignConfig;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import com.zaxxer.hikari.HikariDataSource;
+
 import java.util.Map;
 import javax.sql.DataSource;
+
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.jdbc.DataSourceBuilder;
 import org.springframework.cloud.context.config.annotation.RefreshScope;
@@ -96,12 +99,24 @@ public class BeanConfig {
         return taskExecutor;
     }
 
-     @Bean(name = "rewardMessageMap")
+    @Bean(name = "rewardMessageMap")
     public Map<String, String> rewardMessageMap() {
-        String rewardString = amazonS3Utils.readFileAsStringFromS3(propertiesConfig.getS3BucketName(),
-            propertiesConfig.getTransactionHisotryMessageFileUrl());
+        String rewardString = amazonS3Utils.readFileAsStringFromS3(propertiesConfig.getS3BucketName(), propertiesConfig.getTransactionHisotryMessageFileUrl());
 
         return gson.fromJson(rewardString, new TypeToken<Map<String, String>>() {
         }.getType());
     }
+
+    @Bean(name = "upiRewardCampaignConfig")
+    public UpiRewardCampaignConfig upiRewardCampaignConfig() {
+
+        String rewardString = amazonS3Utils.readFileAsStringFromS3(propertiesConfig.getS3BucketName(), propertiesConfig.getTransactionHisotryMessageFileUrl());
+
+        if (rewardString == null || rewardString.isEmpty()) {
+            throw new RuntimeException("UPI Reward campaign config not found in S3");
+        }
+
+        return gson.fromJson(rewardString, UpiRewardCampaignConfig.class);
+    }
+
 }
