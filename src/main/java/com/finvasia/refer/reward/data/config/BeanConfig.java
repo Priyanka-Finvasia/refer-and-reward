@@ -1,6 +1,7 @@
 package com.finvasia.refer.reward.data.config;
 
 import com.finvasia.common.utils.AmazonS3Utils;
+import com.finvasia.refer.reward.data.dto.RewardMessageConfig;
 import com.finvasia.refer.reward.data.dto.UpiRewardCampaignConfig;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
@@ -72,10 +73,18 @@ public class BeanConfig {
 
     @Bean(name = "referAndRewardMessage")
     @RefreshScope
-    public Map<String, Object> referAndRewardMessage() {
-        return convertStringToMap(propertiesConfig.getRewardMessageFileUrl(), propertiesConfig.getS3BucketName());
+    public RewardMessageConfig referAndRewardMessage() {
 
+        String rewardString = amazonS3Utils.readFileAsStringFromS3(propertiesConfig.getS3BucketName(), propertiesConfig.getRewardMessageFileUrl());
+
+        if (rewardString == null || rewardString.isEmpty()) {
+            throw new RuntimeException("Reward message config not found in S3");
+        }
+
+        return gson.fromJson(rewardString, RewardMessageConfig.class);
     }
+
+
 
     @Bean(name = "eligibilityMessage")
     @RefreshScope

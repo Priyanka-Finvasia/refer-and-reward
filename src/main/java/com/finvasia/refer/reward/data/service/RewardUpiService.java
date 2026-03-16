@@ -1,6 +1,7 @@
 package com.finvasia.refer.reward.data.service;
 
 import com.finvasia.common.dto.reward.RewardEventResponse;
+import com.finvasia.common.enums.LogLevelEnum;
 import com.finvasia.common.logging.LoggerUtils;
 import com.finvasia.nbdb.entity.ReferAndReward;
 import com.finvasia.nbdb.entity.RewardTransactionDetail;
@@ -8,6 +9,8 @@ import com.finvasia.nbdb.repository.ReferAndRewardRepository;
 import com.finvasia.nbdb.repository.RewardTransactionDetailRepository;
 import com.finvasia.refer.reward.data.config.PropertiesConfig;
 import com.finvasia.refer.reward.data.constants.Constants;
+import com.finvasia.refer.reward.data.dto.RewardMessage;
+import com.finvasia.refer.reward.data.dto.RewardMessageConfig;
 import com.finvasia.refer.reward.data.dto.RewardMessageDetailDTO;
 import com.finvasia.refer.reward.data.dto.RewardMilestone;
 import com.finvasia.refer.reward.data.dto.UpiRewardCampaignConfig;
@@ -31,9 +34,10 @@ public class RewardUpiService {
     private final ReferAndRewardRepository referAndRewardRepository;
     private final RewardTransactionDetailRepository rewardTransactionDetailRepository;
     private final UpiRewardCampaignConfig upiRewardCampaignConfig;
-    private final Map<String, Object> referAndRewardMessage;
+    private final Map<String, RewardMessageConfig> referAndRewardMessage;
+    Map<String, RewardMessage> messages = null;
 
-    public RewardUpiService(ReferAndRewardRepository referAndRewardRepository, LoggerUtils loggerUtils, PropertiesConfig propertiesConfig, Converter convertUtils, RewardTransactionDetailRepository rewardTransactionDetailRepository, UpiRewardCampaignConfig upiRewardCampaignConfig, Map<String, Object> referAndRewardMessage) {
+    public RewardUpiService(ReferAndRewardRepository referAndRewardRepository, LoggerUtils loggerUtils, PropertiesConfig propertiesConfig, Converter convertUtils, RewardTransactionDetailRepository rewardTransactionDetailRepository, UpiRewardCampaignConfig upiRewardCampaignConfig, Map<String, RewardMessageConfig> referAndRewardMessage) {
         this.referAndRewardRepository = referAndRewardRepository;
         this.loggerUtils = loggerUtils;
         this.propertiesConfig = propertiesConfig;
@@ -41,19 +45,19 @@ public class RewardUpiService {
         this.rewardTransactionDetailRepository = rewardTransactionDetailRepository;
         this.upiRewardCampaignConfig = upiRewardCampaignConfig;
         this.referAndRewardMessage = referAndRewardMessage;
+        messages = referAndRewardMessage.get(Constants.StringConstants.REWARD_MESSAGE).getRewardMessage();
     }
 
     public RewardEventResponse getUpiReward(ReferAndReward referAndReward, String transactionType, Double transactionAmount) {
 
-        Optional<RewardMilestone> reward =
-                evaluateReward(transactionDetailList);
+        List<RewardTransactionDetail> transactionDetailList = referAndReward.getTransactionDetailList();
+        Optional<RewardMilestone> reward = evaluateReward(transactionDetailList);
 
         if (reward.isPresent()) {
 
             String rewardId = reward.get().getId();
 
-            RewardEventResponse response =
-                    buildRewardResponse(rewardId);
+            RewardEventResponse response = buildRewardResponse(rewardId);
 
             return response;
         }
@@ -64,9 +68,6 @@ public class RewardUpiService {
     private RewardEventResponse buildRewardResponse(String rewardId) {
 
         RewardEventResponse response = new RewardEventResponse();
-
-        Map<String, RewardMessage> messages =
-                rewardMessageConfig.getRewardMessage();
 
         RewardMessage rewardMessage = messages.get(rewardId);
 
@@ -80,7 +81,7 @@ public class RewardUpiService {
         response.setTitle(rewardMessage.getUnrevealedTitle());
         response.setMessage(rewardMessage.getUnrevealedMessage());
 
-        loggerUtils.info("Reward triggered for rewardId: {}", rewardId);
+        loggerUtils.printLogStatement(LogLevelEnum.INFO, "\"Reward triggered for rewardId: {}", rewardId);
 
         return response;
     }
