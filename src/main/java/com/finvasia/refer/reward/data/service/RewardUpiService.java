@@ -15,8 +15,6 @@ import com.finvasia.refer.reward.data.util.DateTimeUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
-
-import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.temporal.WeekFields;
@@ -35,16 +33,14 @@ public class RewardUpiService {
     private final DateTimeUtils dateTimeUtils;
     private final LoggerUtils loggerUtils;
     private final UpiRewardCampaignConfig upiRewardCampaignConfig;
-    private final Map<String, RewardMessageConfig> referAndRewardMessage;
+    private final RewardMessageConfig referAndRewardMessage;
     private final RewardTransactionDetailRepository rewardTransactionDetailRepository;
-    Map<String, RewardMessage> messages;
 
-    public RewardUpiService(LoggerUtils loggerUtils, DateTimeUtils dateTimeUtils, UpiRewardCampaignConfig upiRewardCampaignConfig, Map<String, RewardMessageConfig> referAndRewardMessage, RewardTransactionDetailRepository rewardTransactionDetailRepository) {
+    public RewardUpiService(LoggerUtils loggerUtils, DateTimeUtils dateTimeUtils, UpiRewardCampaignConfig upiRewardCampaignConfig, RewardMessageConfig referAndRewardMessage, RewardTransactionDetailRepository rewardTransactionDetailRepository) {
         this.loggerUtils = loggerUtils;
         this.dateTimeUtils = dateTimeUtils;
         this.upiRewardCampaignConfig = upiRewardCampaignConfig;
         this.referAndRewardMessage = referAndRewardMessage;
-        messages = referAndRewardMessage.get(Constants.StringConstants.REWARD_MESSAGE).getRewardMessage();
         this.rewardTransactionDetailRepository = rewardTransactionDetailRepository;
     }
 
@@ -207,8 +203,7 @@ public class RewardUpiService {
     }
 
     private RewardMessage getRewardMessage(String messageId) {
-        Map<String, RewardMessage> rewardMessages = (Map<String, RewardMessage>) referAndRewardMessage.get(Constants.StringConstants.REWARD_MESSAGE);
-        return rewardMessages.get(messageId);
+         return referAndRewardMessage.getRewardMessage().get(messageId);
     }
 
     private void updateMessageId(String messageId, ReferAndReward referAndReward) {

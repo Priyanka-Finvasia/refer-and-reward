@@ -65,6 +65,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.retry.annotation.Backoff;
 import org.springframework.retry.annotation.Retryable;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
@@ -658,4 +659,14 @@ public class ReferAndRewardDataService {
         }
     }
 
+    @Async("taskExecutor")
+    public void processCustomerAsync(
+            CustomerReferAndRewardRequest customerReferAndRewardRequest) {
+        processCustomerRequest(customerReferAndRewardRequest);
+    }
+
+
+    public void sendEventAndUserAttributeToWebEngage(WebEngageEvent webEngageEvent) {
+        rewardAsyncService.sendEventAndUserAttributeToWebEngage(webEngageEvent);
+    }
 }

@@ -7,25 +7,18 @@ import com.finvasia.common.logging.LoggerMasking;
 import com.finvasia.common.logging.LoggerUtils;
 import com.finvasia.nbdb.entity.ReferAndReward;
 import com.finvasia.nbdb.entity.RewardTransactionDetail;
-import com.finvasia.nbdb.repository.ReferAndRewardRepository;
 import com.finvasia.nbdb.repository.RewardTransactionDetailRepository;
 import com.finvasia.refer.reward.data.config.PropertiesConfig;
 import com.finvasia.refer.reward.data.constants.Constants;
 import com.finvasia.refer.reward.data.constants.Constants.StringConstants;
-import com.finvasia.refer.reward.data.dto.ActivationPayload;
-import com.finvasia.refer.reward.data.dto.CommonReferAndRewardResponse;
-import com.finvasia.refer.reward.data.dto.DashboardResponse;
-import com.finvasia.refer.reward.data.dto.DashboardSummary;
-import com.finvasia.refer.reward.data.dto.PointActivationRequest;
-import com.finvasia.refer.reward.data.dto.ReferRewardDashboardResponse;
-import com.finvasia.refer.reward.data.dto.RewardListRequest;
-import com.finvasia.refer.reward.data.dto.UnlockRewardResponse;
+import com.finvasia.refer.reward.data.dto.*;
 import com.finvasia.refer.reward.data.enums.ReferAndRewardDataServiceErrorMessageCodeEnum;
 import com.finvasia.refer.reward.data.model.Reward;
 import com.finvasia.refer.reward.data.model.UserProfile;
 import com.finvasia.refer.reward.data.model.WebEngageEvent;
 import com.finvasia.refer.reward.data.util.Converter;
 import com.finvasia.refer.reward.data.util.DateTimeUtils;
+
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Date;
@@ -34,7 +27,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
-import org.springframework.context.annotation.Lazy;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -47,7 +40,6 @@ import org.springframework.util.StringUtils;
 @Service
 public class ReferAndRewardDashboardService {
 
-    private final ReferAndRewardRepository referAndRewardRepository;
     private final RewardTransactionDetailRepository rewardTransactionDetailRepository;
     private final UserProfile userProfile;
     private final LoggerUtils loggerUtils;
@@ -56,19 +48,10 @@ public class ReferAndRewardDashboardService {
     private final ReferAndRewardDataService referAndRewardDataService;
     private final PropertiesConfig propertiesConfig;
     private final Converter converter;
-    @Lazy
-    private final RewardAsyncService rewardAsyncService;
-    private final Map<String, Object> referAndRewardMessage;
+    private final RewardMessageConfig referAndRewardMessage;
 
+    public ReferAndRewardDashboardService(RewardTransactionDetailRepository rewardTransactionDetailRepository, UserProfile userProfile, LoggerUtils loggerUtils, DateTimeUtils dateTimeUtils, ReferAndRewardDataService referAndRewardDataService, PropertiesConfig propertiesConfig, Converter converter, RewardMessageConfig referAndRewardMessage) {
 
-    public ReferAndRewardDashboardService(ReferAndRewardRepository referAndRewardRepository,
-                                          RewardTransactionDetailRepository rewardTransactionDetailRepository, UserProfile userProfile,
-                                          LoggerUtils loggerUtils,
-                                          DateTimeUtils dateTimeUtils,
-                                          ReferAndRewardDataService referAndRewardDataService, PropertiesConfig propertiesConfig,
-                                          Converter converter, RewardAsyncService rewardAsyncService,
-                                          Map<String, Object> referAndRewardMessage) {
-        this.referAndRewardRepository = referAndRewardRepository;
         this.rewardTransactionDetailRepository = rewardTransactionDetailRepository;
         this.userProfile = userProfile;
         this.loggerUtils = loggerUtils;
@@ -76,7 +59,6 @@ public class ReferAndRewardDashboardService {
         this.referAndRewardDataService = referAndRewardDataService;
         this.propertiesConfig = propertiesConfig;
         this.converter = converter;
-        this.rewardAsyncService = rewardAsyncService;
         this.referAndRewardMessage = referAndRewardMessage;
     }
 
@@ -99,21 +81,18 @@ public class ReferAndRewardDashboardService {
         List<ReferRewardDashboardResponse> referRewardDashboardResponseList = getReferRewardDashBoardResponse(transactionDetailList);
 
         DashboardSummary dashboardSummary = getDashboardSummary(transactionDetailList);
-        return new DashboardResponse(transactionDetailList.size(),dashboardSummary, referRewardDashboardResponseList);
+        return new DashboardResponse(transactionDetailList.size(), dashboardSummary, referRewardDashboardResponseList);
     }
 
     private DashboardSummary getDashboardSummary(List<RewardTransactionDetail> transactionDetailList) {
         DashboardSummary dashboardSummary = new DashboardSummary();
-        List<Long> transactionIds = transactionDetailList.stream()
-                .map(RewardTransactionDetail::getId)
-                .filter(Objects::nonNull)
-                .toList();
+        List<Long> transactionIds = transactionDetailList.stream().map(RewardTransactionDetail::getId).filter(Objects::nonNull).toList();
         BigDecimal totalBoost = rewardTransactionDetailRepository.findActiveNonExpiredBoostByTransactionIds(transactionIds, new Date());
         dashboardSummary.setBoost(totalBoost);
         return dashboardSummary;
     }
-    private List<ReferRewardDashboardResponse> getReferRewardDashBoardResponse(
-            List<RewardTransactionDetail> transactionDetailList) {
+
+    private List<ReferRewardDashboardResponse> getReferRewardDashBoardResponse(List<RewardTransactionDetail> transactionDetailList) {
 
         return transactionDetailList.stream().map(detail -> {
             ReferRewardDashboardResponse response = new ReferRewardDashboardResponse();
@@ -123,8 +102,7 @@ public class ReferAndRewardDashboardService {
         }).toList();
     }
 
-    private void setReferAndRewardDashboardResponse(ReferRewardDashboardResponse referRewardDashboardResponse,
-                                                    RewardTransactionDetail rewardTransactionDetail) {
+    private void setReferAndRewardDashboardResponse(ReferRewardDashboardResponse referRewardDashboardResponse, RewardTransactionDetail rewardTransactionDetail) {
 
         ReferAndReward referAndReward = rewardTransactionDetail.getReward();
         referRewardDashboardResponse.setReferRewardsId(rewardTransactionDetail.getId());
@@ -135,7 +113,8 @@ public class ReferAndRewardDashboardService {
 
         referRewardDashboardResponse.setCurrencyValue(Objects.requireNonNullElse(rewardTransactionDetail.getDenomination(), BigDecimal.ZERO));
 
-        String message = getEligibleMessage(rewardTransactionDetail, StringConstants.REVELED_CARD_MESSAGE);
+        RewardMessage rewardMessage = getEligibilityMessage(rewardTransactionDetail.getRewardMessageId());
+        String message = getEligibleMessage(rewardTransactionDetail,rewardMessage.getRevealedCardMessage());
 
         if (isPointReward(rewardTransactionDetail.getRewardType())) {
 
@@ -147,12 +126,12 @@ public class ReferAndRewardDashboardService {
             referRewardDashboardResponse.setMessage(message);
         }
     }
+
     private boolean isPointReward(String rewardType) {
         return !StringUtils.hasText(rewardType) || StringConstants.POINT.equalsIgnoreCase(rewardType);
     }
 
-    private void updateRewardExpiryDetails(ReferRewardDashboardResponse referRewardDashboardResponse,
-                                           RewardTransactionDetail rewardTransactionDetail) {
+    private void updateRewardExpiryDetails(ReferRewardDashboardResponse referRewardDashboardResponse, RewardTransactionDetail rewardTransactionDetail) {
         Date current = new Date();
         Date expiry = rewardTransactionDetail.getExpiryDate() != null ? rewardTransactionDetail.getExpiryDate() : dateTimeUtils.getExpireDateIfNull(rewardTransactionDetail.getCreatedOn());
 
@@ -172,9 +151,11 @@ public class ReferAndRewardDashboardService {
         UnlockRewardResponse unlockRewardResponse = new UnlockRewardResponse();
 
         RewardTransactionDetail rewardTransactionDetail = rewardTransactionDetailRepository.findById(Long.valueOf(referRewardsId)).orElseThrow(() -> new ValidationException(ReferAndRewardDataServiceErrorMessageCodeEnum.NO_REWARD_FOUND));
-        String rewardsMessage = getEligibleMessage(rewardTransactionDetail, StringConstants.REVEALING_MESSAGE);
-        Date rewardExpiredDate = Optional.ofNullable(rewardTransactionDetail.getExpiryDate())
-                .orElseGet(() -> dateTimeUtils.getExpireDateIfNull(rewardTransactionDetail.getCreatedOn()));
+
+        RewardMessage rewardMessage = getEligibilityMessage(rewardTransactionDetail.getRewardMessageId());
+        String rewardsMessage = getEligibleMessage(rewardTransactionDetail,rewardMessage.getRevealingMessage());
+
+        Date rewardExpiredDate = Optional.ofNullable(rewardTransactionDetail.getExpiryDate()).orElseGet(() -> dateTimeUtils.getExpireDateIfNull(rewardTransactionDetail.getCreatedOn()));
 
         boolean isExpiredRewards = dateTimeUtils.isExpiredRewards(new Date(), rewardExpiredDate);
         boolean isRedeemed = !isExpiredRewards;
@@ -183,11 +164,7 @@ public class ReferAndRewardDashboardService {
 
         CommonReferAndRewardResponse commonReferAndRewardResponse = activeRewardPoints(rewardTransactionDetail);
 
-        if (Objects.isNull(commonReferAndRewardResponse)
-                || !String.valueOf(commonReferAndRewardResponse.getResponseCode())
-                .equals(Constants.StringConstants.HTTP_SUCCESS)
-                || Objects.isNull(commonReferAndRewardResponse.getPayload())
-                || CollectionUtils.isEmpty(commonReferAndRewardResponse.getPayload().getRewards())) {
+        if (Objects.isNull(commonReferAndRewardResponse) || !String.valueOf(commonReferAndRewardResponse.getResponseCode()).equals(Constants.StringConstants.HTTP_SUCCESS) || Objects.isNull(commonReferAndRewardResponse.getPayload()) || CollectionUtils.isEmpty(commonReferAndRewardResponse.getPayload().getRewards())) {
 
             loggerUtils.printLogStatement(LogLevelEnum.INFO, "Refer and reward response is null or no point_status is active {}", userProfile.getMobileNumber());
             throw new ValidationException(ReferAndRewardDataServiceErrorMessageCodeEnum.UNLOCK_REWARD_FAILURE);
@@ -204,19 +181,10 @@ public class ReferAndRewardDashboardService {
 
             unlockRewardResponse.setMessage(rewardsMessage);
             unlockRewardResponse.setCoinsValue(coinsValue);
-            WebEngageEvent webEngageEvent = WebEngageEvent.builder().
-                    criteria(rewardTransactionDetail.getTransactionSubType())
-                    .mobileNumber(rewardTransactionDetail.getReward().getMobileNumber())
-                    .expiryDate(rewardTransactionDetail.getExpiryDate())
-                    .currency(rewardTransactionDetail.getDenomination().toString())
-                    .rewardAmount(rewardTransactionDetail.getDenomination())
-                    .eventName(WebEngageEventsEnum.REWARD_CLAIMED.toString())
-                    .rewardType(rewardTransactionDetail.getRewardType())
-                    .createdOn(rewardTransactionDetail.getCreatedOn())
-                    .build();
+            WebEngageEvent webEngageEvent = WebEngageEvent.builder().criteria(rewardTransactionDetail.getTransactionSubType()).mobileNumber(rewardTransactionDetail.getReward().getMobileNumber()).expiryDate(rewardTransactionDetail.getExpiryDate()).currency(rewardTransactionDetail.getDenomination().toString()).rewardAmount(rewardTransactionDetail.getDenomination()).eventName(WebEngageEventsEnum.REWARD_CLAIMED.toString()).rewardType(rewardTransactionDetail.getRewardType()).createdOn(rewardTransactionDetail.getCreatedOn()).build();
 
             //Send Event to web engage//
-            rewardAsyncService.sendEventAndUserAttributeToWebEngage(webEngageEvent);
+            referAndRewardDataService.sendEventAndUserAttributeToWebEngage(webEngageEvent);
             return unlockRewardResponse;
         }
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "Refer and reward response is null or no point_status is active = {}", commonReferAndRewardResponse);
@@ -234,15 +202,10 @@ public class ReferAndRewardDashboardService {
         String mobileNumber = rewardTransactionDetail.getReward().getMobileNumber();
         String randomId = UUID.randomUUID().toString();
         String maskedMobile = LoggerMasking.maskData(mobileNumber);
-        String transactionDate = dateTimeUtils.formatDateWithPattern(
-                rewardTransactionDetail.getCreatedOn(),
-                Constants.StringConstants.UNLOCK_REWARD_DATE_FORMATTER);
+        String transactionDate = dateTimeUtils.formatDateWithPattern(rewardTransactionDetail.getCreatedOn(), Constants.StringConstants.UNLOCK_REWARD_DATE_FORMATTER);
 
         String apiUrl;
-        PointActivationRequest.PointActivationRequestBuilder requestBuilder = PointActivationRequest.builder()
-                .requestId(randomId)
-                .uniqueCustomerId(mobileNumber)
-                .source(StringConstants.ACTIVATION_SOURCE);
+        PointActivationRequest.PointActivationRequestBuilder requestBuilder = PointActivationRequest.builder().requestId(randomId).uniqueCustomerId(mobileNumber).source(StringConstants.ACTIVATION_SOURCE);
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "Request started for mobileNumber {} and eventType {} with requestId: {}", maskedMobile, eventType, randomId);
 
         switch (eventType) {
@@ -253,25 +216,18 @@ public class ReferAndRewardDashboardService {
 
             case StringConstants.TRANSACTION_PROCESS:
                 apiUrl = propertiesConfig.getReferAndRewardTransactionActivationApiUrl();
-                requestBuilder.transactionDate(transactionDate)
-                        .transactionId(randomId)
-                        .originalTransactionId(rewardTransactionDetail.getTransactionId())
-                        .offerId(rewardTransactionDetail.getOfferId());
+                requestBuilder.transactionDate(transactionDate).transactionId(randomId).originalTransactionId(rewardTransactionDetail.getTransactionId()).offerId(rewardTransactionDetail.getOfferId());
                 break;
 
             default:
                 apiUrl = propertiesConfig.getReferAndRewardEventActivationApiUrl();
-                requestBuilder.activityDate(transactionDate)
-                        .activityId(randomId)
-                        .originalActivityId(rewardTransactionDetail.getActivityId())
-                        .offerId(rewardTransactionDetail.getOfferId());
+                requestBuilder.activityDate(transactionDate).activityId(randomId).originalActivityId(rewardTransactionDetail.getActivityId()).offerId(rewardTransactionDetail.getOfferId());
                 break;
         }
         return new ActivationPayload(apiUrl, requestBuilder.build());
     }
 
-    private void updateActiveRewards(RewardTransactionDetail rewardTransactionDetail,
-                                     CommonReferAndRewardResponse commonReferAndRewardResponse, Boolean isRedeemed) {
+    private void updateActiveRewards(RewardTransactionDetail rewardTransactionDetail, CommonReferAndRewardResponse commonReferAndRewardResponse, Boolean isRedeemed) {
         List<Reward> rewardList = commonReferAndRewardResponse.getPayload().getRewards();
         if (!CollectionUtils.isEmpty(rewardList)) {
             rewardList.forEach(reward -> {
@@ -292,19 +248,13 @@ public class ReferAndRewardDashboardService {
         }
     }
 
-    private String getEligibleMessage(RewardTransactionDetail rewardTransactionDetail, String messageType) {
-        Map<String, Object> rewardMessageMap = (Map<String, Object>) referAndRewardMessage.get(StringConstants.REWARD_MESSAGE);
-        if (!CollectionUtils.isEmpty(rewardMessageMap)) {
-            Map<String, Object> categoriesMap = (Map<String, Object>) rewardMessageMap.get(rewardTransactionDetail.getRewardMessageId());
-            if (!CollectionUtils.isEmpty(categoriesMap)) {
-                String message = categoriesMap.get(messageType).toString();
-                String currencyValue = Objects.nonNull(rewardTransactionDetail.getDenomination()) ? String.valueOf(rewardTransactionDetail.getDenomination().setScale(0, RoundingMode.DOWN)) : "0";
-                return message.contains(StringConstants.AMOUNT_KEY)
-                        ? message.replace(StringConstants.AMOUNT_KEY, categoriesMap.get("amount").toString()) : message.contains(StringConstants.COIN_KEY)
-                        ? message.replace(StringConstants.COIN_KEY, currencyValue)
-                        : message;
-            }
-        }
-        return null;
+    private String getEligibleMessage(RewardTransactionDetail rewardTransactionDetail, String message) {
+        String currencyValue = Objects.nonNull(rewardTransactionDetail.getDenomination()) ? String.valueOf(rewardTransactionDetail.getDenomination().setScale(0, RoundingMode.DOWN)) : "0";
+        return message.contains(StringConstants.COIN_KEY) ? message.replace(StringConstants.COIN_KEY, currencyValue) : message;
     }
+
+    public RewardMessage getEligibilityMessage(String rewardMessageId) {
+        return referAndRewardMessage.getRewardMessage().get(rewardMessageId);
+    }
+
 }
