@@ -119,7 +119,7 @@ public class BeanConfig {
     @Bean(name = "upiRewardCampaignConfig")
     public UpiRewardCampaignConfig upiRewardCampaignConfig() {
 
-        String rewardString = amazonS3Utils.readFileAsStringFromS3(propertiesConfig.getS3BucketName(), propertiesConfig.getTransactionHisotryMessageFileUrl());
+        String rewardString = amazonS3Utils.readFileAsStringFromS3(propertiesConfig.getS3BucketName(), propertiesConfig.getUpiRewardCampaignConfigUrl());
 
         if (rewardString == null || rewardString.isEmpty()) {
             throw new RuntimeException("UPI Reward campaign config not found in S3");
