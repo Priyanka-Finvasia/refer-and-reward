@@ -26,5 +26,6 @@ public class RewardMilestone {
     private List<String> days;
     @JsonProperty("is_streak")
     private Boolean isStreak;
+    private Boolean active;
 
 }

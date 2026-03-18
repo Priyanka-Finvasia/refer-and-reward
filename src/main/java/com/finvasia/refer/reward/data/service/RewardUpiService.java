@@ -3,10 +3,8 @@ package com.finvasia.refer.reward.data.service;
 import com.finvasia.common.dto.reward.RewardEventResponse;
 import com.finvasia.common.enums.LogLevelEnum;
 import com.finvasia.common.logging.LoggerUtils;
-import com.finvasia.nbdb.entity.ReferAndReward;
 import com.finvasia.nbdb.entity.RewardTransactionDetail;
 import com.finvasia.nbdb.repository.RewardTransactionDetailRepository;
-import com.finvasia.refer.reward.data.constants.Constants;
 import com.finvasia.refer.reward.data.dto.RewardMessage;
 import com.finvasia.refer.reward.data.dto.RewardMessageConfig;
 import com.finvasia.refer.reward.data.dto.RewardMilestone;
@@ -14,15 +12,14 @@ import com.finvasia.refer.reward.data.dto.UpiRewardCampaignConfig;
 import com.finvasia.refer.reward.data.util.DateTimeUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
-import org.springframework.util.StringUtils;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.temporal.WeekFields;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -37,7 +34,6 @@ public class RewardUpiService {
     private final RewardTransactionDetailRepository rewardTransactionDetailRepository;
     private final List<String> oneTimeRewardIds = List.of("FIRST_UPI_TXN", "SECOND_UPI_TXN", "THIRD_UPI_TXN", "SEVENTH_ONETIME_TXN");
     private final List<String> pointStatus = List.of("ACTIVE", "PROVISIONAL");
-    private final Map<String, RewardMilestone> milestoneMap;
 
     public RewardUpiService(LoggerUtils loggerUtils, DateTimeUtils dateTimeUtils, UpiRewardCampaignConfig upiRewardCampaignConfig, RewardMessageConfig referAndRewardMessage, RewardTransactionDetailRepository rewardTransactionDetailRepository) {
         this.loggerUtils = loggerUtils;
@@ -45,7 +41,6 @@ public class RewardUpiService {
         this.upiRewardCampaignConfig = upiRewardCampaignConfig;
         this.referAndRewardMessage = referAndRewardMessage;
         this.rewardTransactionDetailRepository = rewardTransactionDetailRepository;
-        this.milestoneMap = upiRewardCampaignConfig.getRewardMilestones().stream().collect(Collectors.toMap(RewardMilestone::getId, m -> m));
     }
 
     public RewardEventResponse getUpiReward(RewardTransactionDetail rewardTransactionDetail, String mobileNumber, String eventType) {
@@ -55,10 +50,25 @@ public class RewardUpiService {
             return null;
         }
 
-        // ✅ 1. ONETIME rewards (DB check - ACTIVE only)
+        BigDecimal txnAmount;
+        try {
+            txnAmount = new BigDecimal(String.valueOf(rewardTransactionDetail.getTransactionAmount()));
+        } catch (Exception e) {
+            loggerUtils.printLogStatement(LogLevelEnum.ERROR,
+                    "Invalid transaction amount: " + rewardTransactionDetail.getTransactionAmount());
+            return null;
+        }
+
+        if (!isGlobalEligible(txnAmount)) {
+
+            loggerUtils.printLogStatement(LogLevelEnum.INFO,
+                    "Transaction rejected - below minimum eligible amount: " + txnAmount);
+
+            return null;
+        }
+
         Set<String> givenOneTimeRewardSet = rewardTransactionDetailRepository.findGivenOnetimeRewards(mobileNumber, eventType, oneTimeRewardIds, pointStatus).stream().map(RewardTransactionDetail::getRewardMessageId).collect(Collectors.toSet());
 
-        // ✅ 2. ALL current month transactions (single source)
         List<RewardTransactionDetail> transactions = rewardTransactionDetailRepository.findCurrentMonthTransactions(mobileNumber, eventType);
 
         if (CollectionUtils.isEmpty(transactions)) {
@@ -66,10 +76,8 @@ public class RewardUpiService {
             return null;
         }
 
-        // ✅ 3. MONTHLY rewards (derived from transactions)
         Set<String> givenMonthlyRewardSet = transactions.stream().map(RewardTransactionDetail::getRewardMessageId).filter(Objects::nonNull).collect(Collectors.toSet());
 
-        // ✅ 4. Evaluate
         List<RewardMilestone> satisfiedMilestones = evaluateReward(transactions, givenOneTimeRewardSet, givenMonthlyRewardSet);
 
         if (!satisfiedMilestones.isEmpty()) {
@@ -78,7 +86,7 @@ public class RewardUpiService {
 
             loggerUtils.printLogStatement(LogLevelEnum.INFO, "Selected milestone: {}", selected.getId());
 
-            updateMessageId(selected.getId(), rewardTransactionDetail.getId());
+            rewardTransactionDetailRepository.updateRewardMessageIdById(rewardTransactionDetail.getId(), selected.getId());
 
             return buildRewardResponse(selected.getId());
         }
@@ -92,7 +100,7 @@ public class RewardUpiService {
 
         RewardEventResponse response = new RewardEventResponse();
 
-        RewardMessage rewardMessage = getRewardMessage(messageId);
+        RewardMessage rewardMessage = referAndRewardMessage.getRewardMessage().get(messageId);
 
         if (rewardMessage == null) {
 
@@ -122,7 +130,7 @@ public class RewardUpiService {
 
         for (RewardMilestone milestone : milestones) {
 
-            if (isMilestoneSatisfied(milestone, transactions, currentTxnCount, givenOneTimeRewardSet, givenMonthlyRewardSet)) {
+            if (milestone.getActive() != null && milestone.getActive().equals(Boolean.TRUE) && isMilestoneSatisfied(milestone, transactions, currentTxnCount, givenOneTimeRewardSet, givenMonthlyRewardSet)) {
 
                 loggerUtils.printLogStatement(LogLevelEnum.INFO, "Milestone satisfied: {}", milestone.getId());
 
@@ -215,15 +223,6 @@ public class RewardUpiService {
         return completedDays.containsAll(milestone.getDays());
     }
 
-    private RewardMessage getRewardMessage(String messageId) {
-        return referAndRewardMessage.getRewardMessage().get(messageId);
-    }
-
-    private void updateMessageId(String messageId, Long id) {
-
-        rewardTransactionDetailRepository.updateRewardMessageIdById(id, messageId);
-    }
-
     private boolean isCurrentWeek(LocalDate date) {
 
         WeekFields wf = WeekFields.ISO;
@@ -231,5 +230,12 @@ public class RewardUpiService {
         LocalDate now = LocalDate.now();
 
         return date.get(wf.weekOfWeekBasedYear()) == now.get(wf.weekOfWeekBasedYear()) && date.getYear() == now.getYear();
+    }
+
+    private boolean isGlobalEligible(BigDecimal txnAmount) {
+        Integer minAmount = upiRewardCampaignConfig.getMinimumEligibleAmount();
+
+        return minAmount == null ||
+                txnAmount.compareTo(BigDecimal.valueOf(minAmount)) >= 0;
     }
 }

@@ -73,12 +73,6 @@ public class BeanConfig {
 
     }
 
- /*   @Bean(name = "referAndRewardMessage")
-    @RefreshScope
-    public RewardMessageConfig referAndRewardMessage() {
-        return convertStringToMap(propertiesConfig.getRewardMessageFileUrl(), propertiesConfig.getS3BucketName());
-    }*/
-
     @Bean(name = "referAndRewardMessage")
     public RewardMessageConfig referAndRewardMessage() {
 
@@ -130,9 +124,8 @@ public class BeanConfig {
         if (rewardString == null || rewardString.isEmpty()) {
             throw new RuntimeException("UPI Reward campaign config not found in S3");
         }
-        UpiRewardCampaignConfig upiRewardCampaignConfig = gson.fromJson(rewardString, UpiRewardCampaignConfig.class);
 
-        return upiRewardCampaignConfig;
+        return gson.fromJson(rewardString, UpiRewardCampaignConfig.class);
     }
 
 }
