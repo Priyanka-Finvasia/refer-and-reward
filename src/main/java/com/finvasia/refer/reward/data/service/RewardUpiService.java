@@ -13,13 +13,10 @@ import com.finvasia.refer.reward.data.dto.UpiRewardCampaignConfig;
 import com.finvasia.refer.reward.data.util.DateTimeUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
-
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.YearMonth;
 import java.time.temporal.WeekFields;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
@@ -57,15 +54,13 @@ public class RewardUpiService {
         try {
             txnAmount = new BigDecimal(String.valueOf(rewardTransactionDetail.getTransactionAmount()));
         } catch (Exception e) {
-            loggerUtils.printLogStatement(LogLevelEnum.ERROR,
-                    "Invalid transaction amount: " + rewardTransactionDetail.getTransactionAmount());
+            loggerUtils.printLogStatement(LogLevelEnum.ERROR, "Invalid transaction amount: " + rewardTransactionDetail.getTransactionAmount());
             return buildRewardResponse(null);
         }
 
         if (!isGlobalEligible(txnAmount, minAmount)) {
 
-            loggerUtils.printLogStatement(LogLevelEnum.INFO,
-                    "Transaction rejected - below minimum eligible amount: " + txnAmount);
+            loggerUtils.printLogStatement(LogLevelEnum.INFO, "Transaction rejected - below minimum eligible amount: " + txnAmount);
 
             return buildRewardResponse(null);
         }
@@ -173,7 +168,7 @@ public class RewardUpiService {
 
         int count = monthlyTxns.size();
 
-        if (milestone.getTransactionNumber() != null && milestone.getMinAmount() != null && monthlyTxns.get(0).getTransactionAmount().compareTo(BigDecimal.valueOf(milestone.getMinAmount())) >= 0 ) {
+        if (milestone.getTransactionNumber() != null && milestone.getMinAmount() != null && monthlyTxns.get(0).getTransactionAmount().compareTo(BigDecimal.valueOf(milestone.getMinAmount())) >= 0) {
             return count >= milestone.getTransactionNumber();
         }
 
@@ -183,12 +178,12 @@ public class RewardUpiService {
         }
 
         if (milestone.getP2mCount() != null && monthlyTxns.get(0).getTransactionType().equalsIgnoreCase(TpapRewardEnum.P2M.toString())) {
-            long p2m = monthlyTxns.stream().filter(txn -> "P2M".equalsIgnoreCase(txn.getTransactionType())  && txn.getTransactionAmount().compareTo(BigDecimal.valueOf(milestone.getMinAmount())) >= 0).count();
+            long p2m = monthlyTxns.stream().filter(txn -> "P2M".equalsIgnoreCase(txn.getTransactionType()) && txn.getTransactionAmount().compareTo(BigDecimal.valueOf(milestone.getMinAmount())) >= 0).count();
             return p2m >= milestone.getP2mCount();
         }
 
         if (milestone.getP2mCount() != null && milestone.getP2mCount() != null) {
-            long p2m = monthlyTxns.stream().filter(txn -> "P2M".equalsIgnoreCase(txn.getTransactionType())  && txn.getTransactionAmount().compareTo(BigDecimal.valueOf(milestone.getMinAmount())) >= 0).count();
+            long p2m = monthlyTxns.stream().filter(txn -> "P2M".equalsIgnoreCase(txn.getTransactionType()) && txn.getTransactionAmount().compareTo(BigDecimal.valueOf(milestone.getMinAmount())) >= 0).count();
             long p2p = monthlyTxns.stream().filter(txn -> "P2P".equalsIgnoreCase(txn.getTransactionType()) && txn.getTransactionAmount().compareTo(BigDecimal.valueOf(milestone.getMinAmount())) >= 0).count();
 
             return p2m >= milestone.getP2mCount() && p2p >= milestone.getP2pCount();
@@ -219,19 +214,7 @@ public class RewardUpiService {
         return false;
     }
 
-//    private boolean checkWeeklyRule(RewardMilestone milestone, List<RewardTransactionDetail> transactions, Set<String> givenWeeklyRewardSet) {
-//
-//        if (givenWeeklyRewardSet.contains(milestone.getId())) return false;
-//
-//        if (milestone.getDays() == null) return false;
-//
-//        Set<String> completedDays = transactions.stream().map(txn -> dateTimeUtils.toLocalDate(txn.getCreatedOn())).filter(this::isCurrentWeek).map(date -> date.getDayOfWeek().name()).collect(Collectors.toSet());
-//
-//        return completedDays.containsAll(milestone.getDays());
-//    }
-    private boolean checkWeeklyRule(RewardMilestone milestone,
-                                    List<RewardTransactionDetail> transactions,
-                                    Set<String> givenWeeklyRewardSet) {
+    private boolean checkWeeklyRule(RewardMilestone milestone, List<RewardTransactionDetail> transactions, Set<String> givenWeeklyRewardSet) {
 
 
         if (givenWeeklyRewardSet.contains(milestone.getId())) {
@@ -250,18 +233,12 @@ public class RewardUpiService {
         }
 
 
-        List<RewardTransactionDetail> weeklyTxns = transactions.stream()
-                .filter(txn -> isCurrentWeek(dateTimeUtils.toLocalDate(txn.getCreatedOn())))
-                .collect(Collectors.toList());
+        List<RewardTransactionDetail> weeklyTxns = transactions.stream().filter(txn -> isCurrentWeek(dateTimeUtils.toLocalDate(txn.getCreatedOn()))).collect(Collectors.toList());
 
 
-        long p2pCount = weeklyTxns.stream()
-                .filter(txn -> "P2P".equalsIgnoreCase(txn.getTransactionSubType()))
-                .count();
+        long p2pCount = weeklyTxns.stream().filter(txn -> "P2P".equalsIgnoreCase(txn.getTransactionSubType())).count();
 
-        long p2mCount = weeklyTxns.stream()
-                .filter(txn -> "P2M".equalsIgnoreCase(txn.getTransactionSubType()))
-                .count();
+        long p2mCount = weeklyTxns.stream().filter(txn -> "P2M".equalsIgnoreCase(txn.getTransactionSubType())).count();
 
 
         if (milestone.getP2pCount() != null && p2pCount >= milestone.getP2pCount()) {
@@ -274,9 +251,7 @@ public class RewardUpiService {
         }
 
 
-        Set<String> completedDays = weeklyTxns.stream()
-                .map(txn -> dateTimeUtils.toLocalDate(txn.getCreatedOn()).getDayOfWeek().name())
-                .collect(Collectors.toSet());
+        Set<String> completedDays = weeklyTxns.stream().map(txn -> dateTimeUtils.toLocalDate(txn.getCreatedOn()).getDayOfWeek().name()).collect(Collectors.toSet());
 
         if (!completedDays.containsAll(milestone.getDays())) {
             return false;
@@ -296,7 +271,6 @@ public class RewardUpiService {
 
     private boolean isGlobalEligible(BigDecimal txnAmount, Integer minAmount) {
 
-        return minAmount == null ||
-                txnAmount.compareTo(BigDecimal.valueOf(minAmount)) >= 0;
+        return minAmount == null || txnAmount.compareTo(BigDecimal.valueOf(minAmount)) >= 0;
     }
 }
