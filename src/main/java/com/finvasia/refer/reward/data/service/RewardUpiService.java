@@ -120,8 +120,6 @@ public class RewardUpiService {
 
     public List<RewardMilestone> evaluateReward(List<RewardTransactionDetail> transactions, Set<String> givenOneTimeRewardSet, Set<String> givenMonthlyRewardSet) {
 
-        transactions.sort(Comparator.comparing(RewardTransactionDetail::getCreatedOn));
-
         int currentTxnCount = transactions.size();
 
         loggerUtils.printLogStatement(LogLevelEnum.DEBUG, "Evaluating reward for txnCount={}", currentTxnCount);
