@@ -47,7 +47,7 @@ public class RewardUpiService {
 
         if (rewardTransactionDetail == null) {
             loggerUtils.printLogStatement(LogLevelEnum.DEBUG, "Invalid request");
-            return null;
+            return buildRewardResponse(null);
         }
 
         BigDecimal txnAmount;
@@ -58,7 +58,7 @@ public class RewardUpiService {
         } catch (Exception e) {
             loggerUtils.printLogStatement(LogLevelEnum.ERROR,
                     "Invalid transaction amount: " + rewardTransactionDetail.getTransactionAmount());
-            return null;
+            return buildRewardResponse(null);
         }
 
         if (!isGlobalEligible(txnAmount, minAmount)) {
@@ -66,7 +66,7 @@ public class RewardUpiService {
             loggerUtils.printLogStatement(LogLevelEnum.INFO,
                     "Transaction rejected - below minimum eligible amount: " + txnAmount);
 
-            return null;
+            return buildRewardResponse(null);
         }
 
         Set<String> givenOneTimeRewardSet = rewardTransactionDetailRepository.findGivenOnetimeRewards(mobileNumber, eventType, oneTimeRewardIds, pointStatus, minAmount).stream().map(RewardTransactionDetail::getRewardMessageId).collect(Collectors.toSet());
@@ -75,7 +75,7 @@ public class RewardUpiService {
 
         if (CollectionUtils.isEmpty(transactions)) {
             loggerUtils.printLogStatement(LogLevelEnum.DEBUG, "No transactions found for current month");
-            return null;
+            return buildRewardResponse(null);
         }
 
         Set<String> givenMonthlyRewardSet = transactions.stream().map(RewardTransactionDetail::getRewardMessageId).filter(Objects::nonNull).collect(Collectors.toSet());
@@ -95,7 +95,7 @@ public class RewardUpiService {
 
         loggerUtils.printLogStatement(LogLevelEnum.DEBUG, "No reward milestone satisfied");
 
-        return null;
+        return buildRewardResponse(null);
     }
 
     private RewardEventResponse buildRewardResponse(String messageId) {
@@ -173,7 +173,7 @@ public class RewardUpiService {
         int count = monthlyTxns.size();
 
         if (milestone.getTransactionNumber() != null && milestone.getMinAmount() != null && monthlyTxns.get(0).getTransactionAmount().compareTo(BigDecimal.valueOf( milestone.getMinAmount())) >= 0 ) {
-            return count == milestone.getTransactionNumber();
+            return count >= milestone.getTransactionNumber();
         }
 
         if (milestone.getP2pCount() != null) {
