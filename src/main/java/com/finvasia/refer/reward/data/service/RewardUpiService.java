@@ -172,18 +172,18 @@ public class RewardUpiService {
 
         int count = monthlyTxns.size();
 
-        if (milestone.getTransactionNumber() != null && milestone.getMinAmount() != null && monthlyTxns.get(0).getTransactionAmount().compareTo(BigDecimal.valueOf( milestone.getMinAmount())) >= 0 ) {
+        if (milestone.getTransactionNumber() != null && milestone.getMinAmount() != null && monthlyTxns.get(0).getTransactionAmount().compareTo(BigDecimal.valueOf(milestone.getMinAmount())) >= 0 ) {
             return count >= milestone.getTransactionNumber();
         }
 
         if (milestone.getP2pCount() != null) {
-            long p2p = monthlyTxns.stream().filter(txn -> "P2P".equalsIgnoreCase(txn.getTransactionType())).count();
-            return p2p == milestone.getP2pCount();
+            long p2p = monthlyTxns.stream().filter(txn -> "P2P".equalsIgnoreCase(txn.getTransactionType()) && txn.getTransactionAmount().compareTo(BigDecimal.valueOf(milestone.getMinAmount())) >= 0).count();
+            return p2p >= milestone.getP2pCount();
         }
 
         if (milestone.getP2mCount() != null) {
-            long p2m = monthlyTxns.stream().filter(txn -> "P2M".equalsIgnoreCase(txn.getTransactionType())).count();
-            return p2m == milestone.getP2mCount();
+            long p2m = monthlyTxns.stream().filter(txn -> "P2M".equalsIgnoreCase(txn.getTransactionType())  && txn.getTransactionAmount().compareTo(BigDecimal.valueOf(milestone.getMinAmount())) >= 0).count();
+            return p2m >= milestone.getP2mCount();
         }
 
         return false;
