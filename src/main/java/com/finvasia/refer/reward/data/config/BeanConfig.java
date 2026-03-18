@@ -128,8 +128,9 @@ public class BeanConfig {
         if (rewardString == null || rewardString.isEmpty()) {
             throw new RuntimeException("UPI Reward campaign config not found in S3");
         }
+        UpiRewardCampaignConfig upiRewardCampaignConfig = gson.fromJson(rewardString, UpiRewardCampaignConfig.class);
 
-        return gson.fromJson(rewardString, UpiRewardCampaignConfig.class);
+        return upiRewardCampaignConfig;
     }
 
 }
