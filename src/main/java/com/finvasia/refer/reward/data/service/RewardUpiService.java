@@ -48,15 +48,12 @@ public class RewardUpiService {
         this.milestoneMap = upiRewardCampaignConfig.getRewardMilestones().stream().collect(Collectors.toMap(RewardMilestone::getId, m -> m));
     }
 
-    public RewardEventResponse getUpiReward(ReferAndReward referAndReward) {
+    public RewardEventResponse getUpiReward(RewardTransactionDetail rewardTransactionDetail, String mobileNumber, String eventType) {
 
-        if (referAndReward == null) {
+        if (rewardTransactionDetail == null) {
             loggerUtils.printLogStatement(LogLevelEnum.DEBUG, "Invalid request");
             return null;
         }
-
-        String mobileNumber = referAndReward.getMobileNumber();
-        String eventType = referAndReward.getEventType();
 
         // ✅ 1. ONETIME rewards (DB check - ACTIVE only)
         Set<String> givenOneTimeRewardSet = rewardTransactionDetailRepository.findGivenOnetimeRewards(mobileNumber, eventType, oneTimeRewardIds, pointStatus).stream().map(RewardTransactionDetail::getRewardMessageId).collect(Collectors.toSet());
@@ -81,7 +78,7 @@ public class RewardUpiService {
 
             loggerUtils.printLogStatement(LogLevelEnum.INFO, "Selected milestone: {}", selected.getId());
 
-            updateMessageId(selected.getId(), referAndReward);
+            updateMessageId(selected.getId(), rewardTransactionDetail.getId());
 
             return buildRewardResponse(selected.getId());
         }
@@ -222,23 +219,9 @@ public class RewardUpiService {
         return referAndRewardMessage.getRewardMessage().get(messageId);
     }
 
-    private void updateMessageId(String messageId, ReferAndReward referAndReward) {
+    private void updateMessageId(String messageId, Long id) {
 
-        List<RewardTransactionDetail> transactionDetails = referAndReward.getTransactionDetailList();
-
-        if (CollectionUtils.isEmpty(transactionDetails)) {
-            return;
-        }
-
-        List<RewardTransactionDetail> eligibleTransactions = transactionDetails.stream().filter(detail -> (Constants.StringConstants.PROVISIONAL_POINT_STATUS.equalsIgnoreCase(detail.getPointStatus()) || Constants.StringConstants.ACTIVE_POINT_STATUS.equalsIgnoreCase(detail.getPointStatus())) && !StringUtils.hasText(detail.getRewardMessageId())).toList();
-
-        if (CollectionUtils.isEmpty(eligibleTransactions)) {
-            return;
-        }
-
-        eligibleTransactions.forEach(detail -> detail.setRewardMessageId(messageId));
-
-        rewardTransactionDetailRepository.saveAll(eligibleTransactions);
+        rewardTransactionDetailRepository.updateRewardMessageIdById(id, messageId);
     }
 
     private boolean isCurrentWeek(LocalDate date) {

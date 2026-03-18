@@ -3,6 +3,7 @@ package com.finvasia.refer.reward.data.config;
 import com.finvasia.common.utils.AmazonS3Utils;
 import com.finvasia.refer.reward.data.dto.RewardMessageConfig;
 import com.finvasia.refer.reward.data.dto.UpiRewardCampaignConfig;
+import com.finvasia.refer.reward.data.util.Converter;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import com.zaxxer.hikari.HikariDataSource;
@@ -27,6 +28,7 @@ public class BeanConfig {
     private final PropertiesConfig propertiesConfig;
     private final AmazonS3Utils amazonS3Utils;
     private final Gson gson;
+    private final Converter converter;
 
     @Bean
     DataSource getDataSource() {
@@ -86,7 +88,7 @@ public class BeanConfig {
             throw new RuntimeException("UPI Reward campaign config not found in S3");
         }
 
-        return gson.fromJson(rewardString, RewardMessageConfig.class);
+        return converter.convertJsonToObject(rewardString, RewardMessageConfig.class);
     }
 
 

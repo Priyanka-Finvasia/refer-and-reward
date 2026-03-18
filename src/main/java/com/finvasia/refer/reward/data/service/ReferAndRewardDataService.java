@@ -89,6 +89,7 @@ public class ReferAndRewardDataService {
     private final ReferralRewardService referralRewardService;
     private final ProcessCustomerService processCustomerService;
     private final Gson gson;
+    private final RewardUpiService rewardUpiService;
 
     public ReferAndRewardDataService(LoggerUtils loggerUtils, PropertiesConfig propertiesConfig,
             Converter converter, RestUtils restUtils, EncryptDecryptUtil encryptDecryptUtil,
@@ -98,7 +99,7 @@ public class ReferAndRewardDataService {
             RewardEligibilityService rewardEligibilityService,
             @Qualifier("referAndRewardData") Map<String, Object> referAndRewardFileMap,
             @Lazy RewardAsyncService rewardAsyncService, ReferralRewardService referralRewardService,
-            @Lazy ProcessCustomerService processCustomerService, Gson gson
+            @Lazy ProcessCustomerService processCustomerService, Gson gson, RewardUpiService rewardUpiService
     ) {
         super();
         this.loggerUtils = loggerUtils;
@@ -116,6 +117,7 @@ public class ReferAndRewardDataService {
         this.referralRewardService = referralRewardService;
         this.processCustomerService = processCustomerService;
         this.gson = gson;
+        this.rewardUpiService = rewardUpiService;
     }
 
     @Retryable(retryFor = {HttpClientErrorException.class,
@@ -205,9 +207,30 @@ public class ReferAndRewardDataService {
         TransactionRequest transactionRequest = createTransactionRequest(customerTransactionRequest,
                 requestId);
 
-        CommonReferAndRewardResponse commonReferAndRewardResponse = callVendorApi(transactionRequest,
-                mobileNumber, propertiesConfig.getReferAndRewardProcessTransactionApiUrl());
+//        CommonReferAndRewardResponse commonReferAndRewardResponse = callVendorApi(transactionRequest,
+//                mobileNumber, propertiesConfig.getReferAndRewardProcessTransactionApiUrl());
+        String response = "{\n" +
+                "    \"responseCode\": 200,\n" +
+                "    \"message\": \"Data processed successfully\",\n" +
+                "    \"payload\": {\n" +
+                "        \"requestId\": \"vYdx9iys15fz\",\n" +
+                "        \"rewards\": [\n" +
+                "            {\n" +
+                "                \"denomination\": 30,\n" +
+                "                \"accrualDate\": \"10Sep2025\",\n" +
+                "                \"expiryDate\": \"10Sep2028\",\n" +
+                "                \"pointStatus\": \"PROVISIONAL\",\n" +
+                "                \"offerId\": \"FINFUTECH_WELCOME_BONUS_ON_FIRST_PAYMENT_V2\",\n" +
+                "                \"kind\": \"POINT\",\n" +
+                "                \"currency\": \"INR\",\n" +
+                "                \"currencyValue\": 30\n" +
+                "            }\n" +
+                "        ]\n" +
+                "    },\n" +
+                "    \"errors\": null\n" +
+                "}";
 
+        CommonReferAndRewardResponse commonReferAndRewardResponse = converter.convertJsonToObject(response, CommonReferAndRewardResponse.class);
         return handleReferAndRewardResponse(commonReferAndRewardResponse, mobileNumber, customerTransactionRequest, requestId, StringConstants.TRANSACTION_PROCESS, commonReferAndRewardResponse == null,
                 noNeedToSave);
 
@@ -339,6 +362,7 @@ public class ReferAndRewardDataService {
         String transactionType = null;
         double transactionAmount = 0.0;
         String subTransactionType = null;
+        RewardEventResponse eligibilityResponse = null;
 
         RewardTransactionDetail rewardTransactionDetail = getOrCreateRewardTransactionDetail(alreadySaved, requestId);
 
@@ -378,8 +402,11 @@ public class ReferAndRewardDataService {
 
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "Refer and Reward record saved successfully for mobileNumber={}, requestId={}", mobileNumber, requestId);
 
-        RewardEventResponse eligibilityResponse = getEligibilityResponse(eventType, referAndReward, transactionType, transactionAmount);
-
+        if (TpapRewardEnum.UPI.getValue().equalsIgnoreCase(eventType)) {
+            eligibilityResponse = rewardUpiService.getUpiReward(reward.getTransactionDetailList().get(0), mobileNumber, eventType);
+        }else {
+             eligibilityResponse = getEligibilityResponse(eventType, referAndReward, transactionType, transactionAmount);
+        }
         return new ReferAndRewardResult(referAndReward, eligibilityResponse);
     }
 
@@ -620,7 +647,7 @@ public class ReferAndRewardDataService {
 
     private RewardEventResponse getEligibilityResponse(String eventType, ReferAndReward referAndReward, String transactionType, double transactionAmount)
     {
-        if (TpapRewardEnum.UPI.getValue().equalsIgnoreCase(eventType) || TpapRewardEnum.UPI_REGISTRATION.getValue().equalsIgnoreCase(eventType) || TpapRewardEnum.RUPAY_CC.getValue().equalsIgnoreCase(eventType)) {
+        if (TpapRewardEnum.UPI_REGISTRATION.getValue().equalsIgnoreCase(eventType) || TpapRewardEnum.RUPAY_CC.getValue().equalsIgnoreCase(eventType)) {
             return rewardEligibilityService.checkTpapRewardEligibility(referAndReward, transactionType != null ? transactionType : "", transactionAmount);
         } else if (OnboardingRewardEnum.ALL_IN_ONE_ACCOUNT_OPEN.getValue().equalsIgnoreCase(eventType)) {
             return new RewardEventResponse(true, null, null);

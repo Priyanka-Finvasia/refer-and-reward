@@ -6,17 +6,11 @@ import lombok.Data;
 public class RewardMessage {
 
     private String message;
-
     private String revealingMessage;
-
     private String revealedCardMessage;
-
     private String unrevealedTitle;
-
     private String unrevealedMessage;
-
     private String revealedTitle;
-
-    private String revealedMessage;
+    //private String revealedMessage;
 
 }
