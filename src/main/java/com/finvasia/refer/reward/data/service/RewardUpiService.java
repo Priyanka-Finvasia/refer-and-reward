@@ -166,15 +166,13 @@ public class RewardUpiService {
         return currentTxnCount == milestone.getTransactionNumber();
     }
 
-    private boolean checkMonthlyRule(RewardMilestone milestone, List<RewardTransactionDetail> transactions, Set<String> givenMonthlyRewardSet) {
+    private boolean checkMonthlyRule(RewardMilestone milestone, List<RewardTransactionDetail> monthlyTxns, Set<String> givenMonthlyRewardSet) {
 
         if (givenMonthlyRewardSet.contains(milestone.getId())) return false;
 
-        List<RewardTransactionDetail> monthlyTxns = transactions.stream().filter(txn -> YearMonth.from(dateTimeUtils.toLocalDate(txn.getCreatedOn())).equals(YearMonth.now())).toList();
-
         int count = monthlyTxns.size();
 
-        if (milestone.getTransactionNumber() != null) {
+        if (milestone.getTransactionNumber() != null && milestone.getMinAmount() != null && monthlyTxns.get(0).getTransactionAmount().compareTo(BigDecimal.valueOf( milestone.getMinAmount())) >= 0 ) {
             return count == milestone.getTransactionNumber();
         }
 
