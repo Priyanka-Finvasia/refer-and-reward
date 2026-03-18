@@ -51,6 +51,8 @@ public class RewardUpiService {
         }
 
         BigDecimal txnAmount;
+        Integer minAmount = upiRewardCampaignConfig.getMinimumEligibleAmount();
+
         try {
             txnAmount = new BigDecimal(String.valueOf(rewardTransactionDetail.getTransactionAmount()));
         } catch (Exception e) {
@@ -59,7 +61,7 @@ public class RewardUpiService {
             return null;
         }
 
-        if (!isGlobalEligible(txnAmount)) {
+        if (!isGlobalEligible(txnAmount, minAmount)) {
 
             loggerUtils.printLogStatement(LogLevelEnum.INFO,
                     "Transaction rejected - below minimum eligible amount: " + txnAmount);
@@ -67,9 +69,9 @@ public class RewardUpiService {
             return null;
         }
 
-        Set<String> givenOneTimeRewardSet = rewardTransactionDetailRepository.findGivenOnetimeRewards(mobileNumber, eventType, oneTimeRewardIds, pointStatus).stream().map(RewardTransactionDetail::getRewardMessageId).collect(Collectors.toSet());
+        Set<String> givenOneTimeRewardSet = rewardTransactionDetailRepository.findGivenOnetimeRewards(mobileNumber, eventType, oneTimeRewardIds, pointStatus, minAmount).stream().map(RewardTransactionDetail::getRewardMessageId).collect(Collectors.toSet());
 
-        List<RewardTransactionDetail> transactions = rewardTransactionDetailRepository.findCurrentMonthTransactions(mobileNumber, eventType);
+        List<RewardTransactionDetail> transactions = rewardTransactionDetailRepository.findCurrentMonthTransactions(mobileNumber, eventType, minAmount);
 
         if (CollectionUtils.isEmpty(transactions)) {
             loggerUtils.printLogStatement(LogLevelEnum.DEBUG, "No transactions found for current month");
@@ -230,8 +232,7 @@ public class RewardUpiService {
         return date.get(wf.weekOfWeekBasedYear()) == now.get(wf.weekOfWeekBasedYear()) && date.getYear() == now.getYear();
     }
 
-    private boolean isGlobalEligible(BigDecimal txnAmount) {
-        Integer minAmount = upiRewardCampaignConfig.getMinimumEligibleAmount();
+    private boolean isGlobalEligible(BigDecimal txnAmount, Integer minAmount) {
 
         return minAmount == null ||
                 txnAmount.compareTo(BigDecimal.valueOf(minAmount)) >= 0;
