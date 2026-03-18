@@ -2,6 +2,7 @@ package com.finvasia.refer.reward.data.service;
 
 import com.finvasia.common.dto.reward.RewardEventResponse;
 import com.finvasia.common.enums.LogLevelEnum;
+import com.finvasia.common.enums.TpapRewardEnum;
 import com.finvasia.common.logging.LoggerUtils;
 import com.finvasia.nbdb.entity.RewardTransactionDetail;
 import com.finvasia.nbdb.repository.RewardTransactionDetailRepository;
@@ -176,14 +177,22 @@ public class RewardUpiService {
             return count >= milestone.getTransactionNumber();
         }
 
-        if (milestone.getP2pCount() != null) {
+        if (milestone.getP2pCount() != null && monthlyTxns.get(0).getTransactionType().equalsIgnoreCase(TpapRewardEnum.P2P.toString())) {
             long p2p = monthlyTxns.stream().filter(txn -> "P2P".equalsIgnoreCase(txn.getTransactionType()) && txn.getTransactionAmount().compareTo(BigDecimal.valueOf(milestone.getMinAmount())) >= 0).count();
             return p2p >= milestone.getP2pCount();
         }
 
-        if (milestone.getP2mCount() != null) {
+        if (milestone.getP2mCount() != null && monthlyTxns.get(0).getTransactionType().equalsIgnoreCase(TpapRewardEnum.P2M.toString())) {
             long p2m = monthlyTxns.stream().filter(txn -> "P2M".equalsIgnoreCase(txn.getTransactionType())  && txn.getTransactionAmount().compareTo(BigDecimal.valueOf(milestone.getMinAmount())) >= 0).count();
             return p2m >= milestone.getP2mCount();
+        }
+
+        if (milestone.getP2mCount() != null && milestone.getP2mCount() != null) {
+            long p2m = monthlyTxns.stream().filter(txn -> "P2M".equalsIgnoreCase(txn.getTransactionType())  && txn.getTransactionAmount().compareTo(BigDecimal.valueOf(milestone.getMinAmount())) >= 0).count();
+            long p2p = monthlyTxns.stream().filter(txn -> "P2P".equalsIgnoreCase(txn.getTransactionType()) && txn.getTransactionAmount().compareTo(BigDecimal.valueOf(milestone.getMinAmount())) >= 0).count();
+
+            return p2m >= milestone.getP2mCount() && p2p >= milestone.getP2pCount();
+
         }
 
         return false;
@@ -197,28 +206,83 @@ public class RewardUpiService {
 
         List<RewardTransactionDetail> dailyTxns = transactions.stream().filter(txn -> dateTimeUtils.toLocalDate(txn.getCreatedOn()).equals(today)).toList();
 
-        if (milestone.getP2pCount() != null) {
+        if (milestone.getP2pCount() != null && transactions.get(0).getTransactionType().equalsIgnoreCase(TpapRewardEnum.P2P.toString())) {
             long count = dailyTxns.stream().filter(txn -> "P2P".equalsIgnoreCase(txn.getTransactionType())).count();
-            return count == milestone.getP2pCount();
+            return count >= milestone.getP2pCount();
         }
 
-        if (milestone.getP2mCount() != null) {
+        if (milestone.getP2mCount() != null && transactions.get(0).getTransactionType().equalsIgnoreCase(TpapRewardEnum.P2M.toString())) {
             long count = dailyTxns.stream().filter(txn -> "P2M".equalsIgnoreCase(txn.getTransactionType())).count();
-            return count == milestone.getP2mCount();
+            return count >= milestone.getP2mCount();
         }
 
         return false;
     }
 
-    private boolean checkWeeklyRule(RewardMilestone milestone, List<RewardTransactionDetail> transactions, Set<String> givenWeeklyRewardSet) {
+//    private boolean checkWeeklyRule(RewardMilestone milestone, List<RewardTransactionDetail> transactions, Set<String> givenWeeklyRewardSet) {
+//
+//        if (givenWeeklyRewardSet.contains(milestone.getId())) return false;
+//
+//        if (milestone.getDays() == null) return false;
+//
+//        Set<String> completedDays = transactions.stream().map(txn -> dateTimeUtils.toLocalDate(txn.getCreatedOn())).filter(this::isCurrentWeek).map(date -> date.getDayOfWeek().name()).collect(Collectors.toSet());
+//
+//        return completedDays.containsAll(milestone.getDays());
+//    }
+    private boolean checkWeeklyRule(RewardMilestone milestone,
+                                    List<RewardTransactionDetail> transactions,
+                                    Set<String> givenWeeklyRewardSet) {
 
-        if (givenWeeklyRewardSet.contains(milestone.getId())) return false;
 
-        if (milestone.getDays() == null) return false;
+        if (givenWeeklyRewardSet.contains(milestone.getId())) {
+            return false;
+        }
 
-        Set<String> completedDays = transactions.stream().map(txn -> dateTimeUtils.toLocalDate(txn.getCreatedOn())).filter(this::isCurrentWeek).map(date -> date.getDayOfWeek().name()).collect(Collectors.toSet());
 
-        return completedDays.containsAll(milestone.getDays());
+        if (milestone.getDays() == null || milestone.getDays().isEmpty()) {
+            return false;
+        }
+
+        String today = LocalDate.now().getDayOfWeek().name();
+
+        if (!milestone.getDays().contains(today)) {
+            return false;
+        }
+
+
+        List<RewardTransactionDetail> weeklyTxns = transactions.stream()
+                .filter(txn -> isCurrentWeek(dateTimeUtils.toLocalDate(txn.getCreatedOn())))
+                .collect(Collectors.toList());
+
+
+        long p2pCount = weeklyTxns.stream()
+                .filter(txn -> "P2P".equalsIgnoreCase(txn.getTransactionSubType()))
+                .count();
+
+        long p2mCount = weeklyTxns.stream()
+                .filter(txn -> "P2M".equalsIgnoreCase(txn.getTransactionSubType()))
+                .count();
+
+
+        if (milestone.getP2pCount() != null && p2pCount >= milestone.getP2pCount()) {
+            return false;
+        }
+
+
+        if (milestone.getP2mCount() != null && p2mCount >= milestone.getP2mCount()) {
+            return false;
+        }
+
+
+        Set<String> completedDays = weeklyTxns.stream()
+                .map(txn -> dateTimeUtils.toLocalDate(txn.getCreatedOn()).getDayOfWeek().name())
+                .collect(Collectors.toSet());
+
+        if (!completedDays.containsAll(milestone.getDays())) {
+            return false;
+        }
+
+        return true;
     }
 
     private boolean isCurrentWeek(LocalDate date) {
