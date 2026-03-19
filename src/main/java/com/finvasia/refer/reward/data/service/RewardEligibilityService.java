@@ -341,70 +341,7 @@ public class RewardEligibilityService {
             RewardEligibilityMessage rewardEligibilityMessage = getEligibleMessage(TpapRewardEnum.UPI_REGISTRATION.getValue().equalsIgnoreCase(referAndReward.getEventType()) ? TpapRewardEnum.UPI_REGISTRATION.getMessageId() : TpapRewardEnum.RUPAY_CC.getMessageId(), TpapRewardEnum.UPI.getValue().toLowerCase());
             return new RewardEventResponse(true, rewardEligibilityMessage.message(), rewardEligibilityMessage.title());
         }
-        Date startDate = dateTimeUtils.startOfMonth();
-        Date endDate = dateTimeUtils.currentDate();
-        long rewardId = referAndReward.getId();
-        Object jsonObject = referAndRewardData.get(ModuleNameEnum.TPAP.getValue().toUpperCase());
-        MonthlyUpiRewardStats criteria = null;
-        if (Objects.nonNull(jsonObject)) {
-            String jsonString = gson.toJson(jsonObject);
-            criteria = gson.fromJson(jsonString, MonthlyUpiRewardStats.class);
-        }
-        Long amountCriteria = criteria.getUpiPerMonthHighTransactionCriteria().getAmount();
-        MonthlyUpiTransactionStats monthlyUpiTransactionStats = rewardTransactionDetailRepository.getMonthlyUpiTransactionStats(rewardId, amountCriteria, startDate, endDate);
-
-
-        boolean highAmountTransaction = transactionAmount >= amountCriteria;
-        boolean isP2POrP2M = TpapRewardEnum.P2P.getValue().equalsIgnoreCase(transactionType) ||
-                TpapRewardEnum.P2M.getValue().equalsIgnoreCase(transactionType);
-
-        if (isP2POrP2M || highAmountTransaction) {
-            int totalTxn = rewardTransactionDetailRepository.countByRewardIdAndTransactionTypeAndIsEligibleForRetryFalse(rewardId, transactionType);
-
-            if (criteria.getFirstP2PAndP2MTransaction() == totalTxn) {
-
-                loggerUtils.printLogStatement(LogLevelEnum.INFO, "First P2P or P2M transaction");
-                assignRewardMessageId(referAndReward, String.valueOf(monthlyUpiTransactionStats.getHighValueTxnCount()), 0.0);
-                RewardEligibilityMessage rewardEligibilityMessage = getEligibleMessage(transactionType.toLowerCase(), TpapRewardEnum.UPI.getValue().toLowerCase());
-                return new RewardEventResponse(true, rewardEligibilityMessage.message(), rewardEligibilityMessage.title());
-
-            }
-
-            Long threeP2PTransaction = criteria.getThreeP2PTransaction();
-
-            Long twoP2MTransaction = criteria.getTwoP2MTransaction();
-
-            Long twoP2PTransaction = criteria.getTwoP2PTransaction();
-
-            Long threeP2MTransaction = criteria.getThreeP2MTransaction();
-
-            boolean comboEligible = (Objects.equals(monthlyUpiTransactionStats.getP2pTxnCount(), threeP2PTransaction) && Objects.equals(monthlyUpiTransactionStats.getP2mTxnCount(), twoP2MTransaction)) || (Objects.equals(monthlyUpiTransactionStats.getP2pTxnCount(), twoP2PTransaction) && Objects.equals(monthlyUpiTransactionStats.getP2mTxnCount(), threeP2MTransaction));
-
-            loggerUtils.printLogStatement(LogLevelEnum.INFO, "p2p transaction count :{} , and p2m transaction count :{}", monthlyUpiTransactionStats.getP2pTxnCount(), monthlyUpiTransactionStats.getP2mTxnCount());
-
-            Long upiPerMonthHighTxnCriteriaCount = criteria.getUpiPerMonthHighTransactionCriteria()
-                    .getTransactionCount();
-            loggerUtils.printLogStatement(LogLevelEnum.INFO, "upi per month transaction criteria count :{}", monthlyUpiTransactionStats.getHighValueTxnCount());
-
-            if (comboEligible || Objects.equals(monthlyUpiTransactionStats.getHighValueTxnCount(), upiPerMonthHighTxnCriteriaCount)) {
-                assignRewardMessageId(referAndReward, String.valueOf(monthlyUpiTransactionStats.getHighValueTxnCount()), 0.0);
-                RewardEligibilityMessage rewardEligibilityMessage = getEligibleMessage(String.valueOf(monthlyUpiTransactionStats.getHighValueTxnCount()), TpapRewardEnum.UPI.getValue().toLowerCase());
-                return new RewardEventResponse(true, rewardEligibilityMessage.message(), rewardEligibilityMessage.title());
-
-            }
-
-            Long seventhMonthlyUpiTransaction = criteria.getSeventMonthlyUpiTransaction();
-            if (Objects.equals(monthlyUpiTransactionStats.getTotalTxnCount(), seventhMonthlyUpiTransaction)) {
-                loggerUtils.printLogStatement(LogLevelEnum.INFO, "seventh monthly upi transaction");
-                assignRewardMessageId(referAndReward, String.valueOf(seventhMonthlyUpiTransaction), 0.0);
-                RewardEligibilityMessage rewardEligibilityMessage = getEligibleMessage(String.valueOf(seventhMonthlyUpiTransaction), TpapRewardEnum.UPI.getValue().toLowerCase());
-                return new RewardEventResponse(true, rewardEligibilityMessage.message(), rewardEligibilityMessage.title());
-
-            }
-        }
-
-        return new RewardEventResponse(false
-                , null, null);
+        return null;
     }
 
 
