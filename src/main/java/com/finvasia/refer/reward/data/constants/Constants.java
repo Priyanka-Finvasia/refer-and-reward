@@ -103,7 +103,6 @@ public interface Constants {
         public static final String REWARD_MESSAGE = "reward_message";
         public static final String REVEALING_MESSAGE = "revealingMessage";
         public static final String REFERRAL_MESSAGE_ID = "referral";
-        public static final List<String> oneTimeRewardIds = List.of("FIRST_UPI_TXN", "SECOND_UPI_TXN", "THIRD_UPI_TXN", "SEVENTH_ONETIME_TXN");
         public static final List<String> pointStatus = List.of("ACTIVE", "PROVISIONAL");
 
         private StringConstants() {

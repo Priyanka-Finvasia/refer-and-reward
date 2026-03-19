@@ -11,6 +11,7 @@ import com.finvasia.refer.reward.data.dto.RewardMessage;
 import com.finvasia.refer.reward.data.dto.RewardMessageConfig;
 import com.finvasia.refer.reward.data.dto.RewardMilestone;
 import com.finvasia.refer.reward.data.dto.UpiRewardCampaignConfig;
+import com.finvasia.refer.reward.data.enums.RewardScope;
 import com.finvasia.refer.reward.data.util.DateTimeUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
@@ -21,6 +22,7 @@ import java.time.temporal.WeekFields;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -32,13 +34,20 @@ public class RewardUpiService {
     private final UpiRewardCampaignConfig upiRewardCampaignConfig;
     private final RewardMessageConfig referAndRewardMessage;
     private final RewardTransactionDetailRepository rewardTransactionDetailRepository;
+    private final List<String> oneTimeRewardIds;
 
-    public RewardUpiService(LoggerUtils loggerUtils, DateTimeUtils dateTimeUtils, UpiRewardCampaignConfig upiRewardCampaignConfig, RewardMessageConfig referAndRewardMessage, RewardTransactionDetailRepository rewardTransactionDetailRepository) {
+    public RewardUpiService(LoggerUtils loggerUtils, DateTimeUtils dateTimeUtils, UpiRewardCampaignConfig upiRewardCampaignConfig, RewardMessageConfig referAndRewardMessage, RewardTransactionDetailRepository rewardTransactionDetailRepository, Set<String> oneTimeRewardIds) {
         this.loggerUtils = loggerUtils;
         this.dateTimeUtils = dateTimeUtils;
         this.upiRewardCampaignConfig = upiRewardCampaignConfig;
         this.referAndRewardMessage = referAndRewardMessage;
         this.rewardTransactionDetailRepository = rewardTransactionDetailRepository;
+        this.oneTimeRewardIds = Optional.ofNullable(upiRewardCampaignConfig.getRewardMilestones())
+                .orElse(List.of())
+                .stream()
+                .filter(m -> m.getScope() == RewardScope.ONETIME && Boolean.TRUE.equals(m.getActive()))
+                .map(RewardMilestone::getId)
+                .toList();
     }
 
     public RewardEventResponse getUpiReward(RewardTransactionDetail rewardTransactionDetail, String mobileNumber, String eventType) {
@@ -65,7 +74,7 @@ public class RewardUpiService {
             return buildRewardResponse(null);
         }
 
-        Set<String> givenOneTimeRewardSet = rewardTransactionDetailRepository.findGivenOnetimeRewards(mobileNumber, eventType, Constants.StringConstants.oneTimeRewardIds, Constants.StringConstants.pointStatus, minAmount).stream().map(RewardTransactionDetail::getRewardMessageId).collect(Collectors.toSet());
+        Set<String> givenOneTimeRewardSet = rewardTransactionDetailRepository.findGivenOnetimeRewards(mobileNumber, eventType, oneTimeRewardIds, Constants.StringConstants.pointStatus, minAmount).stream().map(RewardTransactionDetail::getRewardMessageId).collect(Collectors.toSet());
 
         List<RewardTransactionDetail> transactions = rewardTransactionDetailRepository.findCurrentMonthTransactions(mobileNumber, eventType, minAmount);
 

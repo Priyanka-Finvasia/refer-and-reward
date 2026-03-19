@@ -122,7 +122,7 @@ public class ReferAndRewardDashboardService {
         referRewardDashboardResponse.setCurrencyValue(Objects.requireNonNullElse(rewardTransactionDetail.getDenomination(), BigDecimal.ZERO));
 
         RewardMessage rewardMessage = getEligibilityMessage(rewardTransactionDetail.getRewardMessageId());
-        String message = getEligibleMessage(rewardTransactionDetail,rewardMessage.getRevealedCardMessage());
+        String message = getEligibleMessage(rewardTransactionDetail, rewardMessage.getRevealedCardMessage());
 
         if (isPointReward(rewardTransactionDetail.getRewardType())) {
 
@@ -161,7 +161,7 @@ public class ReferAndRewardDashboardService {
         RewardTransactionDetail rewardTransactionDetail = rewardTransactionDetailRepository.findById(Long.valueOf(referRewardsId)).orElseThrow(() -> new ValidationException(ReferAndRewardDataServiceErrorMessageCodeEnum.NO_REWARD_FOUND));
 
         RewardMessage rewardMessage = getEligibilityMessage(rewardTransactionDetail.getRewardMessageId());
-        String rewardsMessage = getEligibleMessage(rewardTransactionDetail,rewardMessage.getRevealingMessage());
+        String rewardsMessage = getEligibleMessage(rewardTransactionDetail, rewardMessage.getRevealingMessage());
 
         Date rewardExpiredDate = Optional.ofNullable(rewardTransactionDetail.getExpiryDate()).orElseGet(() -> dateTimeUtils.getExpireDateIfNull(rewardTransactionDetail.getCreatedOn()));
 
