@@ -16,7 +16,6 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import org.springframework.http.ResponseEntity;
-import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -26,20 +25,19 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping(DashBoardServiceApi.API_PREFIX)
-@Validated
 public class ReferAndRewardDashboardController extends GenericController {
 
-    private final ReferAndRewardDashboardService dashboardService;
+    private final ReferAndRewardDashboardService referAndRewardDashboardService;
 
 
-    public ReferAndRewardDashboardController(ReferAndRewardDashboardService dashboardService) {
-        this.dashboardService = dashboardService;
+    public ReferAndRewardDashboardController(ReferAndRewardDashboardService referAndRewardDashboardService) {
+        this.referAndRewardDashboardService = referAndRewardDashboardService;
     }
 
     @PostMapping(DashBoardServiceApi.REWARD_LIST)
     public ResponseEntity<ResponseBO<DashboardResponse>> getReferAndRewardList(@Valid  @RequestBody RewardListRequest rewardListRequest, HttpServletRequest httpServletRequest){
 
-        DashboardResponse dashboardResponse = dashboardService.getReferAndRewardList(rewardListRequest);
+        DashboardResponse dashboardResponse = referAndRewardDashboardService.getReferAndRewardList(rewardListRequest);
 
         return sendResponse(dashboardResponse, RESPONSE_SUCCESS,httpServletRequest);
     }
@@ -51,7 +49,7 @@ public class ReferAndRewardDashboardController extends GenericController {
 
     String referRewardsId, HttpServletRequest httpServletRequest){
 
-        UnlockRewardResponse unlockRewardResponse =  dashboardService.unlockRewards(referRewardsId);
+        UnlockRewardResponse unlockRewardResponse =  referAndRewardDashboardService.unlockRewards(referRewardsId);
 
         return sendResponse(unlockRewardResponse, RESPONSE_SUCCESS,httpServletRequest);
     }
