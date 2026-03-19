@@ -207,30 +207,9 @@ public class ReferAndRewardDataService {
         TransactionRequest transactionRequest = createTransactionRequest(customerTransactionRequest,
                 requestId);
 
-//        CommonReferAndRewardResponse commonReferAndRewardResponse = callVendorApi(transactionRequest,
-//                mobileNumber, propertiesConfig.getReferAndRewardProcessTransactionApiUrl());
-        String response = "{\n" +
-                "    \"responseCode\": 200,\n" +
-                "    \"message\": \"Data processed successfully\",\n" +
-                "    \"payload\": {\n" +
-                "        \"requestId\": \"vYdx9iys15fz\",\n" +
-                "        \"rewards\": [\n" +
-                "            {\n" +
-                "                \"denomination\": 30,\n" +
-                "                \"accrualDate\": \"10Sep2025\",\n" +
-                "                \"expiryDate\": \"10Sep2028\",\n" +
-                "                \"pointStatus\": \"PROVISIONAL\",\n" +
-                "                \"offerId\": \"FINFUTECH_WELCOME_BONUS_ON_FIRST_PAYMENT_V2\",\n" +
-                "                \"kind\": \"POINT\",\n" +
-                "                \"currency\": \"INR\",\n" +
-                "                \"currencyValue\": 30\n" +
-                "            }\n" +
-                "        ]\n" +
-                "    },\n" +
-                "    \"errors\": null\n" +
-                "}";
+        CommonReferAndRewardResponse commonReferAndRewardResponse = callVendorApi(transactionRequest,
+                mobileNumber, propertiesConfig.getReferAndRewardProcessTransactionApiUrl());
 
-        CommonReferAndRewardResponse commonReferAndRewardResponse = converter.convertJsonToObject(response, CommonReferAndRewardResponse.class);
         return handleReferAndRewardResponse(commonReferAndRewardResponse, mobileNumber, customerTransactionRequest, requestId, StringConstants.TRANSACTION_PROCESS, commonReferAndRewardResponse == null,
                 noNeedToSave);
 
@@ -362,7 +341,7 @@ public class ReferAndRewardDataService {
         String transactionType = null;
         double transactionAmount = 0.0;
         String subTransactionType = null;
-        RewardEventResponse eligibilityResponse = null;
+        RewardEventResponse eligibilityResponse;
 
         RewardTransactionDetail rewardTransactionDetail = getOrCreateRewardTransactionDetail(alreadySaved, requestId);
 
