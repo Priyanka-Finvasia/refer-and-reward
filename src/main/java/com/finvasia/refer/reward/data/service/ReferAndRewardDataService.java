@@ -65,6 +65,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.retry.annotation.Backoff;
 import org.springframework.retry.annotation.Retryable;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
@@ -88,6 +89,7 @@ public class ReferAndRewardDataService {
     private final ReferralRewardService referralRewardService;
     private final ProcessCustomerService processCustomerService;
     private final Gson gson;
+    private final RewardUpiService rewardUpiService;
 
     public ReferAndRewardDataService(LoggerUtils loggerUtils, PropertiesConfig propertiesConfig,
             Converter converter, RestUtils restUtils, EncryptDecryptUtil encryptDecryptUtil,
@@ -97,7 +99,7 @@ public class ReferAndRewardDataService {
             RewardEligibilityService rewardEligibilityService,
             @Qualifier("referAndRewardData") Map<String, Object> referAndRewardFileMap,
             @Lazy RewardAsyncService rewardAsyncService, ReferralRewardService referralRewardService,
-            @Lazy ProcessCustomerService processCustomerService, Gson gson
+            @Lazy ProcessCustomerService processCustomerService, Gson gson, RewardUpiService rewardUpiService
     ) {
         super();
         this.loggerUtils = loggerUtils;
@@ -115,6 +117,7 @@ public class ReferAndRewardDataService {
         this.referralRewardService = referralRewardService;
         this.processCustomerService = processCustomerService;
         this.gson = gson;
+        this.rewardUpiService = rewardUpiService;
     }
 
     @Retryable(retryFor = {HttpClientErrorException.class,
@@ -338,6 +341,7 @@ public class ReferAndRewardDataService {
         String transactionType = null;
         double transactionAmount = 0.0;
         String subTransactionType = null;
+        RewardEventResponse eligibilityResponse;
 
         RewardTransactionDetail rewardTransactionDetail = getOrCreateRewardTransactionDetail(alreadySaved, requestId);
 
@@ -377,8 +381,11 @@ public class ReferAndRewardDataService {
 
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "Refer and Reward record saved successfully for mobileNumber={}, requestId={}", mobileNumber, requestId);
 
-        RewardEventResponse eligibilityResponse = getEligibilityResponse(eventType, referAndReward, transactionType, transactionAmount);
-
+        if (TpapRewardEnum.UPI.getValue().equalsIgnoreCase(eventType)) {
+            eligibilityResponse = rewardUpiService.getUpiReward(reward.getTransactionDetailList().get(0), mobileNumber, eventType);
+        }else {
+             eligibilityResponse = getEligibilityResponse(eventType, referAndReward, transactionType, transactionAmount);
+        }
         return new ReferAndRewardResult(referAndReward, eligibilityResponse);
     }
 
@@ -619,7 +626,7 @@ public class ReferAndRewardDataService {
 
     private RewardEventResponse getEligibilityResponse(String eventType, ReferAndReward referAndReward, String transactionType, double transactionAmount)
     {
-        if (TpapRewardEnum.UPI.getValue().equalsIgnoreCase(eventType) || TpapRewardEnum.UPI_REGISTRATION.getValue().equalsIgnoreCase(eventType) || TpapRewardEnum.RUPAY_CC.getValue().equalsIgnoreCase(eventType)) {
+        if (TpapRewardEnum.UPI_REGISTRATION.getValue().equalsIgnoreCase(eventType) || TpapRewardEnum.RUPAY_CC.getValue().equalsIgnoreCase(eventType)) {
             return rewardEligibilityService.checkTpapRewardEligibility(referAndReward, transactionType != null ? transactionType : "", transactionAmount);
         } else if (OnboardingRewardEnum.ALL_IN_ONE_ACCOUNT_OPEN.getValue().equalsIgnoreCase(eventType)) {
             return new RewardEventResponse(true, null, null);
@@ -658,4 +665,14 @@ public class ReferAndRewardDataService {
         }
     }
 
+    @Async("taskExecutor")
+    public void processCustomerAsync(
+            CustomerReferAndRewardRequest customerReferAndRewardRequest) {
+        processCustomerRequest(customerReferAndRewardRequest);
+    }
+
+
+    public void sendEventAndUserAttributeToWebEngage(WebEngageEvent webEngageEvent) {
+        rewardAsyncService.sendEventAndUserAttributeToWebEngage(webEngageEvent);
+    }
 }

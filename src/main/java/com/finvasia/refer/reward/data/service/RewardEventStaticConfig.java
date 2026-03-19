@@ -26,9 +26,6 @@ public class RewardEventStaticConfig {
             OnboardingRewardEnum.ALL_IN_ONE_ACCOUNT_OPEN.getValue().toUpperCase(),
             WebEngageEventType.ONBOARDING.getValue().toLowerCase(),
 
-            TpapRewardEnum.UPI.getValue().toUpperCase(),
-            TpapRewardEnum.UPI.getMessageId(),
-
             TpapRewardEnum.RUPAY_CC.getValue().toUpperCase(),
             TpapRewardEnum.RUPAY_CC.getMessageId(),
 
