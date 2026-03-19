@@ -189,9 +189,9 @@ public class RewardUpiService {
 
             totalCount++;
 
-            if ("P2P".equalsIgnoreCase(txn.getTransactionType())) {
+            if (TpapRewardEnum.P2P.toString().equalsIgnoreCase(txn.getTransactionType())) {
                 p2pCount++;
-            } else if ("P2M".equalsIgnoreCase(txn.getTransactionType())) {
+            } else if (TpapRewardEnum.P2M.toString().equalsIgnoreCase(txn.getTransactionType())) {
                 p2mCount++;
             }
         }
@@ -224,12 +224,12 @@ public class RewardUpiService {
         List<RewardTransactionDetail> dailyTxns = transactions.stream().filter(txn -> dateTimeUtils.toLocalDate(txn.getCreatedOn()).equals(today)).toList();
 
         if (milestone.getP2pCount() != null && transactions.get(0).getTransactionType().equalsIgnoreCase(TpapRewardEnum.P2P.toString())) {
-            long count = dailyTxns.stream().filter(txn -> "P2P".equalsIgnoreCase(txn.getTransactionType())).count();
+            long count = dailyTxns.stream().filter(txn -> TpapRewardEnum.P2P.toString().equalsIgnoreCase(txn.getTransactionType())).count();
             return count >= milestone.getP2pCount();
         }
 
         if (milestone.getP2mCount() != null && transactions.get(0).getTransactionType().equalsIgnoreCase(TpapRewardEnum.P2M.toString())) {
-            long count = dailyTxns.stream().filter(txn -> "P2M".equalsIgnoreCase(txn.getTransactionType())).count();
+            long count = dailyTxns.stream().filter(txn -> TpapRewardEnum.P2M.toString().equalsIgnoreCase(txn.getTransactionType())).count();
             return count >= milestone.getP2mCount();
         }
 
@@ -254,9 +254,9 @@ public class RewardUpiService {
 
         List<RewardTransactionDetail> weeklyTxns = transactions.stream().filter(txn -> isCurrentWeek(dateTimeUtils.toLocalDate(txn.getCreatedOn()))).toList();
 
-        long p2pCount = weeklyTxns.stream().filter(txn -> "P2P".equalsIgnoreCase(txn.getTransactionSubType())).count();
+        long p2pCount = weeklyTxns.stream().filter(txn -> TpapRewardEnum.P2P.toString().equalsIgnoreCase(txn.getTransactionSubType())).count();
 
-        long p2mCount = weeklyTxns.stream().filter(txn -> "P2M".equalsIgnoreCase(txn.getTransactionSubType())).count();
+        long p2mCount = weeklyTxns.stream().filter(txn -> TpapRewardEnum.P2M.toString().equalsIgnoreCase(txn.getTransactionSubType())).count();
 
         if (milestone.getP2pCount() != null && p2pCount >= milestone.getP2pCount()) {
             return false;
