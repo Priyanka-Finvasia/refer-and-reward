@@ -11,6 +11,5 @@ public class RewardMessage {
     private String unrevealedTitle;
     private String unrevealedMessage;
     private String revealedTitle;
-    //private String revealedMessage;
 
 }
