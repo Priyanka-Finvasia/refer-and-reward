@@ -8,7 +8,6 @@ import com.finvasia.nbdb.entity.RewardTransactionDetail;
 import com.finvasia.nbdb.repository.RewardTransactionDetailRepository;
 import com.finvasia.refer.reward.data.config.PropertiesConfig;
 import com.finvasia.refer.reward.data.constants.Constants;
-import com.finvasia.refer.reward.data.dto.CustomerReferAndRewardRequest;
 import com.finvasia.refer.reward.data.enums.WebengageRequestFieldEnum;
 import com.finvasia.refer.reward.data.model.WebEngageEvent;
 import com.finvasia.refer.reward.data.util.Converter;
@@ -18,27 +17,18 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
-import org.springframework.context.annotation.Lazy;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 @Service
 @RequiredArgsConstructor
 public class RewardAsyncService {
-    @Lazy
-    private final ReferAndRewardDataService referAndRewardDataService;
+
     private final WebEngageUtils webEngageUtils;
     private final PropertiesConfig propertiesConfig;
     private final Converter converter;
     private final DateTimeUtils dateTimeUtils;
     private final RewardTransactionDetailRepository rewardTransactionDetailRepository;
-
-
-    @Async("taskExecutor")
-    public void processCustomerAsync(
-            CustomerReferAndRewardRequest customerReferAndRewardRequest) {
-        referAndRewardDataService.processCustomerRequest(customerReferAndRewardRequest);
-    }
 
     @Async("taskExecutor")
     public void sendEventAndUserAttributeToWebEngage(WebEngageEvent webEngageEvent) {

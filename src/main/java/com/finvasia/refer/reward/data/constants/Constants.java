@@ -1,5 +1,7 @@
 package com.finvasia.refer.reward.data.constants;
 
+import java.util.List;
+
 public interface Constants {
 
     final class ReferAndRewardDataServiceApi {
@@ -101,6 +103,7 @@ public interface Constants {
         public static final String REWARD_MESSAGE = "reward_message";
         public static final String REVEALING_MESSAGE = "revealingMessage";
         public static final String REFERRAL_MESSAGE_ID = "referral";
+        public static final List<String> pointStatus = List.of("ACTIVE", "PROVISIONAL");
 
         private StringConstants() {
         }

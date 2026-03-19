@@ -129,4 +129,9 @@ public class DateTimeUtils {
     }
 
 
+    public LocalDate toLocalDate(Date date) {
+        return date.toInstant()
+                .atZone(ZoneId.systemDefault())
+                .toLocalDate();
+    }
 }
