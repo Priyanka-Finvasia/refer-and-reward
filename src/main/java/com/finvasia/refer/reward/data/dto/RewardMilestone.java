@@ -3,6 +3,7 @@ package com.finvasia.refer.reward.data.dto;
 import java.util.List;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.finvasia.refer.reward.data.enums.RewardScope;
 import lombok.Data;
 
 @Data
@@ -12,7 +13,7 @@ public class RewardMilestone {
     private String id;
     @JsonProperty("transaction_number")
     private Integer transactionNumber;
-    private String scope;
+    private RewardScope scope;
     @JsonProperty("reward_boost")
     private Integer rewardBoost;
     @JsonProperty("max_trigger")
