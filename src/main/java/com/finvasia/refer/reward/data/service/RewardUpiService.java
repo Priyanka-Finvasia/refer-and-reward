@@ -78,6 +78,21 @@ public class RewardUpiService {
 
         List<RewardTransactionDetail> transactions = rewardTransactionDetailRepository.findCurrentMonthTransactions(mobileNumber, eventType, minAmount);
 
+        int todayTotalDenomination = transactions.stream()
+                .filter(txn -> dateTimeUtils.toLocalDate(txn.getCreatedOn())
+                        .equals(LocalDate.now()))
+                .map(RewardTransactionDetail::getDenomination)
+                .filter(Objects::nonNull)
+                .reduce(BigDecimal.ZERO, BigDecimal::add)
+                .intValue();
+
+        if(todayTotalDenomination >= upiRewardCampaignConfig.getDailyRewardCap())
+        {
+            loggerUtils.printLogStatement(LogLevelEnum.INFO, "Daily reward caping already completed: " + upiRewardCampaignConfig.getDailyRewardCap());
+
+            return buildRewardResponse(null);
+        }
+
         if (CollectionUtils.isEmpty(transactions)) {
             loggerUtils.printLogStatement(LogLevelEnum.DEBUG, "No transactions found for current month");
             return buildRewardResponse(null);
