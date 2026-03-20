@@ -226,7 +226,7 @@ public class ReferAndRewardDataService {
         transactionRequest.setTransactionId(customerTransactionRequest.getTransactionId());
         transactionRequest.setProduct(customerTransactionRequest.getTransactionSubType());
         if(propertiesConfig.isRangeParameterEnable()){
-            transactionRequest.setRange("f");
+            transactionRequest.setRange(propertiesConfig.getProcessTransactionRange());
         }
         return transactionRequest;
     }
