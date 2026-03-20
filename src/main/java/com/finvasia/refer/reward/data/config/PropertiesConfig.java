@@ -86,6 +86,7 @@ public class PropertiesConfig {
     private final String transactionHisotryMessageFileUrl;
     private final boolean isRangeParameterEnable;
     private final String upiRewardCampaignConfigUrl;
+    private final String processTransactionRange;
 
     public PropertiesConfig(AwsSecretManagerUtil awsSecretManagerUtil,
             @Value("${fv.timestamp.buffer.count}") int fvTimestampBuffer,
@@ -156,7 +157,8 @@ public class PropertiesConfig {
             @Value("${refer.reward.eligibility.message.file.url}") String eligibilityRewardMessageFileUrl,
             @Value("${refer.reward.transaction.history.message.file.url}") String transactionHistoryMessageFileUrl,
             @Value("${range.value.enable}") boolean isRangeAttributePass,
-            @Value("${upi.reward.campaign.config.url}") String upiRewardCampaignConfigUrl
+            @Value("${upi.reward.campaign.config.url}") String upiRewardCampaignConfigUrl,
+            @Value("${process.transaction.range}") String processTransactionRange
     ) {
         super();
 
@@ -241,5 +243,6 @@ public class PropertiesConfig {
         this.referralPointsEarned = referralPointsEarned;
         this.eventTypeList = eventTypeList;
         this.upiRewardCampaignConfigUrl = upiRewardCampaignConfigUrl;
+        this.processTransactionRange = processTransactionRange;
     }
 }
