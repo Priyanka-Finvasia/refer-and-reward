@@ -17,6 +17,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
 import java.math.BigDecimal;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.temporal.WeekFields;
 import java.util.ArrayList;
@@ -276,7 +277,18 @@ public class RewardUpiService {
             return false;
         }
 
-        List<RewardTransactionDetail> weeklyTxns = transactions.stream().filter(txn -> isCurrentWeek(dateTimeUtils.toLocalDate(txn.getCreatedOn()))).toList();
+        List<RewardTransactionDetail> weeklyTxns = transactions.stream()
+                .filter(txn -> isCurrentWeek(dateTimeUtils.toLocalDate(txn.getCreatedOn())))
+                .toList();
+
+
+        if (checkWeekdayStreak(weeklyTxns)) {
+            return true;
+        }
+
+        if (checkWeekendStreak(weeklyTxns)) {
+            return true;
+        }
 
         long p2pCount = weeklyTxns.stream().filter(txn -> TpapRewardEnum.P2P.toString().equalsIgnoreCase(txn.getTransactionSubType())).count();
 
@@ -307,5 +319,48 @@ public class RewardUpiService {
     private boolean isGlobalEligible(BigDecimal txnAmount, Integer minAmount) {
 
         return minAmount == null || txnAmount.compareTo(BigDecimal.valueOf(minAmount)) >= 0;
+    }
+
+    private boolean checkWeekdayStreak(List<RewardTransactionDetail> weeklyTxns) {
+
+        if (LocalDate.now().getDayOfWeek() != DayOfWeek.FRIDAY) {
+            return false;
+        }
+
+        Set<DayOfWeek> eligibleDays = weeklyTxns.stream()
+                .filter(txn -> txn.getTransactionAmount() != null
+                        && txn.getTransactionAmount().intValue() >= upiRewardCampaignConfig.getMinimumEligibleAmount())
+                .map(txn -> dateTimeUtils.toLocalDate(txn.getCreatedOn()).getDayOfWeek())
+                .collect(Collectors.toSet());
+
+        return eligibleDays.containsAll(Set.of(
+                DayOfWeek.MONDAY,
+                DayOfWeek.TUESDAY,
+                DayOfWeek.WEDNESDAY,
+                DayOfWeek.THURSDAY,
+                DayOfWeek.FRIDAY
+        ));
+    }
+
+    private boolean checkWeekendStreak(List<RewardTransactionDetail> weeklyTxns) {
+
+        if (LocalDate.now().getDayOfWeek() != DayOfWeek.SUNDAY) {
+            return false;
+        }
+
+        List<RewardTransactionDetail> eligibleTxns = weeklyTxns.stream()
+                .filter(txn -> txn.getTransactionAmount() != null
+                        && txn.getTransactionAmount().intValue() >= upiRewardCampaignConfig.getMinimumEligibleAmount())
+                .toList();
+
+        boolean hasSaturday = eligibleTxns.stream().anyMatch(txn ->
+                dateTimeUtils.toLocalDate(txn.getCreatedOn()).getDayOfWeek() == DayOfWeek.SATURDAY
+        );
+
+        boolean hasSunday = eligibleTxns.stream().anyMatch(txn ->
+                dateTimeUtils.toLocalDate(txn.getCreatedOn()).getDayOfWeek() == DayOfWeek.SUNDAY
+        );
+
+        return hasSaturday && hasSunday;
     }
 }
