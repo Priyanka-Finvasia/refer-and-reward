@@ -27,7 +27,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import static com.finvasia.refer.reward.data.service.RewardUpiStaticConfig.WEEKDAYS;
+import static com.finvasia.refer.reward.data.constants.Constants.StringConstants.WEEKDAYS;
 
 @Service
 public class RewardUpiService {
