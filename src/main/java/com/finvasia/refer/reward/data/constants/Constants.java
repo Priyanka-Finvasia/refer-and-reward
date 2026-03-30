@@ -1,6 +1,8 @@
 package com.finvasia.refer.reward.data.constants;
 
+import java.time.DayOfWeek;
 import java.util.List;
+import java.util.Set;
 
 public interface Constants {
 
@@ -104,6 +106,7 @@ public interface Constants {
         public static final String REVEALING_MESSAGE = "revealingMessage";
         public static final String REFERRAL_MESSAGE_ID = "referral";
         public static final List<String> pointStatus = List.of("ACTIVE", "PROVISIONAL");
+        public static final Set<DayOfWeek> WEEKDAYS = Set.of(DayOfWeek.MONDAY, DayOfWeek.TUESDAY, DayOfWeek.WEDNESDAY, DayOfWeek.THURSDAY, DayOfWeek.FRIDAY);
 
         private StringConstants() {
         }
