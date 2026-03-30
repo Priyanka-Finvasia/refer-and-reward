@@ -27,6 +27,8 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import static com.finvasia.refer.reward.data.service.RewardUpiStaticConfig.WEEKDAYS;
+
 @Service
 public class RewardUpiService {
 
@@ -333,13 +335,7 @@ public class RewardUpiService {
                 .map(txn -> dateTimeUtils.toLocalDate(txn.getCreatedOn()).getDayOfWeek())
                 .collect(Collectors.toSet());
 
-        return eligibleDays.containsAll(Set.of(
-                DayOfWeek.MONDAY,
-                DayOfWeek.TUESDAY,
-                DayOfWeek.WEDNESDAY,
-                DayOfWeek.THURSDAY,
-                DayOfWeek.FRIDAY
-        ));
+        return eligibleDays.containsAll(WEEKDAYS);
     }
 
     private boolean checkWeekendStreak(List<RewardTransactionDetail> weeklyTxns) {
