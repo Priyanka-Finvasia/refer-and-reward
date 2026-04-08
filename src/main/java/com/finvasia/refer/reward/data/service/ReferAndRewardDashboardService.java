@@ -7,6 +7,8 @@ import com.finvasia.common.logging.LoggerMasking;
 import com.finvasia.common.logging.LoggerUtils;
 import com.finvasia.nbdb.entity.ReferAndReward;
 import com.finvasia.nbdb.entity.RewardTransactionDetail;
+import com.finvasia.nbdb.enums.RewardTypeEnum;
+import com.finvasia.nbdb.model.rr.RewardListSummaryDTO;
 import com.finvasia.nbdb.repository.RewardTransactionDetailRepository;
 import com.finvasia.refer.reward.data.config.PropertiesConfig;
 import com.finvasia.refer.reward.data.constants.Constants;
@@ -38,11 +40,7 @@ import org.springframework.util.StringUtils;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.util.Date;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
 
 @Service
 public class ReferAndRewardDashboardService {
@@ -92,11 +90,9 @@ public class ReferAndRewardDashboardService {
     }
 
     private DashboardSummary getDashboardSummary(List<RewardTransactionDetail> transactionDetailList) {
-        DashboardSummary dashboardSummary = new DashboardSummary();
         List<Long> transactionIds = transactionDetailList.stream().map(RewardTransactionDetail::getId).filter(Objects::nonNull).toList();
-        BigDecimal totalBoost = rewardTransactionDetailRepository.findActiveNonExpiredBoostByTransactionIds(transactionIds,new Date());
-        dashboardSummary.setBoost(totalBoost);
-        return dashboardSummary;
+        RewardListSummaryDTO totalBoost = rewardTransactionDetailRepository.findRewardSummary(transactionIds,new Date());
+        return new DashboardSummary(totalBoost.getTotalBoost(), totalBoost.getTotalCashback(), totalBoost.getTotalGold());
     }
 
     private List<ReferRewardDashboardResponse> getReferRewardDashBoardResponse(List<RewardTransactionDetail> transactionDetailList) {
@@ -124,18 +120,22 @@ public class ReferAndRewardDashboardService {
         String message = getEligibleMessage(rewardTransactionDetail,rewardMessage.getRevealedCardMessage());
 
         if (isPointReward(rewardTransactionDetail.getRewardType())) {
-
-            referRewardDashboardResponse.setRewardType(StringConstants.BOOST);
+            referRewardDashboardResponse.setRewardType(RewardTypeEnum.BOOST.getDisplayName());
             referRewardDashboardResponse.setMessage(message);
-
+        } else if(isGoldReward(rewardTransactionDetail.getRewardType())) {
+            referRewardDashboardResponse.setRewardType(RewardTypeEnum.GOLD.getDisplayName());
+            referRewardDashboardResponse.setMessage(message);
         } else {
-            referRewardDashboardResponse.setRewardType(StringConstants.CASH_BACK);
+            referRewardDashboardResponse.setRewardType(RewardTypeEnum.CASHBACK.getDisplayName());
             referRewardDashboardResponse.setMessage(message);
         }
     }
 
     private boolean isPointReward(String rewardType) {
-        return !StringUtils.hasText(rewardType) || StringConstants.POINT.equalsIgnoreCase(rewardType);
+        return !StringUtils.hasText(rewardType) || rewardType.equalsIgnoreCase(RewardTypeEnum.POINT.name());
+    }
+    private boolean isGoldReward(String rewardType) {
+        return !StringUtils.hasText(rewardType) || rewardType.equalsIgnoreCase(RewardTypeEnum.GOLD.name());
     }
 
     private void updateRewardExpiryDetails(ReferRewardDashboardResponse referRewardDashboardResponse,RewardTransactionDetail rewardTransactionDetail) {
