@@ -57,7 +57,7 @@ public class RewardUpiService {
 
         if (rewardTransactionDetail == null) {
             loggerUtils.printLogStatement(LogLevelEnum.DEBUG, "Invalid request");
-            return buildRewardResponse(null);
+            return buildRewardResponse(null, null);
         }
 
         BigDecimal txnAmount;
@@ -67,14 +67,14 @@ public class RewardUpiService {
             txnAmount = new BigDecimal(String.valueOf(rewardTransactionDetail.getTransactionAmount()));
         } catch (Exception e) {
             loggerUtils.printLogStatement(LogLevelEnum.ERROR, "Invalid transaction amount: " + rewardTransactionDetail.getTransactionAmount());
-            return buildRewardResponse(null);
+            return buildRewardResponse(null, null);
         }
 
         if (!isGlobalEligible(txnAmount, minAmount)) {
 
             loggerUtils.printLogStatement(LogLevelEnum.INFO, "Transaction rejected - below minimum eligible amount: " + txnAmount);
 
-            return buildRewardResponse(null);
+            return buildRewardResponse(null, null);
         }
 
         Set<String> givenOneTimeRewardSet = rewardTransactionDetailRepository.findGivenOnetimeRewards(mobileNumber, eventType, oneTimeRewardIds, Constants.StringConstants.pointStatus, minAmount).stream().map(RewardTransactionDetail::getRewardMessageId).collect(Collectors.toSet());
@@ -93,12 +93,12 @@ public class RewardUpiService {
         {
             loggerUtils.printLogStatement(LogLevelEnum.INFO, "Daily reward caping already completed: " + upiRewardCampaignConfig.getDailyRewardCap());
 
-            return buildRewardResponse(null);
+            return buildRewardResponse(null, null);
         }
 
         if (CollectionUtils.isEmpty(transactions)) {
             loggerUtils.printLogStatement(LogLevelEnum.DEBUG, "No transactions found for current month");
-            return buildRewardResponse(null);
+            return buildRewardResponse(null, null);
         }
 
         Set<String> givenMonthlyRewardSet = transactions.stream().map(RewardTransactionDetail::getRewardMessageId).filter(Objects::nonNull).collect(Collectors.toSet());
@@ -113,19 +113,19 @@ public class RewardUpiService {
 
             rewardTransactionDetailRepository.updateRewardMessageIdById(rewardTransactionDetail.getId(), selected.getId());
 
-            return buildRewardResponse(selected.getId());
+            return buildRewardResponse(selected.getId(), rewardTransactionDetail.getRewardType());
         }
 
         loggerUtils.printLogStatement(LogLevelEnum.DEBUG, "No reward milestone satisfied");
 
-        return buildRewardResponse(null);
+        return buildRewardResponse(null, null);
     }
 
-    private RewardEventResponse buildRewardResponse(String messageId) {
+    private RewardEventResponse buildRewardResponse(String messageId, String rewardType) {
 
         RewardEventResponse response = new RewardEventResponse();
 
-        RewardMessage rewardMessage = referAndRewardMessage.getRewardMessage().get(messageId);
+        RewardMessage rewardMessage = referAndRewardMessage.getRewardMessage().get(messageId).get(rewardType);
 
         if (rewardMessage == null) {
 

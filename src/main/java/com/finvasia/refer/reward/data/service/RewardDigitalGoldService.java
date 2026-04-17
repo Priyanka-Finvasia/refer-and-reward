@@ -1,0 +1,89 @@
+package com.finvasia.refer.reward.data.service;
+
+import com.finvasia.common.constants.Constants;
+import com.finvasia.common.dto.ResponseBO;
+import com.finvasia.common.enums.ErrorMessageCodeEnum;
+import com.finvasia.common.enums.LogLevelEnum;
+import com.finvasia.common.logging.LoggerUtils;
+import com.finvasia.common.utils.RestUtils;
+import com.finvasia.refer.reward.data.config.PropertiesConfig;
+import com.finvasia.refer.reward.data.dto.DigiGoldTransactionRequestDTO;
+import com.finvasia.refer.reward.data.dto.StringMessageResponse;
+import com.finvasia.refer.reward.data.enums.DigitalGoldInputTypeEnum;
+import com.finvasia.refer.reward.data.model.UserProfile;
+import com.finvasia.refer.reward.data.util.Converter;
+import com.google.gson.Gson;
+import com.google.gson.reflect.TypeToken;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
+
+import java.lang.reflect.Type;
+import java.math.BigDecimal;
+
+@Service
+public class RewardDigitalGoldService {
+    private final UserProfile userProfile;
+    private final RestUtils restUtils;
+    private final PropertiesConfig propertiesConfig;
+    private final Gson gson;
+    private final LoggerUtils loggerUtils;
+    private final Converter converter;
+
+    public RewardDigitalGoldService(UserProfile userProfile, RestUtils restUtils, PropertiesConfig propertiesConfig, Gson gson, LoggerUtils loggerUtils, Converter converter) {
+        this.userProfile = userProfile;
+        this.restUtils = restUtils;
+        this.propertiesConfig = propertiesConfig;
+        this.gson = gson;
+        this.loggerUtils = loggerUtils;
+        this.converter = converter;
+    }
+
+    public Boolean callDigiGold(BigDecimal denomination, String rewardTxnId) {
+
+        DigiGoldTransactionRequestDTO request =generateRequestDigiGoldTransaction(denomination, rewardTxnId);
+
+        HttpHeaders httpHeaders = generateDigiGoldHeaders();
+
+        HttpEntity<DigiGoldTransactionRequestDTO> requestEntity = new HttpEntity<>(request, httpHeaders);
+        try {
+            String responseBody = restUtils.callPostWithHeaders(propertiesConfig.getDigitalGoldTransactionApiUrl(), requestEntity, ErrorMessageCodeEnum.SOMETHING_WENT_WRONG);
+
+            if (StringUtils.hasText(responseBody)) {
+                Type type = TypeToken.getParameterized(ResponseBO.class, StringMessageResponse.class).getType();
+                ResponseBO<StringMessageResponse> digitalGoldTransactionResponse = gson.fromJson(responseBody,type);
+                return digitalGoldTransactionResponse.getData().getMessage().equalsIgnoreCase("Gold transfer successful");
+            }
+        } catch (Exception e) {
+            loggerUtils.printLogStatement(LogLevelEnum.INFO, "Failed case for digi gold transaction api: {}", e);
+        }
+
+        return false;
+    }
+
+    public DigiGoldTransactionRequestDTO generateRequestDigiGoldTransaction(BigDecimal denomination, String rewardTxnId){
+        DigiGoldTransactionRequestDTO.DigiGoldTransactionRequestDTOBuilder builder =
+                DigiGoldTransactionRequestDTO.builder()
+                        .userId(String.valueOf(userProfile.getNbUserId()))
+                        .rewardTxnId(rewardTxnId);
+
+        if (propertiesConfig.getIsdigitalGoldInputTypeGrams()) {
+            builder.goldInputType(DigitalGoldInputTypeEnum.GRAMS.name())
+                    .goldAmount(converter.formatDecimal(denomination, 4));
+        } else {
+            builder.goldInputType(DigitalGoldInputTypeEnum.RUPEES.name())
+                    .buyPrice(converter.formatDecimal(denomination, 2));
+        }
+        return builder.build();
+    }
+
+    public HttpHeaders generateDigiGoldHeaders(){
+        HttpHeaders httpsHeaders = new HttpHeaders();
+        httpsHeaders.add(Constants.ApiHeaders.API_KEY, propertiesConfig.getInternalApiKey());
+        httpsHeaders.add(Constants.ApiHeaders.API_SECRET, propertiesConfig.getInternalApiSecret());
+        httpsHeaders.add("Content-Type", "application/json");
+        return httpsHeaders;
+    }
+
+}
