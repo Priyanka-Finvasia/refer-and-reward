@@ -107,7 +107,6 @@ public interface Constants {
         public static final String REFERRAL_MESSAGE_ID = "referral";
         public static final List<String> pointStatus = List.of("ACTIVE", "PROVISIONAL");
         public static final Set<DayOfWeek> WEEKDAYS = Set.of(DayOfWeek.MONDAY, DayOfWeek.TUESDAY, DayOfWeek.WEDNESDAY, DayOfWeek.THURSDAY, DayOfWeek.FRIDAY);
-        public static final String CUSTOMER_IP = "customer_ip";
 
         private StringConstants() {
         }

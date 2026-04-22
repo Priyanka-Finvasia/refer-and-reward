@@ -2,6 +2,7 @@ package com.finvasia.refer.reward.data.service;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.finvasia.common.enums.HttpMethodsEnum;
 import com.finvasia.common.enums.LogLevelEnum;
 import com.finvasia.common.exceptions.ValidationException;
 import com.finvasia.common.logging.LoggerUtils;
@@ -60,8 +61,7 @@ public class PointStatementService {
             long end = Instant.now().toEpochMilli();
             long start = Instant.now().minus(360, ChronoUnit.DAYS).toEpochMilli();
 
-            loggerUtils.printLogStatement(LogLevelEnum.INFO, "\nuserId={}, start={}, end={}, ip={}\n",
-                    userId, start, end, ipAddress);
+            loggerUtils.printLogStatement(LogLevelEnum.INFO, "userId={}, start={}, end={}, ip={}", userId, start, end, ipAddress);
 
             String clientId = propertiesConfig.getSsoTokenClientId();
             String clientSecret = propertiesConfig.getSsoTokenClientSecret();
@@ -77,13 +77,11 @@ public class PointStatementService {
                     .replace("[START-DATE]", String.valueOf(start))
                     .replace("[END-DATE]", String.valueOf(end));
 
-            String signAuth = hmacSignatureService.generateHmacSignature("GET", nonce, timestamp, pointStatementUrl, Constants.StringConstants.PAYLOAD, clientId, clientSecret, clientKey
+            String signAuth = hmacSignatureService.generateHmacSignature(String.valueOf(HttpMethodsEnum.GET), nonce, timestamp, pointStatementUrl, Constants.StringConstants.PAYLOAD, clientId, clientSecret, clientKey
             );
 
-            loggerUtils.printLogStatement(LogLevelEnum.DEBUG, " Generated signAuth: {}", signAuth);
-
             PointStatementResponse response = (PointStatementResponse)
-                    callGetApi(pointStatementUrl, signAuth, accessToken, "127.0.0.1", PointStatementResponse.class);
+                    callGetApi(pointStatementUrl, signAuth, accessToken, PointStatementResponse.class);
 
             if (response == null || !Boolean.TRUE.equals(response.getSuccess()) || response.getCode() != 200) {
                 loggerUtils.printLogStatement(LogLevelEnum.ERROR, "Invalid response received: {}", response);
@@ -122,7 +120,7 @@ public class PointStatementService {
             String url = propertiesConfig.getSsoAccessTokenApiUrl();
             loggerUtils.printLogStatement(LogLevelEnum.INFO, " Generating Access Token | url={}", url);
 
-            String signAuth = hmacSignatureService.generateHmacSignature("POST", nonce, timestamp, url, Constants.StringConstants.PAYLOAD, clientId, clientSecret, clientKey
+            String signAuth = hmacSignatureService.generateHmacSignature(Constants.StringConstants.HTTP_METHOD, nonce, timestamp, url, Constants.StringConstants.PAYLOAD, clientId, clientSecret, clientKey
             );
 
             HttpHeaders headers = new HttpHeaders();
@@ -150,11 +148,10 @@ public class PointStatementService {
         }
     }
 
-    private Object callGetApi(String url, String signAuth, String token, String ip,
-            Class<?> responseClass) {
-
+    private Object callGetApi(String url, String signAuth,
+            String token, Class<?> responseClass) {
         try {
-            HttpHeaders headers = getHttpHeaders(signAuth, token, ip);
+            HttpHeaders headers = getHttpHeaders(signAuth, token);
             loggerUtils.printLogStatement(LogLevelEnum.INFO, " Calling GET API | url={}, headers={}", url, headers);
 
             ResponseEntity<String> response = restUtils.callRestApiGetResponseEntity(
@@ -177,13 +174,12 @@ public class PointStatementService {
         }
     }
 
-    private HttpHeaders getHttpHeaders(String signAuth, String token, String ipAddress) {
+    private HttpHeaders getHttpHeaders(String signAuth, String token) {
         HttpHeaders headers = new HttpHeaders();
         headers.set(Constants.StringConstants.SIGN_AUTH, signAuth);
         headers.set(HttpHeaders.AUTHORIZATION, "Bearer " + token);
         headers.set(Constants.StringConstants.CLIENT_ID, propertiesConfig.getSsoTokenClientId());
-        headers.set(Constants.StringConstants.CUSTOMER_IP, ipAddress);
-        headers.set(Constants.StringConstants.SUB_CLIENT_ID,"47700000000002");
+        headers.set(Constants.StringConstants.SUB_CLIENT_ID,propertiesConfig.getBurnApiSubClientId());
         headers.setContentType(MediaType.APPLICATION_JSON);
         return headers;
     }
