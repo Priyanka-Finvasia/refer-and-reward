@@ -92,6 +92,7 @@ public class WebConfiguration implements WebMvcConfigurer {
         apiPaths.add(ReferAndRewardDataServiceApi.API_PREFIX + ReferAndRewardDataServiceApi.UNLOCK_REWARDS);
         apiPaths.add(TransactionHistoryApi.API_PREFIX + TransactionHistoryApi.GET_REWARD_TRANSACTION_HISTORY);
         apiPaths.add(Constants.ReferralRewardApi.API_PREFIX + Constants.ReferralRewardApi.GET_REFERRAL_CODE_V1_API);
+        apiPaths.add(RewardEligibilityApi.API_PREFIX + Constants.ProcessStatement.API_PROCESS_STATEMENT);
         return apiPaths;
     }
 

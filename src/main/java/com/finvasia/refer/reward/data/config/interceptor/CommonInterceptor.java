@@ -68,6 +68,7 @@ public class CommonInterceptor implements HandlerInterceptor {
         fields.addAll(Arrays.asList(RewardEligibilityApi.class.getFields()));
         fields.addAll(Arrays.asList(TransactionHistoryApi.class.getFields()));
         fields.addAll(Arrays.asList(Constants.ReferralRewardApi.class.getFields()));
+        fields.addAll(Arrays.asList(Constants.ProcessStatement.class.getFields()));
         InterceptorUtils.validateField(fields, requestURI);
     }
 

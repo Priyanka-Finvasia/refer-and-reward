@@ -107,6 +107,7 @@ public interface Constants {
         public static final String REFERRAL_MESSAGE_ID = "referral";
         public static final List<String> pointStatus = List.of("ACTIVE", "PROVISIONAL");
         public static final Set<DayOfWeek> WEEKDAYS = Set.of(DayOfWeek.MONDAY, DayOfWeek.TUESDAY, DayOfWeek.WEDNESDAY, DayOfWeek.THURSDAY, DayOfWeek.FRIDAY);
+        public static final String CUSTOMER_IP = "customer_ip";
 
         private StringConstants() {
         }
@@ -189,6 +190,11 @@ public interface Constants {
         public static final String API_PREFIX = "/api";
         public static final String GET_REFERRAL_CODE_V1_API = "/v1/referral/get-referral-code";
         public static final String APPLY_REFERRAL_CODE_V1_API = "/v1/referral/apply";
+    }
+
+    final class ProcessStatement {
+        public static final String API_PREFIX = "/api";
+        public static final String API_PROCESS_STATEMENT = "/process-statement";
     }
 
 }

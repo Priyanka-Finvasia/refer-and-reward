@@ -193,7 +193,7 @@ public class AuthenticationService {
     }
 
 
-    private String getRemoteAddr(HttpServletRequest request) {
+    public String getRemoteAddr(HttpServletRequest request) {
         String ipFromHeader = request.getHeader("X-FORWARDED-FOR");
         if (ipFromHeader != null && !ipFromHeader.isEmpty()) {
             return ipFromHeader;

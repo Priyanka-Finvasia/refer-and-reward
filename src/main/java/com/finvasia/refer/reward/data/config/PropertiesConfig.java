@@ -87,6 +87,8 @@ public class PropertiesConfig {
     private final boolean isRangeParameterEnable;
     private final String upiRewardCampaignConfigUrl;
     private final String processTransactionRange;
+    private final String pointStatementByDateUrl;
+    private final String ssoTokenEncryptionKey;
 
     public PropertiesConfig(AwsSecretManagerUtil awsSecretManagerUtil,
             @Value("${fv.timestamp.buffer.count}") int fvTimestampBuffer,
@@ -158,7 +160,10 @@ public class PropertiesConfig {
             @Value("${refer.reward.transaction.history.message.file.url}") String transactionHistoryMessageFileUrl,
             @Value("${range.value.enable}") boolean isRangeAttributePass,
             @Value("${upi.reward.campaign.config.url}") String upiRewardCampaignConfigUrl,
-            @Value("${process.transaction.range}") String processTransactionRange
+            @Value("${process.transaction.range}") String processTransactionRange,
+            @Value("${point.statement.by.date}") String pointStatementByDateUrl,
+            @Value("${sso.token.encryption.key}") String ssoTokenEncryptionKey
+
     ) {
         super();
 
@@ -244,5 +249,7 @@ public class PropertiesConfig {
         this.eventTypeList = eventTypeList;
         this.upiRewardCampaignConfigUrl = upiRewardCampaignConfigUrl;
         this.processTransactionRange = processTransactionRange;
+        this.pointStatementByDateUrl = pointStatementByDateUrl;
+        this.ssoTokenEncryptionKey = ssoTokenEncryptionKey;
     }
 }
