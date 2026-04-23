@@ -1,13 +1,13 @@
 package com.finvasia.refer.reward.data.service;
 
 import com.finvasia.common.enums.LogLevelEnum;
+import com.finvasia.common.enums.RewardTypeEnum;
 import com.finvasia.common.enums.WebEngageEventsEnum;
 import com.finvasia.common.exceptions.ValidationException;
 import com.finvasia.common.logging.LoggerMasking;
 import com.finvasia.common.logging.LoggerUtils;
 import com.finvasia.nbdb.entity.ReferAndReward;
 import com.finvasia.nbdb.entity.RewardTransactionDetail;
-import com.finvasia.nbdb.enums.RewardTypeEnum;
 import com.finvasia.nbdb.model.rr.RewardListSummaryDTO;
 import com.finvasia.nbdb.repository.RewardTransactionDetailRepository;
 import com.finvasia.refer.reward.data.config.PropertiesConfig;
@@ -123,16 +123,10 @@ public class ReferAndRewardDashboardService {
         RewardMessage rewardMessage = getEligibilityMessage(rewardTransactionDetail.getRewardMessageId());
         String message = getEligibleMessage(rewardTransactionDetail,rewardMessage.getRevealedCardMessage());
 
-        if (isPointReward(rewardTransactionDetail.getRewardType())) {
-            referRewardDashboardResponse.setRewardType(RewardTypeEnum.BOOST.getDisplayName());
-            referRewardDashboardResponse.setMessage(message);
-        } else if(isGoldReward(rewardTransactionDetail.getRewardType())) {
-            referRewardDashboardResponse.setRewardType(RewardTypeEnum.GOLD.getDisplayName());
-            referRewardDashboardResponse.setMessage(message);
-        } else {
-            referRewardDashboardResponse.setRewardType(RewardTypeEnum.CASHBACK.getDisplayName());
-            referRewardDashboardResponse.setMessage(message);
-        }
+        RewardTypeEnum rewardTypeEnum = RewardTypeEnum.from(rewardTransactionDetail.getRewardType());
+
+        referRewardDashboardResponse.setRewardType(rewardTypeEnum.getDisplayName());
+        referRewardDashboardResponse.setMessage(message);
     }
 
     private boolean isPointReward(String rewardType) {
