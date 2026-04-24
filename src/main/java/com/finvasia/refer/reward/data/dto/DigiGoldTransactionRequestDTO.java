@@ -1,7 +1,6 @@
 package com.finvasia.refer.reward.data.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
@@ -22,5 +21,7 @@ public class DigiGoldTransactionRequestDTO {
     private BigDecimal buyPrice;
     @JsonProperty("reward_txn_id")
     private String rewardTxnId;
+    @JsonProperty("reward_reason")
+    private String rewardReason;
 
 }

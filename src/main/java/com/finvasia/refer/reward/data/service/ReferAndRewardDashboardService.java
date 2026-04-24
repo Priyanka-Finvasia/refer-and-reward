@@ -10,7 +10,16 @@ import com.finvasia.nbdb.entity.RewardTransactionDetail;
 import com.finvasia.nbdb.repository.RewardTransactionDetailRepository;
 import com.finvasia.refer.reward.data.config.PropertiesConfig;
 import com.finvasia.refer.reward.data.constants.Constants.StringConstants;
-import com.finvasia.refer.reward.data.dto.*;
+import com.finvasia.refer.reward.data.dto.ActivationPayload;
+import com.finvasia.refer.reward.data.dto.CommonReferAndRewardResponse;
+import com.finvasia.refer.reward.data.dto.DashboardResponse;
+import com.finvasia.refer.reward.data.dto.DashboardSummary;
+import com.finvasia.refer.reward.data.dto.PointActivationRequest;
+import com.finvasia.refer.reward.data.dto.ReferRewardDashboardResponse;
+import com.finvasia.refer.reward.data.dto.RewardListRequest;
+import com.finvasia.refer.reward.data.dto.RewardMessage;
+import com.finvasia.refer.reward.data.dto.RewardMessageConfig;
+import com.finvasia.refer.reward.data.dto.UnlockRewardResponse;
 import com.finvasia.refer.reward.data.enums.ReferAndRewardDataServiceErrorMessageCodeEnum;
 import com.finvasia.refer.reward.data.model.Reward;
 import com.finvasia.refer.reward.data.model.UserProfile;
@@ -186,7 +195,7 @@ public class ReferAndRewardDashboardService {
             loggerUtils.printLogStatement(LogLevelEnum.INFO,"Unlock Reward message  = {}",rewardsMessage);
 
             if(converter.isGoldReward(rewardTransactionDetail.getRewardType())){
-                isGoldApproved = rewardDigitalGoldService.callDigiGold(rewardTransactionDetail.getDenomination(), rewardTransactionDetail.getTransactionId());
+                isGoldApproved = rewardDigitalGoldService.callDigiGold(rewardTransactionDetail,rewardMessage.getMessage());
                 if(!isGoldApproved){
                     handleGoldRewardFailure(rewardTransactionDetail, commonReferAndRewardResponse, false, isGoldApproved, false);
                 }

@@ -6,6 +6,7 @@ import com.finvasia.common.enums.ErrorMessageCodeEnum;
 import com.finvasia.common.enums.LogLevelEnum;
 import com.finvasia.common.logging.LoggerUtils;
 import com.finvasia.common.utils.RestUtils;
+import com.finvasia.nbdb.entity.RewardTransactionDetail;
 import com.finvasia.refer.reward.data.config.PropertiesConfig;
 import com.finvasia.refer.reward.data.dto.DigiGoldTransactionRequestDTO;
 import com.finvasia.refer.reward.data.dto.StringMessageResponse;
@@ -40,9 +41,9 @@ public class RewardDigitalGoldService {
         this.converter = converter;
     }
 
-    public Boolean callDigiGold(BigDecimal denomination, String rewardTxnId) {
+    public Boolean callDigiGold(RewardTransactionDetail rewardTransactionDetail,String message) {
 
-        DigiGoldTransactionRequestDTO request =generateRequestDigiGoldTransaction(denomination, rewardTxnId);
+        DigiGoldTransactionRequestDTO request = generateRequestDigiGoldTransaction(rewardTransactionDetail,message);
 
         HttpHeaders httpHeaders = generateDigiGoldHeaders();
 
@@ -62,11 +63,14 @@ public class RewardDigitalGoldService {
         return false;
     }
 
-    public DigiGoldTransactionRequestDTO generateRequestDigiGoldTransaction(BigDecimal denomination, String rewardTxnId){
+    public DigiGoldTransactionRequestDTO generateRequestDigiGoldTransaction(RewardTransactionDetail rewardTransactionDetail,String message){
+
+        BigDecimal denomination = rewardTransactionDetail.getDenomination();
         DigiGoldTransactionRequestDTO.DigiGoldTransactionRequestDTOBuilder builder =
                 DigiGoldTransactionRequestDTO.builder()
                         .userId(String.valueOf(userProfile.getNbUserId()))
-                        .rewardTxnId(rewardTxnId);
+                        .rewardTxnId(rewardTransactionDetail.getTransactionId())
+                        .rewardReason(message);
 
         if (propertiesConfig.getIsdigitalGoldInputTypeGrams()) {
             builder.goldInputType(DigitalGoldInputTypeEnum.GRAMS.name())
