@@ -194,8 +194,7 @@ public class ReferAndRewardDashboardService {
             loggerUtils.printLogStatement(LogLevelEnum.INFO,"Unlock Reward message  = {}",rewardsMessage);
 
             if(converter.isGoldReward(rewardTransactionDetail.getRewardType())){
-//                isGoldApproved = rewardDigitalGoldService.callDigiGold(rewardTransactionDetail,rewardMessage.getMessage());
-                isGoldApproved = true;
+                isGoldApproved = rewardDigitalGoldService.callDigiGold(rewardTransactionDetail,rewardMessage.getMessage());
                 if(!isGoldApproved){
                     handleGoldRewardFailure(rewardTransactionDetail, commonReferAndRewardResponse, false, isGoldApproved, false);
                 }
