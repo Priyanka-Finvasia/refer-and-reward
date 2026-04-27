@@ -3,6 +3,7 @@ package com.finvasia.refer.reward.data.util;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.finvasia.common.enums.LogLevelEnum;
+import com.finvasia.common.enums.RewardTypeEnum;
 import com.finvasia.common.exceptions.GenericException;
 import com.finvasia.common.logging.LoggerUtils;
 import com.finvasia.refer.reward.data.constants.Constants;
@@ -137,7 +138,7 @@ public class Converter {
     }
 
     public boolean isGoldReward(String rewardType) {
-        return "GOLD".equalsIgnoreCase(rewardType);
+        return RewardTypeEnum.DIGIGOLD.name().equalsIgnoreCase(rewardType);
     }
 
     public BigDecimal formatDecimal(BigDecimal value, int scale) {

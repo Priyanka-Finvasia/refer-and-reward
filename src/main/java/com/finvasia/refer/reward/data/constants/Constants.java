@@ -97,7 +97,7 @@ public interface Constants {
         public static final String MESSAGE = "message";
         public static final String AMOUNT_KEY = "[amount]";
         public static final String REVELED_CARD_MESSAGE = "revealedCardMessage";
-        public static final CharSequence COIN_KEY = "[coin]";
+        public static final CharSequence POINT_KEY = "[POINT]";
         public static final String PROVISIONAL_POINT_STATUS = "PROVISIONAL";
         public static final String ACTIVE_POINT_STATUS = "ACTIVE";
         public static final String CHECK_ELIGIBILITY_MESSAGE = "checkEligiblityMessage";
