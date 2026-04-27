@@ -3,6 +3,7 @@ package com.finvasia.refer.reward.data.util;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.finvasia.common.enums.LogLevelEnum;
+import com.finvasia.common.enums.RewardTypeEnum;
 import com.finvasia.common.exceptions.GenericException;
 import com.finvasia.common.logging.LoggerUtils;
 import com.finvasia.refer.reward.data.constants.Constants;
@@ -11,6 +12,8 @@ import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import jakarta.servlet.http.HttpServletRequest;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
@@ -132,6 +135,14 @@ public class Converter {
 
     public boolean isPointReward(String rewardType) {
         return !StringUtils.hasText(rewardType) || Constants.StringConstants.POINT.equalsIgnoreCase(rewardType);
+    }
+
+    public boolean isGoldReward(String rewardType) {
+        return RewardTypeEnum.DIGIGOLD.name().equalsIgnoreCase(rewardType);
+    }
+
+    public BigDecimal formatDecimal(BigDecimal value, int scale) {
+        return value == null ? BigDecimal.ZERO : value.setScale(scale, RoundingMode.HALF_UP);
     }
 
 }

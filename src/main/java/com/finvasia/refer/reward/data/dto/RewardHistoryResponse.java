@@ -16,4 +16,5 @@ public class RewardHistoryResponse {
     private long rewardId;
     @JsonProperty("reward_expired")
     private boolean rewardExpired;
+    private String rewardType;
 }
