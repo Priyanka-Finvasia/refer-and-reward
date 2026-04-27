@@ -13,4 +13,5 @@ public class RewardTransactionHistory {
     private long totalCount;
     private List<TransactionHistoryDetail> boostList;
     private List<TransactionHistoryDetail> cashBackList;
+    private List<TransactionHistoryDetail> digiGoldList;
 }

@@ -8,6 +8,7 @@ import com.finvasia.common.enums.LogLevelEnum;
 import com.finvasia.common.enums.OnboardingRewardEnum;
 import com.finvasia.common.enums.TpapRewardEnum;
 import com.finvasia.common.enums.WebEngageEventsEnum;
+import com.finvasia.common.enums.RewardTypeEnum;
 import com.finvasia.common.exceptions.GenericException;
 import com.finvasia.common.exceptions.ValidationException;
 import com.finvasia.common.logging.LoggerUtils;
@@ -225,7 +226,7 @@ public class ReferAndRewardDataService {
         transactionRequest.setTransactionType(customerTransactionRequest.getTransactionType());
         transactionRequest.setTransactionId(customerTransactionRequest.getTransactionId());
         transactionRequest.setProduct(customerTransactionRequest.getTransactionSubType());
-        if(propertiesConfig.isRangeParameterEnable()){
+        if(propertiesConfig.isRangeParameterEnable() && customerTransactionRequest.getEventType().equalsIgnoreCase(TpapRewardEnum.UPI.getValue())){
             transactionRequest.setRange(propertiesConfig.getProcessTransactionRange());
         }
         return transactionRequest;
@@ -607,7 +608,11 @@ public class ReferAndRewardDataService {
 
         if (payload != null && payload.getRewards() != null && !payload.getRewards().isEmpty()) {
             List<Reward> rewards = payload.getRewards();
-            Optional<Reward> maxPointReward = rewards.stream().max(Comparator.comparing(Reward::getDenomination));
+            Optional<Reward> maxPointReward = rewards.stream()
+                    .filter(r -> RewardTypeEnum.from(r.getKind()) == RewardTypeEnum.DIGIGOLD)
+                    .findFirst()
+                    .or(() -> rewards.stream()
+                            .max(Comparator.comparing(Reward::getDenomination)));
             if (maxPointReward.isPresent()) {
                 Reward reward = maxPointReward.get();
                 loggerUtils.printLogStatement(LogLevelEnum.INFO, "Reward based on the point : {}", reward.getDenomination());

@@ -87,6 +87,9 @@ public class PropertiesConfig {
     private final boolean isRangeParameterEnable;
     private final String upiRewardCampaignConfigUrl;
     private final String processTransactionRange;
+    private final String digitalGoldTransactionApiUrl;
+    private final Boolean isdigitalGoldInputTypeGrams;
+    private final String digitalGoldRewardQueueUrl;
 
     public PropertiesConfig(AwsSecretManagerUtil awsSecretManagerUtil,
             @Value("${fv.timestamp.buffer.count}") int fvTimestampBuffer,
@@ -158,7 +161,10 @@ public class PropertiesConfig {
             @Value("${refer.reward.transaction.history.message.file.url}") String transactionHistoryMessageFileUrl,
             @Value("${range.value.enable}") boolean isRangeAttributePass,
             @Value("${upi.reward.campaign.config.url}") String upiRewardCampaignConfigUrl,
-            @Value("${process.transaction.range}") String processTransactionRange
+            @Value("${process.transaction.range}") String processTransactionRange,
+            @Value("${digital.gold.transaction.api.url}") String digitalGoldTransactionApiUrl,
+            @Value("${is.digital.gold.input.type.grams}") Boolean isdigitalGoldInputTypeGrams,
+            @Value("${digital.gold.reward.queue.url}") String digitalGoldRewardQueueUrl
     ) {
         super();
 
@@ -244,5 +250,8 @@ public class PropertiesConfig {
         this.eventTypeList = eventTypeList;
         this.upiRewardCampaignConfigUrl = upiRewardCampaignConfigUrl;
         this.processTransactionRange = processTransactionRange;
+        this.digitalGoldTransactionApiUrl = digitalGoldTransactionApiUrl;
+        this.isdigitalGoldInputTypeGrams = isdigitalGoldInputTypeGrams;
+        this.digitalGoldRewardQueueUrl = digitalGoldRewardQueueUrl;
     }
 }

@@ -1,6 +1,7 @@
 package com.finvasia.refer.reward.data.service;
 
 import com.finvasia.common.enums.LogLevelEnum;
+import com.finvasia.common.enums.RewardTypeEnum;
 import com.finvasia.common.logging.LoggerUtils;
 import com.finvasia.nbdb.entity.ReferAndReward;
 import com.finvasia.nbdb.model.rr.RewardTransactionProjection;
@@ -11,6 +12,7 @@ import com.finvasia.refer.reward.data.dto.RewardHistoryResponse;
 import com.finvasia.refer.reward.data.dto.RewardTransactionHistory;
 import com.finvasia.refer.reward.data.dto.TransactionHistoryDetail;
 import com.finvasia.refer.reward.data.dto.TransactionHistoryRequest;
+import com.finvasia.refer.reward.data.dto.RewardMessage;
 import com.finvasia.refer.reward.data.model.UserProfile;
 import com.finvasia.refer.reward.data.util.DateTimeUtils;
 import java.time.LocalDateTime;
@@ -24,6 +26,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
+
+import com.finvasia.refer.reward.data.util.MessageUtility;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -46,7 +50,7 @@ public class RewardTransactionHistoryService {
 
     private final DateTimeUtils dateTimeUtils;
 
-    private final Map<String,String> rewardMessageMap;
+    private final MessageUtility messageUtility;
 
     public RewardTransactionHistory getRewardTransactionHistory(TransactionHistoryRequest transactionHistoryRequest) {
 
@@ -61,7 +65,7 @@ public class RewardTransactionHistoryService {
 
             loggerUtils.printLogStatement(LogLevelEnum.INFO, "No Reward List Found by mobileNumber : {} ", mobileNumber);
 
-            return new RewardTransactionHistory(0, Collections.emptyList(), Collections.emptyList());
+            return new RewardTransactionHistory(0, Collections.emptyList(), Collections.emptyList(), Collections.emptyList());
         }
         long totalTransaction = rewardTransactionDetailRepository.countTotalReward(rewardsList);
 
@@ -71,19 +75,21 @@ public class RewardTransactionHistoryService {
 
             loggerUtils.printLogStatement(LogLevelEnum.INFO, "No Reward Transaction Found by mobileNumber : {} ", mobileNumber);
 
-            return new RewardTransactionHistory(totalTransaction, Collections.emptyList(), Collections.emptyList());
+            return new RewardTransactionHistory(totalTransaction, Collections.emptyList(), Collections.emptyList(), Collections.emptyList());
         }
 
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "Transaction Details List size  : {} ", transactionDetailList.size());
 
         Map<Boolean, List<RewardHistoryResponse>> rewardHistoryResponseMap = mapRewardHistoryResponse(transactionDetailList);
 
-        List<TransactionHistoryDetail> boostList = getRewardHistoryByMonth(rewardHistoryResponseMap.get(false));
+        List<TransactionHistoryDetail> boostList = getRewardHistoryByMonth(rewardHistoryResponseMap.get(false), RewardTypeEnum.POINT.name());
 
-        List<TransactionHistoryDetail> cashbackList = getRewardHistoryByMonth(rewardHistoryResponseMap.get(true));
+        List<TransactionHistoryDetail> cashbackList = getRewardHistoryByMonth(rewardHistoryResponseMap.get(true), RewardTypeEnum.CASHBACK.name());
+
+        List<TransactionHistoryDetail> digiGoldList = getRewardHistoryByMonth(rewardHistoryResponseMap.get(false), RewardTypeEnum.DIGIGOLD.name());
 
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "TransactionHistory Details with  : boostList : {} : cashBackList : {} ", boostList.size(), cashbackList.size());
-        return new RewardTransactionHistory(totalTransaction, boostList, cashbackList);
+        return new RewardTransactionHistory(totalTransaction, boostList, cashbackList, digiGoldList);
     }
 
     private Map<Boolean, List<RewardHistoryResponse>> mapRewardHistoryResponse(
@@ -103,20 +109,17 @@ public class RewardTransactionHistoryService {
     private RewardHistoryResponse getRewardHistory(RewardTransactionProjection transactionDetail) {
         RewardHistoryResponse rewardHistoryResponse = new RewardHistoryResponse();
 
-        String message = "";
+        RewardMessage rewardMessage = messageUtility.getEligibilityMessage(transactionDetail.getRewardMessageId(), transactionDetail.getRewardType());
 
-       if(StringUtils.hasText(transactionDetail.getRewardMessageId())){
-           if(rewardMessageMap.containsKey(transactionDetail.getRewardMessageId())){
-               message =  rewardMessageMap.get(transactionDetail.getRewardMessageId());
-           }
-       }
-        message =  StringUtils.hasText(message) ? message :  rewardMessageMap.get("message");
+        String message =  StringUtils.hasText(rewardMessage.getRevealedCardMessage())
+                ? rewardMessage.getRevealedCardMessage() : messageUtility.defaultMessage(transactionDetail.getRewardType());
 
-        message = message.replace("[POINT]",transactionDetail.getDenomination().toString());
+        String responseMessage = messageUtility.getEligibleMessage(transactionDetail.getDenomination(), message);
+
 
         boolean isExpired = dateTimeUtils.isExpiredRewards(new Date(), transactionDetail.getExpiryDate());
         rewardHistoryResponse.setRewardExpired(isExpired);
-       rewardHistoryResponse.setDescription(message);
+        rewardHistoryResponse.setDescription(responseMessage);
 
         rewardHistoryResponse.setType(StringConstants.BURN.equalsIgnoreCase(transactionDetail.getTransactionType()) ? "debit" : "credit");
 
@@ -126,16 +129,20 @@ public class RewardTransactionHistoryService {
 
         rewardHistoryResponse.setRewardId(transactionDetail.getId());
 
+        rewardHistoryResponse.setRewardType(transactionDetail.getRewardType());
+
         return rewardHistoryResponse;
     }
 
     private List<TransactionHistoryDetail> getRewardHistoryByMonth(
-            List<RewardHistoryResponse> transactionDetailList) {
+            List<RewardHistoryResponse> transactionDetailList, String rewardType) {
 
         DateTimeFormatter monthFormatter = DateTimeFormatter.ofPattern(StringConstants.MONTH_YEAR_FORMATE);
 
         Map<String, List<RewardHistoryResponse>> groupedMap =
                 transactionDetailList.stream()
+                        .filter(txn -> rewardType.equalsIgnoreCase(txn.getRewardType())
+                        )
                         .collect(Collectors.groupingBy(
                                 transaction -> {
                                     LocalDateTime dateTime = LocalDateTime.parse(transaction.getTransactionDate(),
