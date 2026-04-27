@@ -133,7 +133,7 @@ public class ReferAndRewardDashboardService {
         return !StringUtils.hasText(rewardType) || rewardType.equalsIgnoreCase(RewardTypeEnum.POINT.name());
     }
     private boolean isGoldReward(String rewardType) {
-        return !StringUtils.hasText(rewardType) || rewardType.equalsIgnoreCase(RewardTypeEnum.GOLD.name());
+        return !StringUtils.hasText(rewardType) || rewardType.equalsIgnoreCase(RewardTypeEnum.DIGIGOLD.name());
     }
 
     private void updateRewardExpiryDetails(ReferRewardDashboardResponse referRewardDashboardResponse,RewardTransactionDetail rewardTransactionDetail) {
