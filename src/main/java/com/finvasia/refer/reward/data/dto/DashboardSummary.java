@@ -11,4 +11,5 @@ import lombok.NoArgsConstructor;
 public class DashboardSummary {
     private BigDecimal boost = BigDecimal.ZERO;
     private BigDecimal cashback = BigDecimal.ZERO;
+    private BigDecimal gold = BigDecimal.ZERO;
 }
