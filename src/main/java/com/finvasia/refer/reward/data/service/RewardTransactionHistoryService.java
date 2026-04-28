@@ -111,8 +111,8 @@ public class RewardTransactionHistoryService {
 
         RewardMessage rewardMessage = messageUtility.getEligibilityMessage(transactionDetail.getRewardMessageId(), transactionDetail.getRewardType());
 
-        String message =  StringUtils.hasText(rewardMessage.getRevealedCardMessage())
-                ? rewardMessage.getRevealedCardMessage() : messageUtility.defaultMessage(transactionDetail.getRewardType());
+        String message =  StringUtils.hasText(rewardMessage.getMessage())
+                ? rewardMessage.getMessage() : messageUtility.defaultMessage(transactionDetail.getRewardType());
 
         String responseMessage = messageUtility.getEligibleMessage(transactionDetail.getDenomination(), message);
 
