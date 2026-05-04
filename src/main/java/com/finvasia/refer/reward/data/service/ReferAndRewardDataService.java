@@ -17,9 +17,11 @@ import com.finvasia.common.utils.RestUtils;
 import com.finvasia.nbdb.entity.ReferAndReward;
 import com.finvasia.nbdb.entity.RefereeDetails;
 import com.finvasia.nbdb.entity.RewardTransactionDetail;
+import com.finvasia.nbdb.entity.User;
 import com.finvasia.nbdb.model.rr.LkycEventData;
 import com.finvasia.nbdb.repository.ReferAndRewardRepository;
 import com.finvasia.nbdb.repository.RewardTransactionDetailRepository;
+import com.finvasia.nbdb.repository.UserRepository;
 import com.finvasia.refer.reward.data.config.PropertiesConfig;
 import com.finvasia.refer.reward.data.config.StaticConfig;
 import com.finvasia.refer.reward.data.constants.Constants;
@@ -91,6 +93,7 @@ public class ReferAndRewardDataService {
     private final ProcessCustomerService processCustomerService;
     private final Gson gson;
     private final RewardUpiService rewardUpiService;
+    private final UserRepository userRepository;
 
     public ReferAndRewardDataService(LoggerUtils loggerUtils, PropertiesConfig propertiesConfig,
             Converter converter, RestUtils restUtils, EncryptDecryptUtil encryptDecryptUtil,
@@ -100,7 +103,8 @@ public class ReferAndRewardDataService {
             RewardEligibilityService rewardEligibilityService,
             @Qualifier("referAndRewardData") Map<String, Object> referAndRewardFileMap,
             @Lazy RewardAsyncService rewardAsyncService, ReferralRewardService referralRewardService,
-            @Lazy ProcessCustomerService processCustomerService, Gson gson, RewardUpiService rewardUpiService
+            @Lazy ProcessCustomerService processCustomerService, Gson gson, RewardUpiService rewardUpiService,
+            UserRepository userRepository
     ) {
         super();
         this.loggerUtils = loggerUtils;
@@ -119,6 +123,7 @@ public class ReferAndRewardDataService {
         this.processCustomerService = processCustomerService;
         this.gson = gson;
         this.rewardUpiService = rewardUpiService;
+        this.userRepository = userRepository;
     }
 
     @Retryable(retryFor = {HttpClientErrorException.class,
@@ -645,10 +650,13 @@ public class ReferAndRewardDataService {
 
         ReferAndReward referAndReward = referAndRewardRepository.findByEventTypeAndMobileNumber(eventType, mobileNumber).orElseGet(ReferAndReward::new);
 
+        Optional<User> optionalUser = userRepository.findByMobileNumber(mobileNumber);
+
         referAndReward.setMobileNumber(mobileNumber);
         referAndReward.setRequestType(requestType);
         referAndReward.setBalance(BigDecimal.ZERO);
         referAndReward.setEventType(eventType);
+        referAndReward.setUserId(optionalUser.get().getId());
 
         return referAndReward;
     }
