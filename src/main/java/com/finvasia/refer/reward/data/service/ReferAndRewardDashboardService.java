@@ -21,6 +21,7 @@ import com.finvasia.refer.reward.data.dto.ReferRewardDashboardResponse;
 import com.finvasia.refer.reward.data.dto.RewardListRequest;
 import com.finvasia.refer.reward.data.dto.RewardMessage;
 import com.finvasia.refer.reward.data.dto.UnlockRewardResponse;
+import com.finvasia.refer.reward.data.dto.DigiGoldResult;
 import com.finvasia.refer.reward.data.enums.ReferAndRewardDataServiceErrorMessageCodeEnum;
 import com.finvasia.refer.reward.data.model.Reward;
 import com.finvasia.refer.reward.data.model.UserProfile;
@@ -120,20 +121,22 @@ public class ReferAndRewardDashboardService {
 
         referRewardDashboardResponse.setCurrencyValue(Objects.requireNonNullElse(rewardTransactionDetail.getDenomination(),BigDecimal.ZERO));
 
-        RewardMessage rewardMessage = messageUtility.getEligibilityMessage(rewardTransactionDetail.getRewardMessageId(), rewardTransactionDetail.getRewardType());
-        String message = messageUtility.getEligibleMessage(rewardTransactionDetail.getDenomination(),rewardMessage.getRevealedCardMessage());
+        RewardMessage rewardMessage = StringUtils.hasText(rewardTransactionDetail.getRewardMessageId()) ? messageUtility.getEligibilityMessage(
+                rewardTransactionDetail.getRewardMessageId(),
+                rewardTransactionDetail.getRewardType())
+                : null;
+
+        String revealedMessage = Optional.ofNullable(rewardMessage)
+                .map(RewardMessage::getRevealedCardMessage)
+                .filter(StringUtils::hasText)
+                .orElse("");
+
+        String message = messageUtility.getEligibleMessage(rewardTransactionDetail.getDenomination(), revealedMessage);
 
         RewardTypeEnum rewardTypeEnum = RewardTypeEnum.from(rewardTransactionDetail.getRewardType());
 
         referRewardDashboardResponse.setRewardType(rewardTypeEnum.getDisplayName());
         referRewardDashboardResponse.setMessage(message);
-    }
-
-    private boolean isPointReward(String rewardType) {
-        return !StringUtils.hasText(rewardType) || rewardType.equalsIgnoreCase(RewardTypeEnum.POINT.name());
-    }
-    private boolean isGoldReward(String rewardType) {
-        return !StringUtils.hasText(rewardType) || rewardType.equalsIgnoreCase(RewardTypeEnum.DIGIGOLD.name());
     }
 
     private void updateRewardExpiryDetails(ReferRewardDashboardResponse referRewardDashboardResponse,RewardTransactionDetail rewardTransactionDetail) {
@@ -160,11 +163,9 @@ public class ReferAndRewardDashboardService {
 
         Date rewardExpiredDate = Optional.ofNullable(rewardTransactionDetail.getExpiryDate()).orElseGet(() -> dateTimeUtils.getExpireDateIfNull(rewardTransactionDetail.getCreatedOn()));
 
-        if (converter.isGoldReward(rewardTransactionDetail.getRewardType())
-                && processUnlockRewardsForGold(rewardTransactionDetail)) {
-            rewardTransactionDetailRepository.updateRewardStatusById(Long.valueOf(referRewardsId));
-            sendRewardClaimEvent(rewardTransactionDetail);
-            return new UnlockRewardResponse(rewardsMessage, rewardTransactionDetail.getDenomination().intValue());
+        if (converter.isGoldReward(rewardTransactionDetail.getRewardType()) &&
+                "ACTIVE".equalsIgnoreCase(rewardTransactionDetail.getPointStatus())) {
+            return handleGoldRewardUnlock(rewardTransactionDetail, rewardMessage, rewardsMessage);
         }
 
         boolean isExpiredRewards = dateTimeUtils.isExpiredRewards(new Date(),rewardExpiredDate);
@@ -172,6 +173,7 @@ public class ReferAndRewardDashboardService {
 
         boolean isGoldApproved = false;
         boolean isUnlockRewardStatus = StringConstants.UNLOCK_REWARD;
+        BigDecimal goldAmount = BigDecimal.ZERO;
 
         loggerUtils.printLogStatement(LogLevelEnum.DEBUG,"unlockRewardById :: Processing reward ID: {}",rewardTransactionDetail.getId());
 
@@ -192,12 +194,14 @@ public class ReferAndRewardDashboardService {
             loggerUtils.printLogStatement(LogLevelEnum.INFO,"Unlock Reward message  = {}",rewardsMessage);
 
             if(converter.isGoldReward(rewardTransactionDetail.getRewardType())){
-                isGoldApproved = rewardDigitalGoldService.callDigiGold(rewardTransactionDetail,rewardMessage.getMessage());
+                DigiGoldResult digiGoldResult = rewardDigitalGoldService.callDigiGold(rewardTransactionDetail,rewardMessage.getMessage());
+                isGoldApproved = digiGoldResult.isSuccess();
+                goldAmount = digiGoldResult.getGoldAmount();
                 if(!isGoldApproved){
-                    handleGoldRewardFailure(rewardTransactionDetail, commonReferAndRewardResponse, false, isGoldApproved, false);
+                    handleGoldRewardFailure(rewardTransactionDetail, commonReferAndRewardResponse, false, isGoldApproved, false, goldAmount);
                 }
             }
-            updateActiveRewards(rewardTransactionDetail,commonReferAndRewardResponse,isRedeemed, isGoldApproved, isUnlockRewardStatus);
+            updateActiveRewards(rewardTransactionDetail,commonReferAndRewardResponse,isRedeemed, isGoldApproved, isUnlockRewardStatus, goldAmount);
 
             sendRewardClaimEvent(rewardTransactionDetail);
 
@@ -244,7 +248,7 @@ public class ReferAndRewardDashboardService {
     }
 
     private void updateActiveRewards(RewardTransactionDetail rewardTransactionDetail,CommonReferAndRewardResponse commonReferAndRewardResponse,Boolean isRedeemed, Boolean isGoldApproved,
-                                     Boolean isUnlockRewardStatus) {
+                                     Boolean isUnlockRewardStatus, BigDecimal goldAmount) {
         List<Reward> rewardList = commonReferAndRewardResponse.getPayload().getRewards();
         if (!CollectionUtils.isEmpty(rewardList)) {
             rewardList.forEach(reward -> {
@@ -259,6 +263,7 @@ public class ReferAndRewardDashboardService {
                 rewardTransactionDetail.setUnlockRewardStatus(isUnlockRewardStatus);
                 rewardTransactionDetail.setRedeemed(isRedeemed);
                 rewardTransactionDetail.setGoldApproved(isGoldApproved);
+                rewardTransactionDetail.setGoldAmount(goldAmount);
                 rewardTransactionDetailRepository.save(rewardTransactionDetail);
 
                 loggerUtils.printLogStatement(LogLevelEnum.INFO,"Data updated successfully for active points for rewardId {}.",rewardTransactionDetail.getId());
@@ -272,9 +277,9 @@ public class ReferAndRewardDashboardService {
                 && Boolean.TRUE.equals(txn.isGoldApproved());
     }
 
-    private void handleGoldRewardFailure(RewardTransactionDetail rewardTransactionDetail, CommonReferAndRewardResponse response, boolean isRedeemed, boolean isGoldApproved, boolean isUnlockRewardStatus) {
+    private void handleGoldRewardFailure(RewardTransactionDetail rewardTransactionDetail, CommonReferAndRewardResponse response, boolean isRedeemed, boolean isGoldApproved, boolean isUnlockRewardStatus, BigDecimal goldAmount) {
 
-        updateActiveRewards(rewardTransactionDetail, response, isRedeemed, isGoldApproved, isUnlockRewardStatus);
+        updateActiveRewards(rewardTransactionDetail, response, isRedeemed, isGoldApproved, isUnlockRewardStatus, goldAmount);
 
         loggerUtils.printLogStatement(LogLevelEnum.ERROR, "DigiGold failed for reward ID: {}", rewardTransactionDetail.getId());
 
@@ -293,6 +298,41 @@ public class ReferAndRewardDashboardService {
                 .createdOn(rewardTransactionDetail.getCreatedOn()).build();
 
         referAndRewardDataService.sendEventAndUserAttributeToWebEngage(webEngageEvent);
+    }
+
+    private UnlockRewardResponse handleGoldRewardUnlock(RewardTransactionDetail rewardTransactionDetail, RewardMessage rewardMessage, String rewardsMessage) {
+
+        loggerUtils.printLogStatement(LogLevelEnum.INFO, "Processing GOLD reward for txnId: {}", rewardTransactionDetail.getId());
+
+        if (processUnlockRewardsForGold(rewardTransactionDetail)) {
+
+            loggerUtils.printLogStatement(LogLevelEnum.INFO, "Gold already approved, unlocking directly for txnId: {}", rewardTransactionDetail.getId());
+
+            rewardTransactionDetailRepository.updateRewardStatusById(rewardTransactionDetail.getId());
+            sendRewardClaimEvent(rewardTransactionDetail);
+
+            return new UnlockRewardResponse(rewardsMessage, rewardTransactionDetail.getDenomination().intValue());
+        }
+
+        DigiGoldResult digiGoldResult = rewardDigitalGoldService.callDigiGold(rewardTransactionDetail, rewardMessage.getMessage());
+
+        if (!digiGoldResult.isSuccess()) {
+
+            loggerUtils.printLogStatement(LogLevelEnum.ERROR, "DigiGold failed for txnId: {}", rewardTransactionDetail.getId());
+
+            throw new ValidationException(ReferAndRewardDataServiceErrorMessageCodeEnum.UNLOCK_REWARD_FAILURE);
+        }
+
+        rewardTransactionDetail.setGoldApproved(true);
+        rewardTransactionDetail.setUnlockRewardStatus(true);
+        rewardTransactionDetail.setRedeemed(true);
+        rewardTransactionDetail.setGoldAmount(digiGoldResult.getGoldAmount());
+
+        rewardTransactionDetailRepository.save(rewardTransactionDetail);
+
+        sendRewardClaimEvent(rewardTransactionDetail);
+
+        return new UnlockRewardResponse(rewardsMessage, rewardTransactionDetail.getDenomination().intValue());
     }
 
 }

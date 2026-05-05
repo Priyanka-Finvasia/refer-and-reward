@@ -131,6 +131,8 @@ public class RewardTransactionHistoryService {
 
         rewardHistoryResponse.setRewardType(transactionDetail.getRewardType());
 
+        rewardHistoryResponse.setGoldAmount(transactionDetail.getGoldAmount());
+
         return rewardHistoryResponse;
     }
 
@@ -178,6 +180,7 @@ public class RewardTransactionHistoryService {
         response.setTransactionDate(transaction.getTransactionDate());
         response.setRewardId(transaction.getRewardId());
         response.setRewardExpired(transaction.isRewardExpired());
+        response.setGoldAmount(transaction.getGoldAmount());
 
         return response;
     }
