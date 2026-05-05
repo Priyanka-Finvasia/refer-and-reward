@@ -62,7 +62,7 @@ public class QueueAsyncProcessor {
                 return ;
             }
 
-            int updated = rewardTransactionDetailRepository.updateGoldApprovedStatusByTransactionId(rewardTxnId, true);
+            int updated = rewardTransactionDetailRepository.updateGoldApprovedStatusByTransactionId(rewardTxnId, true, transactionDetail.get().getGoldAmount());
 
                 loggerUtils.printLogStatement(LogLevelEnum.INFO,
                         "processQueueData :: isGoldApproved updated to Success for rewardTxnId: {} | rows updated: {}",

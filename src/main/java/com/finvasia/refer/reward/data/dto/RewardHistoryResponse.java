@@ -5,6 +5,8 @@ import com.fasterxml.jackson.annotation.JsonInclude.Include;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 
+import java.math.BigDecimal;
+
 @Data
 @JsonInclude(Include.NON_NULL)
 public class RewardHistoryResponse {
@@ -17,4 +19,5 @@ public class RewardHistoryResponse {
     @JsonProperty("reward_expired")
     private boolean rewardExpired;
     private String rewardType;
+    private BigDecimal goldAmount;
 }
