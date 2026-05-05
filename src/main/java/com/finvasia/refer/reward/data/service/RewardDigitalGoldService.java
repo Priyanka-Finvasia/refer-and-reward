@@ -8,8 +8,9 @@ import com.finvasia.common.logging.LoggerUtils;
 import com.finvasia.common.utils.RestUtils;
 import com.finvasia.nbdb.entity.RewardTransactionDetail;
 import com.finvasia.refer.reward.data.config.PropertiesConfig;
+import com.finvasia.refer.reward.data.dto.DigiGoldResponseData;
+import com.finvasia.refer.reward.data.dto.DigiGoldResult;
 import com.finvasia.refer.reward.data.dto.DigiGoldTransactionRequestDTO;
-import com.finvasia.refer.reward.data.dto.StringMessageResponse;
 import com.finvasia.refer.reward.data.enums.DigitalGoldInputTypeEnum;
 import com.finvasia.refer.reward.data.model.UserProfile;
 import com.finvasia.refer.reward.data.util.Converter;
@@ -41,26 +42,31 @@ public class RewardDigitalGoldService {
         this.converter = converter;
     }
 
-    public Boolean callDigiGold(RewardTransactionDetail rewardTransactionDetail,String message) {
+    public DigiGoldResult callDigiGold(RewardTransactionDetail rewardTransactionDetail, String message) {
 
         DigiGoldTransactionRequestDTO request = generateRequestDigiGoldTransaction(rewardTransactionDetail,message);
 
         HttpHeaders httpHeaders = generateDigiGoldHeaders();
+
+        loggerUtils.printLogStatement(LogLevelEnum.INFO,"Calling DigiGold reward-gold-transfer with request: {}",
+                converter.convertJsonToObject(request));
 
         HttpEntity<DigiGoldTransactionRequestDTO> requestEntity = new HttpEntity<>(request, httpHeaders);
         try {
             String responseBody = restUtils.callPostWithHeaders(propertiesConfig.getDigitalGoldTransactionApiUrl(), requestEntity, ErrorMessageCodeEnum.SOMETHING_WENT_WRONG);
 
             if (StringUtils.hasText(responseBody)) {
-                Type type = TypeToken.getParameterized(ResponseBO.class, StringMessageResponse.class).getType();
-                ResponseBO<StringMessageResponse> digitalGoldTransactionResponse = gson.fromJson(responseBody,type);
-                return digitalGoldTransactionResponse.getData().getMessage().equalsIgnoreCase("Gold transfer successful");
+                Type type = TypeToken.getParameterized(ResponseBO.class, DigiGoldResponseData.class).getType();
+                ResponseBO<DigiGoldResponseData> digitalGoldTransactionResponse = gson.fromJson(responseBody,type);
+                boolean success = digitalGoldTransactionResponse.getData().getMessage().equalsIgnoreCase("Gold transfer successful");
+                return new DigiGoldResult(success, digitalGoldTransactionResponse.getData().getGoldAmount() != null ?
+                                digitalGoldTransactionResponse.getData().getGoldAmount() : BigDecimal.ZERO);
             }
         } catch (Exception e) {
             loggerUtils.printLogStatement(LogLevelEnum.INFO, "Failed case for digi gold transaction api: {}", e);
         }
 
-        return false;
+        return new DigiGoldResult(false, BigDecimal.ZERO);
     }
 
     public DigiGoldTransactionRequestDTO generateRequestDigiGoldTransaction(RewardTransactionDetail rewardTransactionDetail,String message){

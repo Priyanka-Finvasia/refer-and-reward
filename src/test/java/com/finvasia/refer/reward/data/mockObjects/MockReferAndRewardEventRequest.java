@@ -98,6 +98,11 @@ public class MockReferAndRewardEventRequest {
             }
 
             @Override
+            public BigDecimal getGoldAmount() {
+                return null;
+            }
+
+            @Override
             public String getTransactionType() {
                 return "null";
             }
