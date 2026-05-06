@@ -33,6 +33,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
@@ -214,7 +215,7 @@ public class ReferAndRewardDashboardService {
     private CommonReferAndRewardResponse activeRewardPoints(RewardTransactionDetail rewardTransactionDetail) {
         String mobileNumber = rewardTransactionDetail.getReward().getMobileNumber();
         ActivationPayload payload = buildActivationPayload(rewardTransactionDetail);
-        return referAndRewardDataService.callVendorApi(payload.getRequest(),mobileNumber,payload.getApiUrl());
+        return referAndRewardDataService.callVendorApi(payload.getRequest(),mobileNumber,payload.getApiUrl(), new HttpHeaders());
     }
 
     private ActivationPayload buildActivationPayload(RewardTransactionDetail rewardTransactionDetail) {
