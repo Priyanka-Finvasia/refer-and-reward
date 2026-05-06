@@ -79,7 +79,7 @@ class EarnCoinApiServiceTest {
 
         when(randomNumberUtility.getRandomNumberGenerate()).thenReturn(String.valueOf(1));
         when(propertiesConfig.getEarnCoinReferAndRewardApiUrl()).thenReturn("http://api.url");
-        when(referAndRewardDataService.callVendorApi(any(), any(), any())).thenReturn(response);
+        when(referAndRewardDataService.callVendorApi(any(), any(), any(), any())).thenReturn(response);
 
         Optional<ReferAndReward> referAndRewardOptional = Optional.of(mockReferAndRewardEventRequest.getReferAndReward());
         when(referAndRewardRepository.findByEventTypeAndMobileNumber(anyString(), anyString())).thenReturn(referAndRewardOptional);
@@ -105,7 +105,7 @@ class EarnCoinApiServiceTest {
 
         when(randomNumberUtility.getRandomNumberGenerate()).thenReturn(String.valueOf(1));
         when(propertiesConfig.getEarnCoinReferAndRewardApiUrl()).thenReturn("http://api.url");
-        when(referAndRewardDataService.callVendorApi(any(), any(), any())).thenReturn(response);
+        when(referAndRewardDataService.callVendorApi(any(), any(), any(), any())).thenReturn(response);
 
         // Act & Assert
         Exception exception = assertThrows(ExpectationFailedException.class, () -> earnCoinApiService.earnCoin(request));

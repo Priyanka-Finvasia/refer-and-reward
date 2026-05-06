@@ -90,6 +90,7 @@ public class PropertiesConfig {
     private final String digitalGoldTransactionApiUrl;
     private final Boolean isdigitalGoldInputTypeGrams;
     private final String digitalGoldRewardQueueUrl;
+    private final String referAndRewardProcessTransactionApiUrlV2;
 
     public PropertiesConfig(AwsSecretManagerUtil awsSecretManagerUtil,
             @Value("${fv.timestamp.buffer.count}") int fvTimestampBuffer,
@@ -164,7 +165,8 @@ public class PropertiesConfig {
             @Value("${process.transaction.range}") String processTransactionRange,
             @Value("${digital.gold.transaction.api.url}") String digitalGoldTransactionApiUrl,
             @Value("${is.digital.gold.input.type.grams}") Boolean isdigitalGoldInputTypeGrams,
-            @Value("${digital.gold.reward.queue.url}") String digitalGoldRewardQueueUrl
+            @Value("${digital.gold.reward.queue.url}") String digitalGoldRewardQueueUrl,
+            @Value("${refer.and.reward.process.transaction.api.url.v2}") String referAndRewardProcessTransactionApiUrlV2
     ) {
         super();
 
@@ -253,5 +255,6 @@ public class PropertiesConfig {
         this.digitalGoldTransactionApiUrl = digitalGoldTransactionApiUrl;
         this.isdigitalGoldInputTypeGrams = isdigitalGoldInputTypeGrams;
         this.digitalGoldRewardQueueUrl = digitalGoldRewardQueueUrl;
+        this.referAndRewardProcessTransactionApiUrlV2 =referAndRewardProcessTransactionApiUrlV2;
     }
 }
