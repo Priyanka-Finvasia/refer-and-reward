@@ -55,7 +55,7 @@ public class EarnCoinApiService {
 
         ReferAndRewardEarnCoinRequest referAndRewardEarnCoinRequest = ReferAndRewardEarnCoinRequest.builder().uniqueCustomerId(mobileNumber).pointTobePosted(score).reportIdentifier1(Constants.StringConstants.REPORT_IDENTIFIER_1).reportIdentifier2(Constants.StringConstants.REPORT_IDENTIFIER_2).requestId(randomNumberUtility.getRandomNumberGenerate()).narration(Constants.StringConstants.NARRATION).activityDate(activityDate).activityTime(activityTime).pointValidity(Constants.StringConstants.POINT_VALIDITY).activityId(randomNumberUtility.getRandomNumberGenerate()).build();
 
-        CommonReferAndRewardResponse commonReferAndRewardResponse = referAndRewardDataService.callVendorApi(referAndRewardEarnCoinRequest, mobileNumber, propertiesConfig.getEarnCoinReferAndRewardApiUrl());
+        CommonReferAndRewardResponse commonReferAndRewardResponse = referAndRewardDataService.callVendorApi(referAndRewardEarnCoinRequest, mobileNumber, propertiesConfig.getEarnCoinReferAndRewardApiUrl(), false);
 
         if (commonReferAndRewardResponse == null) {
             throw new ExpectationFailedException(ReferAndRewardDataServiceErrorMessageCodeEnum.SOMETHING_WENT_WRONG);

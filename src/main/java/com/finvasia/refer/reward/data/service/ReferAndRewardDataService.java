@@ -150,7 +150,7 @@ public class ReferAndRewardDataService {
 
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "processCustomerRequest :: customerProfileRequest :: {}", customerProfileRequest);
 
-        CommonReferAndRewardResponse commonReferAndRewardResponse = callVendorApi(customerProfileRequest, mobileNumber, propertiesConfig.getReferAndRewardProcessCustomerApiUrl());
+        CommonReferAndRewardResponse commonReferAndRewardResponse = callVendorApi(customerProfileRequest, mobileNumber, propertiesConfig.getReferAndRewardProcessCustomerApiUrl(), false);
 
         if (!checkIfSuccess(commonReferAndRewardResponse, mobileNumber)) {
             loggerUtils.printLogStatement(LogLevelEnum.ERROR, "Failed to process event: vendor api response is null : mobileNumber={}", mobileNumber);
@@ -179,7 +179,7 @@ public class ReferAndRewardDataService {
         return customerProfileRequest;
     }
 
-    public CommonReferAndRewardResponse callVendorApi(Object request, String mobileNumber, String apiUrl) {
+    public CommonReferAndRewardResponse callVendorApi(Object request, String mobileNumber, String apiUrl, boolean isUpi) {
 
         if (staticConfig.isDownTimeEnableForReferAndRewardFlag()) {
             loggerUtils.printLogStatement(LogLevelEnum.INFO, "Down Time flag is on so we are not calling refer and reward api due flag" + staticConfig.isDownTimeEnableForReferAndRewardFlag());
@@ -188,7 +188,7 @@ public class ReferAndRewardDataService {
 
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "callVendorApi :: user :: {}, apiUrl :: {} vendor Request json : {}", mobileNumber, apiUrl,gson.toJson(request));
 
-        return callIntegrationApi(apiUrl, request, CommonReferAndRewardResponse.class, true, true);
+        return callIntegrationApi(apiUrl, request, CommonReferAndRewardResponse.class, true, true, isUpi);
 
     }
 
@@ -198,6 +198,11 @@ public class ReferAndRewardDataService {
         processCustomerService.checkAndProcessNewCustomerForReferAndReward(mobileNumber, propertiesConfig.getEventTypeList());
         String requestId;
         boolean noNeedToSave = false;
+        boolean isUpi = TpapRewardEnum.UPI.getValue().equalsIgnoreCase(customerTransactionRequest.getEventType());
+
+        String processTransactionUrl = isUpi ? propertiesConfig.getReferAndRewardProcessTransactionApiUrlV2()
+                : propertiesConfig.getReferAndRewardProcessTransactionApiUrl();
+
         if (customerTransactionRequest.getRequestId() == null) {
             requestId = randomNumberUtility.getRandomNumberGenerate();
         } else {
@@ -206,10 +211,10 @@ public class ReferAndRewardDataService {
         }
 
         TransactionRequest transactionRequest = createTransactionRequest(customerTransactionRequest,
-                requestId);
+                requestId, isUpi);
 
         CommonReferAndRewardResponse commonReferAndRewardResponse = callVendorApi(transactionRequest,
-                mobileNumber, propertiesConfig.getReferAndRewardProcessTransactionApiUrl());
+                mobileNumber, processTransactionUrl, isUpi);
 
         return handleReferAndRewardResponse(commonReferAndRewardResponse, mobileNumber, customerTransactionRequest, requestId, StringConstants.TRANSACTION_PROCESS, commonReferAndRewardResponse == null,
                 noNeedToSave);
@@ -217,7 +222,7 @@ public class ReferAndRewardDataService {
     }
 
     private TransactionRequest createTransactionRequest(
-            CustomerTransactionRequest customerTransactionRequest, String requestId) {
+            CustomerTransactionRequest customerTransactionRequest, String requestId, boolean isUpi) {
         TransactionRequest transactionRequest = new TransactionRequest();
         transactionRequest.setRequestId(requestId);
         transactionRequest.setUniqueCustomerId(customerTransactionRequest.getMobileNumber());
@@ -226,7 +231,7 @@ public class ReferAndRewardDataService {
         transactionRequest.setTransactionType(customerTransactionRequest.getTransactionType());
         transactionRequest.setTransactionId(customerTransactionRequest.getTransactionId());
         transactionRequest.setProduct(customerTransactionRequest.getTransactionSubType());
-        if(propertiesConfig.isRangeParameterEnable() && customerTransactionRequest.getEventType().equalsIgnoreCase(TpapRewardEnum.UPI.getValue())){
+        if(propertiesConfig.isRangeParameterEnable() && isUpi){
             transactionRequest.setRange(propertiesConfig.getProcessTransactionRange());
         }
         return transactionRequest;
@@ -262,7 +267,7 @@ public class ReferAndRewardDataService {
                 mobileNumber, eventType);
 
         EventRequest eventRequest = createEventRequest(customerEventRequest, requestId, mobileNumber);
-        CommonReferAndRewardResponse commonReferAndRewardResponse = callVendorApi(eventRequest, mobileNumber, propertiesConfig.getReferAndRewardProcessEventApiUrl());
+        CommonReferAndRewardResponse commonReferAndRewardResponse = callVendorApi(eventRequest, mobileNumber, propertiesConfig.getReferAndRewardProcessEventApiUrl(), false);
 
         return handleReferAndRewardResponse(commonReferAndRewardResponse, mobileNumber, customerEventRequest, requestId, StringConstants.EVENT_PROCESS, commonReferAndRewardResponse == null, noNeedToSave);
 
@@ -462,7 +467,7 @@ public class ReferAndRewardDataService {
                 .grantType(propertiesConfig.getGrantType()).scope(propertiesConfig.getScope()).build();
         return callIntegrationApi(
                 propertiesConfig.getReferAndRewardAuthTokenApiUrl(), authTokenRequest,
-                AuthTokenResponse.class, false, false);
+                AuthTokenResponse.class, false, false, false);
     }
 
 
@@ -479,14 +484,14 @@ public class ReferAndRewardDataService {
      * @throws ValidationException If there is an error or no data found in the response.
      */
     public <T> T callIntegrationApi(String apiUrl, Object requestBody, Class<T> responseClass,
-            boolean authTokenHeaderRequired, boolean encryptedBody) {
+            boolean authTokenHeaderRequired, boolean encryptedBody, boolean isUpi) {
 
         loggerUtils.printLogStatement(LogLevelEnum.INFO, "Calling integration API at: {}", apiUrl);
 
         try {
 
             HttpEntity<String> httpEntity = prepareHttpEntityForAPI(requestBody, authTokenHeaderRequired,
-                    encryptedBody);
+                    encryptedBody, isUpi);
 
             LocalDateTime startTime = LocalDateTime.now();
             loggerUtils.printLogStatement(LogLevelEnum.INFO, "Calling vendor API at: {}, URL: {}", startTime, apiUrl);
@@ -513,7 +518,7 @@ public class ReferAndRewardDataService {
     }
 
     private HttpEntity<String> prepareHttpEntityForAPI(Object requestBody,
-            boolean authTokenHeadersRequired, boolean encryptedBody) {
+            boolean authTokenHeadersRequired, boolean encryptedBody, boolean isUpi) {
 
         HttpHeaders httpHeaders = new HttpHeaders();
 
@@ -524,6 +529,10 @@ public class ReferAndRewardDataService {
             httpHeaders.set("clientId", propertiesConfig.getClientId());
         } else {
             httpHeaders.setContentType(MediaType.APPLICATION_JSON);
+        }
+
+        if (isUpi) {
+            httpHeaders.set("channel", "11");
         }
 
         if (encryptedBody) {

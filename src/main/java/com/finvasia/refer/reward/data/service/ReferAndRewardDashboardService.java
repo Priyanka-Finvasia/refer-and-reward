@@ -214,7 +214,7 @@ public class ReferAndRewardDashboardService {
     private CommonReferAndRewardResponse activeRewardPoints(RewardTransactionDetail rewardTransactionDetail) {
         String mobileNumber = rewardTransactionDetail.getReward().getMobileNumber();
         ActivationPayload payload = buildActivationPayload(rewardTransactionDetail);
-        return referAndRewardDataService.callVendorApi(payload.getRequest(),mobileNumber,payload.getApiUrl());
+        return referAndRewardDataService.callVendorApi(payload.getRequest(),mobileNumber,payload.getApiUrl(), false);
     }
 
     private ActivationPayload buildActivationPayload(RewardTransactionDetail rewardTransactionDetail) {
